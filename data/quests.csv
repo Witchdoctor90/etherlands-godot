@@ -1,0 +1,9 @@
+id,text,stat,goal,reward,amount,icon
+slay30,Slay 30 enemies,kills,30,coins,120,skull
+slay80,Slay 80 enemies,kills,80,coins,250,sword
+coins500,Collect 500 coins,coins_earned,500,coins,150,coin
+potions3,Use 3 potions,potions,3,gems,1,potion
+chests3,Open 3 chests,chests,3,coins,200,chest
+boss1,Defeat a boss,bosses,1,gems,2,crown
+runs2,Finish 2 runs,runs,2,coins,180,flag
+combo15,Reach a x15 combo,combo_today,15,gems,1,bolt

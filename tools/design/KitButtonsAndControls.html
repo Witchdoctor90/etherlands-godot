@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kit: Buttons and controls</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/eff466925754b01d57366c37ad142abc">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="ui" style="width:1200px;height:720px;overflow:hidden;background:var(--bg1);padding:30px 36px;position:relative">
+<div class="fx ac jb"><h1 class="hd cy" style="font-size:22px">BUTTONS AND CONTROLS</h1><p class="dm" style="font-size:16px;font-weight:700">Stage 0 · UI kit</p></div>
+<div class="hr" style="margin:15px 0 24px"></div>
+<div class="fx" style="gap:24px;align-items:flex-start">
+<div class="fx col" style="gap:18px;width:690px">
+<div class="pn in" style="padding:15px 18px 18px;"><p class="dm" style="font-weight:700;font-size:14px;letter-spacing:1px;margin-bottom:12px">BUTTONS · 48 PX</p><div class="fx g18" style="flex-wrap:wrap;row-gap:24px"><div class="fx col g6" style="align-items:flex-start"><a class="btn " href="#">Primary</a></div><div class="fx col g6" style="align-items:flex-start"><a class="btn gd" href="#">Gold</a></div><div class="fx col g6" style="align-items:flex-start"><a class="btn gn" href="#">Confirm</a></div><div class="fx col g6" style="align-items:flex-start"><a class="btn mg" href="#">Premium</a></div><div class="fx col g6" style="align-items:flex-start"><a class="btn rd" href="#">Danger</a></div><div class="fx col g6" style="align-items:flex-start"><a class="btn st" href="#">Neutral</a></div><div class="fx col g6" style="align-items:flex-start"><a class="btn dis" href="#">Disabled</a></div></div></div>
+<div class="pn in" style="padding:15px 18px 18px;"><p class="dm" style="font-weight:700;font-size:14px;letter-spacing:1px;margin-bottom:12px">SIZES AND PRESSED STATE</p><div class="fx g18 ac" style="flex-wrap:wrap"><a class="btn gd lg" href="#">Large 63</a><a class="btn" href="#">Medium 48</a><a class="btn sm" href="#">Small 42</a><a class="btn on" href="#">Pressed</a><a class="btn st ib" href="#" aria-label="Settings"><span class="ic i-gear"></span></a><a class="btn st ib sm" href="#" aria-label="Mail"><span class="ic s i-mail"></span><span class="bd">3</span></a></div></div>
+<div class="pn in" style="padding:15px 18px 18px;"><p class="dm" style="font-weight:700;font-size:14px;letter-spacing:1px;margin-bottom:12px">SEGMENTED CHIPS AND TABS</p><div class="fx g12" style="flex-wrap:wrap"><a class="chip on" href="#">Low</a><a class="chip" href="#">Medium</a><a class="chip" href="#">High</a><div style="width:210px"><a class="tab on" href="#"><span class="ic s i-volume"></span>Audio</a></div><div style="width:210px"><a class="tab" href="#"><span class="ic s i-hand"></span>Controls</a></div></div></div>
+</div>
+<div class="fx col f1" style="gap:18px">
+<div class="pn in" style="padding:15px 18px 18px;"><p class="dm" style="font-weight:700;font-size:14px;letter-spacing:1px;margin-bottom:12px">TOGGLE</p><div class="fx g24 ac" style="gap:30px"><div class="fx ac g12"><label class="tg"><input type="checkbox" checked aria-label="On"><i></i></label><span style="font-weight:700">On</span></div><div class="fx ac g12"><label class="tg"><input type="checkbox" aria-label="Off"><i></i></label><span style="font-weight:700">Off</span></div></div></div>
+<div class="pn in" style="padding:15px 18px 18px;"><p class="dm" style="font-weight:700;font-size:14px;letter-spacing:1px;margin-bottom:12px">SLIDER</p><input class="sl" type="range" value="70" style="--p:70%" aria-label="Volume"><div style="height:24px"></div><input class="sl mg" type="range" value="35" style="--p:35%" aria-label="Premium"></div>
+<div class="pn in" style="padding:15px 18px 18px;"><p class="dm" style="font-weight:700;font-size:14px;letter-spacing:1px;margin-bottom:12px">SELECT FIELD AND CURRENCY</p><button class="fld">English<span class="ic s i-down"></span></button><div class="fx g12" style="margin-top:15px;flex-wrap:wrap"><span class="pill"><span class="ic s i-coin"></span>12 450<span class="plus">+</span></span><span class="pill gem"><span class="ic s i-gem"></span>86<span class="plus">+</span></span></div></div>
+</div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":720}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

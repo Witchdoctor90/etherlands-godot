@@ -1,6 +1,7 @@
 extends RefCounted
 ## How weapons and abilities turn into hits. Every attack pattern is a "kind" in data/templates.csv.
 
+const Meta := preload("res://game/meta.gd")
 const Projectile := preload("res://game/projectile.gd")
 
 var run: Node
@@ -96,7 +97,10 @@ func strike(enemy: Node2D, damage: float, push: Vector2, status := "", chance :=
 	var hero: Node2D = run.hero()
 	var critical := _roll_crit(hero.crit)
 	var dealt := damage * (2.0 if critical else 1.0)
+	run.dealt += minf(dealt, enemy.hp)
 	enemy.hit(dealt, push)
+	if Meta.setting("numbers"):
+		run.number(enemy.position + Vector2(0, -enemy.radius * 2), dealt, critical)
 	if enemy.radius >= 10:
 		run.effect("fx-sparks", enemy.position + Vector2(0, -enemy.radius))
 		run.effect("dec-fx-spark", enemy.position)

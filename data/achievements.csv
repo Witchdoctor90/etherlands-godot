@@ -1,0 +1,49 @@
+id,name,text,stat,goal,reward,amount,icon,color,badge
+first_blood,First blood,Defeat your first boss,bosses,1,gems,2,trophy,gd,icon-ach-first
+monster_hunter,Monster hunter,Slay 500 enemies,kills,500,coins,800,skull,rd,icon-ach-first
+explorer,Explorer,Reach floor 5-1,best_floor,51,gems,3,compass,cy,icon-ach-lore
+treasure_seeker,Treasure seeker,Open 50 chests,chests,50,coins,500,chest,gd,icon-ach-loot
+combo_master,Combo master,Reach a x30 combo,best_combo,30,gems,4,star,mg,icon-ach-flame
+untouchable,Untouchable,Beat a boss without damage,flawless,1,gems,10,lock,dm,icon-ach-shield
+slayer1,Pest control,Slay 50 enemies,kills,50,coins,100,sword,rd,icon-ach-first
+slayer2,Slayer,Slay 1500 enemies,kills,1500,coins,1500,sword,rd,icon-ach-shield
+slayer3,Legion bane,Slay 4000 enemies,kills,4000,coins,3000,sword,rd,icon-ach-bolt
+slayer4,Extinction,Slay 10000 enemies,kills,10000,coins,6000,sword,rd,icon-ach-bolt
+boss1,Giant killer,Defeat 5 bosses,bosses,5,gems,3,crown,gd,icon-ach-boss
+boss2,Boss hunter,Defeat 20 bosses,bosses,20,gems,8,crown,gd,icon-ach-crown
+boss3,Kingslayer,Defeat 60 bosses,bosses,60,gems,20,crown,gd,icon-ach-crown
+mini1,Brute force,Defeat 10 mini-bosses,minis,10,coins,400,helm,rd,icon-ach-boss
+mini2,Captain breaker,Defeat 50 mini-bosses,minis,50,coins,1500,helm,rd,icon-ach-boss
+depth1,First steps,Reach floor 2-1,best_floor,21,coins,200,map,cy,icon-ach-key
+depth2,Delver,Reach floor 3-1,best_floor,31,coins,400,map,cy,icon-ach-key
+depth3,Deep diver,Reach floor 4-1,best_floor,41,coins,800,map,cy,icon-ach-eye
+runs1,Newcomer,Finish a run,runs,1,coins,100,flag,cy,icon-ach-speed
+runs2,Regular,Finish 10 runs,runs,10,coins,300,flag,cy,icon-ach-speed
+runs3,Veteran,Finish 50 runs,runs,50,coins,1000,flag,cy,icon-ach-night
+runs4,Obsessed,Finish 200 runs,runs,200,coins,4000,flag,cy,icon-ach-night
+wins1,Conqueror,Win a run,wins,1,gems,5,trophy,gd,icon-ach-trophy
+wins2,Champion,Win 5 runs,wins,5,gems,10,trophy,gd,icon-ach-trophy
+wins3,Legend,Win 25 runs,wins,25,gems,30,trophy,gd,icon-ach-trophy
+rich1,Pocket money,Collect 1000 coins,coins_earned,1000,gems,2,coin,gd,icon-ach-rich
+rich2,Hoarder,Collect 20000 coins,coins_earned,20000,gems,8,coin,gd,icon-ach-rich
+rich3,Dragon,Collect 100000 coins,coins_earned,100000,gems,25,coin,gd,icon-ach-gems
+chest1,Curious,Open 5 chests,chests,5,coins,100,key,gd,icon-ach-loot
+chest2,Looter,Open 200 chests,chests,200,coins,2000,key,gd,icon-ach-loot
+combo1,Warm up,Reach a x10 combo,best_combo,10,coins,150,bolt,mg,icon-ach-flame
+combo2,On a roll,Reach a x20 combo,best_combo,20,coins,400,bolt,mg,icon-ach-frost
+arsenal1,Collector,Discover 10 weapons,weapons,10,gems,2,axe,mg,icon-ach-eye
+arsenal2,Armorer,Discover 50 weapons,weapons,50,gems,6,axe,mg,icon-ach-eye
+arsenal3,Arsenal,Discover 150 weapons,weapons,150,gems,20,axe,mg,icon-ach-eye
+bestiary1,Observer,Discover 20 enemies,enemies,20,coins,300,eye,cy,icon-ach-lore
+bestiary2,Naturalist,Discover 60 enemies,enemies,60,coins,1200,eye,cy,icon-ach-lore
+relic1,Keepsake,Discover 10 items,items,10,coins,300,ring,mg,icon-ach-gems
+relic2,Curator,Discover 40 items,items,40,coins,1200,ring,mg,icon-ach-luck
+level1,Apprentice,Reach player level 5,level,5,gems,3,book,cy,icon-ach-star
+level2,Adept,Reach player level 15,level,15,gems,8,book,cy,icon-ach-star
+level3,Master,Reach player level 30,level,30,gems,20,book,cy,icon-ach-star
+potion1,Thirsty,Drink 25 potions,potions,25,coins,300,potion,rd,icon-ach-alch
+smith1,Sharp edge,Upgrade weapons 10 times,upgrades,10,coins,400,hammer,gd,icon-ach-alch
+bless1,Blessed,Accept 10 blessings,blessings,10,coins,400,rune,cy,icon-ach-luck
+friend1,Liberator,Free 5 prisoners,captives,5,gems,3,hand,gn,icon-ach-heart
+talent1,Specialist,Learn 8 talents,talents,8,gems,5,up,gn,icon-ach-star
+login1,Loyal,Claim 7 daily rewards,logins,7,gems,5,bell,gd,icon-ach-night

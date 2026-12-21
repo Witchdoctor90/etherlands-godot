@@ -1,6 +1,8 @@
 extends RefCounted
 ## Screens and effects of the special rooms. Prices follow the balance table.
 
+const Meta := preload("res://game/meta.gd")
+const Loot := preload("res://game/loot.gd")
 const HEAL_PRICE := 45
 const POTION_PRICE := 40
 const SMITH_PRICE := 75
@@ -99,6 +101,15 @@ func screen(id: String) -> Dictionary:
 ## Performs "@do:..." and returns the screen to show next, or "" to go back to the run.
 func act(command: String, argument: String) -> String:
 	var next := _act(command, argument)
+	if next != "MerchantBroke":
+		if command == "upgrade":
+			Meta.count("upgrades")
+		elif command == "potion":
+			Meta.count("potions")
+		elif command in ["bless", "mystic"]:
+			Meta.count("blessings")
+		elif command == "free":
+			Meta.count("captives")
 	if next == "MerchantBroke":
 		Sound.play("error")
 	elif command in ["buy", "buyitem", "heal", "upgrade"]:
@@ -123,6 +134,7 @@ func _act(command: String, argument: String) -> String:
 			run.use_feature()
 			return "MerchantBought"
 		"item":
+			Meta.count("chests")
 			run.loot.apply(item_offer())
 			run.use_feature()
 		"buyitem":
@@ -145,6 +157,11 @@ func _act(command: String, argument: String) -> String:
 			run.weapon_level += 1
 			run.use_feature()
 			return "SmithDone"
+		"elixir":
+			if not _pay(55):
+				return "MerchantBroke"
+			hero.energy = hero.max_energy
+			run.use_feature()
 		"potion":
 			if not _pay(POTION_PRICE):
 				return "MerchantBroke"
@@ -187,6 +204,8 @@ func _act(command: String, argument: String) -> String:
 			run.use_feature()
 			_clear_feature()
 		"take":
+			Meta.count("chests")
+			Meta.discover("weapons", argument)
 			_equip(argument)
 			run.use_feature()
 	return ""

@@ -79,6 +79,18 @@ func _on_consumed(response: Dictionary) -> void:
 	_set_gems(gems + amount)
 
 
+## Gems earned in the game.
+func add(amount: int) -> void:
+	if amount > 0:
+		_set_gems(gems + amount)
+
+
+## Asks Play again for purchases that were not finished.
+func restore() -> void:
+	if is_available():
+		_client.query_purchases(BillingClient.ProductType.INAPP)
+
+
 func spend(amount: int) -> bool:
 	if gems < amount:
 		return false

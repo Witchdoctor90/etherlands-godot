@@ -1,0 +1,345 @@
+extends RefCounted
+## Progress around the runs: achievements, daily things, season pass, mail, collection, settings.
+## Everything lives in SaveGame.data; numbers read back from JSON are cast where used.
+
+const Data_ := preload("res://autoload/data.gd")
+const Save := preload("res://autoload/save_game.gd")
+
+const SEASON_STEP := 1000
+const PRO_PRICE := 600
+const HERO_PRICE := {"engineer": 8000}
+const HERO_LEVEL := {"engineer": 15}
+## Free and PRO reward of every season level: kind, amount.
+const SEASON_FREE := [["coins", 300], ["coins", 500], ["gems", 2], ["coins", 600], ["coins", 900], ["gems", 3], ["weapon", "rare"]]
+const SEASON_PRO := [["gems", 5], ["coins", 1500], ["gems", 8], ["coins", 2000], ["weapon", "epic"], ["gems", 10], ["weapon", "legend"]]
+const LOGIN := [["coins", 300], ["coins", 500], ["gems", 2], ["coins", 800], ["coins", 1200], ["gems", 5], ["weapon", "epic"]]
+const QUEST_XP := 140
+const DEAL_PRICE := {"rare": 800, "epic": 1300, "legend": 2400}
+## Start-of-run gifts the hero can carry, by id.
+const CARRY := {"potion": "Health potion", "energy": "Energy potion", "bomb": "Bomb", "scroll": "Map scroll"}
+const DEFAULTS := {"master": 0.8, "music": 0.6, "effects": 0.9, "haptics": true, "mute_background": true,
+	"float_stick": true, "stick_size": 0.7, "left_handed": false, "auto_aim": true,
+	"quality": 2, "fps": 60, "shake": true, "numbers": true, "glow": true}
+
+static var achievements: Dictionary = Data_.load_table("achievements")
+static var quests: Dictionary = Data_.load_table("quests")
+static var mails: Dictionary = Data_.load_table("mail")
+
+
+static func data() -> Dictionary:
+	return SaveGame.data
+
+
+static func save() -> void:
+	SaveGame.save()
+
+
+static func section(key: String) -> Dictionary:
+	if not data().has(key):
+		data()[key] = {}
+	return data()[key]
+
+
+static func day() -> String:
+	return Time.get_date_string_from_system()
+
+
+static func seconds_to_midnight() -> int:
+	var now := Time.get_time_dict_from_system()
+	return 86400 - (int(now["hour"]) * 3600 + int(now["minute"]) * 60 + int(now["second"]))
+
+
+static func clock() -> String:
+	var left := seconds_to_midnight()
+	return "%02d:%02d:%02d" % [left / 3600, left / 60 % 60, left % 60]
+
+
+static func setting(key: String) -> Variant:
+	return section("settings").get(key, DEFAULTS[key])
+
+
+static func set_setting(key: String, value: Variant) -> void:
+	section("settings")[key] = value
+	save()
+
+
+# --- wallet ---
+
+static func give(kind: String, amount: Variant) -> void:
+	match kind:
+		"coins":
+			data()["coins"] += int(amount)
+		"gems":
+			Store.add(int(amount))
+		"weapon":
+			var pool: Array = Data.weapons.keys().filter(func(id: String) -> bool:
+				return Data.weapons[id]["rarity"] == amount and not seen("weapons").has(id))
+			if pool.is_empty():
+				data()["coins"] += 1000
+			else:
+				var id: String = pool[randi() % pool.size()]
+				discover("weapons", id)
+				data()["next_weapon"] = id
+	save()
+
+
+static func pay(coins: int) -> bool:
+	if data()["coins"] < coins:
+		return false
+	data()["coins"] -= coins
+	save()
+	return true
+
+
+# --- counters and collection ---
+
+static func count(stat: String, amount := 1) -> void:
+	var stats := section("stats")
+	stats[stat] = int(stats.get(stat, 0)) + amount
+	var today := today_stats()
+	today[stat] = int(today.get(stat, 0)) + amount
+
+
+static func best(stat: String, value: int) -> void:
+	var stats := section("stats")
+	stats[stat] = maxi(int(stats.get(stat, 0)), value)
+	var today := today_stats()
+	if stat == "best_combo":
+		today["combo_today"] = maxi(int(today.get("combo_today", 0)), value)
+
+
+static func today_stats() -> Dictionary:
+	var daily := section("daily")
+	if daily.get("day", "") != day():
+		daily.clear()
+		daily.merge({"day": day(), "stats": {}, "claimed": [], "deal": false, "gift": false})
+	return daily["stats"]
+
+
+static func daily() -> Dictionary:
+	today_stats()
+	return data()["daily"]
+
+
+static func seen(kind: String) -> Dictionary:
+	var all := section("seen")
+	if not all.has(kind):
+		all[kind] = {}
+	return all[kind]
+
+
+static func discover(kind: String, id: String) -> void:
+	var list := seen(kind)
+	list[id] = int(list.get(id, 0)) + 1
+
+
+static func value_of(stat: String) -> int:
+	match stat:
+		"best_floor", "runs", "wins":
+			return int(data()[stat])
+		"kills":
+			return int(data()["total_kills"])
+		"weapons", "enemies", "items":
+			return seen(stat).size()
+		"level":
+			return Save.level_for(data()["xp"])
+		"talents":
+			var total := 0
+			for list: Array in data()["talents"].values():
+				total += list.size()
+			return total
+	return int(section("stats").get(stat, 0))
+
+
+# --- achievements ---
+
+static func done(id: String) -> bool:
+	return value_of(achievements[id]["stat"]) >= int(achievements[id]["goal"])
+
+
+static func claimed(id: String) -> bool:
+	return section("achieved").has(id)
+
+
+static func claim(id: String) -> void:
+	if done(id) and not claimed(id):
+		section("achieved")[id] = true
+		give(achievements[id]["reward"], achievements[id]["amount"])
+
+
+## Achievements that became complete and were not announced yet.
+static func fresh() -> Array:
+	var told := section("told")
+	var found := []
+	for id: String in achievements:
+		if not told.has(id) and done(id):
+			told[id] = true
+			found.append(id)
+	return found
+
+
+static func unclaimed() -> int:
+	return achievements.keys().filter(func(id: String) -> bool: return done(id) and not claimed(id)).size()
+
+
+# --- daily quests, login, deal ---
+
+## Three quests, the same for the whole day.
+static func todays_quests() -> Array:
+	var random := RandomNumberGenerator.new()
+	random.seed = hash(day())
+	var pool: Array = quests.keys()
+	var picked := []
+	while picked.size() < 3:
+		picked.append(pool.pop_at(random.randi() % pool.size()))
+	return picked
+
+
+static func quest_value(id: String) -> int:
+	return mini(int(today_stats().get(quests[id]["stat"], 0)), int(quests[id]["goal"]))
+
+
+static func quest_claimable(id: String) -> bool:
+	return quest_value(id) >= int(quests[id]["goal"]) and not daily()["claimed"].has(id)
+
+
+static func claim_quest(id: String) -> void:
+	if not quest_claimable(id):
+		return
+	daily()["claimed"].append(id)
+	give(quests[id]["reward"], quests[id]["amount"])
+	season_xp(QUEST_XP)
+	if daily()["claimed"].size() == 3:
+		give("gems", 3)
+		season_xp(QUEST_XP * 2)
+
+
+static func login_day() -> int:
+	return int(section("login").get("count", 0)) % 7
+
+
+static func login_ready() -> bool:
+	return section("login").get("day", "") != day()
+
+
+static func claim_login() -> void:
+	if not login_ready():
+		return
+	var reward: Array = LOGIN[login_day()]
+	section("login")["count"] = int(section("login").get("count", 0)) + 1
+	section("login")["day"] = day()
+	count("logins")
+	give(reward[0], reward[1])
+
+
+static func deal() -> String:
+	var random := RandomNumberGenerator.new()
+	random.seed = hash(day() + "deal")
+	var pool: Array = Data.weapons.keys().filter(func(id: String) -> bool: return DEAL_PRICE.has(Data.weapons[id]["rarity"]))
+	return pool[random.randi() % pool.size()]
+
+
+static func buy_deal() -> bool:
+	var id := deal()
+	if daily()["deal"] or not pay(DEAL_PRICE[Data.weapons[id]["rarity"]]):
+		return false
+	daily()["deal"] = true
+	discover("weapons", id)
+	data()["next_weapon"] = id
+	save()
+	return true
+
+
+# --- season pass ---
+
+static func season_xp(amount: int) -> void:
+	section("season")["xp"] = int(section("season").get("xp", 0)) + amount
+	save()
+
+
+static func season_level() -> int:
+	return mini(int(section("season").get("xp", 0)) / SEASON_STEP, SEASON_FREE.size())
+
+
+static func season_pro() -> bool:
+	return section("season").get("pro", false)
+
+
+static func season_taken(key: String) -> bool:
+	return section("season").get("taken", []).has(key)
+
+
+## Hands out every reached and not yet taken reward of the pass.
+static func season_collect() -> void:
+	if not section("season").has("taken"):
+		section("season")["taken"] = []
+	for i in season_level():
+		for row: Array in [["f", SEASON_FREE], ["p", SEASON_PRO]]:
+			var key := "%s%d" % [row[0], i]
+			if season_taken(key) or (row[0] == "p" and not season_pro()):
+				continue
+			section("season")["taken"].append(key)
+			give(row[1][i][0], row[1][i][1])
+
+
+static func season_waiting() -> bool:
+	for i in season_level():
+		if not season_taken("f%d" % i) or (season_pro() and not season_taken("p%d" % i)):
+			return true
+	return false
+
+
+static func buy_pro() -> bool:
+	if season_pro() or not Store.spend(PRO_PRICE):
+		return false
+	section("season")["pro"] = true
+	save()
+	return true
+
+
+# --- mail ---
+
+static func unread() -> int:
+	return mails.keys().filter(func(id: String) -> bool: return not section("mail").has(id)).size()
+
+
+static func claim_mail(id: String) -> void:
+	if section("mail").has(id):
+		return
+	section("mail")[id] = true
+	give("gems", mails[id]["gems"])
+	give("coins", mails[id]["coins"])
+
+
+# --- heroes and loadout ---
+
+static func unlocked(hero: String) -> bool:
+	return not HERO_PRICE.has(hero) or section("heroes").has(hero)
+
+
+static func unlock(hero: String) -> bool:
+	if unlocked(hero) or Save.level_for(data()["xp"]) < HERO_LEVEL[hero] or not pay(HERO_PRICE[hero]):
+		return false
+	section("heroes")[hero] = true
+	save()
+	return true
+
+
+## The hero's own weapon and the best discovered ones.
+static func start_weapons(hero: String) -> Array:
+	var order := ["legend", "epic", "rare", "common"]
+	var found: Array = seen("weapons").keys().filter(func(id: String) -> bool: return Data.weapons.has(id) and id != Data.heroes[hero]["weapon"])
+	found.sort_custom(func(a: String, b: String) -> bool: return order.find(Data.weapons[a]["rarity"]) < order.find(Data.weapons[b]["rarity"]))
+	var list := [Data.heroes[hero]["weapon"]]
+	var chosen: String = data().get("next_weapon", "")
+	if Data.weapons.has(chosen) and chosen != list[0]:
+		list.append(chosen)
+	for id: String in found:
+		if list.size() < 4 and not list.has(id):
+			list.append(id)
+	return list
+
+
+static func start_weapon(hero: String) -> String:
+	var chosen: String = data().get("next_weapon", "")
+	return chosen if Data.weapons.has(chosen) else Data.heroes[hero]["weapon"]

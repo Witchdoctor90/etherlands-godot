@@ -16,6 +16,8 @@ var is_boss := false
 ## Sprite left on the floor after death.
 var remains := ""
 var status := Status.new()
+## Row of data/enemies.csv (or bosses.csv).
+var id := ""
 var _row: Dictionary = {}
 var _spawn_left := SPAWN_TIME
 var _flash := 0.0
@@ -29,7 +31,8 @@ var _marker := AnimatedSprite2D.new()
 var _status_icon := AnimatedSprite2D.new()
 
 
-func setup(id: String, health_scale := 1.0, damage_scale := 1.0) -> void:
+func setup(enemy_id: String, health_scale := 1.0, damage_scale := 1.0) -> void:
+	id = enemy_id
 	_row = Data.enemies[id]
 	hp = _row["hp"] * health_scale
 	damage = _row["damage"] * damage_scale

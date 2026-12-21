@@ -5,6 +5,8 @@ signal finished(won: bool)
 signal pause_requested
 signal interact(kind: String)
 
+const Hud := preload("res://game/hud.gd")
+const Meta := preload("res://game/meta.gd")
 const Room := preload("res://game/room.gd")
 const Hero := preload("res://game/hero.gd")
 const Enemy := preload("res://game/enemy.gd")
@@ -45,6 +47,18 @@ var at := Vector2i.ZERO
 var coins := 0.0
 var xp := 0
 var kills := 0
+var dealt := 0.0
+var bosses_slain := 0
+var combo := 0
+var best_combo := 0
+var _combo_left := 0.0
+var _last_weapon := ""
+## Damage the hero had taken when the current boss room was entered.
+var _boss_taken := 0.0
+var _shake := 0.0
+var _last_taken := 0.0
+## What the hero carries in from the loadout.
+var carried := ""
 ## Multiplier from blessings, the smith and allies.
 var damage_bonus := 1.0
 var weapon_level := 0
@@ -56,7 +70,7 @@ var biome: Dictionary
 var combat := Combat.new()
 var loot := Loot.new()
 var keys := 0
-var _toast := Label.new()
+var _hud := Hud.new()
 var _bag := HBoxContainer.new()
 var _bag_size := 0
 var _shrine: Node2D
@@ -99,11 +113,6 @@ var _portal: Node2D
 var _ally: Node2D
 var _ally_cooldown := 0.0
 var _layer := CanvasLayer.new()
-var _info := Label.new()
-var _hp := ColorRect.new()
-var _boss_bar := ColorRect.new()
-var _boss_name := Label.new()
-var _energy := ColorRect.new()
 var _weather := Weather.new()
 var _floor_layer: Node2D
 var _map := Minimap.new()
@@ -117,6 +126,9 @@ func _ready() -> void:
 	combat.run = self
 	loot.run = self
 	_hero.setup(hero_id)
+	_hero.equip(Meta.start_weapon(hero_id))
+	carried = Meta.data().get("carry", "potion")
+	Engine.max_fps = Meta.setting("fps")
 	_hero.died.connect(_on_died)
 	_hero.landed.connect(func() -> void: effect("dec-fx-land", _hero.position))
 	_hero.hurt_taken.connect(func() -> void:
@@ -153,6 +165,7 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 		_world.remove_child(_hero)
 		_world.queue_free()
 		_room.queue_free()
+	_boss_taken = _hero.taken
 	_enemies.clear()
 	_shots.clear()
 	_enemy_shots.clear()
@@ -307,7 +320,16 @@ func _sanctuary(info: Dictionary) -> String:
 	return "npc-%s-idle" % ("oph" if spirit == "seraph" else spirit)
 
 
+## A small animation of the pack's UI set where something good happens to the hero.
+func feedback(sprite: String) -> void:
+	var picture := effect(sprite, _hero.position + Vector2(0, -16))
+	picture.z_index = 15
+	# Some of these loop in the pack; here each plays once.
+	picture.sprite_frames.set_animation_loop(&"idle", false)
+
+
 func _boss_entrance() -> void:
+	_hud.banner("ui-hud-warning")
 	Sound.play("bossroar")
 	_card_picture.texture = SpriteLibrary.frame("por-boss-" + biome["id"])
 	_card_name.text = _boss.title
@@ -361,6 +383,8 @@ func _step_room_objects(delta: float) -> void:
 	for entry: Array in _chests.duplicate():
 		var chest: AnimatedSprite2D = entry[0]
 		if _hero.position.distance_to(chest.position) < 15:
+			Meta.count("chests")
+			feedback("fb-sparkle")
 			_chests.erase(entry)
 			info["small_chest_open"] = true
 			Sound.play("chest")
@@ -487,11 +511,7 @@ func _furnish(info: Dictionary, seed_value: int) -> void:
 
 ## A short message at the bottom of the screen.
 func toast(text: String) -> void:
-	_toast.text = text
-	_toast.modulate.a = 1.0
-	var tween := _toast.create_tween()
-	tween.tween_interval(1.6)
-	tween.tween_property(_toast, "modulate:a", 0.0, 0.4)
+	_hud.toast(text)
 
 
 func _add_feature(sprite: String) -> void:
@@ -522,6 +542,7 @@ func _sprite(id: String, position_in_room: Vector2) -> AnimatedSprite2D:
 func _physics_process(delta: float) -> void:
 	if not _done:
 		_time += delta
+		_watch(delta)
 	_fit_camera()
 	if _hero.step(delta, _controls.move_vector(), _enemies):
 		combat.fire(_hero, _hero.strength() * damage_bonus * (1.0 + 0.15 * weapon_level) * _hero.weapon["damage"])
@@ -585,6 +606,7 @@ func _step_room(delta: float) -> void:
 
 
 func _on_cleared(info: Dictionary) -> void:
+	_hud.banner("ui-hud-clear")
 	info["cleared"] = true
 	_room.set_locked(false)
 	if _hero.ability["passive"] == "grace":
@@ -647,6 +669,18 @@ func _remove_dead() -> void:
 	for enemy in _enemies.duplicate():
 		if enemy.hp <= 0:
 			kills += 1
+			_combo_left = 3.0
+			combo += 1
+			best_combo = maxi(best_combo, combo)
+			Meta.best("best_combo", best_combo)
+			Meta.count("kills")
+			Meta.discover("enemies", enemy.id)
+			if enemy.is_boss:
+				bosses_slain += 1
+				var kind := "bosses" if cells[at]["type"] == "boss" else "minis"
+				Meta.count(kind)
+				if kind == "bosses" and _hero.taken <= _boss_taken:
+					Meta.count("flawless")
 			_hero.energy = minf(_hero.energy + 3, _hero.max_energy)
 			xp += enemy.cost * 2
 			effect("fx-poof", enemy.position + Vector2(0, -enemy.radius))
@@ -858,25 +892,12 @@ func _build_hud() -> void:
 	add_child(_layer)
 	_layer.add_child(_weather)
 	_layer.add_child(screen_fx)
-	_bar(_hp, Vector2(12, 10), Color(0.9, 0.25, 0.35))
-	_bar(_energy, Vector2(12, 19), Color(0.3, 0.8, 0.95))
-	_info.position = Vector2(11, 27)
-	_info.add_theme_font_size_override("font_size", 9)
-	_layer.add_child(_info)
-	_bar(_boss_bar, Vector2.ZERO, Color(0.95, 0.6, 0.2))
-	_boss_name.add_theme_font_size_override("font_size", 9)
-	_layer.add_child(_boss_name)
-	_bag.position = Vector2(11, 41)
+	_hud.run = self
+	_layer.add_child(_hud)
+	_bag.position = Vector2(11, 66)
 	_bag.add_theme_constant_override("separation", 0)
 	_layer.add_child(_bag)
-	_toast.add_theme_font_size_override("font_size", 10)
-	_toast.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	_toast.offset_top = -34
-	_toast.offset_bottom = -18
-	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_layer.add_child(_toast)
-	_buffs.position = Vector2(126, 8)
+	_buffs.position = Vector2(162, 10)
 	_buffs.add_theme_constant_override("separation", 1)
 	_layer.add_child(_buffs)
 	_card.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
@@ -896,36 +917,11 @@ func _build_hud() -> void:
 		effect("dec-fx-dash", _hero.position))
 	_controls.ability_pressed.connect(use_ability)
 	_layer.add_child(_controls)
-	var pause := Button.new()
-	pause.text = "II"
-	pause.focus_mode = Control.FOCUS_NONE
-	pause.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	pause.position = Vector2(-34, 6)
-	pause.size = Vector2(28, 22)
-	pause.pressed.connect(func() -> void: pause_requested.emit())
-	_layer.add_child(pause)
-
-
-func _bar(bar: ColorRect, where: Vector2, color: Color) -> void:
-	var back := ColorRect.new()
-	back.color = Color(0, 0, 0, 0.6)
-	back.position = Vector2(-1, -1)
-	back.size = Vector2(112, 8)
-	back.show_behind_parent = true
-	bar.color = color
-	bar.position = where
-	bar.size = Vector2(110, 6)
-	bar.add_child(back)
-	_layer.add_child(bar)
+	_hud.pause_pressed.connect(func() -> void: pause_requested.emit())
 
 
 func _update_hud() -> void:
-	_hp.size.x = 110 * _hero.hp / _hero.max_hp
-	_energy.size.x = 110 * _hero.energy / _hero.max_energy
 	_controls.set_ability(_hero.ability["name"], _hero.ability_wait, _hero.energy >= _hero.ability["cost"])
-	_info.text = "%s %d-%d   Coins %d" % [biome["name"], floor_number, stage, int(coins)]
-	if keys > 0:
-		_info.text += "   Keys %d" % keys
 	while _bag_size < _hero.items.size():
 		var icon := TextureRect.new()
 		icon.texture = SpriteLibrary.frame(_hero.items[_bag_size])
@@ -934,14 +930,7 @@ func _update_hud() -> void:
 		_bag.add_child(icon)
 		_bag_size += 1
 	_update_buffs()
-	_boss_bar.visible = _boss != null
-	_boss_name.visible = _boss != null
-	if _boss:
-		var width := get_viewport_rect().size.x
-		_boss_bar.position = Vector2(width / 2 - 55, 12)
-		_boss_bar.size.x = 110 * maxf(_boss.hp, 0) / _boss.max_hp
-		_boss_name.position = Vector2(width / 2 - 30, 20)
-		_boss_name.text = _boss.title
+
 
 
 ## Icons for what currently helps or hinders the hero, and for the boss's ailments.
@@ -994,8 +983,78 @@ func set_active(active: bool) -> void:
 	process_mode = Node.PROCESS_MODE_INHERIT if active else Node.PROCESS_MODE_DISABLED
 
 
+## Combo timer, carried item, new weapons and the screen shake.
+func _watch(delta: float) -> void:
+	_combo_left -= delta
+	if _combo_left <= 0:
+		combo = 0
+	if _hero.weapon["id"] != _last_weapon:
+		_last_weapon = _hero.weapon["id"]
+		Meta.discover("weapons", _last_weapon)
+	match carried:
+		"potion":
+			if _hero.hp > 0 and _hero.hp < _hero.max_hp * 0.25:
+				_use_carried("Health potion")
+				_hero.heal(40)
+				Sound.play("potion")
+				Meta.count("potions")
+		"energy":
+			if _hero.energy < 10:
+				_use_carried("Energy potion")
+				_hero.energy = _hero.max_energy
+				Sound.play("potion")
+				Meta.count("potions")
+		"bomb":
+			if _boss and _boss.is_awake():
+				_use_carried("Bomb")
+				Sound.play("explosion")
+				screen_fx.flash("fx-flash-white")
+				combat.strike(_boss, _boss.hp * 0.15, Vector2.ZERO)
+		"scroll":
+			_use_carried("Map scroll")
+			loot.apply(_map_scroll())
+	if _hero.taken > _last_taken:
+		_last_taken = _hero.taken
+		_shake = 0.25
+	_shake -= delta
+	_camera.offset = Vector2(random.randf_range(-2, 2), random.randf_range(-2, 2)) if _shake > 0 and Meta.setting("shake") else Vector2.ZERO
+
+
+func _use_carried(title: String) -> void:
+	carried = ""
+	toast(title + " used")
+
+
+func _map_scroll() -> String:
+	for id: String in Data.items:
+		if Data.items[id]["effect"] == "map":
+			return id
+	return ""
+
+
+## A damage number floating up from an enemy.
+func number(where: Vector2, amount: float, critical: bool) -> void:
+	var label := Label.new()
+	label.text = str(maxi(1, roundi(amount)))
+	label.add_theme_font_size_override("font_size", 10 if critical else 8)
+	label.add_theme_color_override("font_color", Color("ffe45e") if critical else Color.WHITE)
+	label.add_theme_color_override("font_outline_color", Color("0b0816"))
+	label.add_theme_constant_override("outline_size", 3)
+	label.position = where + Vector2(-6, -8)
+	label.z_index = 20
+	_world.add_child(label)
+	var tween := label.create_tween()
+	tween.tween_property(label, "position:y", label.position.y - 14, 0.5)
+	tween.tween_callback(label.queue_free)
+
+
+func boss() -> Node:
+	return _boss
+
+
 func stats() -> Dictionary:
-	return {"floor": "%d-%d" % [floor_number, stage], "depth": floor_number * 10 + stage, "kills": kills,
+	return {"seconds": int(_time), "dealt": int(dealt), "taken": int(_hero.taken), "bosses": bosses_slain,
+		"best_combo": best_combo, "floor": "%d-%d" % [floor_number, stage], "depth": floor_number * 10 + stage, "kills": kills,
 		"run_coins": int(coins), "xp": xp, "time": "%02d:%02d" % [int(_time) / 60, int(_time) % 60]}
 
 

@@ -5,12 +5,14 @@ var _app: Node
 var _frame := 0
 var _errors := 0
 const Room := preload("res://game/room.gd")
+var View: GDScript
 var _rooms := ["FloorChest", "MerchantGreet", "SmithRoom", "AlchemistRoom", "Oracle", "Captive", "Mystic", "Secret"]
 var _used := {}
 var _shots := {200: "run", 700: "room"}
 
 
 func _initialize() -> void:
+	View = load("res://ui/design_view.gd")
 	_app = load("res://scenes/app.tscn").instantiate()
 	root.add_child(_app)
 
@@ -47,8 +49,17 @@ func _process(_delta: float) -> bool:
 	if _app.current() == "RunVictory":
 		var run_stats: Dictionary = _app.run.stats()
 		print("run: ", run_stats, " rooms used: ", _used.keys())
-		for step in ["RunStats", "RunRewards", "RunChest", "RunLoot", "NewRecord", "@menu"]:
-			_app.act(step)
+		# The whole chain of screens after a run, by their own buttons.
+		var steps := []
+		for i in 12:
+			var id: String = _app.current()
+			steps.append(id)
+			if id in ["Main", "AchievementToast"]:
+				break
+			_app.act({"RunVictory": "RunStats", "RunStats": "RunRewards", "RunChest": "@take_reward", "NewRecord": "@menu"}.get(id, "@next"))
+		print("after the run: ", steps)
+		if _app.current() == "AchievementToast":
+			_app.act("@back")
 		_check(_app.current() == "Main" and _app.run == null, "back to menu")
 		return _finish("victory")
 	if _frame > 120000:
@@ -129,32 +140,43 @@ func _use_room() -> void:
 			_app.act("@resume")
 
 
-## Every button leads somewhere that exists, and every screen is reachable from the menu.
+## Every tap on every design screen leads somewhere that exists, and every screen of
+## the design is reachable.
 func _check_links() -> void:
-	var seen := {"Main": true, "DevIndex": true}
+	var seen := {}
 	var queue := ["Main", "Pause", "RunVictory", "RunDefeat", "Loading", "LevelUp", "DailyDeal", "RateGame",
-		# Opened by walking up to something in a room.
-		"MerchantGreet", "SmithRoom", "AlchemistRoom", "Oracle", "Captive", "Mystic", "Secret", "FloorChest"]
+		"AchievementToast", "ConnectionLost", "HeroUnlocked",
+		# Opened by walking up to something in a room, or after buying there.
+		"MerchantGreet", "SmithRoom", "AlchemistRoom", "Oracle", "Captive", "MerchantBought", "MerchantBroke", "SmithDone",
+		# The chain after a run, and screens that need progress to be offered.
+		"RunChest", "RunLoot", "NewRecord", "UpgradeConfirm", "CollectionEntry"]
 	for id: String in queue:
 		seen[id] = true
 	while not queue.is_empty():
 		var id: String = queue.pop_back()
 		_app.stack.assign(["Main", id])
 		_app._show()
-		for entry: Array in _app.screens[id]["buttons"]:
-			var target: String = entry[1]
+		var taps: Array = _app._view.nodes(func(n: Dictionary) -> bool: return n.has("on"))
+		_check(id == "Loading" or not taps.is_empty(), id + ": nothing to tap")
+		for node: Dictionary in taps:
+			var target := str(node["on"])
 			if target.begins_with("@tab:"):
 				target = target.get_slice(":", 1)
 			elif target.begins_with("@hero:"):
 				target = "HeroDetail"
+			elif target.begins_with("@entry:"):
+				target = "CollectionEntry"
 			elif target.begins_with("@"):
 				continue
-			_check(_app.screens.has(target), "%s: missing %s" % [id, target])
-			if _app.screens.has(target) and not seen.has(target):
+			var known: bool = _app.screens.has(target) or View.exists(target)
+			_check(known, "%s: missing %s" % [id, target])
+			if View.exists(target) and not seen.has(target):
 				seen[target] = true
 				queue.append(target)
-	for id: String in _app.screens:
-		_check(seen.has(id), "unreachable: " + id)
+	for file: String in DirAccess.get_files_at("res://ui/design"):
+		if file.ends_with(".json"):
+			_check(seen.has(file.get_basename()), "unreachable: " + file)
+	print("design screens reached: ", seen.size())
 	_app.open_menu()
 
 

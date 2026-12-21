@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HUD: Combat feedback</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/eff466925754b01d57366c37ad142abc">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="ui" style="width:1200px;height:580px;overflow:hidden;background:var(--bg1);padding:30px 36px;position:relative">
+<div class="fx ac jb"><h1 class="hd cy" style="font-size:22px">HUD · COMBAT FEEDBACK</h1><p class="dm" style="font-size:16px;font-weight:700">Stage 4 · HUD components</p></div>
+<div class="hr" style="margin:15px 0 24px"></div>
+<div class="fx" style="gap:24px;align-items:flex-start">
+<div class="fx col" style="gap:24px;width:620px">
+<div class="pn in" style="padding:15px 18px 18px;"><p class="dm" style="font-weight:700;font-size:14px;letter-spacing:1px;margin-bottom:12px">BOSS BAR · FULL, 60%, 25% ENRAGED (FROM THE PACK)</p><div class="fx col ac" style="gap:6px"><span class="hd mg" style="font-size:13px">IRON KNIGHT</span><img class="sp" src="/_blob/e65a09a4946af7b70f90a8ac57328503" width="432" height="72" alt="boss100" style=""><span class="hd mg" style="font-size:13px;margin-top:6px">IRON KNIGHT</span><img class="sp" src="/_blob/ec5b8f1b0328205cef4074d8a39e13a6" width="432" height="72" alt="boss60" style=""><span class="hd rd" style="font-size:13px;margin-top:6px">IRON KNIGHT · ENRAGED</span><img class="sp" src="/_blob/3d114ba08a3e2b22a45d224d75032459" width="432" height="72" alt="boss25" style=""></div></div>
+<div class="pn in" style="padding:15px 18px 18px;"><p class="dm" style="font-weight:700;font-size:14px;letter-spacing:1px;margin-bottom:12px">ENEMY BARS</p><div class="fx g24 ac"><div class="bar" style="width:60px;height:9px"><i style="--p:100%"></i></div><div class="bar" style="width:60px;height:9px"><i style="--p:55%"></i></div><div class="bar" style="width:60px;height:9px"><i style="--p:15%"></i></div><div class="bar gd" style="width:60px;height:9px"><i style="--p:70%"></i></div></div><p class="dm" style="font-size:13px;font-weight:700;margin-top:6px;text-align:center">Full · hurt · low · elite</p></div>
+</div>
+<div class="fx col f1" style="gap:24px">
+<div class="pn in" style="padding:15px 18px 18px;"><p class="dm" style="font-weight:700;font-size:14px;letter-spacing:1px;margin-bottom:12px">DAMAGE NUMBERS</p><div class="fx g18 ac" style="flex-wrap:wrap"><span class="wh" style="font-weight:700;font-size:22px;text-shadow:0 3px 0 #0b0816">14</span><span class="gd" style="font-weight:700;font-size:28px;text-shadow:0 3px 0 #0b0816">42!</span><span class="gn" style="font-weight:700;font-size:22px;text-shadow:0 3px 0 #0b0816">+20</span><span class="rd" style="font-weight:700;font-size:22px;text-shadow:0 3px 0 #0b0816">-6</span><span class="gn" style="font-weight:700;font-size:18px;text-shadow:0 3px 0 #0b0816">3</span><span class="cy" style="font-weight:700;font-size:22px;text-shadow:0 3px 0 #0b0816">12</span></div><p class="dm" style="font-size:13px;font-weight:700;margin-top:6px;text-align:center">Hit · crit · heal · taken · poison · shield</p></div>
+<div class="pn in" style="padding:15px 18px 18px;"><p class="dm" style="font-weight:700;font-size:14px;letter-spacing:1px;margin-bottom:12px">COMBO</p><div class="fx ac g12"><span class="hd gd" style="font-size:22px">x12</span><span style="font-weight:700;font-size:17px">COMBO</span></div></div>
+<div class="pn in" style="padding:15px 18px 18px;"><p class="dm" style="font-weight:700;font-size:14px;letter-spacing:1px;margin-bottom:12px">TOAST NOTICES</p><div class="fx col g9"><div class="ts"><span class="ic s i-check"></span>Weapon picked up</div><div class="ts" style="box-shadow:var(--ol),inset 0 3px 0 var(--ln),inset 6px 0 0 0 var(--rd)"><span class="ic s i-warn"></span>Not enough energy</div></div></div>
+</div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":580}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

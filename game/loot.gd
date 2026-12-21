@@ -1,6 +1,7 @@
 extends RefCounted
 ## Everything that lies on the floor or can be smashed, and what items do.
 
+const Meta := preload("res://game/meta.gd")
 const DROP_CHANCE := 0.1
 const BOOST_TIME := 10.0
 const RARITY_COLUMNS: Array[String] = ["common", "rare", "epic", "legend"]
@@ -133,10 +134,17 @@ func _smash(entry: Array) -> void:
 func _collect(entry: Array) -> void:
 	pickups.erase(entry)
 	var item_kind: String = Data.items[entry[1]]["kind"]
+	Meta.discover("items", entry[1])
+	if item_kind == "coin":
+		Meta.count("coins_earned", int(maxf(entry[2], Data.items[entry[1]]["value"])))
+	elif item_kind == "potion":
+		Meta.count("potions")
 	if item_kind == "scroll" or item_kind == "key":
 		run.effect("fx-levelup", run.hero().position)
 	Sound.play({"coin": "coin", "potion": "potion", "scroll": "scroll", "key": "key"}.get(item_kind, "pickup"))
 	run.effect("fx-coin" if item_kind == "coin" else "fx-pickup", entry[0].position)
+	if item_kind == "coin":
+		run.feedback("fb-coin-up")
 	apply(entry[1], entry[2])
 	entry[0].queue_free()
 
@@ -156,6 +164,7 @@ func apply(id: String, coins := -1.0) -> void:
 			run.coins += (value if coins < 0 else coins) * (1.0 + hero.greed)
 		"heal":
 			hero.heal(hero.max_hp * value)
+			run.feedback("fb-heal")
 			Sound.play("heal")
 			run.effect("fx-heal", hero.position + Vector2(0, -10))
 		"energy":

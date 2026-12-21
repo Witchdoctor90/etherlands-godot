@@ -2,6 +2,9 @@ extends Node
 ## Root of the game: shows menu screens and keeps the run alive underneath them.
 
 const Screen := preload("res://ui/screen.gd")
+const View := preload("res://ui/design_view.gd")
+const Binders := preload("res://ui/binders.gd")
+const Meta := preload("res://game/meta.gd")
 const Game := preload("res://game/game.gd")
 const Services := preload("res://game/services.gd")
 const Talents := preload("res://game/talents.gd")
@@ -14,6 +17,15 @@ var _result: Dictionary = {}
 var _revived := false
 var _layer := CanvasLayer.new()
 var _view: Control
+var _backdrop := ColorRect.new()
+## What the player has selected on the open screens (page, talent, mail...).
+var picked: Dictionary = {}
+## Numbers of the run that just ended.
+var result: Dictionary:
+	get:
+		return _result
+## Which rewarded ad is being watched.
+var _ad := ""
 
 
 func _ready() -> void:
@@ -23,8 +35,14 @@ func _ready() -> void:
 	screens = JSON.parse_string(FileAccess.get_file_as_string("res://ui/screens.json"))
 	_layer.layer = 10
 	add_child(_layer)
+	# Fills the sides of screens that are wider than the design.
+	_backdrop.color = View.DARK
+	_backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_layer.add_child(_backdrop)
+	get_viewport().size_changed.connect(_fit)
 	get_tree().set_quit_on_go_back(false)
 	Ads.rewarded.connect(_on_rewarded)
+	Meta.today_stats()
 	Store.gems_changed.connect(func(_total: int) -> void: _show())
 	open_menu()
 
@@ -36,7 +54,7 @@ func current() -> String:
 func open(id: String) -> void:
 	if SCREEN_SOUNDS.has(id):
 		Sound.play(SCREEN_SOUNDS[id])
-	assert(screens.has(id), "Unknown screen: " + id)
+	assert(screens.has(id) or View.exists(id), "Unknown screen: " + id)
 	# One revive per run.
 	if id == "ReviveOffer" and _revived:
 		id = "RunStats"
@@ -48,6 +66,8 @@ func act(action: String) -> void:
 	Sound.play("click")
 	var command := action.get_slice(":", 0)
 	var argument := action.get_slice(":", 1) if ":" in action else ""
+	if _progress(command, argument, action):
+		return
 	match command:
 		"@run":
 			start_run()
@@ -62,16 +82,20 @@ func act(action: String) -> void:
 			_show()
 		"@hero":
 			SaveGame.data["hero"] = argument
+			SaveGame.data.erase("next_weapon")
 			SaveGame.save()
-			stack.pop_back()
-			open("HeroDetail")
+			if current() != "HeroDetail":
+				stack.pop_back()
+				open("HeroDetail")
+			else:
+				_show()
 		"@buy":
 			Store.buy(argument)
 		"@revive":
 			if run and Store.spend(20):
 				_revive()
 		"@revive_ad":
-			Ads.show_rewarded()
+			_watch_ad("revive")
 		"@do":
 			if run:
 				_do(argument, action.get_slice(":", 2))
@@ -79,6 +103,9 @@ func act(action: String) -> void:
 				open_menu()
 		"@talent":
 			Talents.learn(SaveGame.data["hero"], argument)
+			picked.erase("talent")
+			if current() == "UpgradeConfirm":
+				stack.pop_back()
 			_show()
 		"@weapon":
 			# Debug builds: walks through every weapon of the table.
@@ -97,6 +124,146 @@ func act(action: String) -> void:
 			open(action)
 
 
+## Actions of the progress screens; true when the action was one of them.
+func _progress(command: String, argument: String, action: String) -> bool:
+	match command:
+		"@claim":
+			Meta.claim(argument)
+		"@quest":
+			Meta.claim_quest(argument)
+		"@login":
+			Meta.claim_login()
+		"@season":
+			Meta.season_collect()
+		"@pro":
+			if Meta.buy_pro():
+				Sound.play("buy")
+		"@deal":
+			Sound.play("buy" if Meta.buy_deal() else "error")
+		"@mail":
+			picked["mail"] = argument
+		"@mail_all":
+			for id: String in Meta.mails:
+				Meta.claim_mail(id)
+			Sound.play("coin")
+		"@unlock":
+			if Meta.unlock("engineer"):
+				stack.pop_back()
+				stack.append("HeroUnlocked")
+		"@weapon_pick":
+			SaveGame.data["next_weapon"] = argument
+			SaveGame.save()
+		"@carry":
+			SaveGame.data["carry"] = argument
+			SaveGame.save()
+		"@pick_talent":
+			picked["talent"] = argument
+		"@page":
+			picked[argument] = action.get_slice(":", 2).to_int()
+		"@flip":
+			Meta.set_setting(argument, not Meta.setting(argument))
+		"@slide":
+			# A tap on a slider moves it where the finger is.
+			var at := _view.get_local_mouse_position().x
+			for node: Dictionary in _view.nodes(func(n: Dictionary) -> bool: return str(n.get("on", "")) == action):
+				Meta.set_setting(argument, clampf(snappedf((at - node["rect"].position.x) / node["rect"].size.x, 0.1), 0.0, 1.0))
+			Sound.apply_volume()
+		"@set":
+			Meta.set_setting(argument, str_to_var(action.get_slice(":", 2)))
+		"@restore":
+			Store.restore()
+		"@privacy":
+			OS.shell_open("https://github.com/Witchdoctor90/etherlands-godot/blob/main/PRIVACY.md")
+		"@credits":
+			OS.shell_open("https://github.com/Witchdoctor90/etherlands-godot/blob/main/CREDITS.md")
+		"@rate":
+			OS.shell_open("market://details?id=com.witchdoctor90.neondungeon")
+			back()
+			return true
+		"@gift_ad":
+			_watch_ad("gift")
+		"@double_ad":
+			_watch_ad("double")
+		"@collection":
+			picked["tab"] = argument
+		"@entry":
+			picked["entry"] = argument
+			if current() != "CollectionEntry":
+				open("CollectionEntry")
+				return true
+		"@keep_start":
+			SaveGame.data["next_weapon"] = argument
+			SaveGame.save()
+			stack.assign(["Main", "Loadout"])
+		"@chest":
+			picked["chest"] = argument.to_int()
+		"@loot":
+			picked["loot"] = argument.to_int()
+		"@take_reward":
+			var offers: Array = _result.get("chest", [])
+			if not offers.is_empty():
+				var id: String = offers[picked.get("chest", 1)]
+				_result["found"].push_front(id)
+				Meta.discover("weapons", id)
+				SaveGame.data["next_weapon"] = id
+				SaveGame.save()
+			stack.append("RunLoot")
+		"@keep":
+			SaveGame.data["next_weapon"] = argument
+			SaveGame.save()
+			_after("RunLoot")
+		"@next":
+			_after(current())
+		_:
+			return false
+	_show()
+	return true
+
+
+## The order of the screens after a run; steps with nothing to show are skipped.
+func _after(id: String) -> void:
+	var next := ""
+	match id:
+		"RunRewards":
+			next = "LevelUp" if _result.get("level_before", 1) < SaveGame.level_for(SaveGame.data["xp"]) else "RunChest"
+		"LevelUp":
+			# Also reachable from the dev list, outside a run.
+			if _result.is_empty():
+				stack.pop_back()
+				_show()
+				return
+			next = "RunChest"
+		"RunLoot":
+			next = "NewRecord" if _result.get("depth", 0) > _result.get("best_before", 0) else ""
+	if next.is_empty():
+		open_menu()
+	else:
+		open(next)
+
+
+func _watch_ad(kind: String) -> void:
+	_ad = kind
+	Ads.show_rewarded()
+
+
+## Coins and experience of a finished run, once.
+func _bank() -> void:
+	_result["level_before"] = SaveGame.level_for(SaveGame.data["xp"])
+	_result["best_before"] = SaveGame.data["best_floor"]
+	var gems: int = _result.get("bosses", 0)
+	_result["gems"] = gems
+	Store.add(gems)
+	Meta.count("runs")
+	Meta.count("playtime", _result.get("seconds", 0))
+	Meta.season_xp(100 + 40 * _result.get("bosses", 0) + _result.get("kills", 0))
+	SaveGame.finish_run(_result, _result["won"])
+	# The three weapons of the reward chest.
+	var pool: Array = Data.weapons.keys()
+	pool.shuffle()
+	_result["chest"] = pool.slice(0, 3)
+	_result["found"] = _result.get("found", [])
+
+
 func back() -> void:
 	if stack.size() > 1:
 		stack.pop_back()
@@ -111,6 +278,16 @@ func open_menu() -> void:
 	Sound.music("chillstep_140bpm_loop")
 	stack = ["Main"]
 	_show()
+	_announce()
+
+
+## A toast for achievements completed since the last visit to the menu.
+func _announce() -> void:
+	var fresh := Meta.fresh()
+	if not fresh.is_empty():
+		picked["toast"] = fresh[0]
+		Meta.save()
+		open("AchievementToast")
 
 
 func start_run() -> void:
@@ -161,6 +338,7 @@ func resume() -> void:
 	if _view:
 		_view.queue_free()
 		_view = null
+	_backdrop.hide()
 	run.set_active(true)
 
 
@@ -174,8 +352,23 @@ func _on_finished(won: bool) -> void:
 
 
 func _on_rewarded() -> void:
-	if current() == "ReviveOffer":
-		_revive()
+	match _ad:
+		"revive":
+			if current() == "ReviveOffer":
+				_revive()
+		"gift":
+			Meta.daily()["gift"] = true
+			Meta.give("gems", 5)
+			Meta.give("coins", 200)
+			_show()
+		"double":
+			if not _result.is_empty() and not _result.get("doubled", false):
+				var coins: int = _result["run_coins"] if _result["won"] else _result["run_coins"] / 2
+				Meta.give("coins", coins)
+				_result["doubled"] = true
+				_result["run_coins"] *= 2
+				_show()
+	_ad = ""
 
 
 func _revive() -> void:
@@ -217,36 +410,58 @@ func _show() -> void:
 		return
 	# The run counts once, when its statistics appear.
 	if current() == "RunStats" and _result.has("won") and not _result.has("saved"):
-		SaveGame.finish_run(_result, _result["won"])
+		# Marked first: adding gems refreshes the screen, which comes back here.
 		_result["saved"] = true
+		_bank()
 	if _view:
 		_view.queue_free()
-	var data: Dictionary = screens[current()]
-	var about_hero := Talents.screen(current(), SaveGame.data["hero"])
-	if not about_hero.is_empty():
-		data = about_hero
+		_view = null
+	var id := current()
+	_backdrop.show()
+	# The strange spirit and the coin stash talk through the captive's dialog; the
+	# floor chest looks like the reward chest.
+	var layout: String = {"Mystic": "Captive", "Secret": "Captive"}.get(id, id)
+	if View.exists(layout):
+		var view := View.new()
+		view.setup(layout)
+		view.chosen.connect(act)
+		_view = view
+		_layer.add_child(view)
+		Binders.apply(id, view, self)
+		view.queue_redraw()
+	else:
+		_placeholder(id)
+	_fit()
+
+
+## Screens without a design: the floor chest and the developer list.
+func _placeholder(id: String) -> void:
+	var data: Dictionary = screens.get(id, {})
 	if run:
-		var live: Dictionary = services.screen(current())
+		var live: Dictionary = services.screen(id)
 		if not live.is_empty():
 			data = live
-	if current() == "Pause" and OS.is_debug_build():
-		data = data.duplicate(true)
-		data["buttons"].append(["Next stage (dev)", "@skip"])
-		if run:
-			data["buttons"].append(["Next weapon (dev): %s" % run.hero().weapon["name"], "@weapon"])
-	if current() == "Main" and OS.is_debug_build():
-		data = data.duplicate(true)
-		data["buttons"].append(["All screens (dev)", "DevIndex"])
-		data["buttons"].append(["Plugin test (dev)", "@plugin_test"])
-	if current() == "DevIndex":
-		data = {"title": "All screens", "lines": [], "sprite": "", "popup": false, "buttons": [["Back", "@back"]]}
-		for id: String in screens:
-			if id != "DevIndex":
-				data["buttons"].append([id, id])
+	if id == "DevIndex":
+		data = {"title": "All screens", "lines": [], "sprite": "", "popup": false, "buttons": [["Back", "@back"], ["Plugin test", "@plugin_test"]]}
+		for other: String in screens:
+			if other != "DevIndex":
+				data["buttons"].append([other, other])
 	_view = Screen.new()
 	_view.setup(data, _values())
 	_view.chosen.connect(act)
 	_layer.add_child(_view)
+
+
+## The design is 844x390: it is scaled to the window and centred.
+func _fit() -> void:
+	if not _view or not _view is View:
+		if _view:
+			_view.scale = Vector2.ONE
+		return
+	var space := get_viewport().get_visible_rect().size
+	var times := minf(space.x / View.SIZE.x, space.y / View.SIZE.y)
+	_view.scale = Vector2.ONE * times
+	_view.position = (space - View.SIZE * times) / 2
 
 
 func _notification(what: int) -> void:

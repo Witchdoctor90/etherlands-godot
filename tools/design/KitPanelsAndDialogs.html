@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kit: Panels and dialogs</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/eff466925754b01d57366c37ad142abc">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div class="ui" style="width:1200px;height:580px;overflow:hidden;background:var(--bg1);padding:30px 36px;position:relative">
+<div class="fx ac jb"><h1 class="hd cy" style="font-size:22px">PANELS AND DIALOGS</h1><p class="dm" style="font-size:16px;font-weight:700">Stage 0 · UI kit</p></div>
+<div class="hr" style="margin:15px 0 24px"></div>
+<div class="fx" style="gap:24px;align-items:flex-start">
+<div class="fx col" style="gap:24px;width:500px">
+<div class="pn in" style="padding:15px 18px 18px;"><p class="dm" style="font-weight:700;font-size:14px;letter-spacing:1px;margin-bottom:12px">PANELS</p><div class="fx" style="gap:24px;flex-wrap:wrap"><div class="pn" style="width:96px;height:72px;padding:9px"><p class="dm" style="font-size:13px;font-weight:700">RAISED</p></div><div class="pn in" style="width:96px;height:72px;padding:9px"><p class="dm" style="font-size:13px;font-weight:700">INSET</p></div><div class="pn hi" style="width:96px;height:72px;padding:9px"><p class="dm" style="font-size:13px;font-weight:700">CYAN</p></div><div class="pn gdo" style="width:96px;height:72px;padding:9px"><p class="dm" style="font-size:13px;font-weight:700">GOLD</p></div></div></div>
+<div class="pn in" style="padding:15px 18px 18px;"><p class="dm" style="font-weight:700;font-size:14px;letter-spacing:1px;margin-bottom:12px">TOAST AND TOOLTIP</p><div class="fx col g18" style="align-items:flex-start"><div class="ts"><span class="ic s i-check"></span>Settings saved</div><div class="ts" style="box-shadow:var(--ol),inset 0 3px 0 var(--ln),inset 6px 0 0 0 var(--rd)"><span class="ic s i-warn"></span>Not enough coins</div><div class="tip">Cursed items hurt you but hit harder.</div></div></div>
+</div>
+<div class="fx col" style="gap:24px;width:560px">
+<div class="pn glow" style="width:100%"><div class="tb"><h1 class="hd">MODAL TITLE</h1><a class="btn st ib sm" href="#" aria-label="Close"><span class="ic s i-cross"></span></a></div><div style="padding:18px 24px 24px"><p style="font-size:19px;font-weight:700">Modal body text, 19 px. One clear question.</p><div class="fx g12" style="margin-top:18px"><a class="btn st f1" href="#">Cancel</a><a class="btn gd f1" href="#">Confirm</a></div></div></div>
+<div class="pn" style="padding:15px 18px"><div class="fx g18"><div class="pn in" style="padding:6px;flex:none"><img class="sp" src="/_blob/a713c0e66b5dd04f1ef9289c826067ed" width="96" height="96" alt="Portrait"></div><div class="f1"><p class="gd" style="font-weight:700;font-size:17px">OLD MERCHANT</p><p style="font-weight:700;font-size:19px;margin-top:6px">Rare goods, rarer prices. Take a look, stranger.</p></div></div><div class="fx g12" style="margin-top:15px"><a class="btn st sm f1" href="#">Show me the shop</a><a class="btn st sm f1" href="#">Leave</a></div></div>
+</div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":580}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

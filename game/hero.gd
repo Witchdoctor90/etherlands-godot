@@ -1,5 +1,6 @@
 extends CharacterBody2D
 
+const Meta := preload("res://game/meta.gd")
 signal died
 signal hurt_taken
 signal landed
@@ -51,6 +52,10 @@ var _block_wait := 0.0
 var _dodge_direction := Vector2.RIGHT
 var _sprite := AnimatedSprite2D.new()
 var _gun := Sprite2D.new()
+
+
+## Damage taken in this run, for the statistics.
+var taken := 0.0
 
 
 func setup(hero_id: String) -> void:
@@ -147,7 +152,9 @@ func attack_pose(melee: bool) -> void:
 ## The picture above the head for the strongest effect on the hero.
 func _update_aura() -> void:
 	var sprite := ""
-	if _shield_left > 0:
+	if not Meta.setting("glow"):
+		sprite = ""
+	elif _shield_left > 0:
 		sprite = "fx-st-shielded"
 	elif _slow_left > 0:
 		sprite = "fx-st-slow"
@@ -216,6 +223,8 @@ func hurt(amount: float) -> void:
 	if not is_alive() or _dodge_left > 0 or _hurt_left > 0 or _shield_left > 0:
 		return
 	_hurt_left = 0.6
+	if Meta.setting("haptics"):
+		Input.vibrate_handheld(40)
 	if _block_wait <= 0 and block_time > 0:
 		_block_wait = block_time
 		Sound.play("block")
@@ -224,6 +233,7 @@ func hurt(amount: float) -> void:
 	if ability["passive"] == "iron_will" and hp < max_hp * 0.5:
 		amount *= 0.85
 	hp = maxf(hp - amount, 0)
+	taken += amount
 	Sound.play("pain")
 	_pose(&"hit", 0.25)
 	hurt_taken.emit()
@@ -287,7 +297,7 @@ func step(delta: float, direction: Vector2, enemies: Array) -> bool:
 		if distance < best and enemy.is_awake():
 			best = distance
 			target = enemy
-	if target:
+	if target and Meta.setting("auto_aim"):
 		aim = position.direction_to(target.position)
 	elif direction != Vector2.ZERO:
 		aim = direction.normalized()
