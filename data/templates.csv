@@ -1,0 +1,9 @@
+id,damage,rate,pellets,spread,speed,projectile
+pistol,10,2,1,0,260,bullet
+smg,4,6,1,8,280,bullet
+shotgun,6,1,5,36,230,bullet
+crossbow,28,0.9,1,0,320,bullet
+staff,14,1.8,1,0,200,bolt-cyan
+plasma,12,2,1,0,240,bolt-magenta
+rocket,40,0.7,1,0,180,bolt-fire
+sword,12,2,3,30,220,bolt-cyan

@@ -17,6 +17,7 @@ config/features=PackedStringArray("4.8", "GL Compatibility")
 
 [autoload]
 
+Data="*res://autoload/data.gd"
 Store="*res://autoload/store.gd"
 Ads="*res://autoload/ads.gd"
 

@@ -1,5 +1,5 @@
 extends Control
-## Stage 1 test screen: knight animation, test purchase, test rewarded ad.
+## Temporary start screen: play, knight animation, test purchase, test rewarded ad.
 
 @onready var _knight: AnimatedSprite2D = %Knight
 @onready var _gems: Label = %Gems
@@ -10,6 +10,7 @@ var _lines: PackedStringArray = []
 func _ready() -> void:
 	_knight.sprite_frames = SpriteLibrary.frames("02_Heroes", "knight")
 	_knight.play(&"idle")
+	%Play.pressed.connect(get_tree().change_scene_to_file.bind("res://scenes/game.tscn"))
 	%Animate.pressed.connect(_next_animation)
 	%Buy.pressed.connect(Store.buy.bind("gems_80"))
 	%Ad.pressed.connect(Ads.show_rewarded)

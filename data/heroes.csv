@@ -1,0 +1,7 @@
+id,name,hp,speed,weapon
+knight,Knight,100,80,gun-pistol
+mage,Mage,80,80,gun-staff
+archer,Archer,85,88,gun-crossbow
+rogue,Rogue,75,96,gun-smg
+priest,Priest,110,76,gun-staff
+engineer,Engineer,95,78,gun-shotgun

@@ -1,0 +1,42 @@
+extends Node
+## Game content tables (data/*.csv), keyed by the first column.
+
+var heroes: Dictionary
+var weapons: Dictionary
+var templates: Dictionary
+var rarities: Dictionary
+var enemies: Dictionary
+
+
+func _ready() -> void:
+	heroes = load_table("heroes")
+	weapons = load_table("weapons")
+	templates = load_table("templates")
+	rarities = load_table("rarities")
+	enemies = load_table("enemies")
+
+
+static func load_table(table: String) -> Dictionary:
+	var result := {}
+	var file := FileAccess.open("res://data/%s.csv" % table, FileAccess.READ)
+	if file == null:
+		push_error("Missing table: " + table)
+		return result
+	var header := file.get_csv_line()
+	while not file.eof_reached():
+		var line := file.get_csv_line()
+		if line.size() != header.size():
+			continue
+		var row := {}
+		for i in header.size():
+			row[header[i]] = line[i].to_float() if line[i].is_valid_float() else line[i]
+		result[line[0]] = row
+	return result
+
+
+## Weapon numbers: the template gives the attack pattern, the rarity scales damage.
+func weapon(id: String) -> Dictionary:
+	var result: Dictionary = templates[weapons[id]["template"]].duplicate()
+	result.merge(weapons[id], true)
+	result["damage"] = result["damage"] * rarities[result["rarity"]]["multiplier"]
+	return result
