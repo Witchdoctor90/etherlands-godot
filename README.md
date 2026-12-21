@@ -1,4 +1,4 @@
-# Neon Dungeon
+# ETHERLANDS
 
 Mobile roguelite (Godot 4.8, GDScript). Stage 1: project skeleton, pack assets, test purchase and test ad.
 
@@ -10,7 +10,7 @@ Open `project.godot` in Godot 4.8 and press F5. Purchases and ads do nothing on 
 2. Project > Install Android Build Template.
 3. Enable USB debugging on the phone, connect it and press the Android "one-click deploy" button.
 
-Test ads use Google's public test ids. A test purchase needs the app (`com.witchdoctor90.neondungeon`)
+Test ads use Google's public test ids. A test purchase needs the app (`com.witchdoctor90.etherlands`)
 uploaded to a Google Play internal testing track, an in-app product `gems_80` and a licence tester account.
 
 Asset terms: `assets/LICENSE.txt`.

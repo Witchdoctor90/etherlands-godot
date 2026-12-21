@@ -739,7 +739,7 @@ func _Mailbox() -> void:
 	View.hide_node(badge, Meta.section("mail").has(all[0]))
 	var mail: Dictionary = Meta.mails[chosen]
 	_text("Welcome, adventurer!", mail["title"])
-	var body := view.first("Thanks for joining the Neon Dungeon. Here is a small gift for your first descent.")
+	var body := view.first("Thanks for joining ETHERLANDS. Here is a small gift for your first descent.")
 	view.set_text(body, mail["text"])
 	var pills := view.by_class("pill").filter(func(p: Dictionary) -> bool: return view.by_class("plus", p).is_empty())
 	var gifts := [int(mail["gems"]), int(mail["coins"])]
@@ -802,7 +802,7 @@ func _settings() -> void:
 	View.on(view.nodes(func(n: Dictionary) -> bool: return "btn" in String(n.get("cls", "")) and view.text_of(n) == "Back")[0], "@back")
 	for tab: Dictionary in view.by_class("tab"):
 		View.on(tab, "@tab:" + tab["href"])
-	_text("Neon Dungeon v1.0.0", "Neon Dungeon v" + String(ProjectSettings.get_setting("application/config/version")))
+	_text("ETHERLANDS v1.0.0", "ETHERLANDS v" + String(ProjectSettings.get_setting("application/config/version")))
 
 
 ## A row of the settings list by its label.

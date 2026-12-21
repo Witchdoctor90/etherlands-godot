@@ -1,4 +1,4 @@
-# Neon Dungeon privacy policy (draft)
+# ETHERLANDS privacy policy (draft)
 
 - Game progress and settings are stored only on your device. The game has no account and no server of its own.
 - Rewarded ads are served by Google AdMob, which may process device identifiers and ad interaction data: https://policies.google.com/privacy

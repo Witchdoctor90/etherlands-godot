@@ -1,6 +1,6 @@
 {
  "Main": {
-  "title": "NEON DUNGEON",
+  "title": "ETHERLANDS",
   "lines": [
    "Roguelike action",
    "Hero: {hero}   Level {level}   Coins: {coins}   Gems: {gems}"
@@ -444,7 +444,7 @@
   "popup": false
  },
  "RateGame": {
-  "title": "ENJOYING NEON DUNGEON?",
+  "title": "ENJOYING ETHERLANDS?",
   "lines": [
    "Tell us how the run felt."
   ],
