@@ -10,3 +10,4 @@ addons/admob/downloads/
 crash.txt
 emulator.bat
 addons/admob/ios/bin/
+__pycache__/
