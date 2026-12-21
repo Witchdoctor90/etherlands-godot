@@ -1,0 +1,157 @@
+extends SceneTree
+## Every weapon, enemy, ability and talent does something in a real room.
+
+# Loaded at run time: these scripts need the autoloads to compile.
+var Enemy: GDScript
+var Combat: GDScript
+
+var _frame := 0
+var _errors := 0
+var _app: Node
+var _run: Node
+var _cases: Array = []
+var _case := -1
+var _left := 0
+var _dummy: Node2D
+
+
+func _initialize() -> void:
+	_app = load("res://scenes/app.tscn").instantiate()
+	root.add_child(_app)
+
+
+func _process(_delta: float) -> bool:
+	_frame += 1
+	var data: Node = root.get_node("Data")
+	if _frame == 5:
+		Enemy = load("res://game/enemy.gd")
+		Combat = load("res://game/combat.gd")
+		_app.act("@run")
+		_run = _app.run
+		for id: String in data.weapons:
+			_cases.append(["weapon", id])
+		for id: String in data.enemies:
+			_cases.append(["enemy", id])
+		for id: String in data.abilities:
+			_cases.append(["ability", id])
+	if _frame < 10:
+		return false
+	var hero: Node2D = _run.hero()
+	if _left > 0:
+		_left -= 1
+		hero.hp = hero.max_hp if _cases[_case][0] != "enemy" else hero.hp
+		if _left == 0:
+			_verify(data)
+		return false
+	_case += 1
+	if _case == _cases.size():
+		_finish(data)
+		return true
+	_start(data)
+	return false
+
+
+func _start(data: Node) -> void:
+	var kind: String = _cases[_case][0]
+	var id: String = _cases[_case][1]
+	var hero: Node2D = _run.hero()
+	for enemy in _run.enemies().duplicate():
+		_run.enemies().erase(enemy)
+		enemy.queue_free()
+	_run.combat.clear()
+	hero.position = Vector2(200, 140)
+	hero.hp = hero.max_hp
+	hero.energy = hero.max_energy
+	hero.ability_wait = 0
+	hero.equip("gun-pistol")
+	_dummy = Enemy.new()
+	_left = 150
+	if kind == "enemy":
+		_dummy.setup(id)
+		# The hero holds fire: knockback would hide what the enemy can do.
+		hero.weapon["reach"] = 0
+		_dummy.position = hero.position + Vector2(70, 0)
+		# Keeps the hero's weapon from killing the enemy before it acts.
+		_dummy.hp = 100000
+		_left = 400
+	else:
+		_dummy.setup("slime")
+		_dummy.hp = 100000
+		_dummy.speed = 0
+		_dummy.position = hero.position + Vector2(24, 0)
+		if kind == "weapon":
+			hero.equip(id)
+		else:
+			hero.ability = data.abilities[id]
+			hero.equip("nm-01")
+			_dummy.position = hero.position + Vector2(48, 0)
+	_run._add_enemy(_dummy)
+	if kind == "ability":
+		_left = 90
+		_dummy._spawn_left = 0.001
+		for i in 2:
+			_dummy.step(0.01, hero)
+		hero.aim = Vector2.RIGHT
+		hero.target = _dummy
+		_run.use_ability()
+
+
+func _verify(data: Node) -> void:
+	var kind: String = _cases[_case][0]
+	var id: String = _cases[_case][1]
+	var hero: Node2D = _run.hero()
+	if kind == "enemy":
+		var behaviour: String = data.enemies[id]["behaviour"]
+		var acted: bool = hero.hp < hero.max_hp or behaviour == "summon" and _run.enemies().size() > 1
+		_check(acted, "enemy %s (%s) never hurt the hero" % [id, behaviour])
+	else:
+		_check(_dummy.hp < 100000, "%s %s did no damage" % [kind, id])
+
+
+func _finish(data: Node) -> void:
+	for chance in [0.05, 0.25]:
+		var step: float = Combat.crit_step(chance)
+		var tries := 1
+		var hits := 0
+		var random := RandomNumberGenerator.new()
+		random.seed = 7
+		for i in 200000:
+			if random.randf() < step * tries:
+				hits += 1
+				tries = 1
+			else:
+				tries += 1
+		_check(absf(hits / 200000.0 - chance) < 0.004, "crit rate %s gives %s" % [chance, hits / 200000.0])
+
+	var save: Node = root.get_node("SaveGame")
+	var talents: GDScript = load("res://game/talents.gd")
+	save.data["talents"] = {}
+	save.data["xp"] = 0
+	_check(not talents.learn("knight", "vitality"), "no points at level 1")
+	save.data["xp"] = 250 * 45
+	_check(talents.points("knight") == 9, "level 10 gives 9 points, got %d" % talents.points("knight"))
+	save.data["xp"] = 250 * 190
+	_check(not talents.learn("knight", "plating"), "branches are learnt in order")
+	for id in ["vitality", "plating", "block", "fortress", "edge", "rage", "crit", "warlord"]:
+		_check(talents.learn("knight", id), "learn " + id)
+	_check(talents.total("knight", "hp") > 0.17 and talents.total("knight", "damage") > 0.12, "talents add up")
+	_app.open_menu()
+	_app.act("@run")
+	var hero: Node2D = _app.run.hero()
+	_check(hero.max_hp == 128 and hero.armor == 20 and hero.power > 1.2, "hero gets talents: %s %s %s" % [hero.max_hp, hero.armor, hero.power])
+	hero.hurt(50)
+	_check(hero.hp == hero.max_hp, "block takes the first hit")
+	hero._hurt_left = 0
+	hero.hurt(60)
+	_check(is_equal_approx(hero.max_hp - hero.hp, 50.0), "armor reduces damage")
+	save.data["talents"] = {}
+	save.data["xp"] = 0
+	save.save()
+	print("systems: cases=%d errors=%d" % [_cases.size(), _errors])
+	quit(1 if _errors else 0)
+
+
+func _check(condition: bool, what: String) -> void:
+	if not condition:
+		_errors += 1
+		printerr("FAILED: " + what)

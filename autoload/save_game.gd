@@ -3,7 +3,7 @@ extends Node
 
 const PATH := "user://save.json"
 
-var data := {"hero": "knight", "coins": 0, "runs": 0, "wins": 0, "best_floor": 0, "total_kills": 0, "xp": 0}
+var data := {"hero": "knight", "coins": 0, "runs": 0, "wins": 0, "best_floor": 0, "total_kills": 0, "xp": 0, "talents": {}}
 
 
 func _ready() -> void:

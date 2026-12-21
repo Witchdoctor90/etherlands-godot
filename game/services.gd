@@ -43,7 +43,8 @@ func screen(id: String) -> Dictionary:
 			if _selected.is_empty():
 				return {}
 			var row := Data.weapon(_selected)
-			return _data(_name(_selected), ["%s   damage %d x %d, %.1f per second" % [String(row["rarity"]).capitalize(), int(row["damage"]), int(row["pellets"]), row["rate"]], "Coins: %d" % coins],
+			var effect: String = "" if row["status"] == "" else "   inflicts " + row["status"]
+			return _data(_name(_selected), ["%s %s   damage %d x %d, %.1f per second%s" % [String(row["rarity"]).capitalize(), row["template"], int(row["damage"]), int(row["pellets"]), row["rate"], effect], "Coins: %d" % coins],
 				[["Buy  %d" % _price(_selected), "@do:buy"], ["Back", "@back"]], _selected)
 		"SmithRoom":
 			return _data("BLACKSMITH", ["%s +%d to +%d: +15%% damage" % [_name(run._hero.weapon["id"]), run.weapon_level, run.weapon_level + 1], "Coins: %d" % coins],
@@ -162,7 +163,7 @@ func _smith_price() -> int:
 
 
 func _name(weapon: String) -> String:
-	return weapon.trim_prefix("gun-").capitalize()
+	return Data.weapons[weapon]["name"]
 
 
 func _data(title: String, lines: Array, buttons: Array, sprite: String) -> Dictionary:

@@ -1,0 +1,7 @@
+id,name,kind,cost,cooldown,damage,radius,status,passive,passive_text
+knight,Shield Bash,nova,30,8,30,60,stun,iron_will,Iron will: 15% less damage below half HP
+mage,Arcane Wave,nova,40,9,45,90,slow,overflow,Overflow: energy returns 50% faster
+archer,Arrow Rain,rain,35,9,14,48,,eagle,Eagle eye: +10% critical chance
+rogue,Shadow Step,dash,25,6,45,42,bleed,nimble,Nimble: dodge recharges 35% faster
+priest,Holy Wave,holy,45,12,25,75,,grace,Grace: heals 8% after each cleared room
+engineer,Turret,turret,50,15,8,150,,tinker,Tinkerer: abilities deal 25% more damage

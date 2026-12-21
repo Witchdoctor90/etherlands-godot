@@ -1,0 +1,3 @@
+id,title,idle,move,attack,enrage,radius,speed,damage,cost,projectile,moves
+brute,CAVE BRUTE,mini-cave-idle,mini-cave-move,mini-cave-attack,,10,32,15,10,bolt-fire,charge|ring|aimed
+bear,CAVE BEAR,boss-bear-idle,boss-bear-idle,boss-bear-atk,boss-bear-enrage,18,24,20,30,boss-bear-proj,aimed|ring|charge|summon

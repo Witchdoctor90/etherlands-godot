@@ -19,10 +19,30 @@ func _init() -> void:
 		_sprite(id)
 		_check(templates.has(weapons[id]["template"]), "weapon %s: unknown template" % id)
 		_check(rarities.has(weapons[id]["rarity"]), "weapon %s: unknown rarity" % id)
+	var statuses: Dictionary = data.load_table("statuses")
 	for id: String in templates:
 		_sprite(templates[id]["projectile"])
+		_check(templates[id]["kind"] in ["shot", "boomerang", "melee", "beam", "chain", "zone"], "template %s: unknown kind" % id)
+		_check(templates[id]["status"] == "" or statuses.has(templates[id]["status"]), "template %s: unknown status" % id)
+	for id: String in weapons:
+		_check(weapons[id]["status"] == "" or statuses.has(weapons[id]["status"]), "weapon %s: unknown status" % id)
+	for id: String in statuses:
+		_sprite(statuses[id]["fx"])
+	for id: String in data.load_table("bosses"):
+		var boss: Dictionary = data.load_table("bosses")[id]
+		for column in ["idle", "move", "attack", "projectile"]:
+			_sprite(boss[column])
+	var abilities: Dictionary = data.load_table("abilities")
+	for id: String in heroes:
+		_check(abilities.has(id), "hero %s: no ability" % id)
+		_sprite("hero-%s-ability" % id)
 	for id: String in enemies:
 		_sprite(id)
+		var enemy: Dictionary = enemies[id]
+		_check(enemy["behaviour"] in ["chase", "orbit", "charge", "shoot", "turret", "slam", "explode", "summon"], "enemy %s: unknown behaviour" % id)
+		if enemy["projectile"] != "":
+			_sprite(enemy["projectile"])
+		_check(enemy["extra"] == "" or enemies.has(enemy["extra"]), "enemy %s: unknown summon" % id)
 	_check(data.load_table("floors").size() == 5, "floors table must have 5 rows")
 	for id: String in SpriteLibrary.ids():
 		var path := SpriteLibrary.texture_path(SpriteLibrary.entry(id))

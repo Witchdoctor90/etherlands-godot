@@ -1,7 +1,7 @@
-id,name,hp,speed,weapon
-knight,Knight,100,80,gun-pistol
-mage,Mage,80,80,gun-staff
-archer,Archer,85,88,gun-crossbow
-rogue,Rogue,75,96,gun-smg
-priest,Priest,110,76,gun-staff
-engineer,Engineer,95,78,gun-shotgun
+id,name,hp,speed,weapon,energy,armor,crit
+knight,Knight,100,80,gun-pistol,90,10,0.05
+mage,Mage,80,80,gun-staff,150,0,0.05
+archer,Archer,85,88,nm-05,100,0,0.05
+rogue,Rogue,75,96,gun-smg,100,0,0.08
+priest,Priest,110,76,gun-staff,120,0,0.05
+engineer,Engineer,95,78,gun-shotgun,140,5,0.05

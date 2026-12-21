@@ -10,6 +10,7 @@ const Hero := preload("res://game/hero.gd")
 const Enemy := preload("res://game/enemy.gd")
 const Boss := preload("res://game/boss.gd")
 const Projectile := preload("res://game/projectile.gd")
+const Combat := preload("res://game/combat.gd")
 const Controls := preload("res://game/controls.gd")
 const FloorGen := preload("res://game/floor_gen.gd")
 const Minimap := preload("res://game/minimap.gd")
@@ -37,6 +38,7 @@ var weapon_level := 0
 var has_ally := false
 
 var random := RandomNumberGenerator.new()
+var combat := Combat.new()
 var _room: Room
 var _world: Node2D
 var _hero := Hero.new()
@@ -58,6 +60,7 @@ var _info := Label.new()
 var _hp := ColorRect.new()
 var _boss_bar := ColorRect.new()
 var _boss_name := Label.new()
+var _energy := ColorRect.new()
 var _map := Minimap.new()
 var _time := 0.0
 var _done := false
@@ -66,6 +69,7 @@ var _done := false
 func _ready() -> void:
 	random.randomize()
 	RenderingServer.set_default_clear_color(Color(0.07, 0.06, 0.11))
+	combat.run = self
 	_hero.setup(hero_id)
 	_hero.died.connect(_on_died)
 	_hero.add_child(_camera)
@@ -93,6 +97,7 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 	_enemies.clear()
 	_shots.clear()
 	_enemy_shots.clear()
+	combat.clear()
 	_boss = null
 	_feature = null
 	_portal = null
@@ -153,11 +158,12 @@ func _physics_process(delta: float) -> void:
 		_time += delta
 	_fit_camera()
 	if _hero.step(delta, _controls.move_vector(), _enemies):
-		_shoot()
-	for enemy in _enemies:
+		combat.fire(_hero, _hero.strength() * damage_bonus * (1.0 + 0.15 * weapon_level) * _hero.weapon["damage"])
+	combat.step(delta)
+	for enemy in _enemies.duplicate():
 		enemy.step(delta, _hero)
 	for shot in _shots.duplicate():
-		if not shot.step(delta, _enemies, _room.inner()):
+		if not shot.step(delta, _enemies, _room.inner(), combat.on_hit):
 			_shots.erase(shot)
 			shot.queue_free()
 	for shot in _enemy_shots.duplicate():
@@ -202,6 +208,8 @@ func _step_room(delta: float) -> void:
 func _on_cleared(info: Dictionary) -> void:
 	info["cleared"] = true
 	_room.set_locked(false)
+	if _hero.ability["passive"] == "grace":
+		_hero.heal(_hero.max_hp * 0.08)
 	for shot in _enemy_shots:
 		shot.queue_free()
 	_enemy_shots.clear()
@@ -234,7 +242,10 @@ func _step_ally(delta: float) -> void:
 	for enemy in _enemies:
 		if enemy.is_awake() and _ally.position.distance_to(enemy.position) < 150:
 			_ally_cooldown = 1.0
-			_add_shot(_shots, "bullet", _ally.position + Vector2(0, -8), _ally.position.direction_to(enemy.position), 220, 7.0)
+			var shot := Projectile.new()
+			shot.setup("bullet", _ally.position.direction_to(enemy.position), 220, 7.0)
+			shot.position = _ally.position + Vector2(0, -8)
+			add_shot(shot)
 			return
 
 
@@ -242,37 +253,77 @@ func _remove_dead() -> void:
 	for enemy in _enemies.duplicate():
 		if enemy.hp <= 0:
 			kills += 1
+			_hero.energy = minf(_hero.energy + 3, _hero.max_energy)
 			coins += enemy.cost * 1.5
 			xp += enemy.cost * 2
-			_effect("fx-poof", enemy.position + Vector2(0, -enemy.radius))
+			effect("fx-poof", enemy.position + Vector2(0, -enemy.radius))
 			if enemy == _boss:
 				_boss = null
 			_enemies.erase(enemy)
 			enemy.queue_free()
 
 
-func _shoot() -> void:
-	var weapon: Dictionary = _hero.weapon
-	var pellets := int(weapon["pellets"])
-	var damage: float = weapon["damage"] * damage_bonus * (1.0 + 0.15 * weapon_level)
-	for i in pellets:
-		var angle := 0.0
-		if pellets > 1:
-			angle = deg_to_rad(weapon["spread"]) * (float(i) / (pellets - 1) - 0.5)
-		else:
-			angle = deg_to_rad(random.randf_range(-0.5, 0.5) * weapon["spread"])
-		var from := _hero.position + Vector2(0, -6) + _hero.aim * 12
-		_add_shot(_shots, weapon["projectile"], from, _hero.aim.rotated(angle), weapon["speed"], damage)
+# --- what combat needs from the run ---
+
+func hero() -> Node2D:
+	return _hero
 
 
-func _add_shot(list: Array, sprite: String, from: Vector2, direction: Vector2, speed: float, damage: float) -> void:
+func enemies() -> Array:
+	return _enemies
+
+
+func add_shot(shot: Node2D) -> void:
+	_shots.append(shot)
+	_world.add_child(shot)
+
+
+## A looping picture that stays until its owner frees it.
+func marker(sprite: String, where: Vector2) -> AnimatedSprite2D:
+	return _sprite(sprite, where)
+
+
+## A short straight flash for beams and lightning.
+func flash_line(from: Vector2, to: Vector2, color: Color) -> void:
+	var line := Line2D.new()
+	line.points = PackedVector2Array([from, to])
+	line.width = 2
+	line.default_color = color
+	_world.add_child(line)
+	line.create_tween().tween_property(line, "modulate:a", 0.0, 0.12).finished.connect(line.queue_free)
+
+
+func use_ability() -> void:
+	if not _done and _hero.cast():
+		combat.ability(_hero, _hero.strength() * damage_bonus)
+
+
+func _add_enemy_shot(sprite: String, from: Vector2, direction: Vector2, speed: float, damage: float, status: String) -> void:
 	var shot := Projectile.new()
 	shot.setup(sprite, direction, speed, damage)
 	shot.position = from
-	if list == _enemy_shots:
-		shot.life = 6.0
-	list.append(shot)
+	shot.life = 6.0
+	shot.status = status
+	_enemy_shots.append(shot)
 	_world.add_child(shot)
+
+
+func _add_enemy(enemy: CharacterBody2D) -> void:
+	enemy.shoot.connect(_add_enemy_shot)
+	enemy.summon.connect(_summon)
+	_enemies.append(enemy)
+	_world.add_child(enemy)
+
+
+## Summoned helpers are capped so a slow fight cannot snowball.
+func _summon(id: String, where: Vector2) -> void:
+	if _enemies.size() >= 8:
+		return
+	var row: Dictionary = Data.floors[str(floor_number)]
+	var enemy := Enemy.new()
+	enemy.setup(id, row["hp"], row["dmg"])
+	enemy.position = where.clamp(_room.inner().position + Vector2(8, 8), _room.inner().end - Vector2(8, 8))
+	_add_enemy(enemy)
 
 
 ## Each wave spends half of the floor's budget on random enemies.
@@ -283,13 +334,16 @@ func _spawn_wave() -> void:
 	var budget := int(row["budget"]) / WAVES
 	var area := _room.inner().grow(-12)
 	while budget > 0:
-		var pool: Array = Data.enemies.keys()
+		# Only enemies of this floor that the rest of the budget can pay for.
+		var pool: Array = Data.enemies.keys().filter(func(id: String) -> bool:
+			return Data.enemies[id]["floor"] <= floor_number and Data.enemies[id]["cost"] <= budget)
+		if pool.is_empty():
+			break
 		var enemy := Enemy.new()
 		enemy.setup(pool[random.randi() % pool.size()], row["hp"], row["dmg"])
 		budget -= enemy.cost
 		enemy.position = _free_point(area)
-		_enemies.append(enemy)
-		_world.add_child(enemy)
+		_add_enemy(enemy)
 
 
 func _free_point(area: Rect2) -> Vector2:
@@ -308,19 +362,17 @@ func _spawn_boss(type: String) -> void:
 	_boss.position = Room.SIZE / 2 + Vector2(0, -40)
 	if _boss.position.distance_to(_hero.position) < 90:
 		_boss.position = Room.SIZE - _hero.position
-	_boss.shoot.connect(func(sprite: String, from: Vector2, direction: Vector2, speed: float, damage: float) -> void:
-		_add_shot(_enemy_shots, sprite, from, direction, speed, damage))
-	_enemies.append(_boss)
-	_world.add_child(_boss)
+	_add_enemy(_boss)
 
 
-func _effect(sprite: String, where: Vector2) -> void:
-	var effect := AnimatedSprite2D.new()
-	effect.sprite_frames = SpriteLibrary.animations({"idle": sprite}, ["idle"])
-	effect.position = where
-	effect.animation_finished.connect(effect.queue_free)
-	_world.add_child(effect)
-	effect.play(&"idle")
+func effect(sprite: String, where: Vector2) -> AnimatedSprite2D:
+	var node := AnimatedSprite2D.new()
+	node.sprite_frames = SpriteLibrary.animations({"idle": sprite}, ["idle"])
+	node.position = where
+	node.animation_finished.connect(node.queue_free)
+	_world.add_child(node)
+	node.play(&"idle")
+	return node
 
 
 # --- HUD ---
@@ -328,7 +380,8 @@ func _effect(sprite: String, where: Vector2) -> void:
 func _build_hud() -> void:
 	add_child(_layer)
 	_bar(_hp, Vector2(12, 10), Color(0.9, 0.25, 0.35))
-	_info.position = Vector2(11, 18)
+	_bar(_energy, Vector2(12, 19), Color(0.3, 0.8, 0.95))
+	_info.position = Vector2(11, 27)
 	_info.add_theme_font_size_override("font_size", 9)
 	_layer.add_child(_info)
 	_bar(_boss_bar, Vector2.ZERO, Color(0.95, 0.6, 0.2))
@@ -338,6 +391,7 @@ func _build_hud() -> void:
 	_map.position = Vector2(-48, 62)
 	_layer.add_child(_map)
 	_controls.dodge_pressed.connect(func() -> void: _hero.dodge(_controls.move_vector()))
+	_controls.ability_pressed.connect(use_ability)
 	_layer.add_child(_controls)
 	var pause := Button.new()
 	pause.text = "II"
@@ -364,6 +418,8 @@ func _bar(bar: ColorRect, where: Vector2, color: Color) -> void:
 
 func _update_hud() -> void:
 	_hp.size.x = 110 * _hero.hp / _hero.max_hp
+	_energy.size.x = 110 * _hero.energy / _hero.max_energy
+	_controls.set_ability(_hero.ability["name"], _hero.ability_wait, _hero.energy >= _hero.ability["cost"])
 	_info.text = "Floor %d-%d   Coins %d" % [floor_number, stage, int(coins)]
 	_boss_bar.visible = _boss != null
 	_boss_name.visible = _boss != null

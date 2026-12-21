@@ -1,0 +1,210 @@
+extends RefCounted
+## How weapons and abilities turn into hits. Every attack pattern is a "kind" in data/templates.csv.
+
+const Projectile := preload("res://game/projectile.gd")
+
+var run: Node
+## Areas that keep hurting: [position, radius, damage, status, time left, time to next tick, node]
+var _zones: Array = []
+var _turret: Node2D
+var _turret_left := 0.0
+var _turret_wait := 0.0
+var _turret_damage := 0.0
+var _crit_tries := 1
+
+
+func clear() -> void:
+	_zones.clear()
+	_turret = null
+
+
+## One attack of the hero's weapon towards where the hero aims.
+func fire(hero: Node2D, damage: float) -> void:
+	var weapon: Dictionary = hero.weapon
+	var from: Vector2 = hero.position + Vector2(0, -6) + hero.aim * 10
+	var status: String = weapon["status"]
+	var chance: float = weapon["chance"]
+	match weapon["kind"]:
+		"shot", "boomerang":
+			var pellets := int(weapon["pellets"])
+			for i in pellets:
+				var angle: float = deg_to_rad(weapon["spread"]) * (float(i) / (pellets - 1) - 0.5) if pellets > 1 \
+					else deg_to_rad(run.random.randf_range(-0.5, 0.5) * weapon["spread"])
+				var shot := Projectile.new()
+				shot.setup(weapon["projectile"], hero.aim.rotated(angle), weapon["speed"], damage)
+				shot.position = from
+				shot.life = weapon["life"]
+				shot.pierce = int(weapon["pierce"])
+				shot.homing = weapon["homing"]
+				shot.blast = weapon["blast"]
+				shot.status = status
+				shot.chance = chance
+				shot.proc = weapon["proc"]
+				if weapon["kind"] == "boomerang":
+					shot.back_to = hero
+				run.add_shot(shot)
+		"melee":
+			var half := deg_to_rad(weapon["spread"]) / 2
+			for enemy in run.enemies():
+				var offset: Vector2 = enemy.position - hero.position
+				if enemy.is_awake() and offset.length() <= weapon["reach"] + enemy.radius and absf(hero.aim.angle_to(offset)) <= half:
+					strike(enemy, damage, hero.aim, status, chance * weapon["proc"])
+			var slash: AnimatedSprite2D = run.effect(weapon["projectile"], hero.position + hero.aim * weapon["reach"] * 0.6 + Vector2(0, -6))
+			slash.rotation = hero.aim.angle()
+		"beam":
+			var to: Vector2 = from + hero.aim * weapon["reach"]
+			for enemy in run.enemies():
+				var centre: Vector2 = enemy.position + Vector2(0, -enemy.radius)
+				if enemy.is_awake() and Geometry2D.get_closest_point_to_segment(centre, from, to).distance_to(centre) < enemy.radius + 3:
+					strike(enemy, damage, Vector2.ZERO, status, chance * weapon["proc"])
+			run.flash_line(from, to, Color(0.4, 1.0, 1.0))
+		"chain":
+			var struck: Array = []
+			var at := from
+			var target: Node2D = hero.target
+			while target and struck.size() <= int(weapon["pierce"]):
+				var centre: Vector2 = target.position + Vector2(0, -target.radius)
+				run.flash_line(at, centre, Color(0.75, 0.6, 1.0))
+				run.effect(weapon["projectile"], centre)
+				strike(target, damage * pow(0.7, struck.size()), Vector2.ZERO, status, chance * weapon["proc"])
+				struck.append(target)
+				at = centre
+				target = _nearest(at, 70, struck)
+		"zone":
+			if hero.target:
+				add_zone(hero.target.position, weapon["blast"], damage, status, chance, weapon["life"], weapon["projectile"])
+
+
+## A hit from the hero's side: rolls the critical chance and the weapon's status.
+func strike(enemy: Node2D, damage: float, push: Vector2, status := "", chance := 0.0) -> void:
+	if enemy.hp <= 0:
+		return
+	var hero: Node2D = run.hero()
+	var critical := _roll_crit(hero.crit)
+	var dealt := damage * (2.0 if critical else 1.0)
+	enemy.hit(dealt, push)
+	if critical:
+		run.effect("fx-crit", enemy.position + Vector2(0, -enemy.radius * 2))
+	if status != "" and run.random.randf() < chance:
+		enemy.afflict(status)
+	if hero.lifesteal > 0:
+		hero.heal(dealt * hero.lifesteal)
+
+
+## What happens when a projectile meets an enemy, or runs out ("enemy" is null).
+func on_hit(shot: Node2D, enemy: Node2D) -> void:
+	if shot.blast <= 0:
+		strike(enemy, shot.damage, shot.velocity.normalized(), shot.status, shot.chance * shot.proc)
+		return
+	shot.pierce = 0
+	run.effect("fx-explosion", shot.position)
+	for other in run.enemies():
+		if other.is_awake() and shot.position.distance_to(other.position + Vector2(0, -other.radius)) <= shot.blast + other.radius:
+			strike(other, shot.damage, shot.position.direction_to(other.position), shot.status, shot.chance)
+	shot.blast = 0
+
+
+func add_zone(at: Vector2, radius: float, damage: float, status: String, chance: float, time: float, sprite: String) -> void:
+	var node: AnimatedSprite2D = run.marker(sprite, at)
+	node.scale = Vector2.ONE * radius * 2 / SpriteLibrary.entry(sprite)["width"]
+	_zones.append([at, radius, damage, status, chance, time, 0.0, node])
+
+
+func ability(hero: Node2D, scale: float) -> void:
+	var row: Dictionary = hero.ability
+	var damage: float = row["damage"] * scale * (1.25 if row["passive"] == "tinker" else 1.0)
+	var here: Vector2 = hero.position
+	match row["kind"]:
+		"nova", "holy":
+			run.effect("fx-shockwave" if row["id"] == "knight" else "fx-arcane-nova" if row["id"] == "mage" else "hero-nova", here)
+			_burst(here, row["radius"], damage, row["status"])
+			if row["kind"] == "holy":
+				hero.heal(hero.max_hp * 0.25)
+				run.effect("fx-heal", here + Vector2(0, -10))
+		"rain":
+			var at: Vector2 = hero.target.position if hero.target else here + hero.aim * 60
+			add_zone(at, row["radius"], damage, row["status"], 1.0, 2.0, "fx-storm-glyph")
+		"dash":
+			run.effect("hero-shadow", here)
+			hero.blink(hero.aim * 70)
+			_burst(hero.position, row["radius"], damage, row["status"])
+		"turret":
+			if _turret:
+				_turret.queue_free()
+			_turret = run.marker("gun-plasma", here)
+			_turret_left = 10.0
+			_turret_damage = damage
+
+
+func step(delta: float) -> void:
+	for zone: Array in _zones.duplicate():
+		zone[5] -= delta
+		zone[6] -= delta
+		if zone[6] <= 0:
+			zone[6] = 0.5
+			_burst(zone[0], zone[1], zone[2], zone[3], zone[4])
+		if zone[5] <= 0:
+			_zones.erase(zone)
+			zone[7].queue_free()
+	if _turret:
+		_turret_left -= delta
+		_turret_wait -= delta
+		var target := _nearest(_turret.position, 150, [])
+		if target and _turret_wait <= 0:
+			_turret_wait = 0.4
+			var shot := Projectile.new()
+			var direction := _turret.position.direction_to(target.position + Vector2(0, -target.radius))
+			shot.setup("bullet", direction, 260, _turret_damage)
+			shot.position = _turret.position
+			_turret.rotation = direction.angle()
+			run.add_shot(shot)
+		if _turret_left <= 0:
+			_turret.queue_free()
+			_turret = null
+
+
+func _burst(at: Vector2, radius: float, damage: float, status: String, chance := 1.0) -> void:
+	for enemy in run.enemies():
+		if enemy.is_awake() and at.distance_to(enemy.position) <= radius + enemy.radius:
+			strike(enemy, damage, at.direction_to(enemy.position), status, chance)
+
+
+func _nearest(at: Vector2, reach: float, skip: Array) -> Node2D:
+	var result: Node2D = null
+	var best := reach
+	for enemy: Node2D in run.enemies():
+		var distance := at.distance_to(enemy.position)
+		if enemy.is_awake() and enemy.hp > 0 and distance < best and not skip.has(enemy):
+			best = distance
+			result = enemy
+	return result
+
+
+## Pseudo-random crits: the chance grows with every miss, so droughts stay short.
+func _roll_crit(chance: float) -> bool:
+	if run.random.randf() < crit_step(chance) * _crit_tries:
+		_crit_tries = 1
+		return true
+	_crit_tries += 1
+	return false
+
+
+## The per-miss increment whose long-run crit rate equals "chance".
+static func crit_step(chance: float) -> float:
+	var low := 0.0
+	var high := chance
+	for i in 24:
+		var middle := (low + high) / 2
+		var expected := 0.0
+		var missed := 1.0
+		var n := 1
+		while missed > 0.000001 and n < 4000:
+			var now := minf(middle * n, 1.0)
+			expected += missed * now * n
+			missed *= 1.0 - now
+			n += 1
+		if 1.0 / expected > chance:
+			high = middle
+		else:
+			low = middle
+	return (low + high) / 2

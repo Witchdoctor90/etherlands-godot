@@ -7,6 +7,10 @@ var templates: Dictionary
 var rarities: Dictionary
 var enemies: Dictionary
 var floors: Dictionary
+var statuses: Dictionary
+var bosses: Dictionary
+var abilities: Dictionary
+var talents: Dictionary
 
 
 func _ready() -> void:
@@ -16,6 +20,10 @@ func _ready() -> void:
 	rarities = load_table("rarities")
 	enemies = load_table("enemies")
 	floors = load_table("floors")
+	statuses = load_table("statuses")
+	bosses = load_table("bosses")
+	abilities = load_table("abilities")
+	talents = load_table("talents")
 
 
 static func load_table(table: String) -> Dictionary:
@@ -39,6 +47,11 @@ static func load_table(table: String) -> Dictionary:
 ## Weapon numbers: the template gives the attack pattern, the rarity scales damage.
 func weapon(id: String) -> Dictionary:
 	var result: Dictionary = templates[weapons[id]["template"]].duplicate()
-	result.merge(weapons[id], true)
+	var row: Dictionary = weapons[id]
+	# An empty status in the weapon row keeps the template's own.
+	if row["status"] != "":
+		result["status"] = row["status"]
+		result["chance"] = row["chance"]
+	result.merge({"id": id, "template": row["template"], "name": row["name"], "rarity": row["rarity"]}, true)
 	result["damage"] = result["damage"] * rarities[result["rarity"]]["multiplier"]
 	return result

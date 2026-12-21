@@ -51,6 +51,9 @@ func _process(_delta: float) -> bool:
 		return _finish("victory")
 	if _frame > 120000:
 		print("stuck at ", _app.run.stats() if _app.run else {}, " screen ", _app.current())
+		if _app.run:
+			print(_app.run.hero().position, " ", _app.run.hero().weapon["id"], " ", _app.run.cells[_app.run.at]["type"], " enemies ",
+				_app.run.enemies().map(func(e: Node2D) -> Array: return [e.position, e.hp]))
 		return _finish("timeout")
 	return false
 
@@ -60,6 +63,14 @@ func _bot() -> void:
 	var run: Node = _app.run
 	var hero: Vector2 = run._hero.position
 	var goal: Vector2 = Room.SIZE / 2 + Vector2.from_angle(_frame / 40.0) * 70
+	# Goes after the closest enemy, as near as the weapon needs.
+	var close: float = minf(run._hero.weapon["reach"] * 0.6, 90.0)
+	var nearest: Node2D = null
+	for enemy: Node2D in run.enemies():
+		if nearest == null or hero.distance_to(enemy.position) < hero.distance_to(nearest.position):
+			nearest = enemy
+	if nearest:
+		goal = nearest.position + nearest.position.direction_to(hero).rotated(0.5) * close
 	if run._portal:
 		goal = run._portal.position
 	elif not run._room.locked:

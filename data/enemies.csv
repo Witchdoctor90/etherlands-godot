@@ -1,5 +1,12 @@
-id,hp,damage,speed,cost
-slime,30,8,30,2
-cave-bat,13,5,58,1
-skeleton,30,8,40,2
-cave-crab,75,14,26,5
+id,hp,damage,speed,cost,floor,behaviour,cooldown,projectile,status,extra
+slime,30,8,30,2,1,chase,0,,,
+cave-bat,13,5,58,1,1,orbit,2.2,,,
+skeleton,30,8,40,2,1,chase,0,,,
+skel-archer,28,8,34,3,1,shoot,2.2,proj-e-bone-fly,,
+cave-crab,75,14,26,5,2,charge,3,,,
+spider,24,7,45,3,2,shoot,2.6,proj-e-web-fly,slow,
+shroom,40,8,0,3,2,turret,3,proj-e-spore-fly,,
+wolf,35,10,55,4,3,charge,2.4,,,
+beetle,20,18,62,3,3,explode,0,,,
+golem,110,16,22,7,4,slam,3,,,
+cultist,45,6,30,5,4,summon,4.5,proj-e-dark-fly,,cave-bat

@@ -1,0 +1,14 @@
+id,hero,branch,order,name,cost,effect,value,text
+vitality,all,defense,1,Vitality,1,hp,0.08,+8% max HP
+plating,all,defense,2,Plating,1,armor,10,+10 armor
+block,knight,defense,3,Block,2,block,6,Negates one hit every 6 s
+ward,mage,defense,3,Arcane Ward,2,energy,0.3,+30% energy
+evasion,archer,defense,3,Evasion,2,speed,0.08,+8% move speed
+leech,rogue,defense,3,Leech,2,lifesteal,0.03,Hits heal 3% of damage
+renewal,priest,defense,3,Renewal,2,regen,1,Restores 1 HP per second
+overclock,engineer,defense,3,Overclock,2,cooldown,0.2,Ability recharges 20% faster
+fortress,all,defense,4,Fortress,3,hp,0.1,+10% max HP
+edge,all,offense,1,Edge,1,damage,0.05,+5% damage
+rage,all,offense,2,Rage,2,rage,0.15,+15% damage below half HP
+crit,all,offense,3,Deadly Aim,3,crit,0.07,+7% critical chance
+warlord,all,offense,4,Warlord,5,damage,0.08,+8% damage

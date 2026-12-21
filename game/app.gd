@@ -4,6 +4,7 @@ extends Node
 const Screen := preload("res://ui/screen.gd")
 const Game := preload("res://game/game.gd")
 const Services := preload("res://game/services.gd")
+const Talents := preload("res://game/talents.gd")
 
 var screens: Dictionary
 var run: Node
@@ -70,6 +71,14 @@ func act(action: String) -> void:
 				_do(argument, action.get_slice(":", 2))
 			else:
 				open_menu()
+		"@talent":
+			Talents.learn(SaveGame.data["hero"], argument)
+			_show()
+		"@weapon":
+			# Debug builds: walks through every weapon of the table.
+			resume()
+			var list: Array = Data.weapons.keys()
+			run.hero().equip(list[(list.find(run.hero().weapon["id"]) + 1) % list.size()])
 		"@skip":
 			resume()
 			run.skip_stage()
@@ -198,6 +207,9 @@ func _show() -> void:
 	if _view:
 		_view.queue_free()
 	var data: Dictionary = screens[current()]
+	var about_hero := Talents.screen(current(), SaveGame.data["hero"])
+	if not about_hero.is_empty():
+		data = about_hero
 	if run:
 		var live: Dictionary = services.screen(current())
 		if not live.is_empty():
@@ -205,6 +217,8 @@ func _show() -> void:
 	if current() == "Pause" and OS.is_debug_build():
 		data = data.duplicate(true)
 		data["buttons"].append(["Next stage (dev)", "@skip"])
+		if run:
+			data["buttons"].append(["Next weapon (dev): %s" % run.hero().weapon["name"], "@weapon"])
 	if current() == "Main" and OS.is_debug_build():
 		data = data.duplicate(true)
 		data["buttons"].append(["All screens (dev)", "DevIndex"])

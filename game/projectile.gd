@@ -1,8 +1,21 @@
 extends AnimatedSprite2D
+## A flying shot. Hero shots can pierce, seek, explode or come back.
 
 var velocity: Vector2
 var damage: float
 var life := 1.2
+var pierce := 0
+var homing := 0.0
+var blast := 0.0
+var status := ""
+var chance := 0.0
+var proc := 1.0
+## Set for boomerangs: the node they fly back to.
+var back_to: Node2D
+var _hit: Array = []
+var _returning := false
+var _age := 0.0
+var _turn_at := 0.0
 
 
 func setup(sprite: String, direction: Vector2, speed: float, amount: float) -> void:
@@ -13,15 +26,36 @@ func setup(sprite: String, direction: Vector2, speed: float, amount: float) -> v
 	damage = amount
 
 
-## Returns false once the projectile is spent.
-func step(delta: float, enemies: Array, bounds: Rect2) -> bool:
+## Returns false once the projectile is spent. "on_hit" is called for each enemy struck.
+func step(delta: float, enemies: Array, bounds: Rect2, on_hit: Callable) -> bool:
+	_age += delta
+	if back_to:
+		if not _returning and _age > life * 0.45:
+			_returning = true
+			_hit.clear()
+		if _returning:
+			velocity = position.direction_to(back_to.position + Vector2(0, -6)) * velocity.length()
+			if position.distance_to(back_to.position + Vector2(0, -6)) < 10:
+				return false
+		rotation += delta * 18
+	else:
+		life -= delta
+		if homing > 0:
+			_seek(delta, enemies)
 	position += velocity * delta
-	life -= delta
 	for enemy: Node2D in enemies:
-		if enemy.is_awake() and enemy.hp > 0 and position.distance_to(enemy.position + Vector2(0, -enemy.radius)) < enemy.radius + 5:
-			enemy.hit(damage, velocity.normalized())
-			return false
-	return life > 0 and bounds.has_point(position)
+		if enemy.is_awake() and enemy.hp > 0 and not _hit.has(enemy) and position.distance_to(enemy.position + Vector2(0, -enemy.radius)) < enemy.radius + 5:
+			_hit.append(enemy)
+			on_hit.call(self, enemy)
+			if pierce <= 0:
+				return false
+			pierce -= 1
+	if back_to:
+		return _age < 4.0
+	var alive := life > 0 and bounds.has_point(position)
+	if not alive and blast > 0:
+		on_hit.call(self, null)
+	return alive
 
 
 func step_hostile(delta: float, hero: Node2D, bounds: Rect2) -> bool:
@@ -29,5 +63,21 @@ func step_hostile(delta: float, hero: Node2D, bounds: Rect2) -> bool:
 	life -= delta
 	if position.distance_to(hero.position + Vector2(0, -6)) < 8:
 		hero.hurt(damage)
+		if status == "slow":
+			hero.slow()
 		return false
 	return life > 0 and bounds.has_point(position)
+
+
+func _seek(delta: float, enemies: Array) -> void:
+	var best := 120.0
+	var target: Node2D = null
+	for enemy: Node2D in enemies:
+		var distance := position.distance_to(enemy.position)
+		if enemy.is_awake() and not _hit.has(enemy) and distance < best:
+			best = distance
+			target = enemy
+	if target:
+		var wanted := position.direction_to(target.position + Vector2(0, -target.radius))
+		velocity = velocity.rotated(clampf(velocity.angle_to(wanted), -homing * delta, homing * delta))
+		rotation = velocity.angle()

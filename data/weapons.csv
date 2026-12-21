@@ -1,9 +1,23 @@
-id,template,rarity
-gun-pistol,pistol,common
-gun-smg,smg,common
-gun-sword,sword,common
-gun-shotgun,shotgun,rare
-gun-crossbow,crossbow,rare
-gun-staff,staff,rare
-gun-plasma,plasma,epic
-gun-rocket,rocket,epic
+id,name,template,rarity,status,chance
+gun-pistol,Rusty Pistol,pistol,common,,0
+gun-smg,Arcane SMG,smg,common,,0
+gun-sword,Soul Sword,spirit,common,,0
+nm-01,Sword,blade,common,,0
+nm-05,Bow,bow,common,,0
+gun-shotgun,Blunderbuss,shotgun,rare,,0
+gun-crossbow,Crossbow,crossbow,rare,,0
+gun-staff,Crystal Staff,staff,rare,,0
+gn-02,Claw Gauntlet,gauntlet,rare,bleed,0.5
+rl-05,Boomerang,boomerang,rare,,0
+wd-06,Lightning Wand,wand,rare,shock,0.5
+bw-04,Fire Bow,bow,rare,burn,0.6
+gun-plasma,Plasma Rifle,plasma,epic,,0
+gun-rocket,Rocket Launcher,rocket,epic,burn,0.4
+st-02,Frost Staff,staff,epic,freeze,0.2
+tm-13,Tome of Venom,tome,epic,poison,1
+ob-11,Magic Bomb,orb,epic,stun,0.3
+sf-14,Flamethrower,flamer,epic,,0
+bl-05,Flame Sword,blade,epic,burn,0.5
+gn-11,Blood Gauntlet,gauntlet,epic,,0
+sf-07,Ray Gun,beam,legend,,0
+hb-08,Crystal Rifle,crossbow,legend,freeze,0.35

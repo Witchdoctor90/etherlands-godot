@@ -226,7 +226,7 @@
  "LevelUp": {
   "title": "LEVEL UP!",
   "lines": [
-   "HP +8   ATK +1   Talent +1"
+   "HP +1%   Damage +1%   Talent +1"
   ],
   "buttons": [
    [
