@@ -256,12 +256,13 @@ func _physics_process(delta: float) -> void:
 	combat.step(delta)
 	for enemy in _enemies.duplicate():
 		enemy.step(delta, _hero)
+	# Shots leave from chest height: against the top wall they start above the floor.
 	for shot in _shots.duplicate():
-		if not shot.step(delta, _enemies, _room.inner(), combat.on_hit):
+		if not shot.step(delta, _enemies, _room.inner().grow(10), combat.on_hit):
 			_shots.erase(shot)
 			shot.queue_free()
 	for shot in _enemy_shots.duplicate():
-		if not shot.step_hostile(delta, _hero, _room.inner()):
+		if not shot.step_hostile(delta, _hero, _room.inner().grow(10)):
 			_enemy_shots.erase(shot)
 			shot.queue_free()
 	_remove_dead()
