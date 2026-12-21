@@ -69,6 +69,13 @@ func hurt(amount: float) -> void:
 		died.emit()
 
 
+func revive() -> void:
+	hp = max_hp * 0.5
+	_hurt_left = 2.0
+	_gun.show()
+	_sprite.play(&"idle")
+
+
 ## Moves, aims at the closest enemy and returns true when a shot should be fired.
 func step(delta: float, direction: Vector2, enemies: Array) -> bool:
 	if not is_alive():

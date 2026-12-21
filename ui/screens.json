@@ -1,0 +1,1061 @@
+{
+ "Main": {
+  "title": "NEON DUNGEON",
+  "lines": [
+   "Roguelike action",
+   "Hero: {hero}   Coins: {coins}   Gems: {gems}"
+  ],
+  "buttons": [
+   [
+    "Start run",
+    "@run"
+   ],
+   [
+    "Heroes",
+    "HeroSelect"
+   ],
+   [
+    "Shop",
+    "GemStore"
+   ],
+   [
+    "Collection",
+    "Collection"
+   ],
+   [
+    "Quests",
+    "DailyQuests"
+   ],
+   [
+    "Achievements",
+    "Achievements"
+   ],
+   [
+    "Mail",
+    "Mailbox"
+   ],
+   [
+    "Profile",
+    "Profile"
+   ],
+   [
+    "Settings",
+    "SettingsAudio"
+   ],
+   [
+    "Daily deal",
+    "DailyDeal"
+   ]
+  ],
+  "sprite": "",
+  "popup": false
+ },
+ "Loading": {
+  "title": "ENTERING THE CRYPT",
+  "lines": [
+   "Loading rooms...",
+   "Tip: a dodge makes you invulnerable for a moment."
+  ],
+  "buttons": [
+   [
+    "Enter",
+    "@run"
+   ]
+  ],
+  "sprite": "",
+  "popup": false
+ },
+ "HeroSelect": {
+  "title": "CHOOSE HERO",
+  "lines": [
+   "Selected: {hero}"
+  ],
+  "buttons": [
+   [
+    "Knight",
+    "@hero:knight"
+   ],
+   [
+    "Mage",
+    "@hero:mage"
+   ],
+   [
+    "Archer",
+    "@hero:archer"
+   ],
+   [
+    "Rogue",
+    "@hero:rogue"
+   ],
+   [
+    "Priest",
+    "@hero:priest"
+   ],
+   [
+    "Engineer",
+    "HeroLocked"
+   ],
+   [
+    "Back",
+    "@back"
+   ]
+  ],
+  "sprite": "hero",
+  "popup": false
+ },
+ "HeroDetail": {
+  "title": "{hero}",
+  "lines": [
+   "Stats and abilities"
+  ],
+  "buttons": [
+   [
+    "Loadout",
+    "Loadout"
+   ],
+   [
+    "Talents",
+    "Talents"
+   ],
+   [
+    "Level up",
+    "LevelUp"
+   ],
+   [
+    "Back",
+    "@back"
+   ]
+  ],
+  "sprite": "hero",
+  "popup": false
+ },
+ "HeroLocked": {
+  "title": "ENGINEER - LOCKED",
+  "lines": [
+   "Reach player level 15 and pay 8 000 coins."
+  ],
+  "buttons": [
+   [
+    "Unlock",
+    "NotEnoughCoins"
+   ],
+   [
+    "Preview unlock",
+    "HeroUnlocked"
+   ],
+   [
+    "Back",
+    "@back"
+   ]
+  ],
+  "sprite": "hero-engineer-idle",
+  "popup": false
+ },
+ "HeroUnlocked": {
+  "title": "NEW HERO",
+  "lines": [
+   "Engineer: deploys auto-firing turrets."
+  ],
+  "buttons": [
+   [
+    "View hero",
+    "@hero:engineer"
+   ],
+   [
+    "Later",
+    "@back"
+   ]
+  ],
+  "sprite": "hero-engineer-idle",
+  "popup": true
+ },
+ "Loadout": {
+  "title": "LOADOUT",
+  "lines": [
+   "Start weapon: carry one item"
+  ],
+  "buttons": [
+   [
+    "Start",
+    "Loading"
+   ],
+   [
+    "Back",
+    "@back"
+   ]
+  ],
+  "sprite": "hero",
+  "popup": false
+ },
+ "Talents": {
+  "title": "TALENTS",
+  "lines": [
+   "Defense and offense trees"
+  ],
+  "buttons": [
+   [
+    "Learn Block",
+    "UpgradeConfirm"
+   ],
+   [
+    "Back",
+    "@back"
+   ]
+  ],
+  "sprite": "",
+  "popup": false
+ },
+ "UpgradeConfirm": {
+  "title": "LEARN BLOCK?",
+  "lines": [
+   "Negate one hit every 6 seconds. Costs 2 talent points."
+  ],
+  "buttons": [
+   [
+    "Learn",
+    "@back"
+   ],
+   [
+    "Cancel",
+    "@back"
+   ]
+  ],
+  "sprite": "",
+  "popup": true
+ },
+ "LevelUp": {
+  "title": "LEVEL UP!",
+  "lines": [
+   "HP +8   ATK +1   Talent +1"
+  ],
+  "buttons": [
+   [
+    "Continue",
+    "Talents"
+   ]
+  ],
+  "sprite": "hero",
+  "popup": true
+ },
+ "Collection": {
+  "title": "COLLECTION",
+  "lines": [
+   "Weapons, enemies, bosses, items"
+  ],
+  "buttons": [
+   [
+    "Open entry",
+    "CollectionEntry"
+   ],
+   [
+    "Back",
+    "@back"
+   ]
+  ],
+  "sprite": "",
+  "popup": false
+ },
+ "CollectionEntry": {
+  "title": "ARCANE ORB",
+  "lines": [
+   "Epic magic. Found on floors 2-4."
+  ],
+  "buttons": [
+   [
+    "Set as start weapon",
+    "Loadout"
+   ],
+   [
+    "Back",
+    "@back"
+   ]
+  ],
+  "sprite": "gun-staff",
+  "popup": false
+ },
+ "Achievements": {
+  "title": "ACHIEVEMENTS",
+  "lines": [
+   "0 / 48"
+  ],
+  "buttons": [
+   [
+    "Profile",
+    "Profile"
+   ],
+   [
+    "Claim (toast)",
+    "AchievementToast"
+   ],
+   [
+    "Back",
+    "@back"
+   ]
+  ],
+  "sprite": "",
+  "popup": false
+ },
+ "AchievementToast": {
+  "title": "ACHIEVEMENT UNLOCKED",
+  "lines": [
+   "First blood  +5 gems"
+  ],
+  "buttons": [
+   [
+    "Open",
+    "Achievements"
+   ],
+   [
+    "Close",
+    "@back"
+   ]
+  ],
+  "sprite": "",
+  "popup": true
+ },
+ "Profile": {
+  "title": "PROFILE",
+  "lines": [
+   "Runs: {runs}   Wins: {wins}",
+   "Best wave: {best}   Enemies: {total_kills}"
+  ],
+  "buttons": [
+   [
+    "Ranks",
+    "Leaderboard"
+   ],
+   [
+    "Back",
+    "@back"
+   ]
+  ],
+  "sprite": "hero",
+  "popup": false
+ },
+ "Leaderboard": {
+  "title": "LEADERBOARD",
+  "lines": [
+   "Coming soon"
+  ],
+  "buttons": [
+   [
+    "Cloud sync",
+    "ConnectionLost"
+   ],
+   [
+    "Back",
+    "@back"
+   ]
+  ],
+  "sprite": "",
+  "popup": false
+ },
+ "DailyQuests": {
+  "title": "DAILY QUESTS",
+  "lines": [
+   "Slay 30 enemies",
+   "Collect 500 coins",
+   "Use 3 potions"
+  ],
+  "buttons": [
+   [
+    "Login",
+    "DailyLogin"
+   ],
+   [
+    "Season",
+    "SeasonPass"
+   ],
+   [
+    "Back",
+    "@back"
+   ]
+  ],
+  "sprite": "",
+  "popup": false
+ },
+ "DailyLogin": {
+  "title": "DAILY REWARDS",
+  "lines": [
+   "Day 4 is ready"
+  ],
+  "buttons": [
+   [
+    "Claim",
+    "@back"
+   ],
+   [
+    "Back",
+    "@back"
+   ]
+  ],
+  "sprite": "",
+  "popup": false
+ },
+ "SeasonPass": {
+  "title": "SEASON 1 - CRYPT",
+  "lines": [
+   "Free and PRO rewards"
+  ],
+  "buttons": [
+   [
+    "Unlock PRO (600 gems)",
+    "GemStore"
+   ],
+   [
+    "Back",
+    "@back"
+   ]
+  ],
+  "sprite": "",
+  "popup": false
+ },
+ "DailyDeal": {
+  "title": "DAILY DEAL",
+  "lines": [
+   "Tome of Ash: 1 300 (-50%)"
+  ],
+  "buttons": [
+   [
+    "Buy",
+    "@back"
+   ],
+   [
+    "Later",
+    "@back"
+   ]
+  ],
+  "sprite": "gun-staff",
+  "popup": true
+ },
+ "Mailbox": {
+  "title": "MAIL",
+  "lines": [
+   "Welcome gift",
+   "Season 1 starts"
+  ],
+  "buttons": [
+   [
+    "Back",
+    "@back"
+   ]
+  ],
+  "sprite": "",
+  "popup": false
+ },
+ "RateGame": {
+  "title": "ENJOYING NEON DUNGEON?",
+  "lines": [
+   "Tell us how the run felt."
+  ],
+  "buttons": [
+   [
+    "Rate now",
+    "@back"
+   ],
+   [
+    "Later",
+    "@back"
+   ]
+  ],
+  "sprite": "",
+  "popup": true
+ },
+ "GemStore": {
+  "title": "SHOP",
+  "lines": [
+   "Gems: {gems}"
+  ],
+  "buttons": [
+   [
+    "80 - $0.99",
+    "@buy:gems_80"
+   ],
+   [
+    "500 - $4.99",
+    "@buy:gems_500"
+   ],
+   [
+    "1200 - $9.99",
+    "@buy:gems_1200"
+   ],
+   [
+    "2600 - $19.99",
+    "@buy:gems_2600"
+   ],
+   [
+    "Back",
+    "@back"
+   ]
+  ],
+  "sprite": "",
+  "popup": false
+ },
+ "SettingsAudio": {
+  "title": "SETTINGS: AUDIO",
+  "lines": [
+   "Master, music, effects, vibration"
+  ],
+  "buttons": [
+   [
+    "Audio",
+    "@tab:SettingsAudio"
+   ],
+   [
+    "Controls",
+    "@tab:SettingsControls"
+   ],
+   [
+    "Graphics",
+    "@tab:SettingsGraphics"
+   ],
+   [
+    "Account",
+    "@tab:SettingsAccount"
+   ],
+   [
+    "Back",
+    "@back"
+   ]
+  ],
+  "sprite": "",
+  "popup": false
+ },
+ "SettingsControls": {
+  "title": "SETTINGS: CONTROLS",
+  "lines": [
+   "Joystick, size, left-handed, auto-aim"
+  ],
+  "buttons": [
+   [
+    "Audio",
+    "@tab:SettingsAudio"
+   ],
+   [
+    "Controls",
+    "@tab:SettingsControls"
+   ],
+   [
+    "Graphics",
+    "@tab:SettingsGraphics"
+   ],
+   [
+    "Account",
+    "@tab:SettingsAccount"
+   ],
+   [
+    "Back",
+    "@back"
+   ]
+  ],
+  "sprite": "",
+  "popup": false
+ },
+ "SettingsGraphics": {
+  "title": "SETTINGS: GRAPHICS",
+  "lines": [
+   "Quality, frame rate, screen shake, damage numbers"
+  ],
+  "buttons": [
+   [
+    "Audio",
+    "@tab:SettingsAudio"
+   ],
+   [
+    "Controls",
+    "@tab:SettingsControls"
+   ],
+   [
+    "Graphics",
+    "@tab:SettingsGraphics"
+   ],
+   [
+    "Account",
+    "@tab:SettingsAccount"
+   ],
+   [
+    "Back",
+    "@back"
+   ]
+  ],
+  "sprite": "",
+  "popup": false
+ },
+ "SettingsAccount": {
+  "title": "SETTINGS: ACCOUNT",
+  "lines": [
+   "Restore purchases, privacy, credits"
+  ],
+  "buttons": [
+   [
+    "Audio",
+    "@tab:SettingsAudio"
+   ],
+   [
+    "Controls",
+    "@tab:SettingsControls"
+   ],
+   [
+    "Graphics",
+    "@tab:SettingsGraphics"
+   ],
+   [
+    "Account",
+    "@tab:SettingsAccount"
+   ],
+   [
+    "Back",
+    "@back"
+   ]
+  ],
+  "sprite": "",
+  "popup": false
+ },
+ "ConnectionLost": {
+  "title": "CONNECTION LOST",
+  "lines": [
+   "Your progress is saved on this device."
+  ],
+  "buttons": [
+   [
+    "Retry",
+    "@back"
+   ],
+   [
+    "Offline",
+    "@back"
+   ]
+  ],
+  "sprite": "",
+  "popup": true
+ },
+ "NotEnoughCoins": {
+  "title": "NOT ENOUGH COINS",
+  "lines": [
+   "Unlocking Engineer costs 8 000 coins."
+  ],
+  "buttons": [
+   [
+    "Get coins",
+    "GemStore"
+   ],
+   [
+    "Close",
+    "@back"
+   ]
+  ],
+  "sprite": "",
+  "popup": true
+ },
+ "Pause": {
+  "title": "PAUSED",
+  "lines": [
+   "Wave {wave}   Time {time}   Coins {run_coins}"
+  ],
+  "buttons": [
+   [
+    "Resume",
+    "@resume"
+   ],
+   [
+    "Settings",
+    "SettingsAudio"
+   ],
+   [
+    "Quit run",
+    "ConfirmQuit"
+   ],
+   [
+    "Rooms (test)",
+    "RoomsTest"
+   ]
+  ],
+  "sprite": "",
+  "popup": false
+ },
+ "RoomsTest": {
+  "title": "ROOMS (TEST)",
+  "lines": [
+   "Room screens that the floor will open later."
+  ],
+  "buttons": [
+   [
+    "Merchant",
+    "MerchantGreet"
+   ],
+   [
+    "Smith",
+    "SmithRoom"
+   ],
+   [
+    "Alchemist",
+    "AlchemistRoom"
+   ],
+   [
+    "Oracle",
+    "Oracle"
+   ],
+   [
+    "Captive",
+    "Captive"
+   ],
+   [
+    "Back",
+    "@back"
+   ]
+  ],
+  "sprite": "",
+  "popup": false
+ },
+ "ConfirmQuit": {
+  "title": "LEAVE THE RUN?",
+  "lines": [
+   "Your progress on this floor will be lost."
+  ],
+  "buttons": [
+   [
+    "Leave",
+    "@menu"
+   ],
+   [
+    "Stay",
+    "@back"
+   ]
+  ],
+  "sprite": "",
+  "popup": true
+ },
+ "MerchantGreet": {
+  "title": "OLD MERCHANT",
+  "lines": [
+   "Three wares today, friend."
+  ],
+  "buttons": [
+   [
+    "Browse wares",
+    "MerchantRoom"
+   ],
+   [
+    "Leave",
+    "@resume"
+   ]
+  ],
+  "sprite": "npc-merchant",
+  "popup": false
+ },
+ "MerchantRoom": {
+  "title": "MERCHANT ROOM",
+  "lines": [
+   "Fire sword 90, Arcane orb 140, Potion 45"
+  ],
+  "buttons": [
+   [
+    "Inspect orb",
+    "MerchantItem"
+   ],
+   [
+    "Leave",
+    "@resume"
+   ]
+  ],
+  "sprite": "",
+  "popup": false
+ },
+ "MerchantItem": {
+  "title": "ARCANE ORB",
+  "lines": [
+   "Epic magic. Fires a slow orb that splits."
+  ],
+  "buttons": [
+   [
+    "Buy",
+    "MerchantBought"
+   ],
+   [
+    "Buy without coins",
+    "MerchantBroke"
+   ],
+   [
+    "Back",
+    "@back"
+   ]
+  ],
+  "sprite": "gun-staff",
+  "popup": false
+ },
+ "MerchantBought": {
+  "title": "SOLD",
+  "lines": [
+   "Arcane orb added to your weapons."
+  ],
+  "buttons": [
+   [
+    "Leave",
+    "@resume"
+   ]
+  ],
+  "sprite": "",
+  "popup": true
+ },
+ "MerchantBroke": {
+  "title": "NOT ENOUGH COINS",
+  "lines": [
+   "Need 12 more coins."
+  ],
+  "buttons": [
+   [
+    "Back",
+    "@back"
+   ]
+  ],
+  "sprite": "",
+  "popup": true
+ },
+ "SmithRoom": {
+  "title": "BLACKSMITH",
+  "lines": [
+   "Fire sword +2 to +3: 110 coins"
+  ],
+  "buttons": [
+   [
+    "Upgrade",
+    "SmithDone"
+   ],
+   [
+    "Leave",
+    "@resume"
+   ]
+  ],
+  "sprite": "",
+  "popup": false
+ },
+ "SmithDone": {
+  "title": "UPGRADED!",
+  "lines": [
+   "One upgrade per forge. Move on."
+  ],
+  "buttons": [
+   [
+    "Leave",
+    "@resume"
+   ]
+  ],
+  "sprite": "",
+  "popup": true
+ },
+ "AlchemistRoom": {
+  "title": "ALCHEMIST",
+  "lines": [
+   "Health potion 40, Energy potion 55"
+  ],
+  "buttons": [
+   [
+    "Buy",
+    "@resume"
+   ],
+   [
+    "Leave",
+    "@resume"
+   ]
+  ],
+  "sprite": "",
+  "popup": false
+ },
+ "Oracle": {
+  "title": "THE ORACLE SPEAKS",
+  "lines": [
+   "Choose one blessing for this run."
+  ],
+  "buttons": [
+   [
+    "Vital surge",
+    "@resume"
+   ],
+   [
+    "Storm touch",
+    "@resume"
+   ],
+   [
+    "Far sight",
+    "@resume"
+   ],
+   [
+    "Decline",
+    "@resume"
+   ]
+  ],
+  "sprite": "",
+  "popup": false
+ },
+ "Captive": {
+  "title": "PRISONER",
+  "lines": [
+   "Please, free me! I will fight at your side."
+  ],
+  "buttons": [
+   [
+    "Free him",
+    "@resume"
+   ],
+   [
+    "Leave",
+    "@resume"
+   ]
+  ],
+  "sprite": "",
+  "popup": false
+ },
+ "RunDefeat": {
+  "title": "YOU DIED",
+  "lines": [
+   "Wave {wave}   Coins {run_coins}"
+  ],
+  "buttons": [
+   [
+    "Revive (20 gems)",
+    "ReviveOffer"
+   ],
+   [
+    "Give up",
+    "RunStats"
+   ]
+  ],
+  "sprite": "",
+  "popup": false
+ },
+ "ReviveOffer": {
+  "title": "REVIVE?",
+  "lines": [
+   "Return with 50% HP. One revive per run.",
+   "Gems: {gems}"
+  ],
+  "buttons": [
+   [
+    "Revive - 20",
+    "@revive"
+   ],
+   [
+    "Watch ad",
+    "@revive_ad"
+   ],
+   [
+    "No thanks",
+    "RunStats"
+   ]
+  ],
+  "sprite": "",
+  "popup": true
+ },
+ "RunVictory": {
+  "title": "RUN COMPLETE",
+  "lines": [
+   "The crypt falls silent",
+   "Time {time}   Coins {run_coins}"
+  ],
+  "buttons": [
+   [
+    "Continue",
+    "RunStats"
+   ]
+  ],
+  "sprite": "",
+  "popup": false
+ },
+ "RunStats": {
+  "title": "RUN STATS",
+  "lines": [
+   "Wave reached: {wave}",
+   "Time: {time}",
+   "Enemies slain: {kills}",
+   "Coins collected: {run_coins}"
+  ],
+  "buttons": [
+   [
+    "Next",
+    "RunRewards"
+   ]
+  ],
+  "sprite": "",
+  "popup": false
+ },
+ "RunRewards": {
+  "title": "REWARDS",
+  "lines": [
+   "Coins +{run_coins}"
+  ],
+  "buttons": [
+   [
+    "Collect",
+    "RunChest"
+   ]
+  ],
+  "sprite": "",
+  "popup": false
+ },
+ "RunChest": {
+  "title": "CHOOSE A REWARD",
+  "lines": [
+   "Take one, the others are lost."
+  ],
+  "buttons": [
+   [
+    "Rust pistol",
+    "RunLoot"
+   ],
+   [
+    "Arcane orb",
+    "RunLoot"
+   ],
+   [
+    "Fire sword",
+    "RunLoot"
+   ]
+  ],
+  "sprite": "",
+  "popup": false
+ },
+ "RunLoot": {
+  "title": "ITEMS FOUND",
+  "lines": [
+   "Carry this item into your next run."
+  ],
+  "buttons": [
+   [
+    "Keep",
+    "NewRecord"
+   ],
+   [
+    "Skip",
+    "NewRecord"
+   ]
+  ],
+  "sprite": "",
+  "popup": false
+ },
+ "NewRecord": {
+  "title": "NEW RECORD",
+  "lines": [
+   "Best wave: {best}"
+  ],
+  "buttons": [
+   [
+    "Back to menu",
+    "@menu"
+   ]
+  ],
+  "sprite": "",
+  "popup": false
+ },
+ "DevIndex": {
+  "title": "All screens",
+  "lines": [],
+  "sprite": "",
+  "popup": false,
+  "buttons": [
+   [
+    "Back",
+    "@back"
+   ]
+  ]
+ }
+}

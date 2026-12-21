@@ -74,8 +74,20 @@ func _on_consumed(response: Dictionary) -> void:
 	if response.get("response_code", -1) != BillingClient.BillingResponseCode.OK or not _pending.has(token):
 		_say("consume failed: %s" % response)
 		return
-	gems += _pending[token]
+	var amount: int = _pending[token]
 	_pending.erase(token)
+	_set_gems(gems + amount)
+
+
+func spend(amount: int) -> bool:
+	if gems < amount:
+		return false
+	_set_gems(gems - amount)
+	return true
+
+
+func _set_gems(total: int) -> void:
+	gems = total
 	var file := ConfigFile.new()
 	file.set_value("wallet", "gems", gems)
 	file.save(SAVE_PATH)

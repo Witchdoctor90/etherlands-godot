@@ -1,8 +1,8 @@
 [gd_scene load_steps=2 format=3]
 
-[ext_resource type="Script" path="res://scripts/main.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/plugin_test.gd" id="1"]
 
-[node name="Main" type="Control"]
+[node name="PluginTest" type="Control"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -55,7 +55,7 @@ alignment = 1
 unique_name_in_owner = true
 custom_minimum_size = Vector2(80, 0)
 layout_mode = 2
-text = "PLAY"
+text = "Close"
 
 [node name="Animate" type="Button" parent="Buttons"]
 unique_name_in_owner = true
