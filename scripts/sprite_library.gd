@@ -3,6 +3,7 @@ class_name SpriteLibrary
 
 static var _atlases: Dictionary = {}
 static var _index: Dictionary = {}
+static var _frames: Dictionary = {}
 
 
 static func entries(atlas: String) -> Array:
@@ -39,11 +40,16 @@ static func texture(id: String) -> Texture2D:
 
 ## One frame of a sprite strip.
 static func frame(id: String, index := 0) -> AtlasTexture:
+	# Cached: a texture passed to draw_texture must outlive the draw call.
+	var key := "%s:%d" % [id, index]
+	if _frames.has(key):
+		return _frames[key]
 	var data := entry(id)
 	var size := Vector2(data["width"], data["height"])
 	var result := AtlasTexture.new()
 	result.atlas = texture(id)
 	result.region = Rect2(Vector2(index * size.x, 0), size)
+	_frames[key] = result
 	return result
 
 

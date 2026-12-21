@@ -3,7 +3,7 @@ extends Node
 
 const PATH := "user://save.json"
 
-var data := {"hero": "knight", "coins": 0, "runs": 0, "wins": 0, "best": 0, "total_kills": 0}
+var data := {"hero": "knight", "coins": 0, "runs": 0, "wins": 0, "best_floor": 0, "total_kills": 0, "xp": 0}
 
 
 func _ready() -> void:
@@ -24,7 +24,18 @@ func save() -> void:
 func finish_run(run: Dictionary, won: bool) -> void:
 	data["runs"] += 1
 	data["wins"] += int(won)
-	data["coins"] += run["run_coins"]
+	# Half of the coins survive a lost run.
+	data["coins"] += run["run_coins"] if won else run["run_coins"] / 2
+	data["xp"] += run["xp"]
 	data["total_kills"] += run["kills"]
-	data["best"] = maxi(data["best"], run["wave"])
+	data["best_floor"] = maxi(data["best_floor"], run["depth"])
 	save()
+
+
+## Level L costs 250 x L experience.
+static func level_for(total_xp: int) -> int:
+	var level := 1
+	while total_xp >= 250 * level:
+		total_xp -= 250 * level
+		level += 1
+	return level

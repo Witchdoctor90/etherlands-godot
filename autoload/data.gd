@@ -6,6 +6,7 @@ var weapons: Dictionary
 var templates: Dictionary
 var rarities: Dictionary
 var enemies: Dictionary
+var floors: Dictionary
 
 
 func _ready() -> void:
@@ -14,6 +15,7 @@ func _ready() -> void:
 	templates = load_table("templates")
 	rarities = load_table("rarities")
 	enemies = load_table("enemies")
+	floors = load_table("floors")
 
 
 static func load_table(table: String) -> Dictionary:

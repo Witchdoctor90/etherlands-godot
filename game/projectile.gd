@@ -18,7 +18,16 @@ func step(delta: float, enemies: Array, bounds: Rect2) -> bool:
 	position += velocity * delta
 	life -= delta
 	for enemy: Node2D in enemies:
-		if enemy.is_awake() and enemy.hp > 0 and position.distance_to(enemy.position + Vector2(0, -5)) < 10:
+		if enemy.is_awake() and enemy.hp > 0 and position.distance_to(enemy.position + Vector2(0, -enemy.radius)) < enemy.radius + 5:
 			enemy.hit(damage, velocity.normalized())
 			return false
+	return life > 0 and bounds.has_point(position)
+
+
+func step_hostile(delta: float, hero: Node2D, bounds: Rect2) -> bool:
+	position += velocity * delta
+	life -= delta
+	if position.distance_to(hero.position + Vector2(0, -6)) < 8:
+		hero.hurt(damage)
+		return false
 	return life > 0 and bounds.has_point(position)

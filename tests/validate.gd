@@ -23,6 +23,7 @@ func _init() -> void:
 		_sprite(templates[id]["projectile"])
 	for id: String in enemies:
 		_sprite(id)
+	_check(data.load_table("floors").size() == 5, "floors table must have 5 rows")
 	for id: String in SpriteLibrary.ids():
 		var path := SpriteLibrary.texture_path(SpriteLibrary.entry(id))
 		_check(ResourceLoader.exists(path), "sprite %s: missing file" % id)

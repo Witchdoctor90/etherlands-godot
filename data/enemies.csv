@@ -1,4 +1,5 @@
 id,hp,damage,speed,cost
 slime,30,8,30,2
-bat,13,5,58,1
+cave-bat,13,5,58,1
 skeleton,30,8,40,2
+cave-crab,75,14,26,5

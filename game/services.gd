@@ -1,0 +1,159 @@
+extends RefCounted
+## Screens and effects of the special rooms. Prices follow the balance table.
+
+const HEAL_PRICE := 45
+const POTION_PRICE := 40
+const SMITH_PRICE := 75
+const WEAPON_PRICE := {"common": 90, "rare": 120, "epic": 150, "legend": 180}
+
+var run: Node
+var _offers: Array = []
+var _offers_key := ""
+var _selected := ""
+
+
+## Three weapons per special room, the same while the hero stays there.
+func offers() -> Array:
+	var key := "%d-%d-%s" % [run.floor_number, run.stage, run.at]
+	if key != _offers_key:
+		_offers_key = key
+		var pool: Array = Data.weapons.keys()
+		pool.erase(run._hero.weapon["id"])
+		_offers.clear()
+		while _offers.size() < 3:
+			_offers.append(pool.pop_at(run.random.randi() % pool.size()))
+	return _offers
+
+
+## Returns the live version of a room screen, or nothing for the other screens.
+func screen(id: String) -> Dictionary:
+	var coins := int(run.coins)
+	match id:
+		"MerchantGreet":
+			return _data("OLD MERCHANT", ["Rare goods, rarer prices."], [["Browse wares", "MerchantRoom"], ["Leave", "@resume"]], "npc-merchant-idle")
+		"MerchantRoom":
+			var buttons := []
+			for weapon: String in offers():
+				buttons.append(["%s  %d" % [_name(weapon), _price(weapon)], "@do:inspect:" + weapon])
+			buttons.append(["Heal 50%%  %d" % HEAL_PRICE, "@do:heal"])
+			buttons.append(["Leave", "@resume"])
+			return _data("MERCHANT", ["Coins: %d" % coins], buttons, "npc-merchant-idle")
+		"MerchantItem":
+			if _selected.is_empty():
+				return {}
+			var row := Data.weapon(_selected)
+			return _data(_name(_selected), ["%s   damage %d x %d, %.1f per second" % [String(row["rarity"]).capitalize(), int(row["damage"]), int(row["pellets"]), row["rate"]], "Coins: %d" % coins],
+				[["Buy  %d" % _price(_selected), "@do:buy"], ["Back", "@back"]], _selected)
+		"SmithRoom":
+			return _data("BLACKSMITH", ["%s +%d to +%d: +15%% damage" % [_name(run._hero.weapon["id"]), run.weapon_level, run.weapon_level + 1], "Coins: %d" % coins],
+				[["Upgrade  %d" % _smith_price(), "@do:upgrade"], ["Leave", "@resume"]], "npc-smith-idle")
+		"AlchemistRoom":
+			return _data("ALCHEMIST", ["Health potion restores 40 HP.", "HP %d / %d   Coins: %d" % [int(run._hero.hp), int(run._hero.max_hp), coins]],
+				[["Drink  %d" % POTION_PRICE, "@do:potion"], ["Leave", "@resume"]], "npc-alch-idle")
+		"Oracle":
+			return _data("THE ORACLE SPEAKS", ["Choose one blessing for this run."],
+				[["+30 max HP", "@do:bless:hp"], ["+20% damage", "@do:bless:damage"], ["Reveal map", "@do:bless:map"], ["Decline", "@resume"]], "npc-oracle-idle")
+		"Captive":
+			return _data("PRISONER", ["Please, free me! I will fight at your side."], [["Free him", "@do:free"], ["Leave", "@resume"]], "npc-captive-idle")
+		"Mystic":
+			return _data("STRANGE ORB", ["Trade 20% of your health for +30% damage?"], [["Accept", "@do:mystic"], ["Leave", "@resume"]], "npc-orb-idle")
+		"Secret":
+			return _data("SECRET STASH", ["A pile of forgotten coins."], [["Take 80 coins", "@do:secret"]], "it-coin-gold")
+		"FloorChest":
+			var buttons := []
+			for weapon: String in offers():
+				buttons.append([_name(weapon), "@do:take:" + weapon])
+			buttons.append(["Leave", "@resume"])
+			return _data("CHOOSE A REWARD", ["Take one, the others are lost."], buttons, "chest-open")
+	return {}
+
+
+## Performs "@do:..." and returns the screen to show next, or "" to go back to the run.
+func act(command: String, argument: String) -> String:
+	var hero: Node = run._hero
+	match command:
+		"inspect":
+			_selected = argument
+			return "MerchantItem"
+		"buy":
+			if not _pay(_price(_selected)):
+				return "MerchantBroke"
+			_equip(_selected)
+			run.use_feature()
+			return "MerchantBought"
+		"heal":
+			if not _pay(HEAL_PRICE):
+				return "MerchantBroke"
+			hero.heal(hero.max_hp * 0.5)
+		"upgrade":
+			if not _pay(_smith_price()):
+				return "MerchantBroke"
+			run.weapon_level += 1
+			run.use_feature()
+			return "SmithDone"
+		"potion":
+			if not _pay(POTION_PRICE):
+				return "MerchantBroke"
+			hero.heal(40)
+		"bless":
+			if argument == "hp":
+				hero.max_hp += 30
+				hero.heal(30)
+			elif argument == "damage":
+				run.damage_bonus *= 1.2
+			else:
+				for cell: Vector2i in run.cells:
+					run.cells[cell]["visited"] = true
+				run._map.show_map(run.cells, run.at)
+			run.use_feature()
+		"free":
+			run.has_ally = true
+			run.use_feature()
+			run._ally = run._sprite("npc-captive-idle", run._hero.position)
+			_clear_feature()
+		"mystic":
+			hero.hp = maxf(hero.hp - hero.max_hp * 0.2, 1)
+			run.damage_bonus *= 1.3
+			run.use_feature()
+		"secret":
+			run.coins += 80
+			run.use_feature()
+			_clear_feature()
+		"take":
+			_equip(argument)
+			run.use_feature()
+	return ""
+
+
+## The room screens can also be opened from the test list, with nothing in the room.
+func _clear_feature() -> void:
+	if run._feature:
+		run._feature.hide()
+
+
+func _equip(weapon: String) -> void:
+	run._hero.equip(weapon)
+	run.weapon_level = 0
+
+
+func _pay(price: int) -> bool:
+	if int(run.coins) < price:
+		return false
+	run.coins -= price
+	return true
+
+
+func _price(weapon: String) -> int:
+	return WEAPON_PRICE[Data.weapons[weapon]["rarity"]]
+
+
+func _smith_price() -> int:
+	return SMITH_PRICE + 35 * run.weapon_level
+
+
+func _name(weapon: String) -> String:
+	return weapon.trim_prefix("gun-").capitalize()
+
+
+func _data(title: String, lines: Array, buttons: Array, sprite: String) -> Dictionary:
+	return {"title": title, "lines": lines, "buttons": buttons, "sprite": sprite, "popup": false}

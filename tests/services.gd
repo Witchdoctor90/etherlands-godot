@@ -1,0 +1,72 @@
+extends SceneTree
+## Every purchase and blessing of the special rooms changes the run as promised.
+
+const Save := preload("res://autoload/save_game.gd")
+var _frame := 0
+var _errors := 0
+var _app: Node
+
+
+func _initialize() -> void:
+	_app = load("res://scenes/app.tscn").instantiate()
+	root.add_child(_app)
+
+
+func _process(_delta: float) -> bool:
+	_frame += 1
+	if _frame == 5:
+		_app.act("@run")
+	if _frame < 10:
+		return false
+	var run: Node = _app.run
+	var shop: RefCounted = _app.services
+	var hero: Node = run._hero
+
+	run.coins = 0
+	_check(shop.act("potion", "") == "MerchantBroke", "no coins, no potion")
+	run.coins = 1000
+	hero.hp = 10
+	shop.act("potion", "")
+	_check(hero.hp == 50 and run.coins == 960, "potion heals 40 for 40")
+	hero.hp = 10
+	shop.act("heal", "")
+	_check(hero.hp == 60 and run.coins == 915, "merchant heals half")
+	var weapon: String = shop.offers()[0]
+	_check(shop.offers().size() == 3, "three offers")
+	_check(shop.act("inspect", weapon) == "MerchantItem" and not shop.screen("MerchantItem").is_empty(), "item card")
+	_check(shop.act("buy", "") == "MerchantBought" and hero.weapon["id"] == weapon, "bought weapon is equipped")
+	_check(shop.act("upgrade", "") == "SmithDone" and run.weapon_level == 1, "smith upgrades")
+	shop.act("bless", "hp")
+	_check(hero.max_hp == 130, "blessing adds health")
+	shop.act("bless", "damage")
+	shop.act("mystic", "")
+	_check(is_equal_approx(run.damage_bonus, 1.2 * 1.3), "damage bonuses stack")
+	shop.act("bless", "map")
+	_check(run.cells.values().all(func(cell: Dictionary) -> bool: return cell["visited"]), "map revealed")
+	var before: float = run.coins
+	shop.act("secret", "")
+	_check(run.coins == before + 80, "stash pays")
+	shop.act("take", shop.offers()[1])
+	_check(run.weapon_level == 0, "a new weapon starts unupgraded")
+	for id in ["MerchantGreet", "MerchantRoom", "SmithRoom", "AlchemistRoom", "Oracle", "Captive", "Mystic", "Secret", "FloorChest"]:
+		_check(not shop.screen(id).is_empty(), "screen " + id)
+
+	# The back button closes a room screen and resumes the run.
+	_app._on_interact("Oracle")
+	_app._go_back()
+	_check(_app.stack.is_empty() and run.visible, "back leaves the room screen")
+	# It must not bring a finished run back.
+	_app._on_finished(false)
+	_app._go_back()
+	_check(_app.current() == "RunDefeat", "back keeps the defeat screen")
+
+	_check(Save.level_for(0) == 1 and Save.level_for(250) == 2 and Save.level_for(750) == 3, "level costs")
+	print("services: errors=%d" % _errors)
+	quit(1 if _errors else 0)
+	return true
+
+
+func _check(condition: bool, what: String) -> void:
+	if not condition:
+		_errors += 1
+		printerr("FAILED: " + what)

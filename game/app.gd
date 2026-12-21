@@ -3,9 +3,11 @@ extends Node
 
 const Screen := preload("res://ui/screen.gd")
 const Game := preload("res://game/game.gd")
+const Services := preload("res://game/services.gd")
 
 var screens: Dictionary
 var run: Node
+var services := Services.new()
 var stack: Array[String] = []
 var _result: Dictionary = {}
 var _revived := false
@@ -63,6 +65,14 @@ func act(action: String) -> void:
 				_revive()
 		"@revive_ad":
 			Ads.show_rewarded()
+		"@do":
+			if run:
+				_do(argument, action.get_slice(":", 2))
+			else:
+				open_menu()
+		"@skip":
+			resume()
+			run.skip_stage()
 		"@plugin_test":
 			_layer.add_child(load("res://scenes/plugin_test.tscn").instantiate())
 		_:
@@ -73,7 +83,8 @@ func back() -> void:
 	if stack.size() > 1:
 		stack.pop_back()
 		_show()
-	elif run:
+	# The system back button leaves a room screen, never a finished run.
+	elif run and _result.is_empty():
 		resume()
 
 
@@ -89,8 +100,27 @@ func start_run() -> void:
 	run.hero_id = SaveGame.data["hero"]
 	run.finished.connect(_on_finished)
 	run.pause_requested.connect(pause)
+	run.interact.connect(_on_interact)
+	services.run = run
 	add_child(run)
 	resume()
+
+
+func _on_interact(id: String) -> void:
+	run.set_active(false)
+	stack.clear()
+	open(id)
+
+
+func _do(command: String, argument: String) -> void:
+	var next: String = services.act(command, argument)
+	if next.is_empty():
+		resume()
+	elif next in ["MerchantBought", "SmithDone"]:
+		stack.clear()
+		open(next)
+	else:
+		open(next)
 
 
 func pause() -> void:
@@ -145,11 +175,16 @@ func _values() -> Dictionary:
 	var values: Dictionary = SaveGame.data.duplicate()
 	values["hero"] = String(values["hero"]).capitalize()
 	values["gems"] = Store.gems
-	values.merge({"wave": 0, "kills": 0, "run_coins": 0, "time": "00:00"})
+	values["level"] = SaveGame.level_for(values["xp"])
+	var best: int = values["best_floor"]
+	values["best"] = "%d-%d" % [best / 10, best % 10] if best > 0 else "-"
+	values.merge({"floor": "1-1", "kills": 0, "run_coins": 0, "time": "00:00", "kept": 0}, false)
 	if not _result.is_empty():
 		values.merge(_result, true)
 	elif run:
 		values.merge(run.stats(), true)
+	if not _result.is_empty():
+		values["kept"] = _result["run_coins"] if _result["won"] else _result["run_coins"] / 2
 	return values
 
 
@@ -163,6 +198,13 @@ func _show() -> void:
 	if _view:
 		_view.queue_free()
 	var data: Dictionary = screens[current()]
+	if run:
+		var live: Dictionary = services.screen(current())
+		if not live.is_empty():
+			data = live
+	if current() == "Pause" and OS.is_debug_build():
+		data = data.duplicate(true)
+		data["buttons"].append(["Next stage (dev)", "@skip"])
 	if current() == "Main" and OS.is_debug_build():
 		data = data.duplicate(true)
 		data["buttons"].append(["All screens (dev)", "DevIndex"])
@@ -199,5 +241,5 @@ func _go_back() -> void:
 		get_tree().quit()
 	elif current() == "Pause":
 		resume()
-	elif stack.size() > 1:
+	else:
 		back()

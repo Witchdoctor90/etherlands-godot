@@ -25,7 +25,6 @@ func setup(id: String) -> void:
 	max_hp = row["hp"]
 	hp = max_hp
 	speed = row["speed"]
-	weapon = Data.weapon(row["weapon"])
 	var prefix := "hero-%s-" % id
 	_sprite.sprite_frames = SpriteLibrary.animations(
 		{"idle": prefix + "idle", "run": prefix + "run", "dodge": prefix + "dodge", "death": prefix + "death"},
@@ -33,7 +32,7 @@ func setup(id: String) -> void:
 	_sprite.position.y = -8
 	_sprite.play(&"idle")
 	add_child(_sprite)
-	_gun.texture = SpriteLibrary.frame(row["weapon"])
+	equip(row["weapon"])
 	_gun.scale = Vector2(0.75, 0.75)
 	add_child(_gun)
 	var shape := CollisionShape2D.new()
@@ -42,6 +41,11 @@ func setup(id: String) -> void:
 	add_child(shape)
 	collision_layer = 2
 	collision_mask = 1
+
+
+func equip(id: String) -> void:
+	weapon = Data.weapon(id)
+	_gun.texture = SpriteLibrary.frame(id)
 
 
 func is_alive() -> bool:
@@ -74,6 +78,10 @@ func revive() -> void:
 	_hurt_left = 2.0
 	_gun.show()
 	_sprite.play(&"idle")
+
+
+func heal(amount: float) -> void:
+	hp = minf(hp + amount, max_hp)
 
 
 ## Moves, aims at the closest enemy and returns true when a shot should be fired.

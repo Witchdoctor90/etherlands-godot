@@ -3,7 +3,7 @@
   "title": "NEON DUNGEON",
   "lines": [
    "Roguelike action",
-   "Hero: {hero}   Coins: {coins}   Gems: {gems}"
+   "Hero: {hero}   Level {level}   Coins: {coins}   Gems: {gems}"
   ],
   "buttons": [
    [
@@ -316,8 +316,8 @@
  "Profile": {
   "title": "PROFILE",
   "lines": [
-   "Runs: {runs}   Wins: {wins}",
-   "Best wave: {best}   Enemies: {total_kills}"
+   "Runs: {runs}   Wins: {wins}   Level {level}",
+   "Best floor: {best}   Enemies: {total_kills}"
   ],
   "buttons": [
    [
@@ -650,7 +650,7 @@
  "Pause": {
   "title": "PAUSED",
   "lines": [
-   "Wave {wave}   Time {time}   Coins {run_coins}"
+   "Floor {floor}   Time {time}   Coins {run_coins}"
   ],
   "buttons": [
    [
@@ -700,6 +700,18 @@
     "Captive"
    ],
    [
+    "Choose A Reward",
+    "FloorChest"
+   ],
+   [
+    "Strange Orb",
+    "Mystic"
+   ],
+   [
+    "Secret Stash",
+    "Secret"
+   ],
+   [
     "Back",
     "@back"
    ]
@@ -740,7 +752,7 @@
     "@resume"
    ]
   ],
-  "sprite": "npc-merchant",
+  "sprite": "npc-merchant-idle",
   "popup": false
  },
  "MerchantRoom": {
@@ -908,7 +920,7 @@
  "RunDefeat": {
   "title": "YOU DIED",
   "lines": [
-   "Wave {wave}   Coins {run_coins}"
+   "Floor {floor}   Coins kept: {kept}"
   ],
   "buttons": [
    [
@@ -964,7 +976,7 @@
  "RunStats": {
   "title": "RUN STATS",
   "lines": [
-   "Wave reached: {wave}",
+   "Floor reached: {floor}",
    "Time: {time}",
    "Enemies slain: {kills}",
    "Coins collected: {run_coins}"
@@ -981,7 +993,8 @@
  "RunRewards": {
   "title": "REWARDS",
   "lines": [
-   "Coins +{run_coins}"
+   "Coins +{kept}   XP +{xp}",
+   "Level {level}"
   ],
   "buttons": [
    [
@@ -1035,7 +1048,7 @@
  "NewRecord": {
   "title": "NEW RECORD",
   "lines": [
-   "Best wave: {best}"
+   "Best floor: {best}"
   ],
   "buttons": [
    [
@@ -1057,5 +1070,47 @@
     "@back"
    ]
   ]
+ },
+ "FloorChest": {
+  "title": "CHOOSE A REWARD",
+  "lines": [
+   "Take one."
+  ],
+  "buttons": [
+   [
+    "Leave",
+    "@resume"
+   ]
+  ],
+  "sprite": "chest-open",
+  "popup": false
+ },
+ "Mystic": {
+  "title": "STRANGE ORB",
+  "lines": [
+   "Power has a price."
+  ],
+  "buttons": [
+   [
+    "Leave",
+    "@resume"
+   ]
+  ],
+  "sprite": "npc-orb-idle",
+  "popup": false
+ },
+ "Secret": {
+  "title": "SECRET STASH",
+  "lines": [
+   "Forgotten coins."
+  ],
+  "buttons": [
+   [
+    "Leave",
+    "@resume"
+   ]
+  ],
+  "sprite": "it-coin-gold",
+  "popup": false
  }
 }

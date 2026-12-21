@@ -1,0 +1,55 @@
+extends RefCounted
+## A stage is a handful of rooms on a grid: start, fights, two special rooms and a boss.
+
+const DIRS: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
+const SERVICES := ["smith", "alchemist", "oracle", "captive", "mystic", "secret"]
+const FIGHTS := 4
+
+
+static func generate(random: RandomNumberGenerator, stage: int) -> Dictionary:
+	var order: Array[Vector2i] = [Vector2i.ZERO]
+	var links := {Vector2i.ZERO: []}
+	while order.size() < FIGHTS + 4:
+		var from: Vector2i = order[random.randi() % order.size()]
+		var to: Vector2i = from + DIRS[random.randi() % DIRS.size()]
+		if links.has(to):
+			continue
+		links[from].append(to - from)
+		links[to] = [from - to]
+		order.append(to)
+	# The boss sits at the dead end farthest from the start.
+	var boss: Vector2i = order[-1]
+	for cell in order:
+		if links[cell].size() == 1 and cell != Vector2i.ZERO and _steps(links, cell) > _steps(links, boss):
+			boss = cell
+	var rest: Array = order.slice(1).filter(func(cell: Vector2i) -> bool: return cell != boss)
+	_shuffle(rest, random)
+	var special := ["chest", "merchant" if stage == 2 else SERVICES[random.randi() % SERVICES.size()]]
+	var cells := {}
+	for cell in order:
+		cells[cell] = {"type": "fight", "doors": links[cell], "cleared": false, "visited": false, "used": false}
+	cells[Vector2i.ZERO]["type"] = "start"
+	cells[boss]["type"] = "boss" if stage == 2 else "mini"
+	for i in special.size():
+		cells[rest[i]]["type"] = special[i]
+	return cells
+
+
+static func _steps(links: Dictionary, target: Vector2i) -> int:
+	var distance := {Vector2i.ZERO: 0}
+	var queue: Array[Vector2i] = [Vector2i.ZERO]
+	while not queue.is_empty():
+		var cell: Vector2i = queue.pop_front()
+		for direction: Vector2i in links[cell]:
+			if not distance.has(cell + direction):
+				distance[cell + direction] = distance[cell] + 1
+				queue.append(cell + direction)
+	return distance.get(target, 0)
+
+
+static func _shuffle(array: Array, random: RandomNumberGenerator) -> void:
+	for i in range(array.size() - 1, 0, -1):
+		var j := random.randi() % (i + 1)
+		var value: Variant = array[i]
+		array[i] = array[j]
+		array[j] = value

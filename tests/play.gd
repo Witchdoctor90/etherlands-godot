@@ -4,7 +4,10 @@ extends SceneTree
 var _app: Node
 var _frame := 0
 var _errors := 0
-var _shots := {10: "menu", 260: "run", 303: "pause"}
+const Room := preload("res://game/room.gd")
+var _rooms := ["FloorChest", "MerchantGreet", "SmithRoom", "AlchemistRoom", "Oracle", "Captive", "Mystic", "Secret"]
+var _used := {}
+var _shots := {200: "run", 700: "room"}
 
 
 func _initialize() -> void:
@@ -18,23 +21,99 @@ func _process(_delta: float) -> bool:
 		_check_links()
 	if _frame == 20:
 		_app.act("@run")
+		# The bot is not a good player: it gets extra damage and cannot die.
+		_app.run.damage_bonus = 4.0
 	if _app.run and _app.stack.is_empty():
 		_app.run._hero.hp = _app.run._hero.max_hp
-		_app.run._controls.direction = Vector2.from_angle(_frame / 40.0)
-	if _frame == 300:
+		_bot()
+	elif _app.run and _app.current() in _rooms:
+		_use_room()
+	if _frame == 90:
 		_app.run.pause_requested.emit()
 		_check(_app.current() == "Pause", "pause screen")
-	if _frame == 310:
+	if _frame == 93:
 		_app.act("@resume")
 		_check(_app.stack.is_empty(), "resume")
-	if _shots.has(_frame) and DisplayServer.get_name() != "headless":
-		root.get_texture().get_image().save_png("/tmp/shot_%s.png" % _shots[_frame])
+	if _app.run and _app.run._boss and _app.run._boss.is_awake() and not _shots.has("boss"):
+		_shots["boss"] = _frame + 120
+	for key: Variant in _shots.duplicate():
+		var shot: Variant = _shots[key]
+		if key is int and key == _frame and DisplayServer.get_name() != "headless":
+			root.get_texture().get_image().save_png("/tmp/shot_%s.png" % shot)
+		elif key is String and shot == _frame and DisplayServer.get_name() != "headless":
+			root.get_texture().get_image().save_png("/tmp/shot_%s.png" % key)
 	if _app.current() == "RunVictory":
+		var run_stats: Dictionary = _app.run.stats()
+		print("run: ", run_stats, " rooms used: ", _used.keys())
 		for step in ["RunStats", "RunRewards", "RunChest", "RunLoot", "NewRecord", "@menu"]:
 			_app.act(step)
 		_check(_app.current() == "Main" and _app.run == null, "back to menu")
 		return _finish("victory")
-	return _finish("timeout") if _frame > 7200 else false
+	if _frame > 120000:
+		print("stuck at ", _app.run.stats() if _app.run else {}, " screen ", _app.current())
+		return _finish("timeout")
+	return false
+
+
+## Walks to the nearest unfinished room and through its door.
+func _bot() -> void:
+	var run: Node = _app.run
+	var hero: Vector2 = run._hero.position
+	var goal: Vector2 = Room.SIZE / 2 + Vector2.from_angle(_frame / 40.0) * 70
+	if run._portal:
+		goal = run._portal.position
+	elif not run._room.locked:
+		var info: Dictionary = run.cells[run.at]
+		if run._feature and not info["used"]:
+			# Step away first if the room screen was declined, then walk up.
+			goal = run._feature.position
+			if run._near:
+				info["used"] = true
+		else:
+			var direction: Vector2i = _route()
+			var side := (hero - Room.SIZE / 2).dot(Vector2(direction.y, direction.x))
+			goal = Room.entrance(direction) + Vector2(direction) * 24 if absf(side) < 10 else Room.SIZE / 2
+	run._controls.direction = hero.direction_to(goal) if hero.distance_to(goal) > 2 else Vector2.ZERO
+
+
+func _route() -> Vector2i:
+	var cells: Dictionary = _app.run.cells
+	var start: Vector2i = _app.run.at
+	var first := {start: Vector2i.ZERO}
+	var queue: Array[Vector2i] = [start]
+	while not queue.is_empty():
+		var cell: Vector2i = queue.pop_front()
+		var info: Dictionary = cells[cell]
+		# The boss comes last, so that every other room gets visited.
+		if cell != start and not info["visited"] and not info["type"] in ["mini", "boss"]:
+			return first[cell]
+		for direction: Vector2i in info["doors"]:
+			if not first.has(cell + direction):
+				first[cell + direction] = direction if cell == start else first[cell]
+				queue.append(cell + direction)
+	for cell: Vector2i in first:
+		if cells[cell]["type"] in ["mini", "boss"] and cell != start:
+			return first[cell]
+	return Vector2i.ZERO
+
+
+## Takes the first offer of a special room.
+func _use_room() -> void:
+	var id: String = _app.current()
+	var data: Dictionary = _app.services.screen(id)
+	var target: String = data["buttons"][0][1]
+	_used[id] = true
+	if id == "MerchantGreet":
+		_app.act(target)
+		_app.act(_app.services.screen("MerchantRoom")["buttons"][0][1])
+		_app.run.coins += 500
+		_app.act("@do:buy")
+		_app.act("@resume")
+	else:
+		_app.run.coins += 500
+		_app.act(target)
+		if not _app.stack.is_empty():
+			_app.act("@resume")
 
 
 ## Every button leads somewhere that exists, and every screen is reachable from the menu.
