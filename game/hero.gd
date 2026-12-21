@@ -22,6 +22,19 @@ var aim := Vector2.RIGHT
 var target: Node2D
 ## Damage multiplier from level and talents.
 var power := 1.0
+## Passive items collected this run.
+var items: Array[String] = []
+var magnet := 0.0
+var greed := 0.0
+var rate_bonus := 0.0
+var cooldown_cut := 0.0
+var block_time := 0.0
+var regen := 0.0
+var energy_regen := 0.0
+var _speed_boost := 0.0
+var _power_boost := 0.0
+var _boost_left := 0.0
+var _shield_left := 0.0
 var _dodge_left := 0.0
 var _cooldown := 0.0
 var _hurt_left := 0.0
@@ -55,6 +68,10 @@ func setup(hero_id: String) -> void:
 	_sprite.position.y = -8
 	_sprite.play(&"idle")
 	add_child(_sprite)
+	cooldown_cut = Talents.total(id, "cooldown")
+	block_time = Talents.total(id, "block")
+	regen = Talents.total(id, "regen")
+	energy_regen = 7.5 if ability["passive"] == "overflow" else 5.0
 	equip(row["weapon"])
 	_gun.scale = Vector2(0.75, 0.75)
 	add_child(_gun)
@@ -63,12 +80,48 @@ func setup(hero_id: String) -> void:
 	shape.shape.radius = 5
 	add_child(shape)
 	collision_layer = 2
-	collision_mask = 1
+	# Walls and ponds.
+	collision_mask = 1 | 4
 
 
 func equip(weapon_id: String) -> void:
 	weapon = Data.weapon(weapon_id)
 	_gun.texture = SpriteLibrary.frame(weapon_id)
+
+
+## Puts on a passive item from data/items.csv.
+func wear(item_id: String) -> void:
+	var item: Dictionary = Data.items[item_id]
+	var value: float = item["value"]
+	items.append(item_id)
+	match item["effect"]:
+		"armor": armor += value
+		"hp":
+			max_hp += value
+			heal(value)
+		"speed": speed *= 1.0 + value
+		"greed": greed += value
+		"damage": power += value
+		"rate": rate_bonus += value
+		"crit": crit += value
+		"lifesteal": lifesteal += value
+		"cooldown": cooldown_cut = minf(cooldown_cut + value, 0.6)
+		"energy": max_energy += value
+		"energy_regen": energy_regen += value
+		"regen": regen += value
+		"magnet": magnet += value
+		"block": block_time = value if block_time <= 0 else minf(block_time, value)
+
+
+func boost(speed_part: float, power_part: float, time: float) -> void:
+	_speed_boost = speed_part
+	_power_boost = power_part
+	_boost_left = time
+
+
+## Nothing hurts the hero for this long.
+func shield(time: float) -> void:
+	_shield_left = maxf(_shield_left, time)
 
 
 func is_alive() -> bool:
@@ -77,7 +130,7 @@ func is_alive() -> bool:
 
 ## Current damage multiplier, with the low-health talent.
 func strength() -> float:
-	return power + (Talents.total(id, "rage") if hp < max_hp * 0.5 else 0.0)
+	return power + (_power_boost if _boost_left > 0 else 0.0) + (Talents.total(id, "rage") if hp < max_hp * 0.5 else 0.0)
 
 
 func dodge(direction: Vector2) -> void:
@@ -94,7 +147,7 @@ func cast() -> bool:
 	if not is_alive() or ability_wait > 0 or energy < ability["cost"]:
 		return false
 	energy -= ability["cost"]
-	ability_wait = ability["cooldown"] * (1.0 - Talents.total(id, "cooldown"))
+	ability_wait = ability["cooldown"] * (1.0 - cooldown_cut)
 	_cast_left = 0.4
 	_sprite.play(&"ability")
 	return true
@@ -110,11 +163,11 @@ func slow() -> void:
 
 
 func hurt(amount: float) -> void:
-	if not is_alive() or _dodge_left > 0 or _hurt_left > 0:
+	if not is_alive() or _dodge_left > 0 or _hurt_left > 0 or _shield_left > 0:
 		return
 	_hurt_left = 0.6
-	if _block_wait <= 0 and Talents.total(id, "block") > 0:
-		_block_wait = Talents.total(id, "block")
+	if _block_wait <= 0 and block_time > 0:
+		_block_wait = block_time
 		return
 	amount *= 100.0 / (100.0 + armor)
 	if ability["passive"] == "iron_will" and hp < max_hp * 0.5:
@@ -150,12 +203,14 @@ func step(delta: float, direction: Vector2, enemies: Array) -> bool:
 	_cast_left -= delta
 	_block_wait -= delta
 	ability_wait -= delta
-	energy = minf(energy + delta * (7.5 if ability["passive"] == "overflow" else 5.0), max_energy)
-	heal(Talents.total(id, "regen") * delta)
-	var pace := speed * (0.55 if _slow_left > 0 else 1.0)
+	_boost_left -= delta
+	_shield_left -= delta
+	energy = minf(energy + delta * energy_regen, max_energy)
+	heal(regen * delta)
+	var pace := speed * (0.55 if _slow_left > 0 else 1.0) * (1.0 + (_speed_boost if _boost_left > 0 else 0.0))
 	velocity = _dodge_direction * speed * 2.8 if _dodge_left > 0 else direction * pace
 	move_and_slide()
-	_sprite.modulate = Color(1, 0.45, 0.45) if _hurt_left > 0.4 else Color.WHITE
+	_sprite.modulate = Color(1, 0.45, 0.45) if _hurt_left > 0.4 else Color(0.7, 0.85, 1.4) if _shield_left > 0 else Color.WHITE
 	if _dodge_left <= 0 and _cast_left <= 0:
 		_sprite.play(&"run" if direction != Vector2.ZERO else &"idle")
 	target = null
@@ -176,5 +231,5 @@ func step(delta: float, direction: Vector2, enemies: Array) -> bool:
 	# Short weapons wait until the enemy is within their reach.
 	if target == null or best > weapon["reach"] + target.radius or _dodge_left > 0 or _shot_left > 0:
 		return false
-	_shot_left = 1.0 / weapon["rate"]
+	_shot_left = 1.0 / (weapon["rate"] * (1.0 + rate_bonus))
 	return true

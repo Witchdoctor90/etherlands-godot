@@ -141,6 +141,17 @@ func _finish(data: Node) -> void:
 				tries += 1
 		_check(absf(hits / 200000.0 - chance) < 0.004, "crit rate %s gives %s" % [chance, hits / 200000.0])
 
+	var stats := func(hero: Node) -> Array:
+		return [hero.armor, hero.max_hp, hero.speed, hero.greed, hero.power, hero.rate_bonus, hero.crit, hero.lifesteal,
+			hero.cooldown_cut, hero.max_energy, hero.energy_regen, hero.regen, hero.magnet, hero.block_time]
+	for id: String in data.items:
+		var before: Array = stats.call(_run.hero())
+		_run.loot.apply(id)
+		if data.items[id]["kind"] in ["equip", "relic"]:
+			# A second block item can be weaker than the first.
+			_check(before != stats.call(_run.hero()) or data.items[id]["effect"] in ["block", "cooldown"], "item %s changes nothing" % id)
+			_check(_run.loot.describe(id) != "", "item %s has no description" % id)
+
 	var save: Node = root.get_node("SaveGame")
 	var talents: GDScript = load("res://game/talents.gd")
 	save.data["talents"] = {}

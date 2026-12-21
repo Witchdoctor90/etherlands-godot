@@ -19,6 +19,11 @@ func _init() -> void:
 	for hero: String in load("res://autoload/data.gd").load_table("heroes"):
 		for animation in ["idle", "run", "dodge", "death", "ability"]:
 			words["hero-%s-%s" % [hero, animation]] = true
+	for kind in ["wood", "iron", "gold", "magic", "cursed"]:
+		words["it-chest-" + kind] = true
+		words["it-chest-%s-open" % kind] = true
+	for i in 4:
+		words["pr-portal-%d" % (i + 1)] = true
 	for biome: String in load("res://autoload/data.gd").load_table("biomes"):
 		for layer in ["far", "mid", "near"]:
 			words["bg-%s-%s" % [biome, layer]] = true

@@ -1,0 +1,197 @@
+extends RefCounted
+## Everything that lies on the floor or can be smashed, and what items do.
+
+const DROP_CHANCE := 0.1
+const BOOST_TIME := 10.0
+const RARITY_COLUMNS: Array[String] = ["common", "rare", "epic", "legend"]
+
+var run: Node
+## Things flying or waiting to be picked up: [node, item id, coins override]
+var pickups: Array = []
+## Breakable furniture: [node, key inside the room]
+var breakables: Array = []
+var _pull := false
+
+
+func clear() -> void:
+	pickups.clear()
+	breakables.clear()
+	_pull = false
+
+
+## A rarity rolled with the weights of a floor (data/floors.csv).
+func roll_rarity(floor_number: int) -> String:
+	var row: Dictionary = Data.floors[str(clampi(floor_number, 1, Data.floors.size()))]
+	var total := 0.0
+	for rarity in RARITY_COLUMNS:
+		total += row[rarity]
+	var roll: float = run.random.randf() * total
+	for rarity in RARITY_COLUMNS:
+		roll -= row[rarity]
+		if roll <= 0:
+			return rarity
+	return "common"
+
+
+## A random id of the given kinds, optionally of one rarity.
+func pick(kinds: Array, rarity := "") -> String:
+	var pool: Array = Data.items.keys().filter(func(id: String) -> bool:
+		return Data.items[id]["kind"] in kinds and (rarity == "" or Data.items[id]["rarity"] == rarity))
+	return "" if pool.is_empty() else pool[run.random.randi() % pool.size()]
+
+
+## A passive item (equipment or relic) suited to a floor.
+func roll_passive(floor_number: int) -> String:
+	var id := pick(["equip", "relic"], roll_rarity(floor_number))
+	return id if id != "" else pick(["equip", "relic"])
+
+
+func drop(id: String, where: Vector2, coins := -1.0) -> void:
+	if id == "":
+		return
+	var inner: Rect2 = run._room.inner().grow(-8)
+	var spot: Vector2 = where + Vector2(run.random.randf_range(-10, 10), run.random.randf_range(-8, 8))
+	var node: AnimatedSprite2D = run._sprite(id, spot.clamp(inner.position, inner.end))
+	pickups.append([node, id, coins])
+
+
+func drop_from_enemy(enemy: Node2D) -> void:
+	var value: float = enemy.cost * 1.5
+	if enemy.is_boss:
+		drop("it-stack-gold", enemy.position, value)
+		for i in 2:
+			drop(pick(["gem"]), enemy.position)
+		drop(pick(["key"]), enemy.position)
+		drop(pick(["scroll"]), enemy.position)
+		drop(roll_passive(run.floor_number), enemy.position)
+		return
+	var coin := "it-coin-copper" if enemy.cost <= 2 else "it-coin-silver" if enemy.cost <= 4 else "it-coin-soul" if enemy.cost >= 6 else "it-coin-gold"
+	drop(coin, enemy.position, value)
+	if run.random.randf() < DROP_CHANCE:
+		var roll: float = run.random.randf()
+		var kinds: Array = ["food", "potion"] if roll < 0.55 else ["orb"] if roll < 0.8 else ["loot"] if roll < 0.97 else ["scroll"]
+		drop(pick(kinds), enemy.position)
+
+
+## Pulls everything left in the room to the hero.
+func pull_all() -> void:
+	_pull = true
+
+
+## Takes what is left at once; used when the hero walks out of a room.
+func collect_all() -> void:
+	for entry: Array in pickups.duplicate():
+		if not _waits(entry[1]):
+			_collect(entry)
+
+
+## Healing stays on the floor while the hero is unhurt.
+func _waits(id: String) -> bool:
+	return Data.items[id]["effect"] == "heal" and run.hero().hp >= run.hero().max_hp
+
+
+func step(delta: float) -> void:
+	var hero: Node2D = run.hero()
+	for entry: Array in pickups.duplicate():
+		var node: Node2D = entry[0]
+		var distance := node.position.distance_to(hero.position)
+		if _waits(entry[1]):
+			continue
+		if distance < 11:
+			_collect(entry)
+		elif _pull or distance < 28 + hero.magnet:
+			node.position = node.position.move_toward(hero.position, (260 if _pull else 160) * delta)
+	for entry: Array in breakables.duplicate():
+		var node: Node2D = entry[0]
+		var centre := node.position + Vector2(0, -4)
+		var broken := centre.distance_to(hero.position) < 13
+		for shot: Node2D in run._shots:
+			broken = broken or shot.position.distance_to(centre) < 10
+		if broken:
+			_smash(entry)
+
+
+func _smash(entry: Array) -> void:
+	var node: Node2D = entry[0]
+	breakables.erase(entry)
+	run.cells[run.at].get_or_add("broken", {})[entry[1]] = true
+	run.effect("fx-poof", node.position)
+	run._lay("dec-deb-wood", node.position)
+	var roll: float = run.random.randf()
+	if roll < 0.5:
+		drop("it-coin-copper", node.position, 1 + run.floor_number)
+	elif roll < 0.75:
+		drop(pick(["food"]), node.position)
+	elif roll < 0.9:
+		drop(pick(["loot"]), node.position)
+	node.queue_free()
+
+
+func _collect(entry: Array) -> void:
+	pickups.erase(entry)
+	apply(entry[1], entry[2])
+	entry[0].queue_free()
+
+
+## Gives the hero an item: a passive stays for the run, the rest acts at once.
+func apply(id: String, coins := -1.0) -> void:
+	var item: Dictionary = Data.items[id]
+	var hero: Node2D = run.hero()
+	var value: float = item["value"]
+	var enemies: Array = run.enemies().filter(func(enemy: Node2D) -> bool: return enemy.is_awake() and enemy.hp > 0)
+	if item["kind"] in ["equip", "relic"]:
+		hero.wear(id)
+		run.toast("%s: %s" % [item["name"], describe(id)])
+		return
+	match item["effect"]:
+		"coins":
+			run.coins += (value if coins < 0 else coins) * (1.0 + hero.greed)
+		"heal":
+			hero.heal(hero.max_hp * value)
+		"energy":
+			hero.energy = minf(hero.energy + value, hero.max_energy)
+		"xp":
+			run.xp += int(value)
+		"key":
+			run.keys += int(value)
+		"speed_boost":
+			hero.boost(value, 0.0, BOOST_TIME)
+		"power_boost":
+			hero.boost(0.0, value, BOOST_TIME)
+		"shield":
+			hero.shield(value)
+		"bomb":
+			run.effect("fx-explosion", hero.position)
+			for enemy: Node2D in enemies:
+				run.combat.strike(enemy, value * hero.strength(), Vector2.ZERO)
+		"freeze":
+			for enemy: Node2D in enemies:
+				enemy.afflict("freeze")
+		"map":
+			for cell: Vector2i in run.cells:
+				run.cells[cell]["visited"] = true
+			run._map.show_map(run.cells, run.at)
+	if item["kind"] not in ["coin", "gem", "loot", "orb"] or item["effect"] in ["bomb", "map"]:
+		run.toast(item["name"])
+
+
+static func describe(id: String) -> String:
+	var item: Dictionary = Data.items[id]
+	var value: float = item["value"]
+	var percent := "+%d%%" % roundi(value * 100)
+	match item["effect"]:
+		"armor": return "+%d armor" % value
+		"hp": return "+%d max HP" % value
+		"speed": return percent + " speed"
+		"greed": return percent + " coins"
+		"damage": return percent + " damage"
+		"rate": return percent + " attack speed"
+		"crit": return percent + " crit"
+		"lifesteal": return percent + " lifesteal"
+		"cooldown": return "-%d%% cooldown" % roundi(value * 100)
+		"energy": return "+%d max energy" % value
+		"energy_regen": return "+%d energy per second" % value
+		"regen": return "+%.1f HP per second" % value
+		"magnet": return "wider pickup reach"
+		"block": return "blocks a hit every %d s" % value
+	return ""

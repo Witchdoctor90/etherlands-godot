@@ -5,24 +5,38 @@ const HEAL_PRICE := 45
 const POTION_PRICE := 40
 const SMITH_PRICE := 75
 const WEAPON_PRICE := {"common": 90, "rare": 120, "epic": 150, "legend": 180}
+const ITEM_PRICE := {"common": 70, "rare": 100, "epic": 140, "legend": 200}
 
 var run: Node
 var _offers: Array = []
 var _offers_key := ""
 var _selected := ""
+var _item := ""
 
 
-## Three weapons per special room, the same while the hero stays there.
+## Three weapons and one passive item per special room, the same while the hero stays there.
 func offers() -> Array:
 	var key := "%d-%d-%s" % [run.floor_number, run.stage, run.at]
 	if key != _offers_key:
 		_offers_key = key
-		var pool: Array = Data.weapons.keys()
-		pool.erase(run._hero.weapon["id"])
+		var tier: int = run.floor_number
+		# A key opens the richer lock of a chest.
+		if run.cells[run.at]["type"] == "chest" and run.keys > 0:
+			run.keys -= 1
+			tier += 1
 		_offers.clear()
 		while _offers.size() < 3:
-			_offers.append(pool.pop_at(run.random.randi() % pool.size()))
+			var rarity: String = run.loot.roll_rarity(tier)
+			var pool: Array = Data.weapons.keys().filter(func(id: String) -> bool:
+				return Data.weapons[id]["rarity"] == rarity and id != run._hero.weapon["id"] and not _offers.has(id))
+			_offers.append(pool[run.random.randi() % pool.size()])
+		_item = run.loot.roll_passive(tier)
 	return _offers
+
+
+func item_offer() -> String:
+	offers()
+	return _item
 
 
 ## Returns the live version of a room screen, or nothing for the other screens.
@@ -35,6 +49,9 @@ func screen(id: String) -> Dictionary:
 			var buttons := []
 			for weapon: String in offers():
 				buttons.append(["%s  %d" % [_name(weapon), _price(weapon)], "@do:inspect:" + weapon])
+			var item := item_offer()
+			if not run.cells[run.at].get("item_sold", false):
+				buttons.append(["%s (%s)  %d" % [Data.items[item]["name"], run.loot.describe(item), ITEM_PRICE[Data.items[item]["rarity"]]], "@do:buyitem"])
 			if not _healed():
 				buttons.append(["Heal 50%%  %d" % HEAL_PRICE, "@do:heal"])
 			buttons.append(["Leave", "@resume"])
@@ -64,7 +81,9 @@ func screen(id: String) -> Dictionary:
 		"FloorChest":
 			var buttons := []
 			for weapon: String in offers():
-				buttons.append([_name(weapon), "@do:take:" + weapon])
+				buttons.append(["%s (%s)" % [_name(weapon), Data.weapons[weapon]["rarity"]], "@do:take:" + weapon])
+			var item := item_offer()
+			buttons.append(["%s (%s)" % [Data.items[item]["name"], run.loot.describe(item)], "@do:item"])
 			buttons.append(["Leave", "@resume"])
 			return _data("CHOOSE A REWARD", ["Take one, the others are lost."], buttons, "chest-open")
 	return {}
@@ -83,6 +102,16 @@ func act(command: String, argument: String) -> String:
 			_equip(_selected)
 			run.use_feature()
 			return "MerchantBought"
+		"item":
+			run.loot.apply(item_offer())
+			run.use_feature()
+		"buyitem":
+			if run.cells[run.at].get("item_sold", false):
+				return ""
+			if not _pay(ITEM_PRICE[Data.items[item_offer()]["rarity"]]):
+				return "MerchantBroke"
+			run.loot.apply(item_offer())
+			run.cells[run.at]["item_sold"] = true
 		"heal":
 			if _healed():
 				return ""

@@ -1,0 +1,135 @@
+id,name,kind,effect,value,rarity
+it-eq-01,Iron Helm,equip,armor,8,common
+it-eq-02,Golden Helm,equip,armor,14,epic
+it-eq-03,Bone Helm,equip,hp,15,rare
+it-eq-04,Plate Cuirass,equip,armor,20,epic
+it-eq-05,Mithril Armor,equip,armor,30,legend
+it-eq-06,Leather Armor,equip,hp,12,common
+it-eq-07,Boots,equip,speed,0.08,common
+it-eq-08,Iron Boots,equip,armor,6,common
+it-eq-09,Gold Ring,equip,greed,0.2,rare
+it-eq-10,Magic Ring,equip,damage,0.1,rare
+it-eq-11,Amulet,equip,hp,20,rare
+it-eq-12,Bone Amulet,equip,lifesteal,0.02,epic
+it-eq-13,Belt,equip,hp,10,common
+it-eq-14,Mage Cloak,equip,energy,30,rare
+it-eq-15,Shadow Cloak,equip,cooldown,0.15,epic
+it-eq-16,Gloves,equip,rate,0.08,common
+it-eq-17,Plate Gauntlets,equip,damage,0.08,common
+it-eq-18,Shield,equip,block,12,rare
+it-eq-19,Golden Shield,equip,block,8,epic
+it-eq-20,Magic Shield,equip,block,6,legend
+it-eq-21,Crown,equip,damage,0.2,legend
+it-eq-22,Mage Hat,equip,energy_regen,2,rare
+it-eq-23,Bracer,equip,crit,0.05,common
+it-eq-24,Magic Bracer,equip,rate,0.15,epic
+it-rel-clover,Four-leaf Clover,relic,crit,0.08,rare
+it-rel-horseshoe,Horseshoe,relic,greed,0.3,rare
+it-rel-heartc,Heart Container,relic,hp,30,epic
+it-rel-eye,Seer Eye,relic,crit,0.12,epic
+it-rel-feather,Wind Feather,relic,speed,0.12,rare
+it-rel-hourglass,Hourglass Charm,relic,cooldown,0.2,epic
+it-rel-skullc,Skull Charm,relic,lifesteal,0.03,legend
+it-rel-tooth,Beast Tooth,relic,damage,0.12,rare
+it-rel-bellc,Little Bell,relic,magnet,40,common
+it-rel-lantern,Lantern,relic,magnet,30,common
+it-rel-mirror,Pocket Mirror,relic,block,10,rare
+it-rel-dice,Lucky Dice,relic,greed,0.15,common
+it-rel-magnet,Magnet,relic,magnet,70,rare
+it-rel-boot,Speed Boot,relic,speed,0.15,epic
+it-rel-compass,Compass,relic,magnet,20,common
+it-rel-candle,Candle,relic,regen,0.5,rare
+it-rel-wing,Wing,relic,speed,0.1,common
+it-rel-fang,Fang,relic,damage,0.15,epic
+it-rel-coinc,Lucky Coin,relic,greed,0.25,rare
+it-rel-pawn,Pawn,relic,hp,8,common
+it-rel-flame,Eternal Flame,relic,regen,1,legend
+it-rel-star,Falling Star,relic,damage,0.25,legend
+it-pot-01,Small Health Potion,potion,heal,0.15,common
+it-pot-02,Health Potion,potion,heal,0.3,common
+it-pot-03,Great Health Potion,potion,heal,0.6,common
+it-pot-04,Energy Potion,potion,energy,50,common
+it-pot-05,Mana Potion,potion,energy,100,common
+it-pot-06,Antidote,potion,heal,0.1,common
+it-pot-07,Speed Potion,potion,speed_boost,0.3,common
+it-pot-08,Strength Potion,potion,power_boost,0.3,common
+it-pot-09,Invisibility Potion,potion,shield,4,common
+it-pot-10,Poison Flask,potion,bomb,30,common
+it-pot-11,Fire Flask,potion,bomb,40,common
+it-pot-12,Shield Elixir,potion,shield,6,common
+it-pot-13,Love Elixir,potion,heal,0.4,common
+it-pot-14,Water Breath Potion,potion,energy,40,common
+it-pot-15,Luck Elixir,potion,coins,30,common
+it-pot-16,Blood Vial,potion,heal,0.2,common
+it-food-apple,Apple,food,heal,0.05,common
+it-food-bread,Bread,food,heal,0.08,common
+it-food-meat,Steak,food,heal,0.18,common
+it-food-cheese,Cheese,food,heal,0.1,common
+it-food-fish,Fish,food,heal,0.12,common
+it-food-mushroom,Toadstool,food,energy,30,common
+it-food-cake,Cake,food,heal,0.2,common
+it-food-drum,Drumstick,food,heal,0.15,common
+it-food-soup,Soup,food,heal,0.14,common
+it-food-honey,Honey,food,heal,0.1,common
+it-food-berries,Berries,food,heal,0.06,common
+it-food-egg,Egg,food,heal,0.08,common
+it-food-pumpkin,Pumpkin,food,heal,0.11,common
+it-food-carrot,Carrot,food,heal,0.05,common
+it-food-pie,Pie,food,heal,0.16,common
+it-scroll-1,Scroll of Fire,scroll,bomb,60,common
+it-scroll-2,Scroll of Ice,scroll,freeze,2,common
+it-scroll-3,Scroll of Life,scroll,heal,0.5,common
+it-scroll-4,Scroll of the Void,scroll,bomb,90,common
+it-scroll-5,Scroll of Light,scroll,shield,8,common
+it-scroll-6,Scroll of Shadow,scroll,power_boost,0.5,common
+it-rune-1,Fire Rune,scroll,power_boost,0.4,common
+it-rune-2,Ice Rune,scroll,freeze,1.5,common
+it-rune-3,Nature Rune,scroll,heal,0.25,common
+it-rune-4,Void Rune,scroll,bomb,70,common
+it-rune-5,Light Rune,scroll,shield,5,common
+it-rune-6,Water Rune,scroll,energy,100,common
+it-coin-gold,Gold Coin,coin,coins,3,common
+it-coin-silver,Silver Coin,coin,coins,2,common
+it-coin-copper,Copper Coin,coin,coins,1,common
+it-coin-soul,Soul Coin,coin,coins,5,common
+it-stack-gold,Gold Pile,coin,coins,25,common
+it-stack-silver,Silver Pile,coin,coins,15,common
+it-gem-01,Diamond,gem,coins,60,common
+it-gem-02,Sapphire,gem,coins,45,common
+it-gem-03,Ruby,gem,coins,45,common
+it-gem-04,Emerald,gem,coins,40,common
+it-gem-05,Amethyst,gem,coins,30,common
+it-gem-06,Topaz,gem,coins,30,common
+it-gem-07,Aquamarine,gem,coins,25,common
+it-gem-08,Rose-Quartz,gem,coins,20,common
+it-gem-09,Lantern-Stone,gem,coins,35,common
+it-gem-10,Void-Crystal,gem,coins,70,common
+it-orb-blue,Energy Orb,orb,energy,25,common
+it-orb-red,Life Orb,orb,heal,0.1,common
+it-orb-green,Experience Orb,orb,xp,10,common
+it-orb-purple,Soul Orb,orb,xp,20,common
+it-key-bronze,Bronze Key,key,key,1,common
+it-key-silver,Silver Key,key,key,1,common
+it-key-gold,Golden Key,key,key,1,common
+it-key-skull,Bone Key,key,key,1,common
+it-key-crystal,Crystal Key,key,key,1,common
+it-key-boss,Boss Key,key,key,2,common
+it-res-iron,Iron Ore,loot,coins,6,common
+it-res-gold,Gold Ore,loot,coins,14,common
+it-res-crystal,Crystal Ore,loot,coins,12,common
+it-res-coal,Coal,loot,coins,3,common
+it-res-magic,Magic Ore,loot,coins,18,common
+it-res-bone,Bone,loot,coins,2,common
+it-res-wood,Log,loot,coins,3,common
+it-res-herb,Healing Herb,loot,heal,0.08,common
+it-res-cloth,Cloth,loot,coins,4,common
+it-res-scrap,Scrap Metal,loot,coins,4,common
+it-misc-bomb,Bomb,loot,bomb,50,common
+it-misc-torch,Torch,loot,coins,2,common
+it-misc-map,Map,loot,map,1,common
+it-misc-bag,Bag,loot,coins,20,common
+it-misc-battery,Battery,loot,energy,60,common
+it-misc-chip,Chip,loot,coins,10,common
+it-misc-gear,Gear,loot,coins,8,common
+it-misc-rope,Rope,loot,coins,3,common
+it-misc-egg2,Dragon Egg,loot,coins,80,common

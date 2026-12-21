@@ -29,6 +29,14 @@ func _init() -> void:
 	for id: String in statuses:
 		_sprite(statuses[id]["fx"])
 	var biomes: Dictionary = data.load_table("biomes")
+	for id: String in data.load_table("items"):
+		_sprite(id)
+	var roles := {}
+	for row: Dictionary in data.load_table("props").values():
+		_sprite(row["id"])
+		roles[row["role"]] = true
+	for role in ["break", "light", "decor", "start", "stairs", "merchant", "smith", "alchemist", "oracle", "mystic", "chest", "captive", "secret"]:
+		_check(roles.has(role), "props: no " + role)
 	var bosses: Dictionary = data.load_table("bosses")
 	for id: String in bosses:
 		var boss: Dictionary = bosses[id]

@@ -23,6 +23,8 @@ func _process(_delta: float) -> bool:
 		_app.act("@run")
 		# The bot is not a good player: it gets extra damage and cannot die.
 		_app.run.damage_bonus = 4.0
+		# Nor can it find a way round ponds, so it wades through them.
+		_app.run._hero.collision_mask = 1
 	if _app.run and _app.stack.is_empty():
 		_app.run._hero.hp = _app.run._hero.max_hp
 		_bot()

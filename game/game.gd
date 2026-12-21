@@ -15,9 +15,14 @@ const Controls := preload("res://game/controls.gd")
 const FloorGen := preload("res://game/floor_gen.gd")
 const Minimap := preload("res://game/minimap.gd")
 const Weather := preload("res://game/weather.gd")
+const Loot := preload("res://game/loot.gd")
 
 const FLOORS := 5
 const WAVES := 2
+## Which special door leads to a room of this type.
+const DOOR_KINDS := {"mini": "boss", "boss": "boss", "chest": "iron", "mystic": "magic", "secret": "magic",
+	"oracle": "magic", "merchant": "wood", "smith": "wood", "alchemist": "wood", "captive": "iron"}
+const CHEST_KINDS: Array[String] = ["wood", "iron", "gold", "magic", "cursed"]
 ## Sprite shown in the middle of each special room.
 const FEATURES := {"chest": "chest", "merchant": "npc-merchant-idle", "smith": "npc-smith-idle",
 	"alchemist": "npc-alch-idle", "oracle": "npc-oracle-idle", "captive": "npc-captive-idle",
@@ -42,6 +47,12 @@ var random := RandomNumberGenerator.new()
 ## Row of data/biomes.csv for the current floor.
 var biome: Dictionary
 var combat := Combat.new()
+var loot := Loot.new()
+var keys := 0
+var _toast := Label.new()
+var _bag := HBoxContainer.new()
+var _bag_size := 0
+var _shrine: Node2D
 var _room: Room
 var _world: Node2D
 var _hero := Hero.new()
@@ -75,6 +86,7 @@ func _ready() -> void:
 	random.randomize()
 	RenderingServer.set_default_clear_color(Color(0.07, 0.06, 0.11))
 	combat.run = self
+	loot.run = self
 	_hero.setup(hero_id)
 	_hero.died.connect(_on_died)
 	_hero.add_child(_camera)
@@ -96,6 +108,8 @@ func _new_stage() -> void:
 
 ## Builds the room at a grid cell; "from" is the side the hero walks in through.
 func _enter(cell: Vector2i, from: Vector2i) -> void:
+	if _room:
+		loot.collect_all()
 	at = cell
 	var info: Dictionary = cells[cell]
 	info["visited"] = true
@@ -107,12 +121,19 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 	_shots.clear()
 	_enemy_shots.clear()
 	combat.clear()
+	loot.clear()
+	_shrine = null
 	_boss = null
 	_feature = null
 	_portal = null
 	_ally = null
 	_room = Room.new()
-	_room.setup(info["doors"], hash([floor_number, stage, cell, biome["id"]]), biome, info["type"] in ["mini", "boss"])
+	var door_kinds := {}
+	for direction: Vector2i in info["doors"]:
+		var next: String = cells[cell + direction]["type"]
+		if DOOR_KINDS.has(next):
+			door_kinds[direction] = DOOR_KINDS[next]
+	_room.setup(info["doors"], hash([floor_number, stage, cell, biome["id"]]), biome, info["type"] in ["mini", "boss"], door_kinds)
 	add_child(_room)
 	# Remains and stains lie under everyone.
 	_floor_layer = Node2D.new()
@@ -125,6 +146,7 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 	for item: Array in _room.decor:
 		_sprite(item[0], item[1])
 	_camera.reset_smoothing()
+	_furnish(info, hash([floor_number, stage, cell, "furniture"]))
 	var type: String = info["type"]
 	_waves_left = WAVES if type == "fight" and not info["cleared"] else 0
 	_next_wave = 0.4
@@ -135,7 +157,10 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 			_spawn_boss(type)
 	if FEATURES.has(type):
 		info["cleared"] = true
-		_add_feature(FEATURES[type] if not (type == "chest" and info["used"]) else "chest-open")
+		var picture: String = FEATURES[type]
+		if type == "chest":
+			picture = chest_sprite(info["used"])
+		_add_feature(picture)
 		if info["used"] and type in ["captive", "secret"]:
 			_feature.hide()
 	if type == "start":
@@ -146,13 +171,68 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 	_map.show_map(cells, at)
 
 
+## Chests grow richer floor by floor.
+func chest_sprite(open: bool) -> String:
+	return "it-chest-%s%s" % [CHEST_KINDS[clampi(floor_number - 1, 0, 4)], "-open" if open else ""]
+
+
+func _props(role: String) -> Array:
+	return Data.props.values().filter(func(row: Dictionary) -> bool: return row["role"] == role).map(
+		func(row: Dictionary) -> String: return row["id"])
+
+
+## Furniture of a room: things to smash, lights, statues and the pieces of special rooms.
+func _furnish(info: Dictionary, seed_value: int) -> void:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = seed_value
+	var choose := func(role: String) -> String:
+		var pool := _props(role)
+		return pool[dice.randi() % pool.size()]
+	var type: String = info["type"]
+	var size := Room.SIZE
+	# Lights hang along the top wall, statues stand in the upper corners.
+	for x: float in [size.x * 0.22, size.x * 0.78]:
+		if dice.randf() < 0.7:
+			_sprite(choose.call("light"), Vector2(x, 30))
+	for x: float in [44.0, size.x - 44]:
+		if dice.randf() < 0.35:
+			_sprite(choose.call("decor"), Vector2(x, 58))
+	if type in ["fight", "start"]:
+		var broken: Dictionary = info.get("broken", {})
+		for i in dice.randi_range(1, 4):
+			var corner := Vector2(40 if dice.randf() < 0.5 else size.x - 56, 74 if dice.randf() < 0.5 else size.y - 52)
+			var where := corner + Vector2(dice.randi_range(0, 2) * 14, dice.randi_range(0, 1) * 12)
+			var sprite: String = choose.call("break")
+			if not broken.has(i):
+				loot.breakables.append([_sprite(sprite, where), i])
+	if type == "start":
+		_sprite(choose.call("start"), size / 2 + Vector2(-64, -40))
+		if stage == 2 or floor_number > 1:
+			_sprite(choose.call("stairs") if stage == 2 else "pr-stairs-up", size / 2 + Vector2(64, -40))
+	elif FEATURES.has(type):
+		for side: float in [-48.0, 48.0]:
+			_sprite(choose.call(type), size / 2 + Vector2(side, -4))
+	if info.get("shrine", false):
+		_shrine = _sprite("pr-heal", size / 2)
+
+
+## A short message at the bottom of the screen.
+func toast(text: String) -> void:
+	_toast.text = text
+	_toast.modulate.a = 1.0
+	var tween := _toast.create_tween()
+	tween.tween_interval(1.6)
+	tween.tween_property(_toast, "modulate:a", 0.0, 0.4)
+
+
 func _add_feature(sprite: String) -> void:
 	_feature = _sprite(sprite, Room.SIZE / 2)
 	_near = _hero.position.distance_to(_feature.position) < 30
 
 
 func _add_portal() -> void:
-	_portal = _sprite("portal", Room.SIZE / 2 + Vector2(0, -48))
+	var sprite := "portal" if biome["id"] == "dungeon" else "pr-portal-%d" % (1 + floor_number % 4)
+	_portal = _sprite("pr-stairs-down" if stage == 2 else sprite, Room.SIZE / 2 + Vector2(0, -48))
 
 
 func _sprite(id: String, position_in_room: Vector2) -> AnimatedSprite2D:
@@ -185,6 +265,7 @@ func _physics_process(delta: float) -> void:
 			_enemy_shots.erase(shot)
 			shot.queue_free()
 	_remove_dead()
+	loot.step(delta)
 	if _hero.is_alive() and not _done:
 		_step_room(delta)
 	_update_hud()
@@ -209,6 +290,12 @@ func _step_room(delta: float) -> void:
 	if _portal and _hero.position.distance_to(_portal.position) < 12:
 		_next_stage()
 		return
+	if _shrine and _hero.hp < _hero.max_hp and _hero.position.distance_to(_shrine.position) < 16:
+		_hero.heal(_hero.max_hp * 0.15)
+		effect("fx-heal", _hero.position + Vector2(0, -10))
+		_shrine.queue_free()
+		_shrine = null
+		info["shrine"] = false
 	if _ally:
 		_step_ally(delta)
 	if not _room.locked:
@@ -228,7 +315,12 @@ func _on_cleared(info: Dictionary) -> void:
 		shot.queue_free()
 	_enemy_shots.clear()
 	_map.show_map(cells, at)
+	loot.pull_all()
+	if info["type"] == "fight" and random.randf() < 0.12:
+		info["shrine"] = true
+		_shrine = _sprite("pr-heal", Room.SIZE / 2)
 	if info["type"] == "boss" and floor_number == FLOORS:
+		loot.collect_all()
 		_done = true
 		_controls.release()
 		finished.emit(true)
@@ -268,10 +360,10 @@ func _remove_dead() -> void:
 		if enemy.hp <= 0:
 			kills += 1
 			_hero.energy = minf(_hero.energy + 3, _hero.max_energy)
-			coins += enemy.cost * 1.5
 			xp += enemy.cost * 2
 			effect("fx-poof", enemy.position + Vector2(0, -enemy.radius))
 			_drop_remains(enemy)
+			loot.drop_from_enemy(enemy)
 			if enemy == _boss:
 				_boss = null
 			_enemies.erase(enemy)
@@ -401,7 +493,8 @@ func _free_point(area: Rect2) -> Vector2:
 	var point := Vector2.ZERO
 	for attempt in 20:
 		point = area.position + Vector2(random.randf(), random.randf()) * area.size
-		if point.distance_to(_hero.position) >= 80:
+		var dry := not _room.ponds.any(func(pond: Rect2) -> bool: return pond.grow(6).has_point(point))
+		if dry and point.distance_to(_hero.position) >= 80:
 			break
 	return point
 
@@ -443,6 +536,16 @@ func _build_hud() -> void:
 	_bar(_boss_bar, Vector2.ZERO, Color(0.95, 0.6, 0.2))
 	_boss_name.add_theme_font_size_override("font_size", 9)
 	_layer.add_child(_boss_name)
+	_bag.position = Vector2(11, 41)
+	_bag.add_theme_constant_override("separation", 0)
+	_layer.add_child(_bag)
+	_toast.add_theme_font_size_override("font_size", 10)
+	_toast.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	_toast.offset_top = -34
+	_toast.offset_bottom = -18
+	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_layer.add_child(_toast)
 	_map.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	_map.position = Vector2(-48, 62)
 	_layer.add_child(_map)
@@ -479,6 +582,15 @@ func _update_hud() -> void:
 	_energy.size.x = 110 * _hero.energy / _hero.max_energy
 	_controls.set_ability(_hero.ability["name"], _hero.ability_wait, _hero.energy >= _hero.ability["cost"])
 	_info.text = "%s %d-%d   Coins %d" % [biome["name"], floor_number, stage, int(coins)]
+	if keys > 0:
+		_info.text += "   Keys %d" % keys
+	while _bag_size < _hero.items.size():
+		var icon := TextureRect.new()
+		icon.texture = SpriteLibrary.frame(_hero.items[_bag_size])
+		icon.custom_minimum_size = Vector2(12, 12)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_bag.add_child(icon)
+		_bag_size += 1
 	_boss_bar.visible = _boss != null
 	_boss_name.visible = _boss != null
 	if _boss:
@@ -525,10 +637,11 @@ func use_feature() -> void:
 	if cells[at]["type"] == "chest" and _feature:
 		var position_in_room := _feature.position
 		_feature.queue_free()
-		_feature = _sprite("chest-open", position_in_room)
+		_feature = _sprite(chest_sprite(true), position_in_room)
 
 
 func skip_stage() -> void:
+	loot.collect_all()
 	if floor_number == FLOORS and stage == 2:
 		_done = true
 		finished.emit(true)

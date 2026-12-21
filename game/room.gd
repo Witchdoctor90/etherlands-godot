@@ -11,6 +11,8 @@ const DOORS := {
 	Vector2i.LEFT: [Vector2i(0, 8), Vector2i(0, 9)],
 	Vector2i.RIGHT: [Vector2i(29, 8), Vector2i(29, 9)],
 }
+## Physics layer of the ponds: they stop the hero, enemies wade through.
+const WATER := 4
 ## Top left tile of each place a pool may take, clear of the doors and the HUD.
 const POOLS: Array[Vector2i] = [Vector2i(1, 14), Vector2i(8, 1), Vector2i(19, 1), Vector2i(8, 14), Vector2i(18, 14)]
 
@@ -18,16 +20,23 @@ var doors: Array = []
 var locked := false
 ## Things standing in the room: [sprite id, position]. The run adds them to its sorted layer.
 var decor: Array = []
+## Areas covered by ponds; nothing spawns there.
+var ponds: Array[Rect2] = []
 var _cells: Array[Texture2D] = []
 ## Flat pictures on the floor and walls: [texture, position].
 var _marks: Array = []
 var _locks: Array[CollisionShape2D] = []
 var _closed: Texture2D
 var _open: Texture2D
+## Doors that look different from the biome's own: direction -> [closed, open].
+var _special: Dictionary = {}
 
 
-func setup(door_directions: Array, seed_value: int, biome: Dictionary, boss_room := false) -> void:
+func setup(door_directions: Array, seed_value: int, biome: Dictionary, boss_room := false, door_kinds := {}) -> void:
 	doors = door_directions
+	for direction: Vector2i in door_kinds:
+		var prefix: String = "pr-door-" + door_kinds[direction]
+		_special[direction] = [SpriteLibrary.frame(prefix + "-closed"), SpriteLibrary.frame(prefix + "-open")]
 	var random := RandomNumberGenerator.new()
 	random.seed = seed_value
 	var floor_base := SpriteLibrary.frame(biome["floor"])
@@ -61,6 +70,7 @@ func setup(door_directions: Array, seed_value: int, biome: Dictionary, boss_room
 		for i in random.randi_range(0, 2):
 			var at: Vector2i = corners.pop_at(random.randi() % corners.size())
 			_pool(random, at, biome["id"] + "-shore")
+			ponds.append(Rect2(Vector2(at) * TILE, Vector2(4, 3) * TILE))
 			var pond := Rect2(Vector2(at) * TILE, Vector2(4, 3) * TILE).grow(10)
 			decor = decor.filter(func(item: Array) -> bool: return not pond.has_point(item[1]))
 	for x in COLUMNS:
@@ -132,7 +142,8 @@ func _pool(random: RandomNumberGenerator, at: Vector2i, shore: String) -> void:
 			if wet.has(cell + [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT][i]):
 				mask |= 1 << i
 		_marks.append([SpriteLibrary.frame(shore, mask), Vector2(cell) * TILE])
-		_body((Vector2(cell) + Vector2(0.5, 0.5)) * TILE, Vector2(TILE, TILE))
+		var body: StaticBody2D = _body((Vector2(cell) + Vector2(0.5, 0.5)) * TILE, Vector2(TILE, TILE)).get_parent()
+		body.collision_layer = WATER
 
 
 func _solid(cell: Vector2i) -> void:
@@ -162,5 +173,6 @@ func _draw() -> void:
 	for mark: Array in _marks:
 		draw_texture(mark[0], mark[1])
 	for direction: Vector2i in doors:
+		var pair: Array = _special.get(direction, [_closed, _open])
 		for cell: Vector2i in DOORS[direction]:
-			draw_texture(_closed if locked else _open, Vector2(cell) * TILE)
+			draw_texture(pair[0] if locked else pair[1], Vector2(cell) * TILE)
