@@ -17,6 +17,9 @@ var _view: Control
 
 
 func _ready() -> void:
+	# The pack's pointers on computers; phones have no cursor.
+	Input.set_custom_mouse_cursor(SpriteLibrary.frame("cr-cur-arrow"))
+	Input.set_custom_mouse_cursor(SpriteLibrary.frame("cr-cur-hand"), Input.CURSOR_POINTING_HAND)
 	screens = JSON.parse_string(FileAccess.get_file_as_string("res://ui/screens.json"))
 	_layer.layer = 10
 	add_child(_layer)

@@ -59,9 +59,21 @@ func _init() -> void:
 	for kind in ["wood", "iron", "gold", "magic", "cursed"]:
 		words["it-chest-" + kind] = true
 		words["it-chest-%s-open" % kind] = true
+	for liquid in ["water", "lava", "bog", "neon"]:
+		words["shared-liquid-" + liquid] = true
+	for part in ["plasmabolt", "railshot"]:
+		words["fx-" + part] = true
+	for npc in ["merchant", "smith", "alch", "captive"]:
+		words["npc-%s-act" % npc] = true
+	# Shots burst with the "-hit" picture that matches their "-fly" one.
+	for word: String in words.keys():
+		if word.begins_with("proj-") and word.ends_with("-fly"):
+			words[word.trim_suffix("-fly") + "-hit"] = true
 	for i in 4:
 		words["pr-portal-%d" % (i + 1)] = true
 	for biome: String in load("res://autoload/data.gd").load_table("biomes"):
+		for part in ["shore", "bridge", "top", "stairs"]:
+			words["%s-%s" % [biome, part]] = true
 		for layer in ["far", "mid", "near"]:
 			words["bg-%s-%s" % [biome, layer]] = true
 	var used := 0
@@ -72,6 +84,8 @@ func _init() -> void:
 		var atlas := file.get_basename()
 		var count := 0
 		var entries: Array = SpriteLibrary.entries(atlas)
+		if "--list" in OS.get_cmdline_user_args() and not atlas.begins_with("20") and not atlas.begins_with("15"):
+			print("MISSING ", atlas, " ", " ".join(entries.filter(func(e: Dictionary) -> bool: return not words.get(e["id"], false)).map(func(e: Dictionary) -> String: return e["id"])))
 		for entry: Dictionary in entries:
 			if words.get(entry["id"], false):
 				count += 1

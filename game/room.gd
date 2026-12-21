@@ -71,13 +71,23 @@ func setup(door_directions: Array, seed_value: int, biome: Dictionary, boss_room
 		var corners := POOLS.duplicate()
 		for i in random.randi_range(0, 2):
 			var at: Vector2i = corners.pop_at(random.randi() % corners.size())
-			_pool(random, at, biome["id"] + "-shore")
+			if biome["liquid"] == "shared":
+				_shared_pool(random, at)
+			else:
+				_pool(random, at, biome["id"] + "-shore")
 			ponds.append(Rect2(Vector2(at) * TILE, Vector2(4, 3) * TILE))
 			var pond := Rect2(Vector2(at) * TILE, Vector2(4, 3) * TILE).grow(10)
 			decor = decor.filter(func(item: Array) -> bool: return not pond.has_point(item[1]))
 	for x in COLUMNS:
 		_solid(Vector2i(x, 0))
 		_solid(Vector2i(x, ROWS - 1))
+	# The caps of the lower wall.
+	for x in range(1, COLUMNS - 1):
+		if not Vector2i(x, ROWS - 1) in DOORS[Vector2i.DOWN]:
+			var cap := SpriteLibrary.frame("wall-top") if biome["id"] == "dungeon" else SpriteLibrary.frame(biome["id"] + "-top", 10)
+			_marks.append([cap, Vector2(x, ROWS - 1) * TILE])
+	if biome["id"] == "dungeon" and random.randf() < 0.4:
+		_closed = SpriteLibrary.frame("shared-door")
 	for y in range(1, ROWS - 1):
 		_solid(Vector2i(0, y))
 		_solid(Vector2i(COLUMNS - 1, y))
@@ -128,6 +138,20 @@ func _edge_point(random: RandomNumberGenerator) -> Vector2:
 	return Vector2(26.0 if side == 2 else SIZE.x - 26, along * SIZE.y)
 
 
+## The dungeon has no shore of its own: plain squares of the shared liquids.
+func _shared_pool(random: RandomNumberGenerator, at: Vector2i) -> void:
+	var liquid: String = ["water", "lava", "bog", "neon"][random.randi() % 4]
+	for y in 3:
+		for x in 4:
+			var cell := at + Vector2i(x, y)
+			if x == 2:
+				_marks.append([SpriteLibrary.frame("shared-bridge"), Vector2(cell) * TILE])
+				continue
+			_marks.append([SpriteLibrary.frame("shared-liquid-" + liquid), Vector2(cell) * TILE])
+			var body: StaticBody2D = _body((Vector2(cell) + Vector2(0.5, 0.5)) * TILE, Vector2(TILE, TILE)).get_parent()
+			body.collision_layer = WATER
+
+
 ## A 4 x 3 pond with a few corners bitten off. The shore frame is the mask of
 ## wet neighbours: 1 up, 2 right, 4 down, 8 left.
 func _pool(random: RandomNumberGenerator, at: Vector2i, shore: String) -> void:
@@ -144,6 +168,10 @@ func _pool(random: RandomNumberGenerator, at: Vector2i, shore: String) -> void:
 			if wet.has(cell + [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT][i]):
 				mask |= 1 << i
 		_marks.append([SpriteLibrary.frame(shore, mask), Vector2(cell) * TILE])
+		# A bridge crosses the pond; it can be walked on.
+		if cell.x == at.x + 2:
+			_marks.append([SpriteLibrary.frame(shore.replace("-shore", "-bridge")), Vector2(cell) * TILE])
+			continue
 		var body: StaticBody2D = _body((Vector2(cell) + Vector2(0.5, 0.5)) * TILE, Vector2(TILE, TILE)).get_parent()
 		body.collision_layer = WATER
 

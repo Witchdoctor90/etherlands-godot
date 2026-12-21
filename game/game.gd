@@ -76,6 +76,11 @@ var _buffs := HBoxContainer.new()
 var _buff_key := ""
 var _mark := AnimatedSprite2D.new()
 var _fx_wait := 0.0
+var _range: AnimatedSprite2D
+const SIGHTS := {"pistol": "cr-classic", "smg": "cr-dot", "minigun": "cr-dot", "shotgun": "cr-circle", "bow": "cr-bracket",
+	"crossbow": "cr-bracket", "rocket": "cr-diamond", "swarm": "cr-diamond", "mine": "cr-diamond", "sniper": "cr-sniper",
+	"beam": "cr-sniper", "staff": "cr-arcane", "wand": "cr-arcane", "orb": "cr-arcane", "tome": "cr-arcane", "spirit": "cr-arcane",
+	"plasma": "cr-plasma"}
 var _npc: AnimatedSprite2D
 var _room: Room
 var _world: Node2D
@@ -113,6 +118,7 @@ func _ready() -> void:
 	loot.run = self
 	_hero.setup(hero_id)
 	_hero.died.connect(_on_died)
+	_hero.landed.connect(func() -> void: effect("dec-fx-land", _hero.position))
 	_hero.hurt_taken.connect(func() -> void:
 		screen_fx.flash("fx-flash-damage")
 		effect("fx-blood", _hero.position + Vector2(0, -8))
@@ -183,6 +189,9 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 	_mark.visible = false
 	_world.add_child(_mark)
 	_mark.play(&"idle")
+	_range = _sprite("cr-range", Vector2.ZERO)
+	_range.offset = Vector2.ZERO
+	_range.visible = false
 	_add_top_door(info, cell)
 	for item: Array in _room.decor:
 		_sprite(item[0], item[1])
@@ -204,6 +213,11 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 		if type in ["mystic", "oracle"]:
 			picture = _sanctuary(info)
 		_add_feature(picture)
+		if type in ["merchant", "smith", "alchemist", "captive"]:
+			_npc = _feature
+			_npc.sprite_frames = SpriteLibrary.animations({"idle": picture, "act": picture.replace("-idle", "-act")}, ["act"])
+			_npc.animation_finished.connect(_npc.play.bind(&"idle"))
+			_npc.play(&"idle")
 		if type in ["mystic", "oracle"]:
 			_npc = _feature
 			_npc.sprite_frames = SpriteLibrary.animations({"idle": picture, "appear": picture.replace("-idle", "-appear"), "act": picture.replace("-idle", "-act")}, ["appear", "act"])
@@ -222,6 +236,7 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 	Sound.music("battle_hymn_104bpm_loop" if _boss else "drum_and_bass_174bpm_loop" if _waves_left > 0 else MUSIC.get(biome["id"], "chillstep_140bpm_loop"))
 	if has_ally:
 		_ally = _sprite("npc-captive-idle", _hero.position + Vector2(-16, 0))
+	_map.keys = keys
 	_map.show_map(cells, at)
 
 
@@ -318,6 +333,7 @@ func _add_hazards(info: Dictionary, dice: RandomNumberGenerator) -> void:
 		trap.z_index = -1
 		trap.off = info.get("disarmed", false)
 		traps.append(trap)
+		info["traps"] = true
 		_world.add_child(trap)
 	if traps.size() > 1 and dice.randf() < 0.6:
 		var kind: String = ["room-lever", "room-plate", "room-button-red", "room-button-cyan"][dice.randi() % 4]
@@ -412,6 +428,14 @@ func _atmosphere(delta: float) -> void:
 		for pond in _room.ponds:
 			if pond.grow(20).has_point(_hero.position):
 				Sound.play("lava" if biome["id"] == "lava" else "water")
+	var sight: String = SIGHTS.get(_hero.weapon["template"], "cr-lock")
+	if _mark.get_meta(&"sight", "") != sight:
+		_mark.set_meta(&"sight", sight)
+		_mark.sprite_frames = SpriteLibrary.animations({"idle": sight})
+		_mark.play(&"idle")
+	_range.visible = _hero.weapon["kind"] == "zone" and _hero.target != null
+	if _range.visible and is_instance_valid(_hero.target):
+		_range.position = _hero.target.position
 	_mark.visible = _hero.target != null and is_instance_valid(_hero.target)
 	if _mark.visible:
 		_mark.position = _hero.target.position + Vector2(0, -_hero.target.radius)
@@ -477,6 +501,9 @@ func _add_feature(sprite: String) -> void:
 
 func _add_portal() -> void:
 	var sprite := "portal" if biome["id"] == "dungeon" else "pr-portal-%d" % (1 + floor_number % 4)
+	if stage == 2:
+		var step_id: String = biome["id"] + "-stairs"
+		_sprite("shared-stairs" if biome["id"] == "dungeon" else step_id, Room.SIZE / 2 + Vector2(0, -26)).z_index = -1
 	_portal = _sprite("room-exit-%d" % (1 + floor_number % 3) if stage == 2 else sprite, Room.SIZE / 2 + Vector2(0, -48))
 
 
@@ -505,10 +532,14 @@ func _physics_process(delta: float) -> void:
 	for shot in _shots.duplicate():
 		if not shot.step(delta, _enemies, _room.inner().grow(10), combat.on_hit):
 			_shots.erase(shot)
+			if shot.impact_sprite() != "":
+				effect(shot.impact_sprite(), shot.position)
 			shot.queue_free()
 	for shot in _enemy_shots.duplicate():
 		if not shot.step_hostile(delta, _hero, _room.inner().grow(10)):
 			_enemy_shots.erase(shot)
+			if shot.impact_sprite() != "":
+				effect(shot.impact_sprite(), shot.position)
 			shot.queue_free()
 	_remove_dead()
 	loot.step(delta)
@@ -561,6 +592,7 @@ func _on_cleared(info: Dictionary) -> void:
 	for shot in _enemy_shots:
 		shot.queue_free()
 	_enemy_shots.clear()
+	_map.keys = keys
 	_map.show_map(cells, at)
 	loot.pull_all()
 	if info["type"] == "fight":
@@ -619,6 +651,13 @@ func _remove_dead() -> void:
 			xp += enemy.cost * 2
 			effect("fx-poof", enemy.position + Vector2(0, -enemy.radius))
 			effect("fx-death", enemy.position + Vector2(0, -enemy.radius))
+			effect("fx-wisp", enemy.position + Vector2(0, -enemy.radius - 8))
+			effect("fx-smoke", enemy.position)
+			if enemy.is_boss:
+				var spoils := ["dec-coin-gold", "dec-coin-silver", "dec-coin-copper", "dec-coin-big", "dec-gem-ruby", "dec-gem-sapphire", "dec-gem-emerald", "dec-gem-amethyst"]
+				for i in 12:
+					_lay(spoils[i % spoils.size()], enemy.position + Vector2.from_angle(TAU * i / 12) * random.randf_range(12, 30))
+				effect("fx-sparks", enemy.position)
 			Sound.play({"dec-body-slime": "slime", "dec-body-bones": "skeleton", "dec-body-ghost": "ghost", "dec-body-humanoid": "zombie",
 				"dec-body-beast": "bat"}.get(enemy.remains, "kill"))
 			_drop_remains(enemy)
@@ -679,6 +718,15 @@ func _add_enemy(enemy: CharacterBody2D) -> void:
 	enemy.summon.connect(_summon)
 	_enemies.append(enemy)
 	_world.add_child(enemy)
+
+
+## A boss attack that rises from the ground: it shows first and bites a moment later.
+func _on_slam(sprite: String, where: Vector2, reach: float) -> void:
+	effect(sprite, where)
+	Sound.play("rockfall")
+	get_tree().create_timer(0.45, false).timeout.connect(func() -> void:
+		if is_instance_valid(_hero) and _hero.position.distance_to(where) < reach:
+			_hero.hurt(20))
 
 
 func _on_roar(boss: Node2D) -> void:
@@ -787,6 +835,7 @@ func _spawn_boss(type: String) -> void:
 		return Data.bosses[id]["biome"] == biome["id"] and Data.bosses[id]["kind"] == kind)
 	_boss.setup_boss(choices[random.randi() % choices.size()], row["boss_hp" if type == "boss" else "miniboss_hp"], row["dmg"])
 	_boss.roared.connect(_on_roar)
+	_boss.slam.connect(_on_slam)
 	_boss.position = Room.SIZE / 2 + Vector2(0, -40)
 	if _boss.position.distance_to(_hero.position) < 90:
 		_boss.position = Room.SIZE - _hero.position

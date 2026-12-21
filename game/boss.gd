@@ -2,6 +2,7 @@ extends "res://game/enemy.gd"
 ## Mini-boss and boss: warns with a flash, then uses the next move listed in data/bosses.csv.
 
 signal roared(boss: Node2D)
+signal slam(sprite: String, where: Vector2, reach: float)
 
 const WARNING := 0.6
 
@@ -13,6 +14,8 @@ var _attack := 0
 var _pose := "shoot"
 var _roared := false
 var _roar_left := 0.0
+var _hit_left := 0.0
+var _health := 0.0
 
 
 func setup_boss(kind: String, health: float, damage_scale: float) -> void:
@@ -28,7 +31,7 @@ func setup_boss(kind: String, health: float, damage_scale: float) -> void:
 	_moves = String(_boss["moves"]).split("|")
 	_timer = 1.5
 	var animations := {}
-	for column: String in ["idle", "move", "attack", "shoot", "roar", "rage_idle", "rage_move", "rage_attack", "ult"]:
+	for column: String in ["idle", "move", "attack", "shoot", "roar", "rage_idle", "rage_move", "rage_attack", "ult", "hit"]:
 		if _boss[column] != "":
 			animations[column] = _boss[column]
 	build(animations, -radius)
@@ -61,6 +64,12 @@ func step(delta: float, hero: Node2D) -> void:
 		roared.emit(self)
 		Sound.play("roar")
 	var wanted := "attack" if _charge_left > 0 else _pose if warning else "move"
+	_hit_left -= delta
+	if hp < _health and _sprite.sprite_frames.has_animation("hit"):
+		_hit_left = 0.12
+	_health = hp
+	if _hit_left > 0 and not warning:
+		wanted = "hit"
 	if _roar_left > 0:
 		wanted = "roar"
 	elif enraged:
@@ -83,6 +92,10 @@ func _act(hero: Node2D, enraged: bool) -> void:
 	var from := position + Vector2(0, -radius)
 	var aim := from.direction_to(hero.position + Vector2(0, -6))
 	var shot: String = _boss["projectile"]
+	# The lich raises a spike under the hero, and slams the ground when enraged.
+	if _boss["id"] == "lich":
+		slam.emit("boss-lich-rslam" if enraged else "boss-lich-spike", position if enraged else hero.position,
+			radius + 30.0 if enraged else 12.0)
 	match move:
 		"ring":
 			# An enraged boss fills the ring with its stronger projectile.

@@ -133,6 +133,8 @@ func _smash(entry: Array) -> void:
 func _collect(entry: Array) -> void:
 	pickups.erase(entry)
 	var item_kind: String = Data.items[entry[1]]["kind"]
+	if item_kind == "scroll" or item_kind == "key":
+		run.effect("fx-levelup", run.hero().position)
 	Sound.play({"coin": "coin", "potion": "potion", "scroll": "scroll", "key": "key"}.get(item_kind, "pickup"))
 	run.effect("fx-coin" if item_kind == "coin" else "fx-pickup", entry[0].position)
 	apply(entry[1], entry[2])
@@ -185,6 +187,8 @@ func apply(id: String, coins := -1.0) -> void:
 		"map":
 			for cell: Vector2i in run.cells:
 				run.cells[cell]["visited"] = true
+			for cell: Vector2i in run.cells:
+				run.cells[cell]["revealed"] = true
 			run._map.show_map(run.cells, run.at)
 			run.effect("fx-scan", hero.position)
 	if item["kind"] not in ["coin", "gem", "loot", "orb"] or item["effect"] in ["bomb", "map"]:

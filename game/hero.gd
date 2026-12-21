@@ -2,6 +2,7 @@ extends CharacterBody2D
 
 signal died
 signal hurt_taken
+signal landed
 
 const DODGE_TIME := 0.25
 const DODGE_COOLDOWN := 0.9
@@ -35,6 +36,7 @@ var energy_regen := 0.0
 var _speed_boost := 0.0
 var _power_boost := 0.0
 var _step_wait := 0.0
+var _blind_left := 0.0
 var _pose_left := 0.0
 var _aura := AnimatedSprite2D.new()
 var _boost_left := 0.0
@@ -127,6 +129,10 @@ func boost(speed_part: float, power_part: float, time: float) -> void:
 	_boost_left = time
 
 
+func blind() -> void:
+	_blind_left = 1.5
+
+
 ## A short one-off animation that walking does not interrupt.
 func _pose(animation: StringName, time: float) -> void:
 	_pose_left = time
@@ -149,6 +155,12 @@ func _update_aura() -> void:
 		sprite = "fx-st-haste" if _speed_boost > 0 else "fx-st-curse"
 	elif regen > 0 and hp < max_hp:
 		sprite = "fx-st-regen"
+	elif _blind_left > 0:
+		sprite = "fx-st-blind"
+	elif energy < 10:
+		sprite = "fx-st-silence"
+	elif greed > 0.25:
+		sprite = "fx-st-charm"
 	_aura.visible = sprite != ""
 	if sprite != "" and _aura.get_meta(&"fx", "") != sprite:
 		_aura.set_meta(&"fx", sprite)
@@ -258,11 +270,13 @@ func step(delta: float, direction: Vector2, enemies: Array) -> bool:
 	_sprite.modulate = Color(1, 0.45, 0.45) if _hurt_left > 0.4 else Color(0.7, 0.85, 1.4) if _shield_left > 0 else Color.WHITE
 	_pose_left -= delta
 	_step_wait -= delta
+	_blind_left -= delta
 	if direction != Vector2.ZERO and _step_wait <= 0 and _dodge_left <= 0:
 		_step_wait = 0.32
 		Sound.play("step")
 	if _dodge_left + delta > 0 and _dodge_left <= 0:
 		Sound.play("land")
+		landed.emit()
 	_update_aura()
 	if _dodge_left <= 0 and _cast_left <= 0 and _pose_left <= 0:
 		_sprite.play(&"run" if direction != Vector2.ZERO else &"idle")

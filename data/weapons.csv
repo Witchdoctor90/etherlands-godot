@@ -2,7 +2,7 @@ id,name,template,rarity,status,chance,projectile,element
 gun-pistol,Rusty Pistol,pistol,common,,0,,
 gun-shotgun,Blunderbuss,shotgun,rare,,0,,
 gun-smg,Arcane SMG,smg,common,,0,,
-gun-staff,Crystal Staff,staff,rare,,0,fx-arcane-proj,arcane
+gun-staff,Crystal Staff,staff,rare,,0,bolt-magenta,arcane
 gun-plasma,Plasma Rifle,plasma,epic,,0,,plasma
 gun-crossbow,Crossbow,crossbow,rare,,0,,
 gun-rocket,Rocket Launcher,rocket,epic,burn,0.4,,fire
@@ -24,10 +24,10 @@ nm-14,Club,blade,common,,0,,
 st-01,Arcane Staff,staff,common,,0,fx-arcane-proj,arcane
 st-02,Frost Staff,staff,epic,freeze,0.2,fx-ice-proj,ice
 st-03,Moonshade Staff,staff,rare,,0,fx-arcane-proj,arcane
-st-04,Ember Staff,staff,rare,burn,0.5,fx-fire-proj,fire
+st-04,Ember Staff,staff,rare,burn,0.5,bolt-fire,fire
 st-05,Blood Staff,staff,rare,bleed,0.5,fx-blood-proj,blood
 st-06,Star Staff,staff,epic,,0,fx-holy-proj,holy
-st-07,Void Staff,staff,epic,,0,fx-arcane-proj,arcane
+st-07,Void Staff,staff,epic,,0,bolt-magenta,arcane
 st-08,Storm Trident,staff,epic,shock,0.4,fx-storm-proj,storm
 st-09,Claw Staff,staff,common,bleed,0.5,fx-blood-proj,blood
 st-10,Grove Staff,staff,common,poison,0.6,fx-poison-proj,poison
@@ -35,22 +35,22 @@ st-11,Watching Eye Staff,staff,epic,,0,fx-arcane-proj,arcane
 st-12,Staff of Time,staff,legend,slow,0.6,fx-void-proj,void
 st-13,Ankh Staff,staff,rare,,0,fx-holy-proj,holy
 st-14,Wind Staff,staff,common,,0,fx-arcane-proj,arcane
-st-15,Lantern Staff,staff,common,burn,0.5,fx-fire-proj,fire
+st-15,Lantern Staff,staff,common,burn,0.5,bolt-fire,fire
 st-16,Bell Staff,staff,common,stun,0.2,fx-earth-proj,earth
-st-17,Pike Staff,staff,common,,0,fx-arcane-proj,arcane
+st-17,Pike Staff,staff,common,,0,bolt-magenta,arcane
 st-18,Scythe Staff,staff,rare,bleed,0.5,fx-blood-proj,blood
 st-19,Venom Staff,staff,rare,poison,0.6,fx-poison-proj,poison
 st-20,Tinker Staff,staff,rare,shock,0.4,fx-storm-proj,storm
 st-21,Golden Orb Staff,staff,legend,,0,fx-holy-proj,holy
 st-22,Storm Crystal Staff,staff,epic,shock,0.4,fx-storm-proj,storm
-st-23,Sunfall Staff,staff,legend,burn,0.5,fx-fire-proj,fire
+st-23,Sunfall Staff,staff,legend,burn,0.5,bolt-fire,fire
 st-24,Baleful Staff,staff,rare,,0,fx-arcane-proj,arcane
 st-25,Frost Sickle Staff,staff,epic,freeze,0.2,fx-ice-proj,ice
 st-26,Rot Staff,staff,rare,poison,0.6,fx-poison-proj,poison
 st-27,Starfall Staff,staff,legend,,0,fx-holy-proj,holy
-st-28,Fire Ring Staff,staff,rare,burn,0.5,fx-fire-proj,fire
+st-28,Fire Ring Staff,staff,rare,burn,0.5,bolt-fire,fire
 st-29,Violet Trident,staff,common,,0,fx-arcane-proj,arcane
-st-30,All-Seeing Staff,staff,legend,,0,fx-arcane-proj,arcane
+st-30,All-Seeing Staff,staff,legend,,0,bolt-magenta,arcane
 st-31,Thunder Bell Staff,staff,epic,shock,0.4,fx-storm-proj,storm
 st-32,Dew Staff,staff,common,freeze,0.2,fx-ice-proj,ice
 wd-01,Spark Wand,wand,common,shock,0.4,,storm
@@ -210,4 +210,4 @@ hb-12,Serpent Pistol,pistol,rare,poison,0.6,,poison
 bw-01,Magic Bow,bow,rare,,0,proj-arcane-fly,arcane
 bw-02,Rune Bow,bow,epic,,0,proj-holy-fly,holy
 bw-03,Crystal Bow,bow,epic,freeze,0.2,proj-iceshard-fly,ice
-bw-04,Fire Bow,bow,rare,burn,0.6,,fire
+bw-04,Fire Bow,bow,rare,burn,0.6,proj-firearrow-fly,fire

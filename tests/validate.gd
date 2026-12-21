@@ -61,7 +61,8 @@ func _init() -> void:
 	for id: String in biomes:
 		for column in ["floor", "variants", "accent", "rune", "walls", "torch", "closed", "open", "props", "unique", "decals", "hang", "liquid", "weather"]:
 			for sprite in String(biomes[id][column]).split("|", false):
-				_sprite(sprite)
+				if sprite != "shared":
+					_sprite(sprite)
 		for layer in ["far", "mid", "near"]:
 			_sprite("bg-%s-%s" % [id, layer])
 		for kind in ["mini", "boss"]:

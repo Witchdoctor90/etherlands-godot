@@ -11,6 +11,7 @@ var status := ""
 var chance := 0.0
 var proc := 1.0
 var element := ""
+var picture := ""
 ## Set for boomerangs: the node they fly back to.
 var back_to: Node2D
 var _hit: Array = []
@@ -20,11 +21,20 @@ var _turn_at := 0.0
 
 
 func setup(sprite: String, direction: Vector2, speed: float, amount: float) -> void:
+	picture = sprite
 	sprite_frames = SpriteLibrary.animations({"idle": sprite})
 	play(&"idle")
 	velocity = direction * speed
 	rotation = direction.angle()
 	damage = amount
+
+
+## The burst of the pack that belongs to this shot, "" when it has none.
+func impact_sprite() -> String:
+	if not picture.ends_with("-fly"):
+		return ""
+	var id := picture.trim_suffix("-fly") + "-hit"
+	return id if SpriteLibrary.has(id) else ""
 
 
 ## Returns false once the projectile is spent. "on_hit" is called for each enemy struck.

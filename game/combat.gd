@@ -97,7 +97,11 @@ func strike(enemy: Node2D, damage: float, push: Vector2, status := "", chance :=
 	var critical := _roll_crit(hero.crit)
 	var dealt := damage * (2.0 if critical else 1.0)
 	enemy.hit(dealt, push)
+	if enemy.radius >= 10:
+		run.effect("fx-sparks", enemy.position + Vector2(0, -enemy.radius))
+		run.effect("dec-fx-spark", enemy.position)
 	Sound.play("clang" if enemy.radius >= 10 else "hit")
+	run.effect("cr-x-kill" if enemy.hp <= 0 else "cr-x-crit" if critical else "cr-x-hit", enemy.position + Vector2(0, -enemy.radius))
 	if critical:
 		Sound.play("crit")
 		run.effect("fx-crit", enemy.position + Vector2(0, -enemy.radius * 2))
@@ -113,9 +117,19 @@ func on_hit(shot: Node2D, enemy: Node2D) -> void:
 		strike(enemy, shot.damage, shot.velocity.normalized(), shot.status, shot.chance * shot.proc)
 		Sound.play("arrow")
 		_hit_effect(enemy, shot.element)
+		if shot.impact_sprite() != "":
+			run.effect(shot.impact_sprite(), shot.position)
+		var extra: String = {"plasma": "fx-plasmabolt", "beam": "fx-railshot", "sniper": "fx-railshot"}.get(run.hero().weapon["template"], "")
+		if extra != "":
+			run.effect(extra, enemy.position + Vector2(0, -enemy.radius))
 		return
 	shot.pierce = 0
 	Sound.play("explosion")
+	run.effect("fx-flash", shot.position)
+	if shot.element == "plasma" or shot.element == "storm":
+		run.effect("fx-emp", shot.position)
+	elif shot.element == "poison" or shot.element == "nature":
+		run.effect("fx-nano", shot.position)
 	run.effect(Data.elements[shot.element]["nova"] if shot.element != "" else "fx-explosion", shot.position)
 	run.effect("fx-expl-48" if shot.blast > 32 else "fx-expl-32p" if shot.element == "plasma" else "fx-expl-32" if shot.blast > 20 else "fx-expl-16", shot.position)
 	run.effect("fx-smoke2", shot.position)
@@ -166,6 +180,7 @@ func ability(hero: Node2D, scale: float) -> void:
 			_turret_left = 10.0
 			_turret_damage = damage
 			run.effect("fx-holo", here)
+			run.effect("fx-nano", here)
 
 
 func step(delta: float) -> void:

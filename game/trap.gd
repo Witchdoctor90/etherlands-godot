@@ -91,6 +91,8 @@ func shoot_at(hero: Node2D) -> void:
 func _bite(hero: Node2D, sound_gap: float) -> void:
 	if row["damage"] > 0:
 		hero.hurt(row["damage"])
+	if row["id"] in ["trap-spores", "trap-poison-vent"]:
+		hero.blind()
 	if row["status"] == "slow":
 		hero.slow()
 	if _wait <= 0:
