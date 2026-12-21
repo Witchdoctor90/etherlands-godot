@@ -10,6 +10,7 @@ var _ad: RewardedAd
 var _load_callback := RewardedAdLoadCallback.new()
 var _reward_listener := OnUserEarnedRewardListener.new()
 var _content_callback := FullScreenContentCallback.new()
+var _init_listener := OnInitializationCompleteListener.new()
 
 
 func _ready() -> void:
@@ -19,8 +20,9 @@ func _ready() -> void:
 	_load_callback.on_ad_failed_to_load = func(error: LoadAdError) -> void: _say("load failed: " + error.message)
 	_reward_listener.on_user_earned_reward = func(_item: RewardedItem) -> void: rewarded.emit()
 	_content_callback.on_ad_dismissed_full_screen_content = _reload
-	MobileAds.initialize()
-	_reload()
+	# Loading before the SDK has finished initializing crashes the app.
+	_init_listener.on_initialization_complete = func(_status: InitializationStatus) -> void: _reload()
+	MobileAds.initialize(_init_listener)
 
 
 func show_rewarded() -> void:

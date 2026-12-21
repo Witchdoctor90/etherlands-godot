@@ -5,3 +5,8 @@ build/
 *.jks
 .export_credentials.cfg
 addons/admob/downloads/
+*.apk
+*.idsig
+crash.txt
+emulator.bat
+addons/admob/ios/bin/
