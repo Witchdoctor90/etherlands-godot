@@ -1,0 +1,18 @@
+NEON DUNGEON PIXEL ART ASSET PACK: LICENSE (DRAFT, edit before you publish)
+
+Copyright (c) [YOUR NAME OR STUDIO]. All rights reserved.
+
+Suggested terms. Replace or confirm them before you sell the pack:
+
+You MAY
+- use the assets in personal and commercial games and apps, any number of projects;
+- edit, recolour and combine them with your own art;
+- keep the assets inside the shipped game files.
+
+You MAY NOT
+- resell, share or redistribute the pack or its files as a standalone asset pack, even edited;
+- upload the files to asset stores or public repositories as source material;
+- use the assets to train machine-learning models.
+
+Credit is appreciated but not required.
+The assets are provided "as is", without warranty of any kind.

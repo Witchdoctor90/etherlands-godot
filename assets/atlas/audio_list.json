@@ -1,0 +1,475 @@
+{
+ "format": "WAV 16-bit mono 44.1 kHz + OGG Vorbis q5",
+ "music": [
+  {
+   "file": "chillstep_140bpm_loop",
+   "title": "Чілстеп",
+   "bpm": 140,
+   "duration_sec": 6.86,
+   "usage": "Повільний ритм, пади, ніжні арпеджіо. Хаб, меню, спокійні кімнати."
+  },
+  {
+   "file": "drum_and_bass_174bpm_loop",
+   "title": "Жорсткий драм-н-бейс",
+   "bpm": 174,
+   "duration_sec": 5.52,
+   "usage": "Ламаний ритм, бас «рис». Бої, погоні, друга фаза боса."
+  },
+  {
+   "file": "cyberpunk_100bpm_loop",
+   "title": "Кіберпанк",
+   "bpm": 100,
+   "duration_sec": 9.6,
+   "usage": "Пилкоподібний бас, гейтовані арпеджіо. Техно-склеп, Астральна порожнеча."
+  },
+  {
+   "file": "elven_chant_76bpm_loop",
+   "title": "Співи ельфів",
+   "bpm": 76,
+   "duration_sec": 12.63,
+   "usage": "Жіночий хор, арфа, дорійський лад. Кімната містика, сад."
+  },
+  {
+   "file": "battle_hymn_104bpm_loop",
+   "title": "Бойовий гімн",
+   "bpm": 104,
+   "duration_sec": 9.23,
+   "usage": "Томи, чоловічий хор, вигуки. Початок бою, боси, арена."
+  },
+  {
+   "file": "ethno_kobza_92bpm_loop",
+   "title": "Етно: кобза й бубон",
+   "bpm": 92,
+   "duration_sec": 10.43,
+   "usage": "Український дорійський лад (з підвищеною 4-ю), дрон, бубон."
+  }
+ ],
+ "sfx": [
+  {
+   "file": "combat_01_lazer",
+   "title": "Лазер",
+   "category": "Combat",
+   "duration_sec": 0.2
+  },
+  {
+   "file": "combat_02_udar",
+   "title": "Удар",
+   "category": "Combat",
+   "duration_sec": 0.18
+  },
+  {
+   "file": "items_ui_01_moneta",
+   "title": "Монета",
+   "category": "Items_UI",
+   "duration_sec": 0.29
+  },
+  {
+   "file": "combat_03_vybukh",
+   "title": "Вибух",
+   "category": "Combat",
+   "duration_sec": 0.53
+  },
+  {
+   "file": "magic_01_mahiia",
+   "title": "Магія",
+   "category": "Magic",
+   "duration_sec": 0.55
+  },
+  {
+   "file": "items_ui_02_novyi_riven",
+   "title": "Новий рівень",
+   "category": "Items_UI",
+   "duration_sec": 0.71
+  },
+  {
+   "file": "magic_02_portal",
+   "title": "Портал",
+   "category": "Magic",
+   "duration_sec": 0.78
+  },
+  {
+   "file": "creatures_01_bil",
+   "title": "Біль",
+   "category": "Creatures",
+   "duration_sec": 0.21
+  },
+  {
+   "file": "world_traps_01_dveri",
+   "title": "Двері",
+   "category": "World_Traps",
+   "duration_sec": 0.34
+  },
+  {
+   "file": "items_ui_03_pidbir",
+   "title": "Підбір",
+   "category": "Items_UI",
+   "duration_sec": 0.16
+  },
+  {
+   "file": "magic_03_likuvannia",
+   "title": "Лікування",
+   "category": "Magic",
+   "duration_sec": 0.59
+  },
+  {
+   "file": "combat_04_shchyt",
+   "title": "Щит",
+   "category": "Combat",
+   "duration_sec": 0.17
+  },
+  {
+   "file": "combat_05_zmakh_mecha",
+   "title": "Змах меча",
+   "category": "Combat",
+   "duration_sec": 0.2
+  },
+  {
+   "file": "combat_06_mech_ob_metal",
+   "title": "Меч об метал",
+   "category": "Combat",
+   "duration_sec": 0.25
+  },
+  {
+   "file": "combat_07_postril_z_luka",
+   "title": "Постріл з лука",
+   "category": "Combat",
+   "duration_sec": 0.25
+  },
+  {
+   "file": "combat_08_strila_vluchyla",
+   "title": "Стріла влучила",
+   "category": "Combat",
+   "duration_sec": 0.18
+  },
+  {
+   "file": "combat_09_blok",
+   "title": "Блок",
+   "category": "Combat",
+   "duration_sec": 0.15
+  },
+  {
+   "file": "combat_10_krytychnyi_udar",
+   "title": "Критичний удар",
+   "category": "Combat",
+   "duration_sec": 0.28
+  },
+  {
+   "file": "combat_11_pistolet",
+   "title": "Пістолет",
+   "category": "Combat",
+   "duration_sec": 0.16
+  },
+  {
+   "file": "combat_12_drobovyk",
+   "title": "Дробовик",
+   "category": "Combat",
+   "duration_sec": 0.29
+  },
+  {
+   "file": "combat_13_seriia_postriliv",
+   "title": "Серія пострілів",
+   "category": "Combat",
+   "duration_sec": 0.48
+  },
+  {
+   "file": "combat_14_plazma",
+   "title": "Плазма",
+   "category": "Combat",
+   "duration_sec": 0.3
+  },
+  {
+   "file": "combat_15_rykoshet",
+   "title": "Рикошет",
+   "category": "Combat",
+   "duration_sec": 0.27
+  },
+  {
+   "file": "combat_16_hranata",
+   "title": "Граната",
+   "category": "Combat",
+   "duration_sec": 1.15
+  },
+  {
+   "file": "combat_17_molot",
+   "title": "Молот",
+   "category": "Combat",
+   "duration_sec": 0.4
+  },
+  {
+   "file": "combat_18_kyndzhal",
+   "title": "Кинджал",
+   "category": "Combat",
+   "duration_sec": 0.16
+  },
+  {
+   "file": "magic_04_vohniana_kulia",
+   "title": "Вогняна куля",
+   "category": "Magic",
+   "duration_sec": 0.52
+  },
+  {
+   "file": "magic_05_blyskavka",
+   "title": "Блискавка",
+   "category": "Magic",
+   "duration_sec": 0.39
+  },
+  {
+   "file": "magic_06_kryha",
+   "title": "Крига",
+   "category": "Magic",
+   "duration_sec": 0.51
+  },
+  {
+   "file": "magic_07_otruta",
+   "title": "Отрута",
+   "category": "Magic",
+   "duration_sec": 0.32
+  },
+  {
+   "file": "magic_08_teleport",
+   "title": "Телепорт",
+   "category": "Magic",
+   "duration_sec": 0.48
+  },
+  {
+   "file": "magic_09_vyklyk",
+   "title": "Виклик",
+   "category": "Magic",
+   "duration_sec": 0.81
+  },
+  {
+   "file": "magic_10_prokliattia",
+   "title": "Прокляття",
+   "category": "Magic",
+   "duration_sec": 0.61
+  },
+  {
+   "file": "magic_11_temna_khvylia",
+   "title": "Темна хвиля",
+   "category": "Magic",
+   "duration_sec": 0.76
+  },
+  {
+   "file": "magic_12_sviate_svitlo",
+   "title": "Святе світло",
+   "category": "Magic",
+   "duration_sec": 1.06
+  },
+  {
+   "file": "magic_13_nevydymist",
+   "title": "Невидимість",
+   "category": "Magic",
+   "duration_sec": 0.4
+  },
+  {
+   "file": "magic_14_zupynka_chasu",
+   "title": "Зупинка часу",
+   "category": "Magic",
+   "duration_sec": 1.22
+  },
+  {
+   "file": "items_ui_04_klik",
+   "title": "Клік",
+   "category": "Items_UI",
+   "duration_sec": 0.11
+  },
+  {
+   "file": "items_ui_05_navedennia",
+   "title": "Наведення",
+   "category": "Items_UI",
+   "duration_sec": 0.11
+  },
+  {
+   "file": "items_ui_06_vidkryty_meniu",
+   "title": "Відкрити меню",
+   "category": "Items_UI",
+   "duration_sec": 0.13
+  },
+  {
+   "file": "items_ui_07_skrynia",
+   "title": "Скриня",
+   "category": "Items_UI",
+   "duration_sec": 0.74
+  },
+  {
+   "file": "items_ui_08_zillia",
+   "title": "Зілля",
+   "category": "Items_UI",
+   "duration_sec": 0.39
+  },
+  {
+   "file": "items_ui_09_kupivlia",
+   "title": "Купівля",
+   "category": "Items_UI",
+   "duration_sec": 0.31
+  },
+  {
+   "file": "items_ui_10_pomylka",
+   "title": "Помилка",
+   "category": "Items_UI",
+   "duration_sec": 0.33
+  },
+  {
+   "file": "items_ui_11_suvii",
+   "title": "Сувій",
+   "category": "Items_UI",
+   "duration_sec": 0.49
+  },
+  {
+   "file": "items_ui_12_kliuch",
+   "title": "Ключ",
+   "category": "Items_UI",
+   "duration_sec": 0.29
+  },
+  {
+   "file": "items_ui_13_dosiahnennia",
+   "title": "Досягнення",
+   "category": "Items_UI",
+   "duration_sec": 0.91
+  },
+  {
+   "file": "items_ui_14_kvest",
+   "title": "Квест",
+   "category": "Items_UI",
+   "duration_sec": 0.55
+  },
+  {
+   "file": "world_traps_02_shypy",
+   "title": "Шипи",
+   "category": "World_Traps",
+   "duration_sec": 0.16
+  },
+  {
+   "file": "world_traps_03_pyla",
+   "title": "Пила",
+   "category": "World_Traps",
+   "duration_sec": 0.54
+  },
+  {
+   "file": "world_traps_04_lava",
+   "title": "Лава",
+   "category": "World_Traps",
+   "duration_sec": 0.75
+  },
+  {
+   "file": "world_traps_05_voda",
+   "title": "Вода",
+   "category": "World_Traps",
+   "duration_sec": 0.48
+  },
+  {
+   "file": "world_traps_06_kroky",
+   "title": "Кроки",
+   "category": "World_Traps",
+   "duration_sec": 0.89
+  },
+  {
+   "file": "world_traps_07_padinnia",
+   "title": "Падіння",
+   "category": "World_Traps",
+   "duration_sec": 0.96
+  },
+  {
+   "file": "world_traps_08_obval",
+   "title": "Обвал",
+   "category": "World_Traps",
+   "duration_sec": 0.73
+  },
+  {
+   "file": "world_traps_09_elektryka",
+   "title": "Електрика",
+   "category": "World_Traps",
+   "duration_sec": 0.39
+  },
+  {
+   "file": "world_traps_10_kapkan",
+   "title": "Капкан",
+   "category": "World_Traps",
+   "duration_sec": 0.21
+  },
+  {
+   "file": "world_traps_11_smoloskyp",
+   "title": "Смолоскип",
+   "category": "World_Traps",
+   "duration_sec": 0.54
+  },
+  {
+   "file": "world_traps_12_strybok",
+   "title": "Стрибок",
+   "category": "World_Traps",
+   "duration_sec": 0.15
+  },
+  {
+   "file": "world_traps_13_pryzemlennia",
+   "title": "Приземлення",
+   "category": "World_Traps",
+   "duration_sec": 0.18
+  },
+  {
+   "file": "world_traps_14_perekat",
+   "title": "Перекат",
+   "category": "World_Traps",
+   "duration_sec": 0.28
+  },
+  {
+   "file": "creatures_02_ryk",
+   "title": "Рик",
+   "category": "Creatures",
+   "duration_sec": 0.45
+  },
+  {
+   "file": "creatures_03_kazhan",
+   "title": "Кажан",
+   "category": "Creatures",
+   "duration_sec": 0.33
+  },
+  {
+   "file": "creatures_04_slyz",
+   "title": "Слиз",
+   "category": "Creatures",
+   "duration_sec": 0.36
+  },
+  {
+   "file": "creatures_05_skelet",
+   "title": "Скелет",
+   "category": "Creatures",
+   "duration_sec": 0.26
+  },
+  {
+   "file": "creatures_06_pryvyd",
+   "title": "Привид",
+   "category": "Creatures",
+   "duration_sec": 1.04
+  },
+  {
+   "file": "creatures_07_zombi",
+   "title": "Зомбі",
+   "category": "Creatures",
+   "duration_sec": 0.56
+  },
+  {
+   "file": "creatures_08_smert_voroha",
+   "title": "Смерть ворога",
+   "category": "Creatures",
+   "duration_sec": 0.28
+  },
+  {
+   "file": "creatures_09_smert_heroia",
+   "title": "Смерть героя",
+   "category": "Creatures",
+   "duration_sec": 1.06
+  },
+  {
+   "file": "creatures_10_rev_bosa",
+   "title": "Рев боса",
+   "category": "Creatures",
+   "duration_sec": 0.96
+  },
+  {
+   "file": "creatures_11_udar_bosa",
+   "title": "Удар боса",
+   "category": "Creatures",
+   "duration_sec": 0.64
+  }
+ ]
+}
