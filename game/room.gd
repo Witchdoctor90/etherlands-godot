@@ -12,7 +12,7 @@ const DOORS := {
 	Vector2i.RIGHT: [Vector2i(29, 8), Vector2i(29, 9)],
 }
 ## Physics layer of the ponds: they stop the hero, enemies wade through.
-const WATER := 4
+const WATER := 8
 ## Top left tile of each place a pool may take, clear of the doors and the HUD.
 const POOLS: Array[Vector2i] = [Vector2i(1, 14), Vector2i(8, 1), Vector2i(19, 1), Vector2i(8, 14), Vector2i(18, 14)]
 
@@ -33,6 +33,8 @@ var _special: Dictionary = {}
 
 
 func setup(door_directions: Array, seed_value: int, biome: Dictionary, boss_room := false, door_kinds := {}) -> void:
+	# Below traps, sanctuaries and the big door, which lie flat on the floor.
+	z_index = -2
 	doors = door_directions
 	for direction: Vector2i in door_kinds:
 		var prefix: String = "pr-door-" + door_kinds[direction]

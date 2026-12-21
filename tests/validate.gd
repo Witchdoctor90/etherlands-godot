@@ -31,6 +31,19 @@ func _init() -> void:
 	var biomes: Dictionary = data.load_table("biomes")
 	for id: String in data.load_table("items"):
 		_sprite(id)
+	var sounds: Dictionary = data.load_table("sounds")
+	for id: String in sounds:
+		_check(ResourceLoader.exists(sounds[id]["file"]), "sound %s: no file" % id)
+	for row: Dictionary in data.load_table("traps").values():
+		_sprite(row["id"])
+		_check(sounds.has(row["sound"]), "trap %s: unknown sound" % row["id"])
+		for biome in row["biomes"].split("|"):
+			_check(biomes.has(biome), "trap %s: unknown biome" % row["id"])
+	for row: Dictionary in data.load_table("elements").values():
+		for column in ["hit", "proj", "nova", "glyph"]:
+			_sprite(row[column])
+	for row: Dictionary in data.load_table("templates").values():
+		_check(sounds.has(row["sound"]), "template %s: unknown sound" % row["id"])
 	var roles := {}
 	for row: Dictionary in data.load_table("props").values():
 		_sprite(row["id"])

@@ -1,6 +1,7 @@
 extends CharacterBody2D
 
 signal died
+signal hurt_taken
 
 const DODGE_TIME := 0.25
 const DODGE_COOLDOWN := 0.9
@@ -33,6 +34,9 @@ var regen := 0.0
 var energy_regen := 0.0
 var _speed_boost := 0.0
 var _power_boost := 0.0
+var _step_wait := 0.0
+var _pose_left := 0.0
+var _aura := AnimatedSprite2D.new()
 var _boost_left := 0.0
 var _shield_left := 0.0
 var _dodge_left := 0.0
@@ -63,8 +67,9 @@ func setup(hero_id: String) -> void:
 	power = 1.0 + level + Talents.total(id, "damage")
 	var prefix := "hero-%s-" % id
 	_sprite.sprite_frames = SpriteLibrary.animations(
-		{"idle": prefix + "idle", "run": prefix + "run", "dodge": prefix + "dodge", "death": prefix + "death", "ability": prefix + "ability"},
-		["dodge", "death", "ability"])
+		{"idle": prefix + "idle", "run": prefix + "run", "dodge": prefix + "dodge", "death": prefix + "death", "ability": prefix + "ability",
+		"attack": prefix + "attack", "shoot": prefix + "shoot", "hit": prefix + "hit", "revive": prefix + "revive"},
+		["dodge", "death", "ability", "attack", "shoot", "hit", "revive"])
 	_sprite.position.y = -8
 	_sprite.play(&"idle")
 	add_child(_sprite)
@@ -75,13 +80,16 @@ func setup(hero_id: String) -> void:
 	equip(row["weapon"])
 	_gun.scale = Vector2(0.75, 0.75)
 	add_child(_gun)
+	_aura.position.y = -26
+	_aura.visible = false
+	add_child(_aura)
 	var shape := CollisionShape2D.new()
 	shape.shape = CircleShape2D.new()
 	shape.shape.radius = 5
 	add_child(shape)
 	collision_layer = 2
 	# Walls and ponds.
-	collision_mask = 1 | 4
+	collision_mask = 1 | 8
 
 
 func equip(weapon_id: String) -> void:
@@ -119,6 +127,34 @@ func boost(speed_part: float, power_part: float, time: float) -> void:
 	_boost_left = time
 
 
+## A short one-off animation that walking does not interrupt.
+func _pose(animation: StringName, time: float) -> void:
+	_pose_left = time
+	_sprite.play(animation)
+
+
+func attack_pose(melee: bool) -> void:
+	if _pose_left <= 0 and _dodge_left <= 0 and _cast_left <= 0:
+		_pose(&"attack" if melee else &"shoot", 0.15)
+
+
+## The picture above the head for the strongest effect on the hero.
+func _update_aura() -> void:
+	var sprite := ""
+	if _shield_left > 0:
+		sprite = "fx-st-shielded"
+	elif _slow_left > 0:
+		sprite = "fx-st-slow"
+	elif _boost_left > 0:
+		sprite = "fx-st-haste" if _speed_boost > 0 else "fx-st-curse"
+	elif regen > 0 and hp < max_hp:
+		sprite = "fx-st-regen"
+	_aura.visible = sprite != ""
+	if sprite != "" and _aura.get_meta(&"fx", "") != sprite:
+		_aura.set_meta(&"fx", sprite)
+		_aura.sprite_frames = SpriteLibrary.animations({"idle": sprite})
+		_aura.play(&"idle")
+
 ## Nothing hurts the hero for this long.
 func shield(time: float) -> void:
 	_shield_left = maxf(_shield_left, time)
@@ -140,6 +176,8 @@ func dodge(direction: Vector2) -> void:
 	_dodge_left = DODGE_TIME
 	_cooldown = DODGE_COOLDOWN * (0.65 if ability["passive"] == "nimble" else 1.0)
 	_sprite.play(&"dodge")
+	Sound.play("roll")
+	Sound.play("jump")
 
 
 ## Pays for the ability; true when it goes off.
@@ -168,15 +206,21 @@ func hurt(amount: float) -> void:
 	_hurt_left = 0.6
 	if _block_wait <= 0 and block_time > 0:
 		_block_wait = block_time
+		Sound.play("block")
 		return
 	amount *= 100.0 / (100.0 + armor)
 	if ability["passive"] == "iron_will" and hp < max_hp * 0.5:
 		amount *= 0.85
 	hp = maxf(hp - amount, 0)
+	Sound.play("pain")
+	_pose(&"hit", 0.25)
+	hurt_taken.emit()
 	if hp == 0:
 		_gun.hide()
 		_sprite.modulate = Color.WHITE
 		_sprite.play(&"death")
+		Sound.play("herodeath")
+		Sound.play("fall")
 		died.emit()
 
 
@@ -184,7 +228,8 @@ func revive() -> void:
 	hp = max_hp * 0.5
 	_hurt_left = 2.0
 	_gun.show()
-	_sprite.play(&"idle")
+	_pose(&"revive", 0.6)
+	Sound.play("levelup")
 
 
 func heal(amount: float) -> void:
@@ -211,7 +256,15 @@ func step(delta: float, direction: Vector2, enemies: Array) -> bool:
 	velocity = _dodge_direction * speed * 2.8 if _dodge_left > 0 else direction * pace
 	move_and_slide()
 	_sprite.modulate = Color(1, 0.45, 0.45) if _hurt_left > 0.4 else Color(0.7, 0.85, 1.4) if _shield_left > 0 else Color.WHITE
-	if _dodge_left <= 0 and _cast_left <= 0:
+	_pose_left -= delta
+	_step_wait -= delta
+	if direction != Vector2.ZERO and _step_wait <= 0 and _dodge_left <= 0:
+		_step_wait = 0.32
+		Sound.play("step")
+	if _dodge_left + delta > 0 and _dodge_left <= 0:
+		Sound.play("land")
+	_update_aura()
+	if _dodge_left <= 0 and _cast_left <= 0 and _pose_left <= 0:
 		_sprite.play(&"run" if direction != Vector2.ZERO else &"idle")
 	target = null
 	var best := 190.0

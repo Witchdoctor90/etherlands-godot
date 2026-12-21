@@ -1,0 +1,13 @@
+id,status,hit,proj,nova,glyph
+fire,burn,fx-fire-hit,fx-fire-proj,fx-fire-nova,fx-fire-glyph
+ice,freeze,fx-ice-hit,fx-ice-proj,fx-ice-nova,fx-ice-glyph
+storm,shock,fx-storm-hit,fx-storm-proj,fx-storm-nova,fx-storm-glyph
+nature,,fx-nature-hit,fx-nature-proj,fx-nature-nova,fx-nature-glyph
+poison,poison,fx-poison-hit,fx-poison-proj,fx-poison-nova,fx-poison-glyph
+void,slow,fx-void-hit,fx-void-proj,fx-void-nova,fx-void-glyph
+arcane,,fx-arcane-hit,fx-arcane-proj,fx-arcane-nova,fx-arcane-glyph
+holy,,fx-holy-hit,fx-holy-proj,fx-holy-nova,fx-holy-glyph
+blood,bleed,fx-blood-hit,fx-blood-proj,fx-blood-nova,fx-blood-glyph
+shadow,,fx-shadow-hit,fx-shadow-proj,fx-shadow-nova,fx-shadow-glyph
+earth,stun,fx-earth-hit,fx-earth-proj,fx-earth-nova,fx-earth-glyph
+plasma,,fx-plasma-hit,fx-plasma-proj,fx-plasma-nova,fx-plasma-glyph

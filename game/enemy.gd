@@ -198,5 +198,7 @@ func _think(delta: float, hero: Node2D) -> Vector2:
 
 
 func _fire(direction: Vector2, shot_speed: float) -> void:
+	if String(_row.get("projectile", "")).contains("dark"):
+		Sound.play("dark")
 	var sprite: String = _row["projectile"] if _row["projectile"] != "" else "proj-e-rock-fly"
 	shoot.emit(sprite, position + Vector2(0, -radius), direction, shot_speed, damage, _row["status"])

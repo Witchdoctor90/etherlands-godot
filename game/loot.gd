@@ -116,7 +116,10 @@ func _smash(entry: Array) -> void:
 	breakables.erase(entry)
 	run.cells[run.at].get_or_add("broken", {})[entry[1]] = true
 	run.effect("fx-poof", node.position)
+	run.effect("fx-dust", node.position)
+	Sound.play("kill")
 	run._lay("dec-deb-wood", node.position)
+	run._lay(["dec-deb-plank", "dec-deb-vase", "dec-deb-glass", "dec-deb-metal"][run.random.randi() % 4], node.position + Vector2(6, 3))
 	var roll: float = run.random.randf()
 	if roll < 0.5:
 		drop("it-coin-copper", node.position, 1 + run.floor_number)
@@ -129,6 +132,9 @@ func _smash(entry: Array) -> void:
 
 func _collect(entry: Array) -> void:
 	pickups.erase(entry)
+	var item_kind: String = Data.items[entry[1]]["kind"]
+	Sound.play({"coin": "coin", "potion": "potion", "scroll": "scroll", "key": "key"}.get(item_kind, "pickup"))
+	run.effect("fx-coin" if item_kind == "coin" else "fx-pickup", entry[0].position)
 	apply(entry[1], entry[2])
 	entry[0].queue_free()
 
@@ -148,6 +154,8 @@ func apply(id: String, coins := -1.0) -> void:
 			run.coins += (value if coins < 0 else coins) * (1.0 + hero.greed)
 		"heal":
 			hero.heal(hero.max_hp * value)
+			Sound.play("heal")
+			run.effect("fx-heal", hero.position + Vector2(0, -10))
 		"energy":
 			hero.energy = minf(hero.energy + value, hero.max_energy)
 		"xp":
@@ -160,17 +168,25 @@ func apply(id: String, coins := -1.0) -> void:
 			hero.boost(0.0, value, BOOST_TIME)
 		"shield":
 			hero.shield(value)
+			Sound.play("invisible")
+			run.effect("fx-shield", hero.position + Vector2(0, -8))
 		"bomb":
-			run.effect("fx-explosion", hero.position)
+			Sound.play("explosion")
+			var blasts := ["hero-blackhole", "hero-deathray", "hero-firewave", "hero-thunder", "hero-chain", "hero-nova"]
+			run.effect(blasts[run.random.randi() % blasts.size()], hero.position)
+			run.screen_fx.flash("fx-flash-white")
 			for enemy: Node2D in enemies:
 				run.combat.strike(enemy, value * hero.strength(), Vector2.ZERO)
 		"freeze":
+			Sound.play("timestop")
+			run.effect("fx-gravwave", hero.position)
 			for enemy: Node2D in enemies:
 				enemy.afflict("freeze")
 		"map":
 			for cell: Vector2i in run.cells:
 				run.cells[cell]["visited"] = true
 			run._map.show_map(run.cells, run.at)
+			run.effect("fx-scan", hero.position)
 	if item["kind"] not in ["coin", "gem", "loot", "orb"] or item["effect"] in ["bomb", "map"]:
 		run.toast(item["name"])
 

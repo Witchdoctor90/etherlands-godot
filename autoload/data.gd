@@ -14,6 +14,8 @@ var talents: Dictionary
 var biomes: Dictionary
 var items: Dictionary
 var props: Dictionary
+var traps: Dictionary
+var elements: Dictionary
 
 
 func _ready() -> void:
@@ -30,6 +32,8 @@ func _ready() -> void:
 	biomes = load_table("biomes")
 	items = load_table("items")
 	props = load_table("props")
+	traps = load_table("traps")
+	elements = load_table("elements")
 
 
 static func load_table(table: String) -> Dictionary:
@@ -60,6 +64,6 @@ func weapon(id: String) -> Dictionary:
 		result["chance"] = row["chance"]
 	if row["projectile"] != "":
 		result["projectile"] = row["projectile"]
-	result.merge({"id": id, "template": row["template"], "name": row["name"], "rarity": row["rarity"]}, true)
+	result.merge({"id": id, "template": row["template"], "name": row["name"], "rarity": row["rarity"], "element": row["element"]}, true)
 	result["damage"] = result["damage"] * rarities[result["rarity"]]["multiplier"]
 	return result

@@ -4,6 +4,11 @@ extends RefCounted
 const HEAL_PRICE := 45
 const POTION_PRICE := 40
 const SMITH_PRICE := 75
+const SPIRIT_OFFERS := {"orb": ["STRANGE ORB", "Trade 20% of your health for +30% damage?"],
+	"phoenix": ["THE PHOENIX", "Rise once more when you fall."],
+	"cat": ["THE LUCKY CAT", "+30% coins and 25 coins now."],
+	"tree": ["THE OLD TREE", "+20 max HP and full healing."],
+	"seraph": ["THE SERAPH", "A blessed shield blocks a hit every 10 s."]}
 const WEAPON_PRICE := {"common": 90, "rare": 120, "epic": 150, "legend": 180}
 const ITEM_PRICE := {"common": 70, "rare": 100, "epic": 140, "legend": 200}
 
@@ -44,7 +49,7 @@ func screen(id: String) -> Dictionary:
 	var coins := int(run.coins)
 	match id:
 		"MerchantGreet":
-			return _data("OLD MERCHANT", ["Rare goods, rarer prices."], [["Browse wares", "MerchantRoom"], ["Leave", "@resume"]], "npc-merchant-idle")
+			return _data("OLD MERCHANT", ["Rare goods, rarer prices."], [["Browse wares", "MerchantRoom"], ["Leave", "@resume"]], "por-folk-merchant")
 		"MerchantRoom":
 			var buttons := []
 			for weapon: String in offers():
@@ -55,7 +60,7 @@ func screen(id: String) -> Dictionary:
 			if not _healed():
 				buttons.append(["Heal 50%%  %d" % HEAL_PRICE, "@do:heal"])
 			buttons.append(["Leave", "@resume"])
-			return _data("MERCHANT", ["Coins: %d" % coins], buttons, "npc-merchant-idle")
+			return _data("MERCHANT", ["Coins: %d" % coins], buttons, "por-folk-merchant")
 		"MerchantItem":
 			if _selected.is_empty():
 				return {}
@@ -65,17 +70,19 @@ func screen(id: String) -> Dictionary:
 				[["Buy  %d" % _price(_selected), "@do:buy"], ["Back", "@back"]], _selected)
 		"SmithRoom":
 			return _data("BLACKSMITH", ["%s +%d to +%d: +15%% damage" % [_name(run._hero.weapon["id"]), run.weapon_level, run.weapon_level + 1], "Coins: %d" % coins],
-				[["Upgrade  %d" % _smith_price(), "@do:upgrade"], ["Leave", "@resume"]], "npc-smith-idle")
+				[["Upgrade  %d" % _smith_price(), "@do:upgrade"], ["Leave", "@resume"]], "por-folk-smith")
 		"AlchemistRoom":
 			return _data("ALCHEMIST", ["One potion, restores 40 HP.", "HP %d / %d   Coins: %d" % [int(run._hero.hp), int(run._hero.max_hp), coins]],
-				[["Drink  %d" % POTION_PRICE, "@do:potion"], ["Leave", "@resume"]], "npc-alch-idle")
+				[["Drink  %d" % POTION_PRICE, "@do:potion"], ["Leave", "@resume"]], "por-folk-alch")
 		"Oracle":
 			return _data("THE ORACLE SPEAKS", ["Choose one blessing for this run."],
-				[["+30 max HP", "@do:bless:hp"], ["+20% damage", "@do:bless:damage"], ["Reveal map", "@do:bless:map"], ["Decline", "@resume"]], "npc-oracle-idle")
+				[["+30 max HP", "@do:bless:hp"], ["+20% damage", "@do:bless:damage"], ["Reveal map", "@do:bless:map"], ["Decline", "@resume"]], "por-myst-oracle")
 		"Captive":
-			return _data("PRISONER", ["Please, free me! I will fight at your side."], [["Free him", "@do:free"], ["Leave", "@resume"]], "npc-captive-idle")
+			return _data("PRISONER", ["Please, free me! I will fight at your side."], [["Free him", "@do:free"], ["Leave", "@resume"]], "por-folk-captive")
 		"Mystic":
-			return _data("STRANGE ORB", ["Trade 20% of your health for +30% damage?"], [["Accept", "@do:mystic"], ["Leave", "@resume"]], "npc-orb-idle")
+			var spirit: String = run.cells[run.at].get("spirit", "orb")
+			var offer: Array = SPIRIT_OFFERS[spirit]
+			return _data(offer[0], [offer[1]], [["Accept", "@do:mystic"], ["Leave", "@resume"]], "por-myst-" + spirit)
 		"Secret":
 			return _data("SECRET STASH", ["A pile of forgotten coins."], [["Take 80 coins", "@do:secret"]], "it-coin-gold")
 		"FloorChest":
@@ -91,6 +98,19 @@ func screen(id: String) -> Dictionary:
 
 ## Performs "@do:..." and returns the screen to show next, or "" to go back to the run.
 func act(command: String, argument: String) -> String:
+	var next := _act(command, argument)
+	if next == "MerchantBroke":
+		Sound.play("error")
+	elif command in ["buy", "buyitem", "heal", "upgrade"]:
+		Sound.play("buy")
+	elif command == "potion":
+		Sound.play("potion")
+	elif command in ["mystic", "bless", "free"]:
+		Sound.play("curse" if command == "mystic" else "holy")
+	return next
+
+
+func _act(command: String, argument: String) -> String:
 	var hero: Node = run._hero
 	match command:
 		"inspect":
@@ -147,8 +167,20 @@ func act(command: String, argument: String) -> String:
 			run._ally = run._sprite("npc-captive-idle", run._hero.position)
 			_clear_feature()
 		"mystic":
-			hero.hp = maxf(hero.hp - hero.max_hp * 0.2, 1)
-			run.damage_bonus *= 1.3
+			match run.cells[run.at].get("spirit", "orb"):
+				"orb":
+					hero.hp = maxf(hero.hp - hero.max_hp * 0.2, 1)
+					run.damage_bonus *= 1.3
+				"phoenix":
+					run.second_life = true
+				"cat":
+					hero.greed += 0.3
+					run.coins += 25
+				"tree":
+					hero.max_hp += 20
+					hero.heal(hero.max_hp)
+				"seraph":
+					hero.block_time = 10.0 if hero.block_time <= 0 else minf(hero.block_time, 10.0)
 			run.use_feature()
 		"secret":
 			run.coins += 80

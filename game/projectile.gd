@@ -10,6 +10,7 @@ var blast := 0.0
 var status := ""
 var chance := 0.0
 var proc := 1.0
+var element := ""
 ## Set for boomerangs: the node they fly back to.
 var back_to: Node2D
 var _hit: Array = []

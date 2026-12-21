@@ -21,6 +21,7 @@ Data="*res://autoload/data.gd"
 Store="*res://autoload/store.gd"
 SaveGame="*res://autoload/save_game.gd"
 Ads="*res://autoload/ads.gd"
+Sound="*res://autoload/sound.gd"
 
 [display]
 

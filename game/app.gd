@@ -31,6 +31,8 @@ func current() -> String:
 
 
 func open(id: String) -> void:
+	if SCREEN_SOUNDS.has(id):
+		Sound.play(SCREEN_SOUNDS[id])
 	assert(screens.has(id), "Unknown screen: " + id)
 	# One revive per run.
 	if id == "ReviveOffer" and _revived:
@@ -40,6 +42,7 @@ func open(id: String) -> void:
 
 
 func act(action: String) -> void:
+	Sound.play("click")
 	var command := action.get_slice(":", 0)
 	var argument := action.get_slice(":", 1) if ":" in action else ""
 	match command:
@@ -79,6 +82,9 @@ func act(action: String) -> void:
 			resume()
 			var list: Array = Data.weapons.keys()
 			run.hero().equip(list[(list.find(run.hero().weapon["id"]) + 1) % list.size()])
+		"@sound":
+			Sound.toggle()
+			_show()
 		"@skip":
 			resume()
 			run.skip_stage()
@@ -99,6 +105,7 @@ func back() -> void:
 
 func open_menu() -> void:
 	_end_run()
+	Sound.music("chillstep_140bpm_loop")
 	stack = ["Main"]
 	_show()
 
@@ -113,6 +120,10 @@ func start_run() -> void:
 	services.run = run
 	add_child(run)
 	resume()
+
+
+## Screens that have a sound of their own when they open.
+const SCREEN_SOUNDS := {"LevelUp": "levelup", "Achievements": "achievement", "DailyQuests": "quest", "RunChest": "chest", "Pause": "menu"}
 
 
 func _on_interact(id: String) -> void:
@@ -151,6 +162,7 @@ func resume() -> void:
 
 
 func _on_finished(won: bool) -> void:
+	Sound.music("chillstep_140bpm_loop" if not won else "elven_chant_76bpm_loop")
 	_result = run.stats()
 	_result["won"] = won
 	run.set_active(false)

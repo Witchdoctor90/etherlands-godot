@@ -19,6 +19,43 @@ func _init() -> void:
 	for hero: String in load("res://autoload/data.gd").load_table("heroes"):
 		for animation in ["idle", "run", "dodge", "death", "ability"]:
 			words["hero-%s-%s" % [hero, animation]] = true
+	for kind in ["wood", "iron", "gold", "cursed", "tech"]:
+		words["room-chest-%s-idle" % kind] = true
+		words["room-chest-%s-open" % kind] = true
+	for kind in ["wood", "iron", "stone", "boss", "magic", "vault"]:
+		for state in ["closed", "open", "opened"]:
+			words["room-door-%s-%s" % [kind, state]] = true
+	for kind in ["cave", "ice", "lava", "swamp", "desert"]:
+		for state in ["closed", "open", "opened"]:
+			words["room-bdoor-%s-%s" % [kind, state]] = true
+	for kind in ["heal", "curse", "gamble"]:
+		words["room-shrine-%s-idle" % kind] = true
+		words["room-shrine-%s-use" % kind] = true
+	for spirit in ["oracle", "phoenix", "cat", "tree", "seraph", "orb"]:
+		words["por-myst-" + spirit] = true
+		words["sanc-floor-" + spirit] = true
+		words["sanc-aura-" + spirit] = true
+	for spirit in ["oracle", "phoenix", "cat", "tree", "oph", "orb"]:
+		for state in ["idle", "act", "appear"]:
+			words["npc-%s-%s" % [spirit, state]] = true
+	for glyph in ["eye", "star", "spiral", "moon", "flame", "leaf"]:
+		words["sanc-glyph-" + glyph] = true
+	for i in 3:
+		words["room-exit-%d" % (i + 1)] = true
+	for kind in ["slime", "poison", "acid", "blood", "lava", "oil", "ice", "arcane", "water"]:
+		words["dec-pud-" + kind] = true
+	for kind in ["bone", "crystal", "metal", "stone", "wood"]:
+		words["dec-deb-" + kind] = true
+	for status in ["armor", "regen", "strength", "crit", "lucky", "vampire", "haste", "time", "shield", "bless", "rage", "reflect"]:
+		words["icon-st-" + status] = true
+	for status: String in load("res://autoload/data.gd").load_table("statuses"):
+		words["icon-st-" + status] = true
+	for biome: String in load("res://autoload/data.gd").load_table("biomes"):
+		words["por-boss-" + biome] = true
+	for hero: String in load("res://autoload/data.gd").load_table("heroes"):
+		words["por-hero-" + hero] = true
+		for animation in ["attack", "shoot", "hit", "revive"]:
+			words["hero-%s-%s" % [hero, animation]] = true
 	for kind in ["wood", "iron", "gold", "magic", "cursed"]:
 		words["it-chest-" + kind] = true
 		words["it-chest-%s-open" % kind] = true

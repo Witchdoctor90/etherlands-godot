@@ -152,6 +152,33 @@ func _finish(data: Node) -> void:
 			_check(before != stats.call(_run.hero()) or data.items[id]["effect"] in ["block", "cooldown"], "item %s changes nothing" % id)
 			_check(_run.loot.describe(id) != "", "item %s has no description" % id)
 
+	var trap_script: GDScript = load("res://game/trap.gd")
+	var subject: Node2D = _run.hero()
+	for id: String in data.traps:
+		var trap: Node2D = trap_script.new()
+		trap.setup(_run, id, Vector2(200, 140), 0.0)
+		subject.block_time = 0.0
+		subject._shield_left = 0.0
+		var hurt := false
+		var shots: int = _run.combat.enemy_shots.size() if "enemy_shots" in _run.combat else -1
+		for i in 400:
+			subject.position = trap.position
+			subject.hp = subject.max_hp
+			subject._hurt_left = 0.0
+			trap.step(1.0 / 60)
+			hurt = hurt or subject.hp < subject.max_hp
+		if data.traps[id]["mode"] in ["cycle", "always", "move", "snap"] and data.traps[id]["damage"] > 0:
+			_check(hurt, "trap %s never hurt the hero" % id)
+		trap.free()
+	for kind in ["heal", "curse", "gamble"]:
+		_run.coins = 100
+		subject.hp = subject.max_hp * 0.5
+		_run._add_shrine(kind)
+		_run._use_shrine(_run.cells[_run.at])
+		_check(_run._shrine == null, "shrine %s was not used up" % kind)
+	var services: GDScript = load("res://game/services.gd")
+	_check(services.SPIRIT_OFFERS.size() == 5, "five spirits make offers")
+
 	var save: Node = root.get_node("SaveGame")
 	var talents: GDScript = load("res://game/talents.gd")
 	save.data["talents"] = {}

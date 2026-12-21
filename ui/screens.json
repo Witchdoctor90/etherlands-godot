@@ -664,6 +664,10 @@
    [
     "Quit run",
     "ConfirmQuit"
+   ],
+   [
+    "Sound on/off",
+    "@sound"
    ]
   ],
   "sprite": "",

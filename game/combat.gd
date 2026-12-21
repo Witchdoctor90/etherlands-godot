@@ -24,6 +24,10 @@ func fire(hero: Node2D, damage: float) -> void:
 	var from: Vector2 = hero.position + Vector2(0, -6) + hero.aim * 10
 	var status: String = weapon["status"]
 	var chance: float = weapon["chance"]
+	Sound.play(weapon["sound"])
+	hero.attack_pose(weapon["kind"] == "melee")
+	if weapon["kind"] == "shot":
+		run.effect("fx-muzzle", from)
 	match weapon["kind"]:
 		"shot", "boomerang":
 			var pellets := int(weapon["pellets"])
@@ -40,6 +44,7 @@ func fire(hero: Node2D, damage: float) -> void:
 				shot.status = status
 				shot.chance = chance
 				shot.proc = weapon["proc"]
+				shot.element = weapon["element"]
 				if weapon["kind"] == "boomerang":
 					shot.back_to = hero
 				run.add_shot(shot)
@@ -49,7 +54,12 @@ func fire(hero: Node2D, damage: float) -> void:
 				var offset: Vector2 = enemy.position - hero.position
 				if enemy.is_awake() and offset.length() <= weapon["reach"] + enemy.radius and absf(hero.aim.angle_to(offset)) <= half:
 					strike(enemy, damage, hero.aim, status, chance * weapon["proc"])
-			var slash: AnimatedSprite2D = run.effect(weapon["projectile"], hero.position + hero.aim * weapon["reach"] * 0.6 + Vector2(0, -6))
+					_hit_effect(enemy, weapon["element"])
+			var picture: String = weapon["projectile"]
+			if picture == "fx-slash":
+				picture = {"fire": "fx-slash-fire", "ice": "fx-slash-ice", "shadow": "fx-slash-shadow", "poison": "fx-slash-shadow",
+					"arcane": "fx-slash-arcane"}.get(weapon["element"], picture)
+			var slash: AnimatedSprite2D = run.effect(picture, hero.position + hero.aim * weapon["reach"] * 0.6 + Vector2(0, -6))
 			slash.rotation = hero.aim.angle()
 		"beam":
 			var to: Vector2 = from + hero.aim * weapon["reach"]
@@ -57,6 +67,7 @@ func fire(hero: Node2D, damage: float) -> void:
 				var centre: Vector2 = enemy.position + Vector2(0, -enemy.radius)
 				if enemy.is_awake() and Geometry2D.get_closest_point_to_segment(centre, from, to).distance_to(centre) < enemy.radius + 3:
 					strike(enemy, damage, Vector2.ZERO, status, chance * weapon["proc"])
+					_hit_effect(enemy, weapon["element"])
 			run.flash_line(from, to, Color(0.4, 1.0, 1.0))
 		"chain":
 			var struck: Array = []
@@ -72,7 +83,10 @@ func fire(hero: Node2D, damage: float) -> void:
 				target = _nearest(at, 70, struck)
 		"zone":
 			if hero.target:
-				add_zone(hero.target.position, weapon["blast"], damage, status, chance, weapon["life"], weapon["projectile"])
+				var glyph: String = weapon["projectile"]
+				if weapon["element"] != "":
+					glyph = Data.elements[weapon["element"]]["glyph"]
+				add_zone(hero.target.position, weapon["blast"], damage, status, chance, weapon["life"], glyph)
 
 
 ## A hit from the hero's side: rolls the critical chance and the weapon's status.
@@ -83,7 +97,9 @@ func strike(enemy: Node2D, damage: float, push: Vector2, status := "", chance :=
 	var critical := _roll_crit(hero.crit)
 	var dealt := damage * (2.0 if critical else 1.0)
 	enemy.hit(dealt, push)
+	Sound.play("clang" if enemy.radius >= 10 else "hit")
 	if critical:
+		Sound.play("crit")
 		run.effect("fx-crit", enemy.position + Vector2(0, -enemy.radius * 2))
 	if status != "" and run.random.randf() < chance:
 		enemy.afflict(status)
@@ -95,14 +111,24 @@ func strike(enemy: Node2D, damage: float, push: Vector2, status := "", chance :=
 func on_hit(shot: Node2D, enemy: Node2D) -> void:
 	if shot.blast <= 0:
 		strike(enemy, shot.damage, shot.velocity.normalized(), shot.status, shot.chance * shot.proc)
+		Sound.play("arrow")
+		_hit_effect(enemy, shot.element)
 		return
 	shot.pierce = 0
-	run.effect("fx-explosion", shot.position)
+	Sound.play("explosion")
+	run.effect(Data.elements[shot.element]["nova"] if shot.element != "" else "fx-explosion", shot.position)
+	run.effect("fx-expl-48" if shot.blast > 32 else "fx-expl-32p" if shot.element == "plasma" else "fx-expl-32" if shot.blast > 20 else "fx-expl-16", shot.position)
+	run.effect("fx-smoke2", shot.position)
 	run._lay("dec-st-scorch", shot.position)
 	for other in run.enemies():
 		if other.is_awake() and shot.position.distance_to(other.position + Vector2(0, -other.radius)) <= shot.blast + other.radius:
 			strike(other, shot.damage, shot.position.direction_to(other.position), shot.status, shot.chance)
 	shot.blast = 0
+
+
+func _hit_effect(enemy: Node2D, element: String) -> void:
+	var sprite: String = Data.elements[element]["hit"] if element != "" else "fx-hit"
+	run.effect(sprite, enemy.position + Vector2(0, -enemy.radius))
 
 
 func add_zone(at: Vector2, radius: float, damage: float, status: String, chance: float, time: float, sprite: String) -> void:
@@ -115,6 +141,10 @@ func ability(hero: Node2D, scale: float) -> void:
 	var row: Dictionary = hero.ability
 	var damage: float = row["damage"] * scale * (1.25 if row["passive"] == "tinker" else 1.0)
 	var here: Vector2 = hero.position
+	# Sound and picture of each hero's ability.
+	Sound.play({"knight": "shield", "mage": "fireball", "archer": "bow", "rogue": "teleport", "priest": "holy", "engineer": "summon"}[row["id"]])
+	run.effect({"knight": "hero-impact", "mage": "hero-meteor", "archer": "hero-tornado", "rogue": "hero-portal",
+		"priest": "hero-sunstrike", "engineer": "hero-stormball"}[row["id"]], here)
 	match row["kind"]:
 		"nova", "holy":
 			run.effect("fx-shockwave" if row["id"] == "knight" else "fx-arcane-nova" if row["id"] == "mage" else "hero-nova", here)
@@ -135,6 +165,7 @@ func ability(hero: Node2D, scale: float) -> void:
 			_turret = run.marker("gun-plasma", here)
 			_turret_left = 10.0
 			_turret_damage = damage
+			run.effect("fx-holo", here)
 
 
 func step(delta: float) -> void:

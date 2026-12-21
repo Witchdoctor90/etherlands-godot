@@ -59,6 +59,7 @@ func step(delta: float, hero: Node2D) -> void:
 		_roared = true
 		_roar_left = 0.9
 		roared.emit(self)
+		Sound.play("roar")
 	var wanted := "attack" if _charge_left > 0 else _pose if warning else "move"
 	if _roar_left > 0:
 		wanted = "roar"
@@ -78,6 +79,7 @@ func step(delta: float, hero: Node2D) -> void:
 func _act(hero: Node2D, enraged: bool) -> void:
 	var move := _moves[_attack % _moves.size()]
 	_attack += 1
+	Sound.play("summon" if move == "summon" else "bossattack")
 	var from := position + Vector2(0, -radius)
 	var aim := from.direction_to(hero.position + Vector2(0, -6))
 	var shot: String = _boss["projectile"]
