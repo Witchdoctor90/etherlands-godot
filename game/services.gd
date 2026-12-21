@@ -35,7 +35,8 @@ func screen(id: String) -> Dictionary:
 			var buttons := []
 			for weapon: String in offers():
 				buttons.append(["%s  %d" % [_name(weapon), _price(weapon)], "@do:inspect:" + weapon])
-			buttons.append(["Heal 50%%  %d" % HEAL_PRICE, "@do:heal"])
+			if not _healed():
+				buttons.append(["Heal 50%%  %d" % HEAL_PRICE, "@do:heal"])
 			buttons.append(["Leave", "@resume"])
 			return _data("MERCHANT", ["Coins: %d" % coins], buttons, "npc-merchant-idle")
 		"MerchantItem":
@@ -48,7 +49,7 @@ func screen(id: String) -> Dictionary:
 			return _data("BLACKSMITH", ["%s +%d to +%d: +15%% damage" % [_name(run._hero.weapon["id"]), run.weapon_level, run.weapon_level + 1], "Coins: %d" % coins],
 				[["Upgrade  %d" % _smith_price(), "@do:upgrade"], ["Leave", "@resume"]], "npc-smith-idle")
 		"AlchemistRoom":
-			return _data("ALCHEMIST", ["Health potion restores 40 HP.", "HP %d / %d   Coins: %d" % [int(run._hero.hp), int(run._hero.max_hp), coins]],
+			return _data("ALCHEMIST", ["One potion, restores 40 HP.", "HP %d / %d   Coins: %d" % [int(run._hero.hp), int(run._hero.max_hp), coins]],
 				[["Drink  %d" % POTION_PRICE, "@do:potion"], ["Leave", "@resume"]], "npc-alch-idle")
 		"Oracle":
 			return _data("THE ORACLE SPEAKS", ["Choose one blessing for this run."],
@@ -82,9 +83,12 @@ func act(command: String, argument: String) -> String:
 			run.use_feature()
 			return "MerchantBought"
 		"heal":
+			if _healed():
+				return ""
 			if not _pay(HEAL_PRICE):
 				return "MerchantBroke"
 			hero.heal(hero.max_hp * 0.5)
+			run.cells[run.at]["healed"] = true
 		"upgrade":
 			if not _pay(_smith_price()):
 				return "MerchantBroke"
@@ -95,6 +99,7 @@ func act(command: String, argument: String) -> String:
 			if not _pay(POTION_PRICE):
 				return "MerchantBroke"
 			hero.heal(40)
+			run.use_feature()
 		"bless":
 			if argument == "hp":
 				hero.max_hp += 30
@@ -129,6 +134,11 @@ func act(command: String, argument: String) -> String:
 func _clear_feature() -> void:
 	if run._feature:
 		run._feature.hide()
+
+
+## A merchant patches the hero up only once.
+func _healed() -> bool:
+	return run.cells[run.at].get("healed", false)
 
 
 func _equip(weapon: String) -> void:

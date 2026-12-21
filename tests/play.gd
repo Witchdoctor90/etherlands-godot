@@ -119,7 +119,9 @@ func _use_room() -> void:
 ## Every button leads somewhere that exists, and every screen is reachable from the menu.
 func _check_links() -> void:
 	var seen := {"Main": true, "DevIndex": true}
-	var queue := ["Main", "Pause", "RunVictory", "RunDefeat", "Loading", "LevelUp", "DailyDeal", "RateGame"]
+	var queue := ["Main", "Pause", "RunVictory", "RunDefeat", "Loading", "LevelUp", "DailyDeal", "RateGame",
+		# Opened by walking up to something in a room.
+		"MerchantGreet", "SmithRoom", "AlchemistRoom", "Oracle", "Captive", "Mystic", "Secret", "FloorChest"]
 	for id: String in queue:
 		seen[id] = true
 	while not queue.is_empty():

@@ -28,9 +28,12 @@ func _process(_delta: float) -> bool:
 	hero.hp = 10
 	shop.act("potion", "")
 	_check(hero.hp == 50 and run.coins == 960, "potion heals 40 for 40")
+	_check(run.cells[run.at]["used"], "the alchemist sells one potion")
 	hero.hp = 10
 	shop.act("heal", "")
 	_check(hero.hp == 60 and run.coins == 915, "merchant heals half")
+	shop.act("heal", "")
+	_check(hero.hp == 60 and run.coins == 915, "merchant heals only once")
 	var weapon: String = shop.offers()[0]
 	_check(shop.offers().size() == 3, "three offers")
 	_check(shop.act("inspect", weapon) == "MerchantItem" and not shop.screen("MerchantItem").is_empty(), "item card")

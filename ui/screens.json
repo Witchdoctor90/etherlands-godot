@@ -664,56 +664,6 @@
    [
     "Quit run",
     "ConfirmQuit"
-   ],
-   [
-    "Rooms (test)",
-    "RoomsTest"
-   ]
-  ],
-  "sprite": "",
-  "popup": false
- },
- "RoomsTest": {
-  "title": "ROOMS (TEST)",
-  "lines": [
-   "Room screens that the floor will open later."
-  ],
-  "buttons": [
-   [
-    "Merchant",
-    "MerchantGreet"
-   ],
-   [
-    "Smith",
-    "SmithRoom"
-   ],
-   [
-    "Alchemist",
-    "AlchemistRoom"
-   ],
-   [
-    "Oracle",
-    "Oracle"
-   ],
-   [
-    "Captive",
-    "Captive"
-   ],
-   [
-    "Choose A Reward",
-    "FloorChest"
-   ],
-   [
-    "Strange Orb",
-    "Mystic"
-   ],
-   [
-    "Secret Stash",
-    "Secret"
-   ],
-   [
-    "Back",
-    "@back"
    ]
   ],
   "sprite": "",
