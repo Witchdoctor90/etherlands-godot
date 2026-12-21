@@ -1,6 +1,8 @@
 extends "res://game/enemy.gd"
 ## Mini-boss and boss: warns with a flash, then uses the next move listed in data/bosses.csv.
 
+signal roared(boss: Node2D)
+
 const WARNING := 0.6
 
 var max_hp: float
@@ -8,6 +10,9 @@ var title: String
 var _boss: Dictionary
 var _moves: PackedStringArray
 var _attack := 0
+var _pose := "shoot"
+var _roared := false
+var _roar_left := 0.0
 
 
 func setup_boss(kind: String, health: float, damage_scale: float) -> void:
@@ -22,9 +27,10 @@ func setup_boss(kind: String, health: float, damage_scale: float) -> void:
 	radius = _boss["radius"]
 	_moves = String(_boss["moves"]).split("|")
 	_timer = 1.5
-	var animations := {"idle": _boss["idle"], "move": _boss["move"], "attack": _boss["attack"]}
-	if _boss["enrage"] != "":
-		animations["enrage"] = _boss["enrage"]
+	var animations := {}
+	for column: String in ["idle", "move", "attack", "shoot", "roar", "rage_idle", "rage_move", "rage_attack", "ult"]:
+		if _boss[column] != "":
+			animations[column] = _boss[column]
 	build(animations, -radius)
 
 
@@ -48,12 +54,24 @@ func step(delta: float, hero: Node2D) -> void:
 	velocity *= pace
 	_sprite.flip_h = hero.position.x < position.x
 	move_and_slide()
-	var wanted := "attack" if warning or _charge_left > 0 else "enrage" if enraged and _sprite.sprite_frames.has_animation(&"enrage") else "move"
+	_roar_left -= delta
+	if enraged and not _roared:
+		_roared = true
+		_roar_left = 0.9
+		roared.emit(self)
+	var wanted := "attack" if _charge_left > 0 else _pose if warning else "move"
+	if _roar_left > 0:
+		wanted = "roar"
+	elif enraged:
+		wanted = {"attack": "rage_attack", "shoot": "ult", "move": "rage_move"}.get(wanted, wanted)
+	if not _sprite.sprite_frames.has_animation(wanted):
+		wanted = "idle"
 	_sprite.play(wanted)
 	if pace > 0 and position.distance_to(hero.position) < radius + 6:
 		hero.hurt(damage)
 	if _timer <= 0 and hero.is_alive():
 		_act(hero, enraged)
+		_pose = "shoot" if _moves[_attack % _moves.size()] in ["ring", "aimed"] else "attack"
 		_timer = 1.7 if enraged else 2.6
 
 
@@ -65,6 +83,9 @@ func _act(hero: Node2D, enraged: bool) -> void:
 	var shot: String = _boss["projectile"]
 	match move:
 		"ring":
+			# An enraged boss fills the ring with its stronger projectile.
+			if enraged and _boss["ult_projectile"] != "":
+				shot = _boss["ult_projectile"]
 			var count := 14 if enraged else 9
 			for i in count:
 				shoot.emit(shot, from, Vector2.from_angle(TAU * i / count + _attack * 0.2), 85.0, damage * 0.6, "")
@@ -77,4 +98,4 @@ func _act(hero: Node2D, enraged: bool) -> void:
 			_charge_left = 0.45
 		"summon":
 			for side in [-40.0, 40.0]:
-				summon.emit("cave-bat", position + Vector2(side, 0))
+				summon.emit(_boss["helper"], position + Vector2(side, 0))

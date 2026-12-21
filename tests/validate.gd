@@ -28,10 +28,24 @@ func _init() -> void:
 		_check(weapons[id]["status"] == "" or statuses.has(weapons[id]["status"]), "weapon %s: unknown status" % id)
 	for id: String in statuses:
 		_sprite(statuses[id]["fx"])
-	for id: String in data.load_table("bosses"):
-		var boss: Dictionary = data.load_table("bosses")[id]
-		for column in ["idle", "move", "attack", "projectile"]:
-			_sprite(boss[column])
+	var biomes: Dictionary = data.load_table("biomes")
+	var bosses: Dictionary = data.load_table("bosses")
+	for id: String in bosses:
+		var boss: Dictionary = bosses[id]
+		for column in ["idle", "move", "attack", "shoot", "death", "roar", "rage_idle", "rage_move", "rage_attack", "ult", "projectile", "ult_projectile"]:
+			if boss[column] != "":
+				_sprite(boss[column])
+		_check(biomes.has(boss["biome"]), "boss %s: unknown biome" % id)
+		_check(enemies.has(boss["helper"]), "boss %s: unknown helper" % id)
+	for id: String in biomes:
+		for column in ["floor", "variants", "accent", "rune", "walls", "torch", "closed", "open", "props", "unique", "decals", "hang", "liquid", "weather"]:
+			for sprite in String(biomes[id][column]).split("|", false):
+				_sprite(sprite)
+		for layer in ["far", "mid", "near"]:
+			_sprite("bg-%s-%s" % [id, layer])
+		for kind in ["mini", "boss"]:
+			_check(bosses.values().any(func(row: Dictionary) -> bool: return row["biome"] == id and row["kind"] == kind), "biome %s: no %s" % [id, kind])
+		_check(enemies.values().any(func(row: Dictionary) -> bool: return row["biome"] == id and row["cost"] <= 2), "biome %s: no cheap enemy" % id)
 	var abilities: Dictionary = data.load_table("abilities")
 	for id: String in heroes:
 		_check(abilities.has(id), "hero %s: no ability" % id)
@@ -39,6 +53,9 @@ func _init() -> void:
 	for id: String in enemies:
 		_sprite(id)
 		var enemy: Dictionary = enemies[id]
+		for column in ["remains", "cast"]:
+			if enemy[column] != "":
+				_sprite(enemy[column])
 		_check(enemy["behaviour"] in ["chase", "orbit", "charge", "shoot", "turret", "slam", "explode", "summon"], "enemy %s: unknown behaviour" % id)
 		if enemy["projectile"] != "":
 			_sprite(enemy["projectile"])

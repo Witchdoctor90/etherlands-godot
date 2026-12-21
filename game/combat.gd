@@ -98,6 +98,7 @@ func on_hit(shot: Node2D, enemy: Node2D) -> void:
 		return
 	shot.pierce = 0
 	run.effect("fx-explosion", shot.position)
+	run._lay("dec-st-scorch", shot.position)
 	for other in run.enemies():
 		if other.is_awake() and shot.position.distance_to(other.position + Vector2(0, -other.radius)) <= shot.blast + other.radius:
 			strike(other, shot.damage, shot.position.direction_to(other.position), shot.status, shot.chance)

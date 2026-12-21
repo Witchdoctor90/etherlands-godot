@@ -13,6 +13,8 @@ var speed: float
 var cost: int
 var radius := 5.0
 var is_boss := false
+## Sprite left on the floor after death.
+var remains := ""
 var status := Status.new()
 var _row: Dictionary = {}
 var _spawn_left := SPAWN_TIME
@@ -36,7 +38,11 @@ func setup(id: String, health_scale := 1.0, damage_scale := 1.0) -> void:
 	radius = SpriteLibrary.entry(id)["width"] / 3.2
 	_timer = 0.8 + randf()
 	_turn = 1.0 if randf() < 0.5 else -1.0
-	build({"idle": id}, -radius)
+	remains = _row["remains"]
+	var animations := {"idle": id}
+	if _row["cast"] != "":
+		animations["cast"] = _row["cast"]
+	build(animations, -radius)
 
 
 func build(animations: Dictionary, height: float) -> void:
@@ -119,6 +125,8 @@ func step(delta: float, hero: Node2D) -> void:
 		return
 	var pace := _step_status(delta)
 	var wanted := _think(delta * pace, hero) * pace if hero.is_alive() else Vector2.ZERO
+	if _sprite.sprite_frames.has_animation(&"cast"):
+		_sprite.play(&"cast" if _timer < 0.45 else &"idle")
 	velocity = wanted + _knockback
 	_knockback = _knockback.move_toward(Vector2.ZERO, delta * 500)
 	_sprite.flip_h = hero.position.x < position.x

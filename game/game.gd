@@ -14,6 +14,7 @@ const Combat := preload("res://game/combat.gd")
 const Controls := preload("res://game/controls.gd")
 const FloorGen := preload("res://game/floor_gen.gd")
 const Minimap := preload("res://game/minimap.gd")
+const Weather := preload("res://game/weather.gd")
 
 const FLOORS := 5
 const WAVES := 2
@@ -38,6 +39,8 @@ var weapon_level := 0
 var has_ally := false
 
 var random := RandomNumberGenerator.new()
+## Row of data/biomes.csv for the current floor.
+var biome: Dictionary
 var combat := Combat.new()
 var _room: Room
 var _world: Node2D
@@ -61,6 +64,8 @@ var _hp := ColorRect.new()
 var _boss_bar := ColorRect.new()
 var _boss_name := Label.new()
 var _energy := ColorRect.new()
+var _weather := Weather.new()
+var _floor_layer: Node2D
 var _map := Minimap.new()
 var _time := 0.0
 var _done := false
@@ -80,6 +85,10 @@ func _ready() -> void:
 # --- stages and rooms ---
 
 func _new_stage() -> void:
+	if stage == 1:
+		var choices: Array = Data.biomes.values().filter(func(row: Dictionary) -> bool: return int(row["tier"]) == floor_number)
+		biome = choices[random.randi() % choices.size()]
+		_weather.sprite = biome["weather"]
 	cells = FloorGen.generate(random, stage)
 	at = Vector2i.ZERO
 	_enter(at, Vector2i.ZERO)
@@ -103,13 +112,18 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 	_portal = null
 	_ally = null
 	_room = Room.new()
-	_room.setup(info["doors"], hash([floor_number, stage, cell]))
+	_room.setup(info["doors"], hash([floor_number, stage, cell, biome["id"]]), biome, info["type"] in ["mini", "boss"])
 	add_child(_room)
+	# Remains and stains lie under everyone.
+	_floor_layer = Node2D.new()
+	_room.add_child(_floor_layer)
 	_world = Node2D.new()
 	_world.y_sort_enabled = true
 	add_child(_world)
 	_hero.position = Room.SIZE / 2 if from == Vector2i.ZERO else Room.entrance(from)
 	_world.add_child(_hero)
+	for item: Array in _room.decor:
+		_sprite(item[0], item[1])
 	_camera.reset_smoothing()
 	var type: String = info["type"]
 	_waves_left = WAVES if type == "fight" and not info["cleared"] else 0
@@ -257,6 +271,7 @@ func _remove_dead() -> void:
 			coins += enemy.cost * 1.5
 			xp += enemy.cost * 2
 			effect("fx-poof", enemy.position + Vector2(0, -enemy.radius))
+			_drop_remains(enemy)
 			if enemy == _boss:
 				_boss = null
 			_enemies.erase(enemy)
@@ -315,6 +330,42 @@ func _add_enemy(enemy: CharacterBody2D) -> void:
 	_world.add_child(enemy)
 
 
+func _on_roar(boss: Node2D) -> void:
+	effect("boss-fx-roar", boss.position + Vector2(0, -boss.radius * 2))
+	effect("boss-fx-embers", boss.position + Vector2(0, -boss.radius))
+	var aura := AnimatedSprite2D.new()
+	aura.sprite_frames = SpriteLibrary.animations({"idle": "boss-fx-aura"})
+	aura.show_behind_parent = true
+	boss.add_child(aura)
+	aura.play(&"idle")
+
+
+## Leaves the body (or the boss's death animation) on the floor.
+func _drop_remains(enemy: Node2D) -> void:
+	if enemy.is_boss:
+		var row: Dictionary = enemy._boss
+		if row["death"] != "":
+			effect(row["death"], enemy.position + Vector2(0, -enemy.radius))
+		for offset in [-14.0, 14.0]:
+			_lay("dec-deb-stone", enemy.position + Vector2(offset, 4))
+	else:
+		_lay(enemy.remains, enemy.position)
+		if enemy.status.active.has("freeze"):
+			_lay("dec-st-frost", enemy.position)
+		elif enemy.status.active.has("burn"):
+			_lay("dec-st-scorch", enemy.position)
+
+
+## A still picture on the floor: the last frame of the sprite.
+func _lay(sprite: String, where: Vector2) -> void:
+	if sprite == "":
+		return
+	var picture := Sprite2D.new()
+	picture.texture = SpriteLibrary.frame(sprite, int(SpriteLibrary.entry(sprite)["frames"]) - 1)
+	picture.position = where
+	_floor_layer.add_child(picture)
+
+
 ## Summoned helpers are capped so a slow fight cannot snowball.
 func _summon(id: String, where: Vector2) -> void:
 	if _enemies.size() >= 8:
@@ -336,7 +387,7 @@ func _spawn_wave() -> void:
 	while budget > 0:
 		# Only enemies of this floor that the rest of the budget can pay for.
 		var pool: Array = Data.enemies.keys().filter(func(id: String) -> bool:
-			return Data.enemies[id]["floor"] <= floor_number and Data.enemies[id]["cost"] <= budget)
+			return Data.enemies[id]["biome"] == biome["id"] and Data.enemies[id]["cost"] <= budget)
 		if pool.is_empty():
 			break
 		var enemy := Enemy.new()
@@ -358,7 +409,11 @@ func _free_point(area: Rect2) -> Vector2:
 func _spawn_boss(type: String) -> void:
 	var row: Dictionary = Data.floors[str(floor_number)]
 	_boss = Boss.new()
-	_boss.setup_boss("bear" if type == "boss" else "brute", row["boss_hp" if type == "boss" else "miniboss_hp"], row["dmg"])
+	var kind := "mini" if type == "mini" else "boss"
+	var choices: Array = Data.bosses.keys().filter(func(id: String) -> bool:
+		return Data.bosses[id]["biome"] == biome["id"] and Data.bosses[id]["kind"] == kind)
+	_boss.setup_boss(choices[random.randi() % choices.size()], row["boss_hp" if type == "boss" else "miniboss_hp"], row["dmg"])
+	_boss.roared.connect(_on_roar)
 	_boss.position = Room.SIZE / 2 + Vector2(0, -40)
 	if _boss.position.distance_to(_hero.position) < 90:
 		_boss.position = Room.SIZE - _hero.position
@@ -379,6 +434,7 @@ func effect(sprite: String, where: Vector2) -> AnimatedSprite2D:
 
 func _build_hud() -> void:
 	add_child(_layer)
+	_layer.add_child(_weather)
 	_bar(_hp, Vector2(12, 10), Color(0.9, 0.25, 0.35))
 	_bar(_energy, Vector2(12, 19), Color(0.3, 0.8, 0.95))
 	_info.position = Vector2(11, 27)
@@ -390,7 +446,9 @@ func _build_hud() -> void:
 	_map.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	_map.position = Vector2(-48, 62)
 	_layer.add_child(_map)
-	_controls.dodge_pressed.connect(func() -> void: _hero.dodge(_controls.move_vector()))
+	_controls.dodge_pressed.connect(func() -> void:
+		_hero.dodge(_controls.move_vector())
+		effect("dec-fx-dash", _hero.position))
 	_controls.ability_pressed.connect(use_ability)
 	_layer.add_child(_controls)
 	var pause := Button.new()
@@ -420,7 +478,7 @@ func _update_hud() -> void:
 	_hp.size.x = 110 * _hero.hp / _hero.max_hp
 	_energy.size.x = 110 * _hero.energy / _hero.max_energy
 	_controls.set_ability(_hero.ability["name"], _hero.ability_wait, _hero.energy >= _hero.ability["cost"])
-	_info.text = "Floor %d-%d   Coins %d" % [floor_number, stage, int(coins)]
+	_info.text = "%s %d-%d   Coins %d" % [biome["name"], floor_number, stage, int(coins)]
 	_boss_bar.visible = _boss != null
 	_boss_name.visible = _boss != null
 	if _boss:

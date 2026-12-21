@@ -13,6 +13,7 @@ var _cases: Array = []
 var _case := -1
 var _left := 0
 var _dummy: Node2D
+var _hurt := false
 
 
 func _initialize() -> void:
@@ -32,6 +33,8 @@ func _process(_delta: float) -> bool:
 			_cases.append(["weapon", id])
 		for id: String in data.enemies:
 			_cases.append(["enemy", id])
+		for id: String in data.bosses:
+			_cases.append(["boss", id])
 		for id: String in data.abilities:
 			_cases.append(["ability", id])
 	if _frame < 10:
@@ -39,7 +42,9 @@ func _process(_delta: float) -> bool:
 	var hero: Node2D = _run.hero()
 	if _left > 0:
 		_left -= 1
-		hero.hp = hero.max_hp if _cases[_case][0] != "enemy" else hero.hp
+		# Keep the hero alive: a death would end the run and every later case.
+		_hurt = _hurt or hero.hp < hero.max_hp
+		hero.hp = hero.max_hp
 		if _left == 0:
 			_verify(data)
 		return false
@@ -64,9 +69,16 @@ func _start(data: Node) -> void:
 	hero.energy = hero.max_energy
 	hero.ability_wait = 0
 	hero.equip("gun-pistol")
+	_hurt = false
 	_dummy = Enemy.new()
 	_left = 150
-	if kind == "enemy":
+	if kind == "boss":
+		_dummy = load("res://game/boss.gd").new()
+		hero.weapon["reach"] = 0
+		_dummy.setup_boss(id, 100000, 1.0)
+		_dummy.position = hero.position + Vector2(90, 0)
+		_left = 500
+	elif kind == "enemy":
 		_dummy.setup(id)
 		# The hero holds fire: knockback would hide what the enemy can do.
 		hero.weapon["reach"] = 0
@@ -100,9 +112,15 @@ func _verify(data: Node) -> void:
 	var kind: String = _cases[_case][0]
 	var id: String = _cases[_case][1]
 	var hero: Node2D = _run.hero()
-	if kind == "enemy":
+	if kind == "boss":
+		_check(_hurt, "boss %s never hurt the hero" % id)
+		# Below a third of health it must still act without errors.
+		_dummy.hp = _dummy.max_hp * 0.2
+		for i in 200:
+			_dummy.step(1.0 / 60, hero)
+	elif kind == "enemy":
 		var behaviour: String = data.enemies[id]["behaviour"]
-		var acted: bool = hero.hp < hero.max_hp or behaviour == "summon" and _run.enemies().size() > 1
+		var acted: bool = _hurt or behaviour == "summon" and _run.enemies().size() > 1
 		_check(acted, "enemy %s (%s) never hurt the hero" % [id, behaviour])
 	else:
 		_check(_dummy.hp < 100000, "%s %s did no damage" % [kind, id])

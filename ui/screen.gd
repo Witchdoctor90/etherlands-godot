@@ -10,6 +10,8 @@ func setup(data: Dictionary, values: Dictionary) -> void:
 	back.color = Color(0.07, 0.06, 0.11, 0.88 if data["popup"] else 1.0)
 	back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(back)
+	if not data["popup"]:
+		_backdrop(data["title"])
 	var column := VBoxContainer.new()
 	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 10)
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -36,6 +38,20 @@ func setup(data: Dictionary, values: Dictionary) -> void:
 		button.add_theme_font_size_override("font_size", 7 if small else 10)
 		button.pressed.connect(func() -> void: chosen.emit(entry[1]))
 		buttons.add_child(button)
+
+
+## Three layers of a biome's background, a different biome for each screen.
+func _backdrop(title: String) -> void:
+	var biomes: Array = Data.biomes.keys()
+	var biome: String = biomes[absi(title.hash()) % biomes.size()]
+	for layer: String in ["far", "mid", "near"]:
+		var picture := TextureRect.new()
+		picture.texture = SpriteLibrary.frame("bg-%s-%s" % [biome, layer])
+		picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		picture.modulate = Color(0.55, 0.55, 0.6)
+		add_child(picture)
 
 
 func _label(parent: Node, text: String, font_size: int, color: Color) -> void:

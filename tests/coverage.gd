@@ -19,10 +19,9 @@ func _init() -> void:
 	for hero: String in load("res://autoload/data.gd").load_table("heroes"):
 		for animation in ["idle", "run", "dodge", "death", "ability"]:
 			words["hero-%s-%s" % [hero, animation]] = true
-	for i in 6:
-		words["cave-floor-%d" % i] = i != 0 and i != 4
-	for i in 5:
-		words["cave-wall-%d" % i] = true
+	for biome: String in load("res://autoload/data.gd").load_table("biomes"):
+		for layer in ["far", "mid", "near"]:
+			words["bg-%s-%s" % [biome, layer]] = true
 	var used := 0
 	var total := 0
 	for file in DirAccess.get_files_at("res://assets/atlas"):

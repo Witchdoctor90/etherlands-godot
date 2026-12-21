@@ -11,6 +11,7 @@ var statuses: Dictionary
 var bosses: Dictionary
 var abilities: Dictionary
 var talents: Dictionary
+var biomes: Dictionary
 
 
 func _ready() -> void:
@@ -24,6 +25,7 @@ func _ready() -> void:
 	bosses = load_table("bosses")
 	abilities = load_table("abilities")
 	talents = load_table("talents")
+	biomes = load_table("biomes")
 
 
 static func load_table(table: String) -> Dictionary:
