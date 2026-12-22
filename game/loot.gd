@@ -84,13 +84,11 @@ func place_weapon(id: String, where: Vector2) -> void:
 	# The element shows over the weapon before the hero is near enough for the card.
 	var element := String(Data.weapon(id)["element"])
 	if element != "":
-		# A diamond of the element's colour, the same colour as the mark it leaves on enemies.
-		for layer: Array in [[4.5, Color("0b0816")], [3.0, Reactions.ELEMENT_COLORS[element]]]:
-			var mark := Polygon2D.new()
-			mark.polygon = PackedVector2Array([Vector2(0, -layer[0]), Vector2(layer[0], 0), Vector2(0, layer[0]), Vector2(-layer[0], 0)])
-			mark.color = layer[1]
-			mark.position = Vector2(0, -13)
-			node.add_child(mark)
+		# The same sign as the mark it leaves on enemies.
+		var mark := Sprite2D.new()
+		mark.texture = SpriteLibrary.frame("fx-mark-" + element)
+		mark.position = Vector2(0, -14)
+		node.add_child(mark)
 	run._world.add_child(node)
 	arms.append([node, id])
 

@@ -118,14 +118,14 @@ func fire(hero: Node2D, damage: float) -> void:
 					strike(enemy, damage, Vector2.ZERO, status, chance * weapon["proc"], weapon["element"])
 					_splash(enemy, weapon["element"], damage)
 					_hit_effect(enemy, weapon["element"])
-			run.flash_line(from, to, Reactions.ELEMENT_COLORS.get(weapon["element"], Color(0.4, 1.0, 1.0)))
+			run.flash_line(from, to, weapon["element"])
 		"chain":
 			var struck: Array = []
 			var at := from
 			var target: Node2D = hero.target
 			while target and struck.size() <= int(weapon["pierce"]):
 				var centre: Vector2 = target.position + Vector2(0, -target.radius)
-				run.flash_line(at, centre, Reactions.ELEMENT_COLORS.get(weapon["element"], Color(0.75, 0.6, 1.0)))
+				run.flash_line(at, centre, weapon["element"])
 				run.effect(weapon["projectile"], centre)
 				strike(target, damage * pow(0.7, struck.size()), Vector2.ZERO, status, chance * weapon["proc"], weapon["element"])
 				_splash(target, weapon["element"], damage)
@@ -226,7 +226,7 @@ func strike(enemy: Node2D, damage: float, push: Vector2, status := "", chance :=
 		"plasma":
 			var next := _nearest(enemy.position, Reactions.PLASMA_REACH, [enemy])
 			if next:
-				run.flash_line(enemy.position + Vector2(0, -enemy.radius), next.position + Vector2(0, -next.radius), Reactions.ELEMENT_COLORS["plasma"])
+				run.flash_line(enemy.position + Vector2(0, -enemy.radius), next.position + Vector2(0, -next.radius), "plasma")
 				strike(next, damage * Reactions.PLASMA, Vector2.ZERO)
 
 
@@ -272,7 +272,7 @@ func _react(reaction: String, enemy: Node2D, damage: float, poison: int, carried
 					continue
 				var at: Vector2 = other.position + Vector2(0, -other.radius)
 				if other != enemy:
-					run.flash_line(centre, at, Reactions.ELEMENT_COLORS["storm"])
+					run.flash_line(centre, at, "storm")
 				other.aura = ""
 				other.status.active.erase("wet")
 				other.queue_redraw()
@@ -281,7 +281,7 @@ func _react(reaction: String, enemy: Node2D, damage: float, poison: int, carried
 		"steam":
 			Sound.play("fireball")
 			for i in 3:
-				run.effect("fx-smoke2", centre + Vector2((i - 1) * 12, -4 * (i % 2)))
+				run.effect("fx-react-steam", centre + Vector2((i - 1) * 16, -6 * (i % 2)))
 			# The cloud slows everyone in it.
 			for other: Node2D in run.enemies():
 				if other.is_awake() and enemy.position.distance_to(other.position) <= Reactions.STEAM_REACH + other.radius:
@@ -294,7 +294,7 @@ func _react(reaction: String, enemy: Node2D, damage: float, poison: int, carried
 			_blast(enemy.position, Reactions.BLAST_REACH, damage * (Reactions.TOXIC + Reactions.TOXIC_STACK * poison))
 		"swirl":
 			Sound.play("teleport")
-			run.effect("fx-air-nova", centre)
+			Reactions.paint(run.effect("fx-react-vortex", centre), "fx-react-vortex", carried)
 			run.effect(Data.elements[carried]["nova"], centre)
 			var status: String = Reactions.SWIRL_STATUS.get(carried, "")
 			for other: Node2D in run.enemies():
@@ -302,19 +302,18 @@ func _react(reaction: String, enemy: Node2D, damage: float, poison: int, carried
 					# The wind blows its own mark off before the carried one lands.
 					if other.aura == "air":
 						other.aura = ""
-					run.flash_line(centre, other.position + Vector2(0, -other.radius), Reactions.ELEMENT_COLORS[carried])
+					run.flash_line(centre, other.position + Vector2(0, -other.radius), carried)
 					strike(other, damage * Reactions.SWIRL, Vector2.ZERO, status, 1.0 if status != "" else 0.0, carried)
 		"superconduct":
 			enemy.afflict("conduct")
 			Sound.play("lightning")
 			run.effect("fx-storm-nova", centre)
 		"seed":
-			var node: AnimatedSprite2D = run._sprite("fx-nature-proj", enemy.position + Vector2(enemy.radius + 4, -2))
-			node.scale = Vector2(2, 2)
+			var node: AnimatedSprite2D = run._sprite("fx-react-seed", enemy.position + Vector2(enemy.radius + 8, -2))
 			node.z_index = 5
 			_seeds.append([enemy.position, Reactions.SEED_TIME, damage * Reactions.SEED, node])
 		"crystal":
-			run.effect("fx-earth-nova", centre)
+			run.effect("fx-react-crystal", centre)
 			if _crystal_wait <= 0:
 				_crystal_wait = Reactions.CRYSTAL_WAIT
 				run.hero().shield(Reactions.CRYSTAL_SHIELD)

@@ -215,7 +215,7 @@ func _draw() -> void:
 		draw_texture_rect(texture, Rect2(box.get_center() - side / 2, side), false)
 		var element := String(Data.weapon(hero.weapons[i])["element"])
 		if element != "":
-			draw_rect(Rect2(box.end - Vector2(6, 6), Vector2(5, 5)), Reactions.ELEMENT_COLORS[element])
+			draw_texture(SpriteLibrary.frame("fx-mark-" + element), box.end - Vector2(8, 8))
 		# A slow weapon shows how long it still rests.
 		var rate: float = float(Data.weapon(hero.weapons[i])["rate"]) * (1.0 + hero.rate_bonus)
 		var wait: float = hero.wait_of(i)

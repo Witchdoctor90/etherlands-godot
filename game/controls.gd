@@ -181,32 +181,16 @@ func _icon(center: Vector2, index: int, tint := Color.WHITE, side := 24.0) -> vo
 
 ## A crosshair for guns, one plain blade for melee weapons.
 func _attack_icon(at: Vector2) -> void:
-	var line := Color("0b0816")
-	if _melee:
-		var tip := at + Vector2(13, -13)
-		var grip := at + Vector2(-12, 12)
-		var across := Vector2(1, 1).normalized()
-		var guard := at + Vector2(-5, 5)
-		draw_line(grip, tip, line, 9)
-		draw_line(guard - across * 10, guard + across * 10, line, 8)
-		draw_line(grip, guard, Color("c8894a"), 5)
-		draw_line(guard, tip - Vector2(2, -2), Color.WHITE, 5)
-		draw_line(guard - across * 8, guard + across * 8, Color("ffe45e"), 4)
-		return
-	for pass_color: Array in [[line, 6.0], [Color.WHITE, 3.0]]:
-		draw_arc(at, 11, 0, TAU, 24, pass_color[0], pass_color[1])
-		for side: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
-			draw_line(at + side * 7, at + side * 17, pass_color[0], pass_color[1])
-	draw_circle(at, 3, Color.WHITE)
+	_picture("ui-btn-sword" if _melee else "ui-btn-aim", at, 36.0)
 
 
-## Two arrowheads with streaks behind: a quick dash.
+## Arrowheads with streaks behind: a quick dash.
 func _dash_icon(at: Vector2) -> void:
-	for pass_color: Array in [[Color("0b0816"), 6.0], [Color.WHITE, 3.0]]:
-		for x: float in [-1.0, 7.0]:
-			draw_polyline(PackedVector2Array([at + Vector2(x, -8), at + Vector2(x + 7, 0), at + Vector2(x, 8)]), pass_color[0], pass_color[1])
-		for y: float in [-5.0, 0.0, 5.0]:
-			draw_line(at + Vector2(-12 if y == 0.0 else -10, y), at + Vector2(-4, y), pass_color[0], pass_color[1] - 1.0)
+	_picture("ui-btn-dash", at, 24.0)
+
+
+func _picture(id: String, at: Vector2, side: float) -> void:
+	draw_texture_rect(SpriteLibrary.frame(id), Rect2(at - Vector2(side, side) / 2, Vector2(side, side)), false)
 
 
 ## A see-through key with a dashed rim: the weapon in the hands, tap to change.

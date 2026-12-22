@@ -28,6 +28,7 @@ const Difficulty := preload("res://game/difficulty.gd")
 const Boss := preload("res://game/boss.gd")
 const Projectile := preload("res://game/projectile.gd")
 const Combat := preload("res://game/combat.gd")
+const Reactions := preload("res://game/reactions.gd")
 const Controls := preload("res://game/controls.gd")
 const FloorGen := preload("res://game/floor_gen.gd")
 const Minimap := preload("res://game/minimap.gd")
@@ -127,6 +128,8 @@ const SIGHTS := {"pistol": "cr-classic", "smg": "cr-dot", "minigun": "cr-dot", "
 	"beam": "cr-sniper", "staff": "cr-arcane", "wand": "cr-arcane", "orb": "cr-arcane", "tome": "cr-arcane", "spirit": "cr-arcane",
 	"plasma": "cr-plasma"}
 var _npc: AnimatedSprite2D
+## One frame of the ray, for the lines of beams and lightning.
+var _beam: Texture2D
 var _room: Room
 var _world: Node2D
 var _hero := Hero.new()
@@ -1127,11 +1130,16 @@ func marker(sprite: String, where: Vector2) -> AnimatedSprite2D:
 
 
 ## A short straight flash for beams and lightning.
-func flash_line(from: Vector2, to: Vector2, color: Color) -> void:
+func flash_line(from: Vector2, to: Vector2, element := "") -> void:
 	var line := Line2D.new()
 	line.points = PackedVector2Array([from, to])
-	line.width = 2
-	line.default_color = color
+	line.width = 8
+	if not _beam:
+		_beam = ImageTexture.create_from_image(SpriteLibrary.frame("fx-beam-seg").get_image())
+	line.texture = _beam
+	line.texture_mode = Line2D.LINE_TEXTURE_TILE
+	line.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	Reactions.paint(line, "fx-beam-seg", element)
 	_world.add_child(line)
 	line.create_tween().tween_property(line, "modulate:a", 0.0, 0.12).finished.connect(line.queue_free)
 

@@ -3141,6 +3141,45 @@
    "frames_dir": "03_Frames/20_UI/text/ui-font-alpha/",
    "group": "text",
    "chars": "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+  },
+  {
+   "id": "ui-btn-aim",
+   "name": "Кнопка: приціл",
+   "width": 24,
+   "height": 24,
+   "frames": 1,
+   "fps": 0,
+   "note": "Іконка 24×24 для кнопки прицілювання.",
+   "strip": "01_Sprites_1x/20_UI/buttons/ui-btn-aim.png",
+   "strip_x4": "02_Sprites_4x/20_UI/buttons/ui-btn-aim.png",
+   "frames_dir": "03_Frames/20_UI/buttons/ui-btn-aim/",
+   "group": "buttons"
+  },
+  {
+   "id": "ui-btn-sword",
+   "name": "Кнопка: меч",
+   "width": 24,
+   "height": 24,
+   "frames": 1,
+   "fps": 0,
+   "note": "Іконка 24×24 для кнопки ближнього удару.",
+   "strip": "01_Sprites_1x/20_UI/buttons/ui-btn-sword.png",
+   "strip_x4": "02_Sprites_4x/20_UI/buttons/ui-btn-sword.png",
+   "frames_dir": "03_Frames/20_UI/buttons/ui-btn-sword/",
+   "group": "buttons"
+  },
+  {
+   "id": "ui-btn-dash",
+   "name": "Кнопка: ривок",
+   "width": 24,
+   "height": 24,
+   "frames": 1,
+   "fps": 0,
+   "note": "Іконка 24×24 для кнопки ривка.",
+   "strip": "01_Sprites_1x/20_UI/buttons/ui-btn-dash.png",
+   "strip_x4": "02_Sprites_4x/20_UI/buttons/ui-btn-dash.png",
+   "frames_dir": "03_Frames/20_UI/buttons/ui-btn-dash/",
+   "group": "buttons"
   }
  ]
 }

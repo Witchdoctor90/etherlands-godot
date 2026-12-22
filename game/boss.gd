@@ -142,9 +142,8 @@ func step(delta: float, hero: Node2D) -> void:
 
 func _draw_shield() -> void:
 	var size: float = SpriteLibrary.entry(_boss["idle"])["width"] * 0.55
-	var glow := 0.75 + 0.25 * sin(Time.get_ticks_msec() / 90.0)
-	_shield.draw_circle(Vector2.ZERO, size, Color(0.45, 0.7, 1.0, 0.16))
-	_shield.draw_arc(Vector2.ZERO, size, 0, TAU, 48, Color(0.7, 0.9, 1.0, glow), 1.5)
+	var picture := SpriteLibrary.frame("fx-boss-shield", int(Time.get_ticks_msec() / 100) % 6)
+	_shield.draw_texture_rect(picture, Rect2(-Vector2(size, size), Vector2(size, size) * 2), false)
 
 
 ## Queues the steps of the next move.

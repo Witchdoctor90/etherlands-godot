@@ -63,6 +63,27 @@ const PLASMA_REACH := 50.0
 const OF_STATUS := {"burn": "fire", "freeze": "ice", "shock": "storm", "wet": "water"}
 
 
+## The elements each effect of the pack is already painted for; the others get it repainted.
+const NATIVE := {"fx-meteor-fall": ["fire"], "fx-strike-bolt": ["fire"], "fx-strike-light": ["water", "ice"], "fx-spikes": ["earth"],
+	"fx-beam-seg": ["water", "ice", ""], "fx-rain-drop": ["water", "ice"], "fx-rain-splash": ["water", "ice"], "fx-pulsar": ["void", "arcane"],
+	"fx-satellite": ["void", "arcane"], "fx-wave-cone": [], "fx-ring-wave": []}
+const TINT := preload("res://shaders/tint.gdshader")
+
+static var _paints := {}
+
+
+## Repaints a picture of an effect for an element, unless it already looks the part.
+static func paint(node: CanvasItem, sprite: String, element: String) -> void:
+	if element in NATIVE.get(sprite, []) or not ELEMENT_COLORS.has(element):
+		return
+	if not _paints.has(element):
+		var material := ShaderMaterial.new()
+		material.shader = TINT
+		material.set_shader_parameter("tint", ELEMENT_COLORS[element])
+		_paints[element] = material
+	node.material = _paints[element]
+
+
 static func reacts(element: String) -> bool:
 	return element in REACTIVE
 

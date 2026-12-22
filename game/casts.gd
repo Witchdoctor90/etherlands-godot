@@ -9,6 +9,7 @@ const STRIKE_DELAY := 0.2
 const SPIKES := 5
 const DROPS := 10
 const DROP_RADIUS := 18.0
+const DROP_FALL := 0.14
 const PULSE := 0.35
 ## How fast a tornado drags, and how close it brings them.
 const PULL := 110.0
@@ -48,9 +49,10 @@ func cast(combat: RefCounted, hero: Node2D, weapon: Dictionary, damage: float, f
 	match weapon["cast"]:
 		"meteor":
 			var mark := _mark(run, element, at, weapon["blast"])
-			var rock: AnimatedSprite2D = run.marker(Data.elements[element]["proj"], at + Vector2(-50, -120))
-			rock.scale = Vector2(3, 3)
-			rock.rotation = Vector2(50, 120).angle()
+			var rock: AnimatedSprite2D = run.marker("fx-meteor-fall", at + Vector2(-50, -120))
+			rock.offset = Vector2.ZERO
+			rock.scale = Vector2(1.5, 1.5)
+			Reactions.paint(rock, "fx-meteor-fall", element)
 			rock.z_index = 6
 			_marks.append(rock)
 			rock.create_tween().tween_property(rock, "position", at, METEOR_DELAY).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
@@ -67,8 +69,8 @@ func cast(combat: RefCounted, hero: Node2D, weapon: Dictionary, damage: float, f
 			var mark := _mark(run, element, at, weapon["blast"])
 			_after(STRIKE_DELAY, func() -> void:
 				_drop(mark)
-				run.flash_line(at + Vector2(0, -130), at, Reactions.ELEMENT_COLORS[element])
-				run.flash_line(at + Vector2(3, -130), at + Vector2(1, 0), Color.WHITE)
+				var sprite := "fx-strike-bolt" if element in ["fire", "storm", "earth", "plasma"] else "fx-strike-light"
+				Reactions.paint(run.effect(sprite, at + Vector2(0, -44)), sprite, element)
 				run.feel.shake(0.1, 2.0)
 				_area(combat, at, weapon["blast"], hit))
 		"spikes":
@@ -78,14 +80,16 @@ func cast(combat: RefCounted, hero: Node2D, weapon: Dictionary, damage: float, f
 				if run._room.blocked(point):
 					break
 				_after(0.06 * i, func() -> void:
+					Reactions.paint(run.effect("fx-spikes", point + Vector2(0, -12)), "fx-spikes", element)
 					run.cover.hit(point, damage)
-					_area(combat, point, weapon["blast"], hit))
+					_area(combat, point, weapon["blast"], hit, false))
 		"wave":
 			var half: float = deg_to_rad(weapon["spread"]) / 2
 			var reach: float = weapon["reach"]
-			for row in [0.4, 0.8]:
-				for side in [-0.7, 0.0, 0.7]:
-					run.effect(Data.elements[element]["nova"], hero.position + Vector2(0, -6) + hero.aim.rotated(half * side) * reach * row)
+			var cone: AnimatedSprite2D = run.effect("fx-wave-cone", hero.position + Vector2(0, -6) + hero.aim * reach / 2)
+			cone.rotation = hero.aim.angle()
+			cone.scale = Vector2.ONE * reach / 64.0
+			Reactions.paint(cone, "fx-wave-cone", element)
 			for enemy: Node2D in run.enemies():
 				var offset: Vector2 = enemy.position - hero.position
 				if enemy.is_awake() and offset.length() <= reach + enemy.radius and absf(hero.aim.angle_to(offset)) <= half:
@@ -98,15 +102,28 @@ func cast(combat: RefCounted, hero: Node2D, weapon: Dictionary, damage: float, f
 				var turn := i * 2.4
 				# The first drop falls on the target; the rest spiral out over the patch.
 				var point: Vector2 = at + Vector2.from_angle(turn) * (weapon["blast"] - 8.0) * sqrt(float(i) / DROPS)
-				_after(weapon["life"] * (i + 1) / DROPS, func() -> void:
-					run.flash_line(point + Vector2(-8, -40), point, Reactions.ELEMENT_COLORS[element])
-					_area(combat, point, DROP_RADIUS, hit))
+				var lands: float = weapon["life"] * (i + 1) / DROPS
+				_after(lands - DROP_FALL, func() -> void:
+					var drop: AnimatedSprite2D = run.marker("fx-rain-drop", point + Vector2(0, -56))
+					drop.offset = Vector2.ZERO
+					Reactions.paint(drop, "fx-rain-drop", element)
+					_marks.append(drop)
+					drop.create_tween().tween_property(drop, "position", point, DROP_FALL))
+				_after(lands, func() -> void:
+					_marks = _marks.filter(func(old: Variant) -> bool:
+						if is_instance_valid(old) and old.position.distance_to(point) < 1.0 and old.scale == Vector2.ONE:
+							old.queue_free()
+							return false
+						return is_instance_valid(old))
+					Reactions.paint(run.effect("fx-rain-splash", point), "fx-rain-splash", element)
+					_area(combat, point, DROP_RADIUS, hit, false))
 			_after(weapon["life"] + 0.1, func() -> void: _drop(mark))
 		"ring":
 			var centre: Vector2 = hero.position
-			for i in 8:
-				run.effect(Data.elements[element]["nova"], centre + Vector2.from_angle(i * TAU / 8) * (weapon["blast"] - 14.0) + Vector2(0, -4))
-			_area(combat, centre, weapon["blast"], hit)
+			var wave: AnimatedSprite2D = run.effect("fx-ring-wave", centre + Vector2(0, -4))
+			wave.scale = Vector2.ONE * weapon["blast"] * 2 / 96.0
+			Reactions.paint(wave, "fx-ring-wave", element)
+			_area(combat, centre, weapon["blast"], hit, false)
 			run.parry(centre, hero.aim, weapon["blast"], PI)
 		"burst":
 			for i in int(weapon["pellets"]):
@@ -125,25 +142,27 @@ func cast(combat: RefCounted, hero: Node2D, weapon: Dictionary, damage: float, f
 					shot.force = hit["force"]
 					run.add_shot(shot))
 		"pulsar":
-			var orb: AnimatedSprite2D = run.marker(Data.elements[element]["proj"], from)
-			orb.scale = Vector2(2.5, 2.5)
+			var orb: AnimatedSprite2D = run.marker("fx-pulsar", from)
 			orb.offset = Vector2.ZERO
+			Reactions.paint(orb, "fx-pulsar", element)
 			_pulsars.append({"node": orb, "velocity": hero.aim * float(weapon["speed"]), "left": float(weapon["life"]), "wait": 0.1,
 				"radius": weapon["blast"], "hit": hit})
 		"satellites":
 			_end_orbit()
 			var orbs: Array = []
 			for i in int(weapon["pellets"]):
-				var orb: AnimatedSprite2D = run.marker(Data.elements[element]["proj"], hero.position)
-				orb.scale = Vector2(1.6, 1.6)
+				var orb: AnimatedSprite2D = run.marker("fx-satellite", hero.position)
 				orb.offset = Vector2.ZERO
+				Reactions.paint(orb, "fx-satellite", element)
 				orbs.append(orb)
 			_orbit = {"hero": hero, "orbs": orbs, "left": float(weapon["life"]), "angle": hero.aim.angle(), "hit": hit, "wait": {}}
 		"tornado":
-			var node: AnimatedSprite2D = run.marker("hero-tornado", at)
-			node.scale = Vector2.ONE * weapon["blast"] * 1.3 / SpriteLibrary.entry("hero-tornado")["width"]
-			node.modulate = Reactions.ELEMENT_COLORS["air"]
+			var node: AnimatedSprite2D = run.marker("fx-tornado", at)
+			node.offset = Vector2(0, -24)
+			node.scale = Vector2(1.5, 1.5)
 			node.z_index = 4
+			# Those caught in it stay in sight.
+			node.modulate.a = 0.75
 			_tornadoes.append({"node": node, "at": at, "radius": weapon["blast"], "left": float(weapon["life"]), "wait": 0.0,
 				"hit": hit, "marked": {}})
 

@@ -319,12 +319,18 @@ func _queue(to_hero: Vector2, distance: float) -> void:
 ## The element it carries, and the path of a rush that is about to happen.
 func _draw() -> void:
 	if aura != "":
-		var at := Vector2(-radius - 4, -radius * 2 - 3)
-		draw_rect(Rect2(at - Vector2.ONE, Vector2(6, 6)), Color("0b0816"))
-		draw_rect(Rect2(at, Vector2(4, 4)), Reactions.ELEMENT_COLORS[aura])
+		draw_texture(SpriteLibrary.frame("fx-mark-" + aura), Vector2(-radius - 8, -radius * 2 - 6))
 	if _aimed != Vector2.ZERO:
 		var from := Vector2(0, -radius * 0.5)
-		draw_line(from, from + _aimed * CHARGE_SPEED * CHARGE_TIME, Color(1.0, 0.75, 0.2, 0.35), radius)
+		var length := CHARGE_SPEED * CHARGE_TIME
+		var step := int(Time.get_ticks_msec() / 80) % 4
+		draw_set_transform(from, _aimed.angle())
+		var at := 0.0
+		while at < length - 16.0:
+			draw_texture(SpriteLibrary.frame("fx-dash-line", step), Vector2(at, -4), Color(1, 1, 1, 0.75))
+			at += 16.0
+		draw_texture(SpriteLibrary.frame("fx-dash-line-end", step), Vector2(at, -8), Color(1, 1, 1, 0.85))
+		draw_set_transform(Vector2.ZERO)
 
 
 func _fire(direction: Vector2, shot_speed: float) -> void:
