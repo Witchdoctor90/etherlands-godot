@@ -85,6 +85,7 @@ func setup_boss(kind: String, health: float, damage_scale: float) -> void:
 	id = kind
 	_boss = Data.bosses[kind]
 	is_boss = true
+	health *= float(_boss["toughness"])
 	max_hp = health
 	hp = health
 	cost = int(_boss["cost"])

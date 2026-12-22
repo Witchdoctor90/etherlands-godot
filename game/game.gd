@@ -181,6 +181,8 @@ var rerolls := 0
 var _shocked: Array = []
 var _ember_at := Vector2.INF
 var _thorns_due := false
+## Chance that a wave brings an elite: on the first floor and after it.
+const ELITE_CHANCE := [0.15, 0.4]
 ## Warnings lying on the floor.
 var _tells: Array = []
 ## The side the hero walked into this room from, and the counts at that moment.
@@ -961,6 +963,7 @@ func _physics_process(delta: float) -> void:
 	for enemy in _enemies.duplicate():
 		enemy.seen = screen.has_point(enemy.position + Vector2(0, -enemy.radius))
 		enemy.step(delta, _hero)
+	_step_medics(delta)
 	_step_tells(delta)
 	# Shots leave from chest height: against the top wall they start above the floor.
 	for shot in _shots.duplicate():
@@ -1156,6 +1159,8 @@ func _remove_dead() -> void:
 				_clear_tells()
 				for trap: Node2D in traps:
 					trap.off = true
+			if enemy.elite == "blast":
+				add_tell({"kind": "circle", "position": enemy.position, "radius": 44.0, "fill": 0.8, "damage": enemy.damage * 1.5})
 			_enemies.erase(enemy)
 			enemy.queue_free()
 
@@ -1311,6 +1316,22 @@ func add_tell(shape: Dictionary) -> void:
 	_tells.append(warning)
 
 
+## An elite medic mends everyone near it, so it is the one to kill first.
+func _step_medics(delta: float) -> void:
+	for medic: Node2D in _enemies:
+		if medic.elite != "medic" or not medic.is_awake() or medic.hp <= 0:
+			continue
+		medic.mend_wait -= delta
+		if medic.mend_wait > 0:
+			continue
+		medic.mend_wait = 2.0
+		for other: Node2D in _enemies:
+			if other != medic and not other.is_boss and other.hp > 0 and other.hp < other.full_hp \
+					and other.position.distance_to(medic.position) < 80:
+				other.hp = minf(other.hp + other.full_hp * 0.12, other.full_hp)
+				effect("fx-st-regen", other.position + Vector2(0, -other.radius * 2 - 4))
+
+
 func _step_tells(delta: float) -> void:
 	for warning: Node2D in _tells.duplicate():
 		if warning.step(delta, _hero):
@@ -1450,6 +1471,7 @@ func _spawn_wave() -> void:
 	var row: Dictionary = Data.floors[str(floor_number)]
 	var budget := int(row["budget"] * Difficulty.budget(difficulty)) / WAVES
 	var area := _room.inner().grow(-12)
+	var elite_due: bool = random.randf() < ELITE_CHANCE[0 if floor_number == 1 else 1]
 	while budget > 0:
 		# Only enemies of this floor that the rest of the budget can pay for.
 		var pool: Array = Data.enemies.keys().filter(func(id: String) -> bool:
@@ -1459,6 +1481,9 @@ func _spawn_wave() -> void:
 		var enemy := Enemy.new()
 		enemy.setup(pool[random.randi() % pool.size()], row["hp"] * Difficulty.health(difficulty), row["dmg"] * Difficulty.damage(difficulty))
 		budget -= enemy.cost
+		if elite_due:
+			elite_due = false
+			enemy.make_elite(Enemy.TRAITS.keys()[random.randi() % Enemy.TRAITS.size()])
 		enemy.position = _free_point(area)
 		_add_enemy(enemy)
 

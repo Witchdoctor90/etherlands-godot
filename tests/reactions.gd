@@ -418,7 +418,7 @@ func _cuts(hero: Node2D) -> void:
 ## A boss sheds energy as it loses health.
 func _orbs() -> void:
 	var boss: Node2D = load("res://game/boss.gd").new()
-	boss.setup_boss("mini-cave", 1000.0, 1.0)
+	boss.setup_boss("mini-dungeon", 1000.0, 1.0)
 	var shed := [0]
 	boss.shed.connect(func(_from: Node2D) -> void: shed[0] += 1)
 	for i in 40:
@@ -671,6 +671,7 @@ func _bosses(hero: Node2D) -> void:
 	_run._on_phase(boss, 2)
 	_check(_run._tells.is_empty() and not _run.traps.is_empty(), "a new phase clears the floor and raises traps: %d" % _run.traps.size())
 	_signatures(hero)
+	_minis_and_elites(hero)
 	hero.hp = hero.max_hp
 	_clear()
 
@@ -748,4 +749,64 @@ func _signatures(hero: Node2D) -> void:
 	_check(pool.step(0.1, hero) and hero._slow_left > 0 and hero._slow_left < 0.2, "a puddle slows while stood in")
 	pool.free()
 	hero.hp = hero.max_hp
+	_clear()
+
+
+func _minis_and_elites(hero: Node2D) -> void:
+	var data: Node = root.get_node("Data")
+	for id: String in data.bosses.keys().filter(func(boss_id: String) -> bool: return data.bosses[boss_id]["kind"] == "mini"):
+		for move: String in String(data.bosses[id]["moves"]).split("|"):
+			_clear()
+			var boss: Node2D = load("res://game/boss.gd").new()
+			boss.setup_boss(id, 1000.0, 1.0)
+			_run._add_enemy(boss)
+			var did := [0]
+			boss.tell.connect(_run.add_tell)
+			boss.tell.connect(func(_shape: Dictionary) -> void: did[0] += 1)
+			boss.shoot.connect(func(_a, _b, _c, _d, _e, _f) -> void: did[0] += 1)
+			boss.summon.connect(func(_a, _b) -> void: did[0] += 1)
+			boss.position = Vector2(300, 140)
+			boss._spawn_left = 0
+			boss.seen = true
+			boss._moves = PackedStringArray([move])
+			hero.position = Vector2(150, 140)
+			hero.hp = hero.max_hp
+			boss._act(hero, false)
+			var steps := 0
+			while not boss._waves.is_empty() and steps < 900:
+				boss.step(1.0 / 60, hero)
+				_run._step_tells(1.0 / 60)
+				hero.drag = Vector2.ZERO
+				steps += 1
+			_check(steps < 900 and (did[0] > 0 or move == "charge"), "%s %s plays" % [id, move])
+			_run._clear_tells()
+	_clear()
+	var script: GDScript = load("res://game/enemy.gd")
+	var guard: Node2D = script.new()
+	guard.setup("slime")
+	var plain: float = guard.hp
+	guard.make_elite("shield")
+	_run._add_enemy(guard)
+	_check(guard.full_hp > plain * 2, "an elite is tougher")
+	var before: float = guard.hp
+	guard.hit(guard.shield * 0.5, Vector2.ZERO)
+	_check(guard.hp == before, "a shield soaks the blow")
+	guard.hit(guard.shield + 5.0, Vector2.ZERO)
+	_check(guard.shield <= 0 and is_equal_approx(guard.hp, before - 5.0), "a broken shield lets the rest through")
+	var swift: Node2D = script.new()
+	swift.setup("bat")
+	swift.make_elite("swift")
+	_run._add_enemy(swift)
+	_check(swift._row["cooldown"] < data.enemies["bat"]["cooldown"], "a swift elite does not change its whole kind")
+	var medic: Node2D = script.new()
+	medic.setup("slime")
+	medic.make_elite("medic")
+	_run._add_enemy(medic)
+	medic._spawn_left = 0
+	medic.position = Vector2(200, 140)
+	swift.position = Vector2(220, 140)
+	swift.hp = swift.full_hp * 0.5
+	medic.mend_wait = 0.0
+	_run._step_medics(0.1)
+	_check(swift.hp > swift.full_hp * 0.5, "a medic mends its neighbours")
 	_clear()

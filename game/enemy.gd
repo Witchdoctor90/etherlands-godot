@@ -18,6 +18,19 @@ const FINISH := 0.04
 ## Damage a second while the fire mark is on; a real burn takes its place, they do not add up.
 const FIRE_MARK_DPS := 2.0
 
+## What makes an elite: the colour of its ring.
+const TRAITS := {"shield": Color(0.35, 0.75, 1.0), "blast": Color(1.0, 0.35, 0.25), "medic": Color(0.4, 1.0, 0.45),
+	"swift": Color(1.0, 0.85, 0.25)}
+const ELITE_HEALTH := 2.2
+const ELITE_DAMAGE := 1.15
+## The share of an elite's health its shield soaks up.
+const ELITE_SHIELD := 0.6
+
+## "" for an ordinary enemy, or a key of TRAITS.
+var elite := ""
+var shield := 0.0
+## Seconds until a medic mends those around it again.
+var mend_wait := 2.0
 ## The element on it, waiting for a second one.
 var aura := ""
 var aura_left := 0.0
@@ -79,6 +92,26 @@ func setup(enemy_id: String, health_scale := 1.0, damage_scale := 1.0) -> void:
 	build(animations, -radius)
 
 
+## Turns a freshly set up enemy into an elite one.
+func make_elite(kind: String) -> void:
+	elite = kind
+	hp *= ELITE_HEALTH
+	full_hp = hp
+	damage *= ELITE_DAMAGE
+	cost += 3
+	radius *= 1.2
+	_sprite.scale = Vector2(1.25, 1.25)
+	_sprite.position.y = -radius
+	match kind:
+		"shield":
+			shield = hp * ELITE_SHIELD
+		"swift":
+			speed *= 1.6
+			# The row is shared by all of its kind.
+			_row = _row.duplicate()
+			_row["cooldown"] *= 0.65
+
+
 func build(animations: Dictionary, height: float) -> void:
 	_sprite.sprite_frames = SpriteLibrary.animations(animations)
 	_sprite.position.y = height
@@ -108,8 +141,16 @@ func is_awake() -> bool:
 func hit(amount: float, push: Vector2) -> bool:
 	if hp <= 0:
 		return false
-	hp -= amount * (1.0 + status.total("vulnerable"))
+	var blow: float = amount * (1.0 + status.total("vulnerable"))
 	_flash = 0.08
+	if shield > 0:
+		var soaked := minf(blow, shield)
+		shield -= soaked
+		blow -= soaked
+		queue_redraw()
+		if shield <= 0:
+			Sound.play("block")
+	hp -= blow
 	if not is_boss:
 		# A lighter hit does not cancel the shove of a heavy one.
 		if push.length() * 90 >= _knockback.length():
@@ -159,6 +200,7 @@ func _wake(delta: float) -> bool:
 		_sprite.visible = true
 		collision_layer = 4
 		collision_mask = 5
+		queue_redraw()
 	return false
 
 
@@ -318,6 +360,15 @@ func _queue(to_hero: Vector2, distance: float) -> void:
 
 ## The element it carries, and the path of a rush that is about to happen.
 func _draw() -> void:
+	if elite != "" and is_awake():
+		draw_set_transform(Vector2(0, 1), 0.0, Vector2(1.0, 0.45))
+		draw_circle(Vector2.ZERO, radius + 5, Color(TRAITS[elite], 0.25))
+		draw_arc(Vector2.ZERO, radius + 5, 0, TAU, 32, TRAITS[elite], 2.0)
+		draw_set_transform(Vector2.ZERO)
+		if shield > 0:
+			var size := radius * 2.0
+			draw_texture_rect(SpriteLibrary.frame("fx-boss-shield", 0), Rect2(Vector2(-size, -radius - size), Vector2(size, size) * 2),
+				false, Color(1, 1, 1, 0.55))
 	if aura != "":
 		draw_texture(SpriteLibrary.frame("fx-mark-" + aura), Vector2(-radius - 8, -radius * 2 - 6))
 	if _aimed != Vector2.ZERO:
