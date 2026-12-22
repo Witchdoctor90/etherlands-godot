@@ -114,7 +114,7 @@ func fire(hero: Node2D, damage: float) -> void:
 			for i in int(weapon["reach"] / 6):
 				var point: Vector2 = from + hero.aim * i * 6
 				if run._room.blocked(point + Vector2(0, 4)):
-					run.cover.hit(point + Vector2(0, 4), damage)
+					run.cover.hit(point + Vector2(0, 4), damage, hero.aim)
 					to = point
 					break
 			for enemy in run.enemies():

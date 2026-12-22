@@ -81,7 +81,7 @@ func cast(combat: RefCounted, hero: Node2D, weapon: Dictionary, damage: float, f
 					break
 				_after(0.06 * i, func() -> void:
 					Reactions.paint(run.effect("fx-spikes", point + Vector2(0, -12)), "fx-spikes", element)
-					run.cover.hit(point, damage)
+					run.cover.hit(point, damage, hero.aim)
 					_area(combat, point, weapon["blast"], hit, false))
 		"wave":
 			var half: float = deg_to_rad(weapon["spread"]) / 2

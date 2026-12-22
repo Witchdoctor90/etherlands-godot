@@ -1,17 +1,30 @@
 extends RefCounted
-## Crates that shield until they break, and barrels that blow up when hit.
+## Crates that shield until they wear down and break, and barrels: a hit that
+## has a direction sends a barrel rolling until it runs into something and
+## blows up; anything else lights its fuse where it stands.
 
-const CRATE_HEALTH := 40.0
+const CRATE_HEALTH := 60.0
+const CRATE_GROWTH := 0.2
 const FUSE := 0.35
 const BLAST := 44.0
+const ROLL_SPEED := 160.0
+const ROLL_REACH := 8.0
+## Cracks drawn over a crate as its health falls below these shares.
+const WORN: Array[float] = [0.66, 0.33]
+const CRACKS: Array[String] = ["cave-decal-crack", "graveyard-decal-crack"]
 
 var run: Node
-## cell -> {node, health, barrel, fuse}
+## cell -> {node, health, full, barrel, fuse, worn}
 var pieces: Dictionary = {}
+## Barrels on the move: {node, way}
+var rolling: Array[Dictionary] = []
 
 
 func clear() -> void:
 	pieces.clear()
+	for barrel in rolling:
+		barrel["node"].queue_free()
+	rolling.clear()
 
 
 func place(cell: Vector2i, barrel: bool) -> void:
@@ -25,15 +38,16 @@ func place(cell: Vector2i, barrel: bool) -> void:
 	node.offset = Vector2(0, -8)
 	run._world.add_child(node)
 	run._room.block(cell)
-	pieces[cell] = {"node": node, "health": 1.0 if barrel else CRATE_HEALTH, "barrel": barrel, "fuse": -1.0}
+	var full: float = 1.0 if barrel else CRATE_HEALTH * (1.0 + CRATE_GROWTH * (run.floor_number - 1))
+	pieces[cell] = {"node": node, "health": full, "full": full, "barrel": barrel, "fuse": -1.0, "worn": 0}
 
 
 ## A hit on whatever stands at a point; false when nothing does.
-func hit(point: Vector2, damage: float) -> bool:
+func hit(point: Vector2, damage: float, push := Vector2.ZERO) -> bool:
 	var cell := Vector2i((point / 16).floor())
 	if not pieces.has(cell):
 		return false
-	_damage(cell, damage)
+	_damage(cell, damage, push)
 	return true
 
 
@@ -49,25 +63,26 @@ func swing(from: Vector2, aim: Vector2, reach: float, half: float, damage: float
 	for cell: Vector2i in pieces.keys():
 		var offset: Vector2 = (Vector2(cell) + Vector2(0.5, 0.5)) * 16 - from
 		if offset.length() <= reach + 8 and absf(aim.angle_to(offset)) <= half:
-			_damage(cell, damage)
+			_damage(cell, damage, aim)
 
 
-func _damage(cell: Vector2i, damage: float) -> void:
+func _damage(cell: Vector2i, damage: float, push := Vector2.ZERO) -> void:
 	if not pieces.has(cell):
 		return
 	var piece: Dictionary = pieces[cell]
 	if piece["barrel"]:
-		if piece["fuse"] < 0:
+		if piece["fuse"] < 0 and not _roll(cell, push):
 			piece["fuse"] = FUSE
 			Sound.play("click")
 		return
 	piece["health"] -= damage
 	run.effect("dec-fx-spark", piece["node"].position + Vector2(0, -8))
 	if piece["health"] > 0:
+		_wear(piece)
 		return
 	var where: Vector2 = piece["node"].position + Vector2(0, -8)
 	_remove(cell)
-	run.effect("fx-poof", where)
+	run.effect("fx-cover-debris", where)
 	run.effect("fx-dust", where)
 	Sound.play("kill")
 	run._lay("dec-deb-wood", where)
@@ -78,7 +93,72 @@ func _damage(cell: Vector2i, damage: float) -> void:
 		run.loot.drop("it-orb-blue", where)
 
 
+## A worn crate shows more cracks and sheds splinters, and shudders when struck.
+func _wear(piece: Dictionary) -> void:
+	var node: Sprite2D = piece["node"]
+	var share: float = piece["health"] / piece["full"]
+	while piece["worn"] < WORN.size() and share <= WORN[piece["worn"]]:
+		var crack := Sprite2D.new()
+		crack.texture = SpriteLibrary.frame(CRACKS[piece["worn"]])
+		crack.position = node.offset
+		crack.scale = Vector2.ONE * 0.9
+		node.add_child(crack)
+		node.modulate = node.modulate.darkened(0.12)
+		piece["worn"] += 1
+		run.effect("dec-deb-plank", node.position + Vector2(0, -6))
+	var tween := node.create_tween()
+	tween.tween_property(node, "offset:x", 1.5, 0.03)
+	tween.tween_property(node, "offset:x", -1.0, 0.04)
+	tween.tween_property(node, "offset:x", 0.0, 0.04)
+
+
+## Sends a barrel on its way; false when something stands right in front of it.
+func _roll(cell: Vector2i, push: Vector2) -> bool:
+	if push == Vector2.ZERO:
+		return false
+	var way := push.normalized()
+	var from := (Vector2(cell) + Vector2(0.5, 0.5)) * 16
+	# Twelve pixels along any direction is already outside the barrel's own cell.
+	if _stops(from + way * 12.0):
+		return false
+	_remove(cell)
+	var node := AnimatedSprite2D.new()
+	node.sprite_frames = SpriteLibrary.animations({"idle": "pr-barrel-roll"})
+	node.position = from
+	node.flip_h = way.x < 0
+	node.modulate = Color(1.5, 0.6, 0.6)
+	run._world.add_child(node)
+	node.play(&"idle")
+	rolling.append({"node": node, "way": way, "gone": 0.0})
+	Sound.play("block")
+	return true
+
+
+func _stops(point: Vector2) -> bool:
+	return run._room.blocked(point) or not run._room.inner().grow(-4).has_point(point)
+
+
+func _step_rolling(delta: float) -> void:
+	for barrel in rolling.duplicate():
+		if not rolling.has(barrel):
+			continue
+		var node: Node2D = barrel["node"]
+		var next: Vector2 = node.position + barrel["way"] * ROLL_SPEED * delta
+		var met: bool = _stops(next + barrel["way"] * 6.0) or run.enemies().any(func(enemy: Node2D) -> bool:
+			return enemy.is_awake() and enemy.hp > 0 and enemy.position.distance_to(next) <= enemy.radius + ROLL_REACH)
+		# A barrel sent back by a foe's shot does not roll through the hero either.
+		met = met or (barrel["gone"] > 20 and run.hero().position.distance_to(next) <= ROLL_REACH)
+		if not met:
+			barrel["gone"] += ROLL_SPEED * delta
+			node.position = next
+			continue
+		rolling.erase(barrel)
+		node.queue_free()
+		_blow(next)
+
+
 func step(delta: float) -> void:
+	_step_rolling(delta)
 	for cell: Vector2i in pieces.keys():
 		if not pieces.has(cell):
 			continue
@@ -92,8 +172,11 @@ func step(delta: float) -> void:
 
 
 func _explode(cell: Vector2i) -> void:
-	var centre := (Vector2(cell) + Vector2(0.5, 0.5)) * 16
 	_remove(cell)
+	_blow((Vector2(cell) + Vector2(0.5, 0.5)) * 16)
+
+
+func _blow(centre: Vector2) -> void:
 	Sound.play("explosion")
 	run.effect("fx-explosion", centre)
 	run.effect("fx-expl-48", centre)
@@ -109,7 +192,7 @@ func _explode(cell: Vector2i) -> void:
 			run.combat.strike(enemy, damage, centre.direction_to(enemy.position), "burn", 0.5, "fire")
 	if run.hero().position.distance_to(centre) <= BLAST - 8:
 		run.hero().hurt(10.0 + 3.0 * run.floor_number)
-	hit_area(centre, BLAST, CRATE_HEALTH)
+	hit_area(centre, BLAST, 100000.0)
 
 
 func _remove(cell: Vector2i) -> void:

@@ -845,3 +845,32 @@ func _depth(hero: Node2D) -> void:
 	_run._step_slams()
 	_check(foe.hp < before and foe.slammed == Vector2.INF, "a slam into a wall hurts once")
 	_clear()
+	_cover(hero)
+
+
+func _cover(hero: Node2D) -> void:
+	var cover: RefCounted = _run.cover
+	var cell := Vector2i(8, 8)
+	var centre := (Vector2(cell) + Vector2(0.5, 0.5)) * 16
+	for spot: Vector2i in cover.pieces.keys():
+		cover._remove(spot)
+	hero.position = centre + Vector2(-60, 0)
+	cover.place(cell, false)
+	cover.hit(centre, cover.pieces[cell]["full"] * 0.5)
+	_check(cover.pieces[cell]["worn"] == 1 and cover.pieces[cell]["node"].get_child_count() == 1, "a damaged crate cracks")
+	cover.hit(centre, cover.pieces[cell]["full"])
+	_check(not cover.pieces.has(cell) and not _run._room.blocked(centre), "a worn out crate breaks")
+	var foe: Node2D = _dummy(centre + Vector2(60, 0))
+	cover.place(cell, true)
+	cover.hit(centre, 1.0, Vector2.RIGHT)
+	_check(cover.rolling.size() == 1 and not cover.pieces.has(cell), "a shot barrel rolls")
+	var hp: float = foe.hp
+	for i in 60:
+		cover.step(1.0 / 60)
+	_check(cover.rolling.is_empty() and foe.hp < hp, "a rolling barrel blows up on a foe")
+	_clear()
+	cover.place(cell, true)
+	cover.hit_area(centre, 8.0, 1.0)
+	_check(cover.pieces[cell]["fuse"] > 0, "a blast only lights a barrel")
+	cover._remove(cell)
+	_clear()

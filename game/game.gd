@@ -991,7 +991,7 @@ func _physics_process(delta: float) -> void:
 		if shot.bounces > 0 and not shot.back_to and shot.life > 0:
 			flying = shot.bounce(_room, delta) or flying
 		if flying and not shot.back_to and _room.blocked(shot.position + Vector2(0, 4)):
-			cover.hit(shot.position + Vector2(0, 4), shot.damage)
+			cover.hit(shot.position + Vector2(0, 4), shot.damage, shot.velocity)
 			if shot.blast > 0:
 				combat.on_hit(shot, null)
 			flying = false
@@ -1003,7 +1003,7 @@ func _physics_process(delta: float) -> void:
 	for shot in _enemy_shots.duplicate():
 		var coming: bool = shot.step_hostile(foe_delta, _hero, _room.inner().grow(10))
 		if coming and _room.blocked(shot.position + Vector2(0, 4)):
-			cover.hit(shot.position + Vector2(0, 4), shot.damage)
+			cover.hit(shot.position + Vector2(0, 4), shot.damage, shot.velocity)
 			coming = false
 		if not coming:
 			_enemy_shots.erase(shot)
