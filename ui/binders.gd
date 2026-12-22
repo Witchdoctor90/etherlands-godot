@@ -1510,6 +1510,8 @@ func _AlchemistRoom() -> void:
 	View.on(cards[0], "@do:potion")
 	View.on(cards[1], "@do:elixir")
 	View.on(view.first("Buy"), "@do:potion")
+	for node: Dictionary in view.nodes(func(n: Dictionary) -> bool: return view.text_of(n).contains("40 HP")):
+		view.set_text(node, view.text_of(node).replace("40 HP", "25 HP"))
 	# The prices drawn in the design follow the difficulty.
 	for base: int in [Services.POTION_PRICE, 55]:
 		for node: Dictionary in view.by_text(str(base)):
@@ -1525,6 +1527,7 @@ func _Oracle() -> void:
 		View.on(View.above(view.first(label), "pn"), "@do:bless:" + cards[label])
 	_text("Storm touch", "Battle fury")
 	_text("Attacks chain lightning", "+20% damage")
+	_text("+30 max HP", "+18 max HP")
 	View.on(view.first("Decline"), "@resume")
 
 

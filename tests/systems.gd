@@ -201,7 +201,7 @@ func _finish(data: Node) -> void:
 	_app.open_menu()
 	_app.act("@run")
 	var hero: Node2D = _app.run.hero()
-	_check(hero.max_hp == 128 and hero.armor == 20 and hero.power > 1.2, "hero gets talents: %s %s %s" % [hero.max_hp, hero.armor, hero.power])
+	_check(hero.max_hp == 77 and hero.armor == 20 and hero.power > 1.2, "hero gets talents: %s %s %s" % [hero.max_hp, hero.armor, hero.power])
 	hero.hurt(50)
 	_check(hero.hp == hero.max_hp, "block takes the first hit")
 	hero._hurt_left = 0

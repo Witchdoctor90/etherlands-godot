@@ -1451,7 +1451,7 @@ func _watch(delta: float) -> void:
 		"potion":
 			if _hero.hp > 0 and _hero.hp < _hero.max_hp * 0.25:
 				_use_carried("Health potion")
-				_hero.heal(40)
+				_hero.heal(_hero.max_hp * 0.4)
 				Sound.play("potion")
 				Meta.count("potions")
 		"energy":

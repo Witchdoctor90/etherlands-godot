@@ -13,7 +13,7 @@ const SMITH_PRICE := 75
 const SPIRIT_OFFERS := {"orb": ["STRANGE ORB", "Trade 20% of your health for +30% damage?"],
 	"phoenix": ["THE PHOENIX", "Rise once more when you fall."],
 	"cat": ["THE LUCKY CAT", "+30% coins and 25 coins now."],
-	"tree": ["THE OLD TREE", "+20 max HP and full healing."],
+	"tree": ["THE OLD TREE", "+12 max HP and full healing."],
 	"seraph": ["THE SERAPH", "A blessed shield blocks a hit every 10 s."]}
 const WEAPON_PRICE := {"common": 90, "rare": 120, "epic": 150, "legend": 180}
 const ITEM_PRICE := {"common": 70, "rare": 100, "epic": 140, "legend": 200}
@@ -94,11 +94,11 @@ func screen(id: String) -> Dictionary:
 			return _data("BLACKSMITH", ["%s +%d to +%d: +15%% damage" % [_name(run._hero.weapon["id"]), run.weapon_level, run.weapon_level + 1], "Coins: %d" % coins],
 				[["Upgrade  %d" % _smith_price(), "@do:upgrade"], ["Leave", "@resume"]], "por-folk-smith")
 		"AlchemistRoom":
-			return _data("ALCHEMIST", ["One potion, restores 40 HP.", "HP %d / %d   Coins: %d" % [int(run._hero.hp), int(run._hero.max_hp), coins]],
+			return _data("ALCHEMIST", ["One potion, restores 25 HP.", "HP %d / %d   Coins: %d" % [int(run._hero.hp), int(run._hero.max_hp), coins]],
 				[["Drink  %d" % cost(POTION_PRICE), "@do:potion"], ["Leave", "@resume"]], "por-folk-alch")
 		"Oracle":
 			return _data("THE ORACLE SPEAKS", ["Choose one blessing for this run."],
-				[["+30 max HP", "@do:bless:hp"], ["+20% damage", "@do:bless:damage"], ["Reveal map", "@do:bless:map"], ["Decline", "@resume"]], "por-myst-oracle")
+				[["+18 max HP", "@do:bless:hp"], ["+20% damage", "@do:bless:damage"], ["Reveal map", "@do:bless:map"], ["Decline", "@resume"]], "por-myst-oracle")
 		"Captive":
 			return _data("PRISONER", ["Please, free me! I will fight at your side."], [["Free him", "@do:free"], ["Leave", "@resume"]], "por-folk-captive")
 		"Mystic":
@@ -196,12 +196,12 @@ func _act(command: String, argument: String) -> String:
 		"potion":
 			if not _pay(cost(POTION_PRICE)):
 				return "MerchantBroke"
-			hero.heal(40)
+			hero.heal(25)
 			run.use_feature()
 		"bless":
 			if argument == "hp":
-				hero.max_hp += 30
-				hero.heal(30)
+				hero.max_hp += 18
+				hero.heal(18)
 			elif argument == "damage":
 				run.damage_bonus *= 1.2
 			else:
@@ -228,7 +228,7 @@ func _act(command: String, argument: String) -> String:
 					hero.greed += 0.3
 					run.coins += 25
 				"tree":
-					hero.max_hp += 20
+					hero.max_hp += 12
 					hero.heal(hero.max_hp)
 				"seraph":
 					hero.block_time = 10.0 if hero.block_time <= 0 else minf(hero.block_time, 10.0)

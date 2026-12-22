@@ -27,20 +27,20 @@ func _process(_delta: float) -> bool:
 	run.coins = 1000
 	hero.hp = 10
 	shop.act("potion", "")
-	_check(hero.hp == 50 and run.coins == 960, "potion heals 40 for 40")
+	_check(hero.hp == 35 and run.coins == 960, "potion heals 25 for 40")
 	_check(run.cells[run.at]["used"], "the alchemist sells one potion")
 	hero.hp = 10
 	shop.act("heal", "")
-	_check(hero.hp == 60 and run.coins == 915, "merchant heals half")
+	_check(hero.hp == 10 + hero.max_hp * 0.5 and run.coins == 915, "merchant heals half")
 	shop.act("heal", "")
-	_check(hero.hp == 60 and run.coins == 915, "merchant heals only once")
+	_check(hero.hp == 10 + hero.max_hp * 0.5 and run.coins == 915, "merchant heals only once")
 	var weapon: String = shop.offers()[0]
 	_check(shop.offers().size() == 3, "three offers")
 	_check(shop.act("inspect", weapon) == "MerchantItem" and not shop.screen("MerchantItem").is_empty(), "item card")
 	_check(shop.act("buy", "") == "MerchantBought" and hero.weapon["id"] == weapon, "bought weapon is equipped")
 	_check(shop.act("upgrade", "") == "SmithDone" and run.weapon_level == 1, "smith upgrades")
 	shop.act("bless", "hp")
-	_check(hero.max_hp == 130, "blessing adds health")
+	_check(hero.max_hp == 78, "blessing adds health")
 	shop.act("bless", "damage")
 	shop.act("mystic", "")
 	_check(is_equal_approx(run.damage_bonus, 1.2 * 1.3), "damage bonuses stack")
@@ -60,7 +60,7 @@ func _process(_delta: float) -> bool:
 	var Boons := load("res://game/boons.gd")
 	var health: float = hero.max_hp
 	Boons.apply(run, "skin")
-	_check(hero.max_hp == health + 40 and hero.hp == hero.max_hp, "stone skin")
+	_check(hero.max_hp == health + 24 and hero.hp == hero.max_hp, "stone skin")
 	Boons.apply(run, "siphon")
 	_check(hero.energy_scale == 0.5, "siphon halves the cost")
 	var bonus: float = run.damage_bonus

@@ -15,6 +15,8 @@ const CHARGE_TIME := 0.45
 const WARNING_SHOT := 0.3
 ## Below this share of health an ordinary enemy dies at once.
 const FINISH := 0.04
+## Damage a second while the fire mark is on; a real burn takes its place, they do not add up.
+const FIRE_MARK_DPS := 2.0
 
 ## The element on it, waiting for a second one.
 var aura := ""
@@ -167,11 +169,15 @@ func _step_status(delta: float) -> float:
 			aura = ""
 			queue_redraw()
 	var burnt := status.step(delta)
+	if aura == "fire" and not status.active.has("burn"):
+		burnt += FIRE_MARK_DPS * delta
 	if burnt > 0:
 		hp -= burnt
 	var shown := ""
 	for id: String in status.active:
 		shown = Data.statuses[id]["fx"]
+	if shown.is_empty() and aura == "fire":
+		shown = Data.statuses["burn"]["fx"]
 	_status_icon.visible = not shown.is_empty()
 	if not shown.is_empty() and _status_icon.get_meta(&"fx", "") != shown:
 		_status_icon.set_meta(&"fx", shown)

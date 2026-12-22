@@ -134,7 +134,7 @@ func _process(_delta: float) -> bool:
 			var run: Node = _app.run
 			_check(run.fighting(), "in a fight")
 			run.kills += 3
-			run.hero().hp = 70.0
+			run.hero().hp = 40.0
 			run.checkpoint()
 			_before = {"at": run.at, "kills": run.kills - 3}
 			_restart()
@@ -144,7 +144,7 @@ func _process(_delta: float) -> bool:
 			var run: Node = _app.run
 			_check(run.at == _before["at"] and run.fighting(), "the fight starts over in the same room")
 			_check(run.kills == _before["kills"], "kills of the broken fight are not counted")
-			_check(run.hero().hp == 70.0, "the damage stays: %s" % run.hero().hp)
+			_check(run.hero().hp == 40.0, "the damage stays: %s" % run.hero().hp)
 			_wipe()
 			print("saves: errors=%d" % _errors)
 			quit(_errors)

@@ -91,6 +91,19 @@ func _process(_delta: float) -> bool:
 	_hit(first, "storm")
 	_check(near.hp < near_hp and near.aura == "" and dry.hp == dry_hp and far.hp == far_hp and far.aura == "water", "the current takes the wet ones near")
 
+	# The fire mark burns a little while it lasts, and does not add to a real burn.
+	for burning: bool in [false, true]:
+		_clear()
+		var lit := _dummy(Vector2(240, 140))
+		_hit(lit, "fire")
+		if burning:
+			lit.afflict("burn")
+		var from: float = lit.hp
+		for i in 60:
+			lit._step_status(1.0 / 60.0)
+		var expected := 6.0 if burning else 2.0
+		_check(absf(from - lit.hp - expected) < 0.2, "fire over a second: %s, not %s" % [from - lit.hp, expected])
+
 	# One enemy reacts once a second.
 	_clear()
 	var busy := _dummy(Vector2(240, 140))
