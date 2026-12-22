@@ -19,6 +19,10 @@ func _init() -> void:
 		_sprite(id)
 		_check(templates.has(weapons[id]["template"]), "weapon %s: unknown template" % id)
 		_check(rarities.has(weapons[id]["rarity"]), "weapon %s: unknown rarity" % id)
+	# A table Godot takes for translations is left out of the APK and is missing only there.
+	for file: String in DirAccess.get_files_at("res://data"):
+		if file.ends_with(".csv"):
+			_check(FileAccess.get_file_as_string("res://data/%s.import" % file).contains('importer="keep"'), "%s: not kept as a raw file, the APK will lack it" % file)
 	var statuses: Dictionary = data.load_table("statuses")
 	var casts: Dictionary = data.load_table("casts")
 	for id: String in weapons:
