@@ -110,6 +110,8 @@ func _process(_delta: float) -> bool:
 		var carried: String = order[1] if order[0] == "air" else order[0]
 		_check(absf(close_hp - close.hp - 60.0) < 0.5 and close.aura == carried and away.hp == 100000 and middle.aura == "", "swirl of %s: %s, %s" % [order, close_hp - close.hp, close.aura])
 
+	_melee(data, hero)
+
 	# Every magic weapon with a cast attacks and reaches an enemy.
 	var tried := {}
 	for id: String in data.weapons:
@@ -287,3 +289,96 @@ func _process(_delta: float) -> bool:
 	print("reactions: errors=%d" % _errors)
 	quit(_errors)
 	return true
+
+
+## Runs what is in the air for a few seconds.
+func _fly(seconds: float) -> void:
+	for i in int(seconds * 60):
+		_run.combat.step(1.0 / 60.0)
+		for shot: Node2D in _run._shots.duplicate():
+			if not shot.step(1.0 / 60.0, _run.enemies(), _run._room.inner().grow(10), _run.combat.on_hit):
+				_run._shots.erase(shot)
+				shot.queue_free()
+
+
+## The three hits of a combo, the finisher of each class and every projection.
+func _melee(data: Node, hero: Node2D) -> void:
+	_run._room.water.clear()
+	_clear()
+	hero.equip("nm-01")
+	hero.position = Vector2(100, 140)
+	var hits: Array = []
+	for i in 400:
+		if hero.step(1.0 / 60.0, Vector2.ZERO, [], true):
+			hits.append(hero.combo)
+	_check(hits.slice(0, 7) == [0, 1, 2, 0, 1, 2, 0], "a held button chains three hits: %s" % [hits.slice(0, 7)])
+	for i in 120:
+		hero.step(1.0 / 60.0, Vector2.ZERO, [], false)
+	hero.step(1.0 / 60.0, Vector2.ZERO, [], true)
+	_check(hero.combo == 0, "a pause starts the combo over")
+	hero.dodge(Vector2.RIGHT)
+	hero._shot_left = 0.0
+	_check(hero.step(1.0 / 60.0, Vector2.RIGHT, [], true) and hero.dash_strike and hero.combo == 0, "a blade strikes out of a dash")
+	for i in 90:
+		hero.step(1.0 / 60.0, Vector2.ZERO, [], false)
+
+	var classes := {}
+	var slashes := {}
+	for id: String in data.weapons:
+		var row: Dictionary = data.weapons[id]
+		if data.weapon(id)["kind"] != "melee":
+			_check(row["slash"] == "", "only blades throw: " + id)
+			continue
+		_check((row["rarity"] == "common") == (row["slash"] == ""), "rare blades throw, common ones do not: " + id)
+		if not classes.has(row["template"]):
+			classes[row["template"]] = id
+		if row["slash"] != "" and not slashes.has(row["slash"]):
+			slashes[row["slash"]] = id
+	_check(classes.size() == 6 and slashes.size() == data.slashes.size(), "classes %d, projections %d" % [classes.size(), slashes.size()])
+
+	for template: String in classes:
+		_clear()
+		_clear_shots()
+		hero.equip(classes[template])
+		hero.position = Vector2(100, 140)
+		hero.aim = Vector2.RIGHT
+		var foe := _dummy(Vector2(132, 140))
+		hero.target = foe
+		hero.combo = 2
+		hero.dash_strike = false
+		_run.combat.fire(hero, 20.0)
+		_check(foe.hp < 100000, "finisher of %s reaches: %s" % [template, foe.hp])
+
+	for slash: String in slashes:
+		_clear()
+		_clear_shots()
+		hero.equip(slashes[slash])
+		hero.position = Vector2(100, 140)
+		hero.aim = Vector2.RIGHT
+		# Beyond the blade, so only what is thrown can reach it.
+		var far := 92.0 if slash in ["chain", "claws"] else 150.0
+		if slash in ["rift", "sky"]:
+			far = 130.0
+		var foe := _dummy(Vector2(100 + far, 140))
+		hero.target = foe
+		hero.combo = 2
+		hero.dash_strike = false
+		hero.energy = hero.max_energy
+		_run.combat.fire(hero, 20.0)
+		_check(is_equal_approx(hero.max_energy - hero.energy, hero.weapon["slash_energy"] * hero.energy_scale) and hero.energy < hero.max_energy, "%s costs energy once: %s" % [slash, hero.max_energy - hero.energy])
+		_fly(1.5)
+		_check(foe.hp < 100000, "projection %s reaches: %s" % [slash, foe.hp])
+		if slash == "hook":
+			_check(hero.position.x > 160, "the hook pulls the hero in: %s" % hero.position)
+		_clear()
+		_clear_shots()
+		hero.position = Vector2(100, 140)
+		foe = _dummy(Vector2(100 + far, 140))
+		hero.target = foe
+		hero.energy = 0.0
+		_run.combat.fire(hero, 20.0)
+		_fly(1.5)
+		_check(foe.hp == 100000, "no energy, no %s: %s" % [slash, foe.hp])
+	hero.energy = hero.max_energy
+	_clear()
+	_clear_shots()

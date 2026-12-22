@@ -5,9 +5,11 @@ const Meta := preload("res://game/meta.gd")
 const Projectile := preload("res://game/projectile.gd")
 const Reactions := preload("res://game/reactions.gd")
 const Casts := preload("res://game/casts.gd")
+const Melee := preload("res://game/melee.gd")
 
 var run: Node
 var casts := Casts.new()
+var melee := Melee.new()
 ## Areas that keep hurting: [position, radius, damage, status, time left, time to next tick, node]
 var _zones: Array = []
 ## Seeds waiting to burst: [place, seconds left, damage, node].
@@ -26,6 +28,7 @@ var _parry: Array = []
 
 func clear() -> void:
 	casts.clear()
+	melee.clear()
 	_zones.clear()
 	_seeds.clear()
 	_turret = null
@@ -84,25 +87,7 @@ func fire(hero: Node2D, damage: float) -> void:
 					shot.back_to = hero
 				run.add_shot(shot)
 		"melee":
-			var half := deg_to_rad(weapon["spread"]) / 2
-			# The blade also cuts enemy shots, a little wider than it wounds.
-			_parry = [hero, hero.aim, weapon["reach"] + 8.0, maxf(half, PI / 3)]
-			_parry_left = PARRY_TIME
-			run.parry(hero.position, hero.aim, _parry[2], _parry[3])
-			for enemy in run.enemies():
-				var offset: Vector2 = enemy.position - hero.position
-				if enemy.is_awake() and offset.length() <= weapon["reach"] + enemy.radius and absf(hero.aim.angle_to(offset)) <= half:
-					strike(enemy, damage, hero.aim * Reactions.force(weapon["knock"]), status, chance * weapon["proc"], weapon["element"])
-					_splash(enemy, weapon["element"], damage)
-					_hit_effect(enemy, weapon["element"])
-			run.loot.swing(hero.position, hero.aim, weapon["reach"], half)
-			run.cover.swing(hero.position, hero.aim, weapon["reach"], half, damage)
-			var picture: String = weapon["projectile"]
-			if picture == "fx-slash":
-				picture = {"fire": "fx-slash-fire", "ice": "fx-slash-ice", "shadow": "fx-slash-shadow", "poison": "fx-slash-shadow",
-					"arcane": "fx-slash-arcane"}.get(weapon["element"], picture)
-			var slash: AnimatedSprite2D = run.effect(picture, hero.position + hero.aim * weapon["reach"] * 0.6 + Vector2(0, -6))
-			slash.rotation = hero.aim.angle()
+			melee.attack(self, hero, damage)
 		"beam":
 			var to: Vector2 = from + hero.aim * weapon["reach"]
 			# The ray stops at the first wall or crate, and wears the crate down.
@@ -156,7 +141,7 @@ func shove(hero: Node2D, damage: float) -> void:
 
 
 ## A hit from the hero's side: rolls the critical chance and the weapon's status.
-func strike(enemy: Node2D, damage: float, push: Vector2, status := "", chance := 0.0, element := "") -> void:
+func strike(enemy: Node2D, damage: float, push: Vector2, status := "", chance := 0.0, element := "", sure := false) -> void:
 	if enemy.hp <= 0:
 		return
 	# A shielded boss only rings: no numbers, no stop, nothing to leech.
@@ -165,7 +150,7 @@ func strike(enemy: Node2D, damage: float, push: Vector2, status := "", chance :=
 		run.effect("dec-fx-spark", enemy.position + Vector2(0, -enemy.radius))
 		return
 	var hero: Node2D = run.hero()
-	var critical := _roll_crit(hero.crit)
+	var critical := sure or _roll_crit(hero.crit)
 	var dealt := damage * (2.0 if critical else 1.0)
 	# A heavy blow breaks what is frozen.
 	var broke: bool = enemy.status.active.has("freeze") and push.length() >= Reactions.force(Reactions.HEAVY_KNOCK) - 0.01
@@ -335,6 +320,8 @@ func on_hit(shot: Node2D, enemy: Node2D) -> void:
 		Sound.play("arrow")
 		_hit_effect(enemy, shot.element)
 		_splash(enemy, shot.element, shot.damage)
+		if shot.has_meta("hook"):
+			melee.reel(run, enemy)
 		if shot.impact_sprite() != "":
 			run.effect(shot.impact_sprite(), shot.position)
 		var extra: String = {"plasma": "fx-plasmabolt", "beam": "fx-railshot", "sniper": "fx-railshot"}.get(run.hero().weapon["template"], "")
@@ -406,6 +393,7 @@ func ability(hero: Node2D, scale: float) -> void:
 func step(delta: float) -> void:
 	_crystal_wait -= delta
 	casts.step(self, delta)
+	melee.step()
 	for seed: Array in _seeds.duplicate():
 		seed[1] -= delta
 		if seed[1] <= 0:

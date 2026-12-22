@@ -13,6 +13,10 @@ const DODGE_COOLDOWN := 0.9
 const BUFFER := 0.12
 ## The dash still protects this long after it ends.
 const DODGE_GRACE := 0.05
+## A combo is forgotten after this long without the next hit; a dash does not count.
+const COMBO_PAUSE := 0.6
+## The breath after a finisher, as a share of the weapon's usual wait.
+const FINISH_REST := 1.35
 ## A blow that would kill a hero with more than this share of health leaves 1 HP.
 const LAST_CHANCE := 0.25
 const LAST_CHANCE_SAFE := 1.0
@@ -55,6 +59,11 @@ var cooldown_cut := 0.0
 var block_time := 0.0
 var regen := 0.0
 var energy_regen := 0.0
+## The hit of the melee combo being struck: 0, 1 and then 2, the finisher.
+var combo := 0
+## The blow in the making is thrown out of a dash.
+var dash_strike := false
+var _combo_left := 0.0
 var _speed_boost := 0.0
 var _power_boost := 0.0
 var _step_wait := 0.0
@@ -128,9 +137,12 @@ func equip(weapon_id: String) -> void:
 	if weapons[slot] != weapon_id:
 		waits[slot] = 0.0
 		_shot_left = minf(_shot_left, 0.15)
+		_combo_left = 0.0
 	weapons[slot] = weapon_id
 	weapon = Data.weapon(weapon_id)
 	weapon["energy"] = cost_of(weapon_id)
+	if weapon_id == Data.heroes[id]["weapon"]:
+		weapon["slash_energy"] = 0.0
 	_gun.texture = SpriteLibrary.frame(weapon_id)
 
 
@@ -142,6 +154,27 @@ func wait_of(which: int) -> float:
 ## Energy per attack. A hero's own starting weapon never runs dry in their hands.
 func cost_of(weapon_id: String) -> float:
 	return 0.0 if weapon_id == Data.heroes[id]["weapon"] else float(Data.weapon(weapon_id)["energy"])
+
+
+## What the key and the card show: the cost of a shot, or of a whole combo's projection.
+func price(weapon_id: String) -> float:
+	var slash: float = 0.0 if weapon_id == Data.heroes[id]["weapon"] else float(Data.weapon(weapon_id)["slash_energy"])
+	return cost_of(weapon_id) + slash
+
+
+## Pays for the projection of a finisher; without the energy the blade still cuts.
+func pay_slash() -> bool:
+	var cost: float = weapon["slash_energy"] * energy_scale
+	if energy < cost:
+		return false
+	energy -= cost
+	return true
+
+
+## A step or a leap of an attack; "safe" seconds of it cannot be hurt.
+func leap(offset: Vector2, safe := 0.0) -> void:
+	move_and_collide(offset)
+	_hurt_left = maxf(_hurt_left, safe)
 
 
 ## Takes a new weapon into the empty slot, or instead of the one in the hands.
@@ -394,6 +427,10 @@ func step(delta: float, direction: Vector2, enemies: Array, attacking := false) 
 	_dodge_left -= delta
 	_slow_left -= delta
 	_cast_left -= delta
+	if _combo_left > 0 and _dodge_left <= 0:
+		_combo_left -= delta
+		if _combo_left <= 0:
+			queue_redraw()
 	_block_wait -= delta
 	ability_wait -= delta
 	_boost_left -= delta
@@ -456,10 +493,28 @@ func step(delta: float, direction: Vector2, enemies: Array, attacking := false) 
 	_gun.position = Vector2(0, -6) + aim * (8.0 - _recoil)
 	_gun.rotation = aim.angle()
 	_gun.flip_v = aim.x < 0
-	if not attacking or _dodge_left > 0 or _shot_left > 0:
+	var melee: bool = weapon["kind"] == "melee"
+	# Only a blade can strike out of a dash.
+	if not attacking or (_dodge_left > 0 and not melee) or _shot_left > 0:
 		return false
 	# A long-resting cast is not thrown at empty air.
 	if weapon.get("cast", "") == "tornado" and not target:
 		return false
 	_shot_left = 1.0 / (weapon["rate"] * (1.0 + rate_bonus))
+	dash_strike = melee and _dodge_left > 0
+	if melee and not dash_strike:
+		combo = (combo + 1) % 3 if _combo_left > 0 else 0
+		_combo_left = _shot_left + COMBO_PAUSE
+		if combo == 2:
+			_shot_left *= FINISH_REST
+		queue_redraw()
 	return true
+
+
+## Three pips under the feet count the hits of a combo.
+func _draw() -> void:
+	if weapon.get("kind", "") != "melee" or _combo_left <= 0:
+		return
+	for i in 3:
+		var colour := Color("171229") if i > combo else Color("ffe45e") if combo == 2 else Color.WHITE
+		draw_rect(Rect2(-6 + i * 5, 4, 3, 2), colour)

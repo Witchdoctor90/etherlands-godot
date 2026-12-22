@@ -119,7 +119,7 @@ func _numbers(hero: Node, id: String, level: int) -> Array:
 	var row: Dictionary = Data.weapon(id)
 	# Each smith upgrade adds 15% damage.
 	var damage: float = row["damage"] * (1.0 + 0.15 * level)
-	return [damage, float(row["rate"]), damage * row["pellets"] * row["rate"], hero.cost_of(id) * hero.energy_scale, float(row["reach"]), float(row["knock"])]
+	return [damage, float(row["rate"]), damage * row["pellets"] * row["rate"], hero.price(id) * hero.energy_scale, float(row["reach"]), float(row["knock"])]
 
 
 func _short(value: float) -> String:
@@ -223,7 +223,7 @@ func _draw() -> void:
 			draw_rect(Rect2(box.position, Vector2(box.size.x, box.size.y * clampf(wait * rate, 0.0, 1.0))), Color(0, 0, 0, 0.65))
 			var seconds := str(ceili(wait))
 			_words(Vector2(box.get_center().x - _width(seconds, 10) / 2, box.get_center().y + 4), seconds, 10)
-		var cost: float = hero.cost_of(hero.weapons[i]) * hero.energy_scale
+		var cost: float = hero.price(hero.weapons[i]) * hero.energy_scale
 		var text := String.num(cost, 1).trim_suffix(".0")
 		_words(Vector2(box.get_center().x - _width(text, 9) / 2, box.end.y + 11), text, 9, Color("aef4ff") if hero.energy >= cost else Color("ff5c6c"))
 	var near: Array = run.loot.near_arm()

@@ -1,213 +1,213 @@
-id,name,template,rarity,status,chance,projectile,element,cast
-gun-pistol,Rusty Pistol,pistol,common,,0,,,
-gun-shotgun,Blunderbuss,shotgun,rare,,0,,,
-gun-smg,Arcane SMG,smg,common,,0,,,
-gun-staff,Crystal Staff,staff,rare,,0,bolt-magenta,arcane,
-gun-plasma,Plasma Rifle,plasma,epic,,0,,plasma,
-gun-crossbow,Crossbow,crossbow,rare,,0,,,
-gun-rocket,Rocket Launcher,rocket,epic,burn,0.4,,fire,
-gun-sword,Soul Sword,spirit,common,,0,,,
-nm-01,Sword,blade,common,,0,,,
-nm-02,Axe,blade,common,bleed,0.5,,blood,
-nm-03,Spear,spear,common,,0,,,
-nm-04,Mace,hammer,common,,0,,earth,
-nm-05,Bow,bow,common,,0,,nature,
-nm-06,Arbalest,crossbow,common,,0,,,
-nm-07,Dagger,dagger,common,,0,,shadow,
-nm-08,War Hammer,hammer,rare,,0,,earth,
-nm-09,Whip,whip,common,,0,,,
-nm-10,Flail,whip,rare,stun,0.2,,earth,
-nm-11,Halberd,spear,rare,bleed,0.5,,blood,
-nm-12,Sling,pistol,common,stun,0.2,,earth,
-nm-13,Throwing Knives,knives,common,,0,,shadow,
-nm-14,Club,blade,common,,0,,,
-st-01,Arcane Staff,staff,common,,0,,arcane,meteor
-st-02,Frost Staff,staff,epic,slow,0.4,,ice,fan
-st-03,Moonshade Staff,staff,rare,,0,,arcane,raybeam
-st-04,Ember Staff,staff,rare,burn,0.5,,fire,meteor
-st-05,Blood Staff,staff,rare,bleed,0.5,,blood,spikes
-st-06,Star Staff,staff,epic,,0,,holy,raybeam
-st-07,Void Staff,staff,epic,,0,,arcane,fan
-st-08,Storm Trident,staff,epic,shock,0.4,,storm,spikes
-st-09,Claw Staff,staff,common,bleed,0.5,,blood,spikes
-st-10,Grove Staff,staff,common,poison,0.6,,poison,meteor
-st-11,Watching Eye Staff,staff,epic,,0,,arcane,raybeam
-st-12,Staff of Time,staff,legend,slow,0.6,,void,fan
-st-13,Ankh Staff,staff,rare,,0,,holy,meteor
-st-14,Wind Staff,staff,common,,0,,air,tornado
-st-15,Lantern Staff,staff,common,burn,0.5,,fire,fan
-st-16,Bell Staff,staff,common,stun,0.2,,earth,spikes
-st-17,Pike Staff,staff,common,,0,,arcane,raybeam
-st-18,Scythe Staff,staff,rare,bleed,0.5,,blood,spikes
-st-19,Venom Staff,staff,rare,poison,0.6,,poison,meteor
-st-20,Tinker Staff,staff,rare,shock,0.4,,storm,fan
-st-21,Golden Orb Staff,staff,legend,,0,,holy,raybeam
-st-22,Storm Crystal Staff,staff,epic,shock,0.4,,storm,meteor
-st-23,Sunfall Staff,staff,legend,burn,0.5,,fire,meteor
-st-24,Baleful Staff,staff,rare,,0,,arcane,fan
-st-25,Frost Sickle Staff,staff,epic,slow,0.4,,ice,fan
-st-26,Rot Staff,staff,rare,poison,0.6,,poison,raybeam
-st-27,Starfall Staff,staff,legend,,0,,holy,spikes
-st-28,Fire Ring Staff,staff,rare,burn,0.5,,fire,meteor
-st-29,Violet Trident,staff,common,,0,,arcane,raybeam
-st-30,All-Seeing Staff,staff,legend,,0,,arcane,raybeam
-st-31,Thunder Bell Staff,staff,epic,shock,0.4,,storm,spikes
-st-32,Dew Staff,staff,common,wet,1,,water,fan
-wd-01,Spark Wand,wand,common,shock,0.4,,storm,spark
-wd-02,Gem Wand,wand,common,,0,,storm,burst
-wd-03,Whirl Wand,wand,common,wet,1,,water,ring
-wd-04,Wisp Wand,wand,rare,burn,0.5,,fire,seekers
-wd-05,Sprout Wand,wand,common,poison,0.6,,poison,spark
-wd-06,Lightning Wand,wand,rare,shock,0.5,,storm,spark
-wd-07,Snowflake Wand,wand,rare,slow,0.4,,ice,ring
-wd-08,Moon Wand,wand,rare,slow,0.6,,void,burst
-wd-09,Plasma Wand,wand,epic,,0,,storm,seekers
-wd-10,Necro Wand,wand,epic,poison,0.6,,poison,ring
-wd-11,Insight Wand,wand,epic,,0,,storm,burst
-wd-12,Stinger Wand,wand,common,poison,0.6,,poison,seekers
-wd-13,Feather Wand,wand,common,,0,,air,burst
-wd-14,Shard Wand,wand,rare,bleed,0.5,,blood,spark
-wd-15,Rose Wand,wand,common,bleed,0.5,,blood,ring
-wd-16,Key Wand,wand,rare,,0,,storm,seekers
-wd-17,Wire Wand,wand,common,shock,0.4,,storm,spark
-wd-18,Heart Wand,wand,epic,burn,0.5,,fire,ring
-wd-19,Hook Wand,wand,common,bleed,0.5,,blood,burst
-wd-20,Mycelium Wand,wand,legend,poison,0.6,,poison,seekers
-tm-01,Book of Runes,tome,common,,0,,arcane,seal
-tm-02,Book of the Eye,tome,common,stun,0.2,,earth,seal
-tm-03,Book of Stars,tome,rare,,0,,arcane,rain
-tm-04,Book of Inferno,tome,rare,burn,0.5,,fire,wave
-tm-05,Book of the Dead,tome,epic,bleed,0.5,,blood,strike
-tm-06,Book of the Forest,tome,common,poison,0.6,,poison,strike
-tm-07,Book of Storms,tome,rare,shock,0.4,,storm,strike
-tm-08,Book of the Moon,tome,common,slow,0.6,,void,wave
-tm-09,Book of Whirlwinds,tome,common,,0,,air,tornado
-tm-10,Book of Dawn,tome,rare,,0,,arcane,strike
-tm-11,Book of Gears,tome,common,stun,0.2,,earth,rain
-tm-12,Plasma Codex,tome,epic,shock,0.4,,storm,seal
-tm-13,Tome of Venom,tome,epic,poison,1,,poison,wave
-tm-14,Book of Frost,tome,common,slow,0.4,,ice,rain
-tm-15,Open Book of Flame,tome,epic,burn,0.5,,fire,wave
-tm-16,Open Book of Rime,tome,epic,slow,0.4,,ice,wave
-tm-17,Open Book of the Void,tome,epic,slow,0.6,,void,seal
-tm-18,Book of Constellations,tome,rare,,0,,arcane,rain
-tm-19,Necronomicon,tome,legend,bleed,0.5,,blood,seal
-tm-20,Book of Prophecy,tome,legend,stun,0.2,,earth,strike
-tm-21,Drone Encyclopedia,tome,rare,shock,0.4,,storm,rain
-tm-22,Herbarium of Rot,tome,common,poison,0.6,,poison,seal
-ob-01,Arcane Sphere,orb,common,,0,,arcane,bomb
-ob-02,Planet Orb,orb,rare,slow,0.6,,void,satellites
-ob-03,Crystal Ball,orb,common,wet,1,,water,bomb
-ob-04,Healing Flask,orb,common,,0,,arcane,pulsar
-ob-05,Eye Orb,orb,rare,stun,0.2,,earth,bounce
-ob-06,Singularity,orb,legend,slow,0.6,,void,pulsar
-ob-07,Gem Cluster,orb,rare,bleed,0.5,,blood,satellites
-ob-08,Dragon Egg,orb,legend,burn,0.5,,fire,bomb
-ob-09,Soul Jar,orb,epic,,0,,arcane,bounce
-ob-10,Clockwork Ball,orb,rare,stun,0.2,,earth,pulsar
-ob-11,Magic Bomb,orb,epic,stun,0.3,,earth,bomb
-ob-12,Lunar Sphere,orb,common,slow,0.4,,ice,bounce
-ob-13,Fireball Orb,orb,rare,burn,0.5,,fire,bomb
-ob-14,Thunder Ball,orb,epic,shock,0.4,,storm,pulsar
-ob-15,Toxic Ball,orb,common,poison,0.6,,poison,satellites
-ob-16,Plasma Torus,orb,epic,shock,0.4,,storm,bounce
-gn-01,Spiked Gauntlet,gauntlet,common,bleed,0.5,,blood,
-gn-02,Claw Gauntlet,gauntlet,rare,bleed,0.5,,blood,
-gn-03,Light Gauntlet,gauntlet,epic,,0,,,
-gn-04,Tech Gauntlet,gauntlet,rare,shock,0.4,,storm,
-gn-05,Obsidian Gauntlet,gauntlet,rare,stun,0.2,,earth,
-gn-06,Ring Gauntlet,gauntlet,common,,0,,,
-gn-07,Ice Fist,gauntlet,epic,slow,0.4,,ice,
-gn-08,Beast Gauntlet,gauntlet,common,bleed,0.5,,blood,
-gn-09,Thunder Fist,gauntlet,epic,shock,0.4,,storm,
-gn-10,Void Gauntlet,gauntlet,legend,slow,0.6,,void,
-gn-11,Blood Gauntlet,gauntlet,epic,,0,,,
-gn-12,Gravity Gauntlet,gauntlet,legend,stun,0.2,,earth,
-bl-01,Arcane Sword,blade,common,,0,,,
-bl-02,Ember Greatsword,hammer,epic,burn,0.5,,fire,
-bl-03,Rune Sword,blade,rare,,0,,,
-bl-04,Bone Blade,blade,common,bleed,0.5,,blood,
-bl-05,Flame Sword,blade,epic,burn,0.5,,fire,
-bl-06,Crystal Sword,blade,rare,,0,,,
-bl-07,Shadow Dagger,dagger,rare,bleed,0.5,,blood,
-bl-08,Storm Katana,spear,epic,shock,0.4,,storm,
-bl-09,Sun Scimitar,blade,rare,burn,0.5,,fire,
-bl-10,Venom Rapier,spear,rare,poison,0.6,,poison,
-bl-11,Energy Blade,blade,epic,shock,0.4,,storm,
-bl-12,Twin Blades,dagger,epic,,0,,shadow,
-bl-13,Reaper Scythe,hammer,legend,bleed,0.5,,blood,
-bl-14,Void Blade,whip,legend,slow,0.6,,void,
-bl-15,Ice Sword,blade,rare,slow,0.4,,ice,
-bl-16,Dragon Katana,blade,legend,burn,0.5,,fire,
-bl-17,Serpent Fang,dagger,common,poison,0.6,,poison,
-bl-18,Dawn Ray,beam,legend,,0,,plasma,
-rl-01,Genie Lamp,spirit,epic,,0,,,
-rl-02,Censer,flamer,rare,,0,,fire,
-rl-03,Grappling Hook,whip,rare,stun,0.2,,earth,
-rl-04,Chakram,disc,rare,,0,,,
-rl-05,Boomerang,boomerang,rare,,0,,,
-rl-06,War Horn,mine,epic,stun,0.2,,earth,
-rl-07,Mirror of Illusions,spirit,rare,,0,,,
-rl-08,Hourglass,mine,rare,slow,0.6,,void,
-rl-09,Lyre of Calm,staff,epic,slow,0.6,,void,spikes
-rl-10,Snake Flute,staff,rare,poison,0.6,,poison,meteor
-rl-11,Chalice of Blood,tome,rare,bleed,0.5,,blood,strike
-rl-12,Totem,mine,common,,0,,,
-rl-13,Talisman,orb,common,,0,,arcane,satellites
-rl-14,Villain Mask,wand,rare,bleed,0.5,,blood,spark
-rl-15,Trap Mine,mine,common,burn,0.5,,fire,
-rl-16,Pocket Watch,disc,epic,slow,0.6,,void,
-rl-17,Bone of Fate,boomerang,common,,0,,,
-rl-18,Magic Compass,staff,common,,0,,arcane,fan
-rl-19,War Banner,hammer,common,,0,,earth,
-rl-20,Knife Set,knives,rare,bleed,0.5,,blood,
-rl-21,Sacred Bell,mine,legend,stun,0.2,,earth,
-sf-01,Plasma Pistol,pistol,rare,shock,0.4,proj-lightning-fly,storm,
-sf-02,Pulse Rifle,smg,rare,,0,,,
-sf-03,Railgun,sniper,legend,,0,,nature,
-sf-04,Tesla Coil,wand,epic,shock,0.4,,storm,ring
-sf-05,Plasma Cannon,orb,epic,,0,,arcane,pulsar
-sf-06,Cryo Launcher,rocket,epic,slow,0.4,proj-iceshard-fly,ice,
-sf-07,Ray Gun,beam,legend,,0,,plasma,
-sf-08,Toxic SMG,smg,rare,poison,0.6,,poison,
-sf-09,Disc Launcher,disc,rare,,0,,,
-sf-10,Gravity Cannon,orb,legend,slow,0.6,,void,bounce
-sf-11,Cryo Pistol,pistol,rare,slow,0.4,proj-iceshard-fly,ice,
-sf-12,Minigun,minigun,epic,,0,,,
-sf-13,Silent Sniper,sniper,epic,,0,,nature,
-sf-14,Flamethrower,flamer,epic,,0,,fire,
-sf-15,Cyber Arm,gauntlet,epic,stun,0.2,,earth,
-sf-16,Beam Pistol,beam,rare,,0,,plasma,
-sf-17,Needler,minigun,rare,bleed,0.5,,blood,
-sf-18,Orbital Marker,mine,epic,burn,0.5,,fire,
-sf-19,Grenade Orb,rocket,rare,burn,0.5,proj-fireball-fly,fire,
-sf-20,EMP Emitter,tome,epic,stun,0.2,,earth,wave
-sf-21,Nano Injector,pistol,common,poison,0.6,,poison,
-sf-22,Arc Cannon,wand,rare,shock,0.4,,storm,burst
-sf-23,Pulse Carbine,smg,common,wet,1,fx-water-proj,water,
-sf-24,Sonic Emitter,shotgun,rare,stun,0.2,,earth,
-sf-25,Light Line,beam,epic,,0,,plasma,
-sf-26,Blaster,pistol,common,,0,,,
-sf-27,Battle Drone,spirit,epic,,0,,,
-sf-28,Disc Mine,mine,rare,burn,0.5,,fire,
-sf-29,Sentry Gun,minigun,common,,0,,,
-sf-30,Revolving Repeater,smg,common,,0,,,
-sf-31,Rocket Swarm,swarm,legend,burn,0.5,proj-fireball-fly,fire,
-sf-32,Prism Cannon,beam,legend,,0,,plasma,
-sf-33,Seismic Hammer,hammer,legend,stun,0.2,,earth,
-hb-01,Rune Revolver,pistol,rare,,0,proj-arcane-fly,arcane,
-hb-02,Rune Blunderbuss,shotgun,epic,,0,proj-arcane-fly,arcane,
-hb-03,Staff Rifle,sniper,epic,,0,proj-arcane-fly,arcane,
-hb-04,Orb Thrower,orb,rare,,0,,arcane,satellites
-hb-05,Lantern Gun,flamer,rare,,0,,fire,
-hb-06,Wand Pistol,pistol,common,,0,proj-arcane-fly,arcane,
-hb-07,Book Cannon,rocket,epic,,0,proj-arcane-fly,arcane,
-hb-08,Crystal Rifle,crossbow,legend,slow,0.7,,ice,
-hb-09,Skull Cannon,rocket,legend,poison,0.6,,poison,
-hb-10,Spell Crossbow,crossbow,epic,,0,proj-arcane-fly,arcane,
-hb-11,Thunder Hammer,hammer,epic,shock,0.4,,storm,
-hb-12,Serpent Pistol,pistol,rare,poison,0.6,,poison,
-bw-01,Magic Bow,bow,rare,,0,proj-arcane-fly,arcane,
-bw-02,Rune Bow,bow,epic,,0,proj-holy-fly,holy,
-bw-03,Crystal Bow,bow,epic,slow,0.4,proj-iceshard-fly,ice,
-bw-04,Fire Bow,bow,rare,burn,0.6,proj-firearrow-fly,fire,
+id,name,template,rarity,status,chance,projectile,element,cast,slash
+gun-pistol,Rusty Pistol,pistol,common,,0,,,,
+gun-shotgun,Blunderbuss,shotgun,rare,,0,,,,
+gun-smg,Arcane SMG,smg,common,,0,,,,
+gun-staff,Crystal Staff,staff,rare,,0,bolt-magenta,arcane,,
+gun-plasma,Plasma Rifle,plasma,epic,,0,,plasma,,
+gun-crossbow,Crossbow,crossbow,rare,,0,,,,
+gun-rocket,Rocket Launcher,rocket,epic,burn,0.4,,fire,,
+gun-sword,Soul Sword,spirit,common,,0,,,,
+nm-01,Sword,blade,common,,0,,,,
+nm-02,Axe,blade,common,bleed,0.5,,blood,,
+nm-03,Spear,spear,common,,0,,,,
+nm-04,Mace,hammer,common,,0,,earth,,
+nm-05,Bow,bow,common,,0,,nature,,
+nm-06,Arbalest,crossbow,common,,0,,,,
+nm-07,Dagger,dagger,common,,0,,shadow,,
+nm-08,War Hammer,hammer,rare,,0,,earth,,rift
+nm-09,Whip,whip,common,,0,,,,
+nm-10,Flail,whip,rare,stun,0.2,,earth,,chain
+nm-11,Halberd,spear,rare,bleed,0.5,,blood,,lance
+nm-12,Sling,pistol,common,stun,0.2,,earth,,
+nm-13,Throwing Knives,knives,common,,0,,shadow,,
+nm-14,Club,blade,common,,0,,,,
+st-01,Arcane Staff,staff,common,,0,,arcane,meteor,
+st-02,Frost Staff,staff,epic,slow,0.4,,ice,fan,
+st-03,Moonshade Staff,staff,rare,,0,,arcane,raybeam,
+st-04,Ember Staff,staff,rare,burn,0.5,,fire,meteor,
+st-05,Blood Staff,staff,rare,bleed,0.5,,blood,spikes,
+st-06,Star Staff,staff,epic,,0,,holy,raybeam,
+st-07,Void Staff,staff,epic,,0,,arcane,fan,
+st-08,Storm Trident,staff,epic,shock,0.4,,storm,spikes,
+st-09,Claw Staff,staff,common,bleed,0.5,,blood,spikes,
+st-10,Grove Staff,staff,common,poison,0.6,,poison,meteor,
+st-11,Watching Eye Staff,staff,epic,,0,,arcane,raybeam,
+st-12,Staff of Time,staff,legend,slow,0.6,,void,fan,
+st-13,Ankh Staff,staff,rare,,0,,holy,meteor,
+st-14,Wind Staff,staff,common,,0,,air,tornado,
+st-15,Lantern Staff,staff,common,burn,0.5,,fire,fan,
+st-16,Bell Staff,staff,common,stun,0.2,,earth,spikes,
+st-17,Pike Staff,staff,common,,0,,arcane,raybeam,
+st-18,Scythe Staff,staff,rare,bleed,0.5,,blood,spikes,
+st-19,Venom Staff,staff,rare,poison,0.6,,poison,meteor,
+st-20,Tinker Staff,staff,rare,shock,0.4,,storm,fan,
+st-21,Golden Orb Staff,staff,legend,,0,,holy,raybeam,
+st-22,Storm Crystal Staff,staff,epic,shock,0.4,,storm,meteor,
+st-23,Sunfall Staff,staff,legend,burn,0.5,,fire,meteor,
+st-24,Baleful Staff,staff,rare,,0,,arcane,fan,
+st-25,Frost Sickle Staff,staff,epic,slow,0.4,,ice,fan,
+st-26,Rot Staff,staff,rare,poison,0.6,,poison,raybeam,
+st-27,Starfall Staff,staff,legend,,0,,holy,spikes,
+st-28,Fire Ring Staff,staff,rare,burn,0.5,,fire,meteor,
+st-29,Violet Trident,staff,common,,0,,arcane,raybeam,
+st-30,All-Seeing Staff,staff,legend,,0,,arcane,raybeam,
+st-31,Thunder Bell Staff,staff,epic,shock,0.4,,storm,spikes,
+st-32,Dew Staff,staff,common,wet,1,,water,fan,
+wd-01,Spark Wand,wand,common,shock,0.4,,storm,spark,
+wd-02,Gem Wand,wand,common,,0,,storm,burst,
+wd-03,Whirl Wand,wand,common,wet,1,,water,ring,
+wd-04,Wisp Wand,wand,rare,burn,0.5,,fire,seekers,
+wd-05,Sprout Wand,wand,common,poison,0.6,,poison,spark,
+wd-06,Lightning Wand,wand,rare,shock,0.5,,storm,spark,
+wd-07,Snowflake Wand,wand,rare,slow,0.4,,ice,ring,
+wd-08,Moon Wand,wand,rare,slow,0.6,,void,burst,
+wd-09,Plasma Wand,wand,epic,,0,,storm,seekers,
+wd-10,Necro Wand,wand,epic,poison,0.6,,poison,ring,
+wd-11,Insight Wand,wand,epic,,0,,storm,burst,
+wd-12,Stinger Wand,wand,common,poison,0.6,,poison,seekers,
+wd-13,Feather Wand,wand,common,,0,,air,burst,
+wd-14,Shard Wand,wand,rare,bleed,0.5,,blood,spark,
+wd-15,Rose Wand,wand,common,bleed,0.5,,blood,ring,
+wd-16,Key Wand,wand,rare,,0,,storm,seekers,
+wd-17,Wire Wand,wand,common,shock,0.4,,storm,spark,
+wd-18,Heart Wand,wand,epic,burn,0.5,,fire,ring,
+wd-19,Hook Wand,wand,common,bleed,0.5,,blood,burst,
+wd-20,Mycelium Wand,wand,legend,poison,0.6,,poison,seekers,
+tm-01,Book of Runes,tome,common,,0,,arcane,seal,
+tm-02,Book of the Eye,tome,common,stun,0.2,,earth,seal,
+tm-03,Book of Stars,tome,rare,,0,,arcane,rain,
+tm-04,Book of Inferno,tome,rare,burn,0.5,,fire,wave,
+tm-05,Book of the Dead,tome,epic,bleed,0.5,,blood,strike,
+tm-06,Book of the Forest,tome,common,poison,0.6,,poison,strike,
+tm-07,Book of Storms,tome,rare,shock,0.4,,storm,strike,
+tm-08,Book of the Moon,tome,common,slow,0.6,,void,wave,
+tm-09,Book of Whirlwinds,tome,common,,0,,air,tornado,
+tm-10,Book of Dawn,tome,rare,,0,,arcane,strike,
+tm-11,Book of Gears,tome,common,stun,0.2,,earth,rain,
+tm-12,Plasma Codex,tome,epic,shock,0.4,,storm,seal,
+tm-13,Tome of Venom,tome,epic,poison,1,,poison,wave,
+tm-14,Book of Frost,tome,common,slow,0.4,,ice,rain,
+tm-15,Open Book of Flame,tome,epic,burn,0.5,,fire,wave,
+tm-16,Open Book of Rime,tome,epic,slow,0.4,,ice,wave,
+tm-17,Open Book of the Void,tome,epic,slow,0.6,,void,seal,
+tm-18,Book of Constellations,tome,rare,,0,,arcane,rain,
+tm-19,Necronomicon,tome,legend,bleed,0.5,,blood,seal,
+tm-20,Book of Prophecy,tome,legend,stun,0.2,,earth,strike,
+tm-21,Drone Encyclopedia,tome,rare,shock,0.4,,storm,rain,
+tm-22,Herbarium of Rot,tome,common,poison,0.6,,poison,seal,
+ob-01,Arcane Sphere,orb,common,,0,,arcane,bomb,
+ob-02,Planet Orb,orb,rare,slow,0.6,,void,satellites,
+ob-03,Crystal Ball,orb,common,wet,1,,water,bomb,
+ob-04,Healing Flask,orb,common,,0,,arcane,pulsar,
+ob-05,Eye Orb,orb,rare,stun,0.2,,earth,bounce,
+ob-06,Singularity,orb,legend,slow,0.6,,void,pulsar,
+ob-07,Gem Cluster,orb,rare,bleed,0.5,,blood,satellites,
+ob-08,Dragon Egg,orb,legend,burn,0.5,,fire,bomb,
+ob-09,Soul Jar,orb,epic,,0,,arcane,bounce,
+ob-10,Clockwork Ball,orb,rare,stun,0.2,,earth,pulsar,
+ob-11,Magic Bomb,orb,epic,stun,0.3,,earth,bomb,
+ob-12,Lunar Sphere,orb,common,slow,0.4,,ice,bounce,
+ob-13,Fireball Orb,orb,rare,burn,0.5,,fire,bomb,
+ob-14,Thunder Ball,orb,epic,shock,0.4,,storm,pulsar,
+ob-15,Toxic Ball,orb,common,poison,0.6,,poison,satellites,
+ob-16,Plasma Torus,orb,epic,shock,0.4,,storm,bounce,
+gn-01,Spiked Gauntlet,gauntlet,common,bleed,0.5,,blood,,
+gn-02,Claw Gauntlet,gauntlet,rare,bleed,0.5,,blood,,claws
+gn-03,Light Gauntlet,gauntlet,epic,,0,,,,fist
+gn-04,Tech Gauntlet,gauntlet,rare,shock,0.4,,storm,,claws
+gn-05,Obsidian Gauntlet,gauntlet,rare,stun,0.2,,earth,,fist
+gn-06,Ring Gauntlet,gauntlet,common,,0,,,,
+gn-07,Ice Fist,gauntlet,epic,slow,0.4,,ice,,fist
+gn-08,Beast Gauntlet,gauntlet,common,bleed,0.5,,blood,,
+gn-09,Thunder Fist,gauntlet,epic,shock,0.4,,storm,,fist
+gn-10,Void Gauntlet,gauntlet,legend,slow,0.6,,void,,fist
+gn-11,Blood Gauntlet,gauntlet,epic,,0,,,,claws
+gn-12,Gravity Gauntlet,gauntlet,legend,stun,0.2,,earth,,fist
+bl-01,Arcane Sword,blade,common,,0,,,,
+bl-02,Ember Greatsword,hammer,epic,burn,0.5,,fire,,rift
+bl-03,Rune Sword,blade,rare,,0,,,,ghost
+bl-04,Bone Blade,blade,common,bleed,0.5,,blood,,
+bl-05,Flame Sword,blade,epic,burn,0.5,,fire,,wave
+bl-06,Crystal Sword,blade,rare,,0,,,,sky
+bl-07,Shadow Dagger,dagger,rare,bleed,0.5,,blood,,ghost
+bl-08,Storm Katana,spear,epic,shock,0.4,,storm,,lance
+bl-09,Sun Scimitar,blade,rare,burn,0.5,,fire,,wave
+bl-10,Venom Rapier,spear,rare,poison,0.6,,poison,,lance
+bl-11,Energy Blade,blade,epic,shock,0.4,,storm,,sky
+bl-12,Twin Blades,dagger,epic,,0,,shadow,,ghost
+bl-13,Reaper Scythe,hammer,legend,bleed,0.5,,blood,,reaper
+bl-14,Void Blade,whip,legend,slow,0.6,,void,,reaper
+bl-15,Ice Sword,blade,rare,slow,0.4,,ice,,wave
+bl-16,Dragon Katana,blade,legend,burn,0.5,,fire,,twin
+bl-17,Serpent Fang,dagger,common,poison,0.6,,poison,,
+bl-18,Dawn Ray,beam,legend,,0,,plasma,,
+rl-01,Genie Lamp,spirit,epic,,0,,,,
+rl-02,Censer,flamer,rare,,0,,fire,,
+rl-03,Grappling Hook,whip,rare,stun,0.2,,earth,,hook
+rl-04,Chakram,disc,rare,,0,,,,
+rl-05,Boomerang,boomerang,rare,,0,,,,
+rl-06,War Horn,mine,epic,stun,0.2,,earth,,
+rl-07,Mirror of Illusions,spirit,rare,,0,,,,
+rl-08,Hourglass,mine,rare,slow,0.6,,void,,
+rl-09,Lyre of Calm,staff,epic,slow,0.6,,void,spikes,
+rl-10,Snake Flute,staff,rare,poison,0.6,,poison,meteor,
+rl-11,Chalice of Blood,tome,rare,bleed,0.5,,blood,strike,
+rl-12,Totem,mine,common,,0,,,,
+rl-13,Talisman,orb,common,,0,,arcane,satellites,
+rl-14,Villain Mask,wand,rare,bleed,0.5,,blood,spark,
+rl-15,Trap Mine,mine,common,burn,0.5,,fire,,
+rl-16,Pocket Watch,disc,epic,slow,0.6,,void,,
+rl-17,Bone of Fate,boomerang,common,,0,,,,
+rl-18,Magic Compass,staff,common,,0,,arcane,fan,
+rl-19,War Banner,hammer,common,,0,,earth,,
+rl-20,Knife Set,knives,rare,bleed,0.5,,blood,,
+rl-21,Sacred Bell,mine,legend,stun,0.2,,earth,,
+sf-01,Plasma Pistol,pistol,rare,shock,0.4,proj-lightning-fly,storm,,
+sf-02,Pulse Rifle,smg,rare,,0,,,,
+sf-03,Railgun,sniper,legend,,0,,nature,,
+sf-04,Tesla Coil,wand,epic,shock,0.4,,storm,ring,
+sf-05,Plasma Cannon,orb,epic,,0,,arcane,pulsar,
+sf-06,Cryo Launcher,rocket,epic,slow,0.4,proj-iceshard-fly,ice,,
+sf-07,Ray Gun,beam,legend,,0,,plasma,,
+sf-08,Toxic SMG,smg,rare,poison,0.6,,poison,,
+sf-09,Disc Launcher,disc,rare,,0,,,,
+sf-10,Gravity Cannon,orb,legend,slow,0.6,,void,bounce,
+sf-11,Cryo Pistol,pistol,rare,slow,0.4,proj-iceshard-fly,ice,,
+sf-12,Minigun,minigun,epic,,0,,,,
+sf-13,Silent Sniper,sniper,epic,,0,,nature,,
+sf-14,Flamethrower,flamer,epic,,0,,fire,,
+sf-15,Cyber Arm,gauntlet,epic,stun,0.2,,earth,,fist
+sf-16,Beam Pistol,beam,rare,,0,,plasma,,
+sf-17,Needler,minigun,rare,bleed,0.5,,blood,,
+sf-18,Orbital Marker,mine,epic,burn,0.5,,fire,,
+sf-19,Grenade Orb,rocket,rare,burn,0.5,proj-fireball-fly,fire,,
+sf-20,EMP Emitter,tome,epic,stun,0.2,,earth,wave,
+sf-21,Nano Injector,pistol,common,poison,0.6,,poison,,
+sf-22,Arc Cannon,wand,rare,shock,0.4,,storm,burst,
+sf-23,Pulse Carbine,smg,common,wet,1,fx-water-proj,water,,
+sf-24,Sonic Emitter,shotgun,rare,stun,0.2,,earth,,
+sf-25,Light Line,beam,epic,,0,,plasma,,
+sf-26,Blaster,pistol,common,,0,,,,
+sf-27,Battle Drone,spirit,epic,,0,,,,
+sf-28,Disc Mine,mine,rare,burn,0.5,,fire,,
+sf-29,Sentry Gun,minigun,common,,0,,,,
+sf-30,Revolving Repeater,smg,common,,0,,,,
+sf-31,Rocket Swarm,swarm,legend,burn,0.5,proj-fireball-fly,fire,,
+sf-32,Prism Cannon,beam,legend,,0,,plasma,,
+sf-33,Seismic Hammer,hammer,legend,stun,0.2,,earth,,rift
+hb-01,Rune Revolver,pistol,rare,,0,proj-arcane-fly,arcane,,
+hb-02,Rune Blunderbuss,shotgun,epic,,0,proj-arcane-fly,arcane,,
+hb-03,Staff Rifle,sniper,epic,,0,proj-arcane-fly,arcane,,
+hb-04,Orb Thrower,orb,rare,,0,,arcane,satellites,
+hb-05,Lantern Gun,flamer,rare,,0,,fire,,
+hb-06,Wand Pistol,pistol,common,,0,proj-arcane-fly,arcane,,
+hb-07,Book Cannon,rocket,epic,,0,proj-arcane-fly,arcane,,
+hb-08,Crystal Rifle,crossbow,legend,slow,0.7,,ice,,
+hb-09,Skull Cannon,rocket,legend,poison,0.6,,poison,,
+hb-10,Spell Crossbow,crossbow,epic,,0,proj-arcane-fly,arcane,,
+hb-11,Thunder Hammer,hammer,epic,shock,0.4,,storm,,rift
+hb-12,Serpent Pistol,pistol,rare,poison,0.6,,poison,,
+bw-01,Magic Bow,bow,rare,,0,proj-arcane-fly,arcane,,
+bw-02,Rune Bow,bow,epic,,0,proj-holy-fly,holy,,
+bw-03,Crystal Bow,bow,epic,slow,0.4,proj-iceshard-fly,ice,,
+bw-04,Fire Bow,bow,rare,burn,0.6,proj-firearrow-fly,fire,,

@@ -5,6 +5,7 @@ var heroes: Dictionary
 var weapons: Dictionary
 var templates: Dictionary
 var casts: Dictionary
+var slashes: Dictionary
 var rarities: Dictionary
 var enemies: Dictionary
 var floors: Dictionary
@@ -24,6 +25,7 @@ func _ready() -> void:
 	weapons = load_table("weapons")
 	templates = load_table("templates")
 	casts = load_table("casts")
+	slashes = load_table("slashes")
 	rarities = load_table("rarities")
 	enemies = load_table("enemies")
 	floors = load_table("floors")
@@ -66,6 +68,12 @@ func weapon(id: String) -> Dictionary:
 		result["cast"] = row["cast"]
 	else:
 		result["cast"] = ""
+	# What a rare melee weapon throws on the third hit of its combo; it names the weapon's trick.
+	var slash: String = row.get("slash", "")
+	result["slash"] = slash
+	result["slash_energy"] = 0.0
+	if slash != "":
+		result.merge({"title": slashes[slash]["title"], "does": slashes[slash]["does"], "slash_energy": slashes[slash]["energy"]}, true)
 	# An empty status in the weapon row keeps the template's own.
 	if row["status"] != "":
 		result["status"] = row["status"]

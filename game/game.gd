@@ -1364,7 +1364,7 @@ func _build_hud() -> void:
 ## Which things matter right now, for the hints of a new player.
 func _step_hints(delta: float) -> void:
 	var due := ["move"]
-	var cost: float = _hero.weapon["energy"] * _hero.energy_scale
+	var cost: float = _hero.price(_hero.weapons[_hero.slot]) * _hero.energy_scale
 	if fighting() and not _enemies.is_empty():
 		due.append("attack")
 		if _hero.energy < cost:
@@ -1385,7 +1385,7 @@ func _step_hints(delta: float) -> void:
 
 
 func _update_hud() -> void:
-	var cost: float = _hero.weapon["energy"] * _hero.energy_scale
+	var cost: float = _hero.price(_hero.weapons[_hero.slot]) * _hero.energy_scale
 	_controls.set_weapon(SpriteLibrary.frame(_hero.weapon["id"]), cost, _hero.weapon["kind"] == "melee", _hero.energy >= cost)
 	_controls.set_ability(_hero.ability["name"], _hero.ability_wait, _hero.energy >= _hero.ability["cost"])
 	while _bag_size < _hero.items.size():
