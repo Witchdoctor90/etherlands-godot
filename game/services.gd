@@ -56,7 +56,7 @@ func offers() -> Array:
 ## Three powers the run does not have; the same three until one is taken or rolled anew.
 ## A floor boss and the altar of the floor each make their own offer.
 func boons() -> Array:
-	var key: int = run.floor_number * 10 + (1 if at_altar() else 0)
+	var key: int = run.floor_number * 10 + (2 if run.elite_boon else 1 if at_altar() else 0)
 	if run.boon_offer.get("key", -1) != key:
 		var picks: Array = []
 		while picks.size() < 3:
@@ -114,7 +114,7 @@ func screen(id: String) -> Dictionary:
 			var picks := []
 			for boon: String in boons():
 				picks.append([Boons.ALL[boon][0], "@do:boon:" + boon])
-			return _data("THE ALTAR" if at_altar() else "THE BOSS HAS FALLEN", ["Choose one power for the rest of the run."], picks, "por-myst-oracle")
+			return _data("THE ELITE HAS FALLEN" if run.elite_boon else "THE ALTAR" if at_altar() else "THE BOSS HAS FALLEN", ["Choose one power for the rest of the run."], picks, "por-myst-oracle")
 		"MerchantGreet":
 			return _data("OLD MERCHANT", ["Rare goods, rarer prices."], [["Browse wares", "MerchantRoom"], ["Leave", "@resume"]], "por-folk-merchant")
 		"MerchantRoom":
@@ -257,7 +257,10 @@ func _act(command: String, argument: String) -> String:
 		"boon":
 			Boons.apply(run, argument)
 			banishing = false
-			if at_altar():
+			if run.elite_boon:
+				run.elite_boon = false
+				run.boon_offer = {}
+			elif at_altar():
 				run.use_feature()
 			else:
 				run.leave_floor()

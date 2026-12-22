@@ -240,9 +240,17 @@ func _draw() -> void:
 		var title: String = boss.title
 		_words(Vector2((size.x - _width(title, 10)) / 2, 15), title, 10, Color("ffb8ec"))
 		_bar(Vector2((size.x - 144) / 2, 18), "ui-bar-boss2", maxf(boss.hp, 0) / boss.max_hp)
-	if run.combo >= 3:
+	if run.combo >= 2:
 		var text := "x%d COMBO" % run.combo
-		_words(Vector2(size.x - 58 - _width(text, 12), 22), text, 12, GOLD)
+		var left: float = size.x - 58 - _width(text, 12)
+		_words(Vector2(left, 22), text, 12, GOLD)
+		# The time left to land the next kill, with a notch for the next reward.
+		var area := Rect2(left, 26, _width(text, 12), 4)
+		draw_rect(area.grow(1), LINE)
+		draw_rect(Rect2(area.position, Vector2(area.size.x * clampf(run._combo_left / run.COMBO_TIME, 0.0, 1.0), 4)), GOLD)
+		for i in run.COMBO_STEP:
+			draw_rect(Rect2(left + i * area.size.x / run.COMBO_STEP, 32, area.size.x / run.COMBO_STEP - 1, 2),
+				Color("aef4ff") if i < run.combo % run.COMBO_STEP else Color(LINE, 0.8))
 	if _banner != "":
 		var index := mini(int(_banner_time * 10), 5) if _banner == "ui-hud-clear" else int(_banner_time * 6) % 4
 		var texture := SpriteLibrary.frame(_banner, index)

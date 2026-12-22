@@ -672,6 +672,7 @@ func _bosses(hero: Node2D) -> void:
 	_check(_run._tells.is_empty() and not _run.traps.is_empty(), "a new phase clears the floor and raises traps: %d" % _run.traps.size())
 	_signatures(hero)
 	_minis_and_elites(hero)
+	_depth(hero)
 	hero.hp = hero.max_hp
 	_clear()
 
@@ -809,4 +810,38 @@ func _minis_and_elites(hero: Node2D) -> void:
 	medic.mend_wait = 0.0
 	_run._step_medics(0.1)
 	_check(swift.hp > swift.full_hp * 0.5, "a medic mends its neighbours")
+	_clear()
+
+
+## Perfect dodge, the dash shot, combo rewards, slams into walls and the elite's power.
+func _depth(hero: Node2D) -> void:
+	_clear()
+	hero.position = Vector2(150, 140)
+	hero._cooldown = 0.0
+	hero._hurt_left = 0.0
+	hero._perfect_wait = 0.0
+	hero.energy = 0.0
+	hero.hp = hero.max_hp
+	hero.dodge(Vector2.RIGHT)
+	hero.hurt(10.0)
+	_check(hero.hp == hero.max_hp and hero.energy > 0 and _run._slowmo > 0, "a late dash is a perfect dodge")
+	_check(hero.dash_shot, "a dash readies the next shot")
+	var energy: float = hero.energy
+	hero.hurt(10.0)
+	_check(hero.energy == energy, "one perfect dodge at a time")
+	_run._slowmo = 0.0
+	hero._dodge_left = -1.0
+	_run.combo = _run.COMBO_STEP
+	var coins: float = _run.coins
+	_run._reward_combo()
+	_check(_run.coins == coins + 5, "the fifth kill of a combo pays")
+	var script: GDScript = load("res://game/enemy.gd")
+	var foe: Node2D = script.new()
+	foe.setup("slime")
+	_run._add_enemy(foe)
+	foe._spawn_left = 0
+	foe.slammed = Vector2(20, 20)
+	var before: float = foe.hp
+	_run._step_slams()
+	_check(foe.hp < before and foe.slammed == Vector2.INF, "a slam into a wall hurts once")
 	_clear()

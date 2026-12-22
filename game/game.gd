@@ -183,6 +183,19 @@ var _ember_at := Vector2.INF
 var _thorns_due := false
 ## Chance that a wave brings an elite: on the first floor and after it.
 const ELITE_CHANCE := [0.15, 0.4]
+## How long a perfect dodge slows everyone else, and by how much.
+const SLOWMO_TIME := 0.6
+const SLOWMO_PACE := 0.35
+## The share of its health a foe loses when thrown into something solid.
+const SLAM_SHARE := 0.15
+## A combo pays at every fifth kill: coins, then energy, then a hurry, and round again.
+const COMBO_STEP := 5
+const COMBO_TIME := 3.0
+var _slowmo := 0.0
+## An elite has fallen and its power is still to be chosen; one such choice a floor.
+var elite_boon := false
+var _elite_floor := 0
+var _boon_asked := false
 ## Warnings lying on the floor.
 var _tells: Array = []
 ## The side the hero walked into this room from, and the counts at that moment.
@@ -192,7 +205,8 @@ var _entry: Dictionary = {}
 ## Plain numbers and lists of the run and of the hero that go into the file as they are.
 const KEPT: Array[String] = ["hero_id", "mode", "difficulty", "floor_number", "stage", "at", "coins", "xp", "kills", "dealt",
 	"bosses_slain", "best_combo", "_time", "keys", "damage_bonus", "has_ally", "second_life", "_boon_floor", "carried",
-	"run_id", "revived", "day", "boon_offer", "_from", "essence", "winded", "banished", "rerolls"]
+	"run_id", "revived", "day", "boon_offer", "_from", "essence", "winded", "banished", "rerolls",
+	"elite_boon", "_elite_floor"]
 const HERO_KEPT: Array[String] = ["max_hp", "hp", "max_energy", "energy", "speed", "armor", "crit", "lifesteal", "power",
 	"greed", "rate_bonus", "cooldown_cut", "block_time", "regen", "energy_regen", "magnet", "energy_scale", "heal_scale",
 	"slot", "taken", "dash_scale"]
@@ -215,6 +229,7 @@ func _ready() -> void:
 	Engine.max_fps = Meta.setting("fps")
 	_hero.died.connect(_on_died)
 	_hero.landed.connect(func() -> void: effect("dec-fx-land", _hero.position))
+	_hero.perfected.connect(_on_perfect)
 	_hero.hurt_taken.connect(func() -> void:
 		_thorns_due = boons.has("thorns")
 		screen_fx.flash("fx-flash-damage")
@@ -960,11 +975,15 @@ func _physics_process(delta: float) -> void:
 	cover.step(delta)
 	var view := get_viewport_rect().size / ZOOM
 	var screen := Rect2(_camera.get_screen_center_position() - view / 2, view).grow(-4)
+	# After a perfect dodge everyone but the hero is slow for a moment.
+	var foe_delta := delta * (SLOWMO_PACE if _slowmo > 0 else 1.0)
+	_slowmo -= delta
 	for enemy in _enemies.duplicate():
 		enemy.seen = screen.has_point(enemy.position + Vector2(0, -enemy.radius))
-		enemy.step(delta, _hero)
-	_step_medics(delta)
-	_step_tells(delta)
+		enemy.step(foe_delta, _hero)
+	_step_slams()
+	_step_medics(foe_delta)
+	_step_tells(foe_delta)
 	# Shots leave from chest height: against the top wall they start above the floor.
 	for shot in _shots.duplicate():
 		var flying: bool = shot.step(delta, _enemies, _room.inner().grow(10), combat.on_hit)
@@ -982,7 +1001,7 @@ func _physics_process(delta: float) -> void:
 				effect(shot.impact_sprite(), shot.position)
 			shot.queue_free()
 	for shot in _enemy_shots.duplicate():
-		var coming: bool = shot.step_hostile(delta, _hero, _room.inner().grow(10))
+		var coming: bool = shot.step_hostile(foe_delta, _hero, _room.inner().grow(10))
 		if coming and _room.blocked(shot.position + Vector2(0, 4)):
 			cover.hit(shot.position + Vector2(0, 4), shot.damage)
 			coming = false
@@ -1011,6 +1030,12 @@ func _step_room(delta: float) -> void:
 			_spawn_wave()
 	elif _enemies.is_empty() and _room.locked:
 		_on_cleared(info)
+	# The elite's power is offered once its room is quiet.
+	if elite_boon and not _boon_asked and _enemies.is_empty() and not _room.locked and not _done:
+		_boon_asked = true
+		_controls.release()
+		interact.emit("Boon")
+		return
 	_step_reward(delta)
 	_update_focus()
 	if _portal:
@@ -1130,8 +1155,9 @@ func _remove_dead() -> void:
 	for enemy in _enemies.duplicate():
 		if enemy.hp <= 0:
 			kills += 1
-			_combo_left = 3.0
+			_combo_left = COMBO_TIME
 			combo += 1
+			_reward_combo()
 			best_combo = maxi(best_combo, combo)
 			Meta.best("best_combo", best_combo)
 			Meta.count("kills")
@@ -1159,6 +1185,10 @@ func _remove_dead() -> void:
 				_clear_tells()
 				for trap: Node2D in traps:
 					trap.off = true
+			if enemy.elite != "" and _elite_floor != floor_number:
+				_elite_floor = floor_number
+				elite_boon = true
+				_boon_asked = false
 			if enemy.elite == "blast":
 				add_tell({"kind": "circle", "position": enemy.position, "radius": 44.0, "fill": 0.8, "damage": enemy.damage * 1.5})
 			_enemies.erase(enemy)
@@ -1314,6 +1344,49 @@ func add_tell(shape: Dictionary) -> void:
 		_room.block(_cell_of(spot))
 	_world.add_child(warning)
 	_tells.append(warning)
+
+
+## Foes thrown into walls, crates and barrels pay for it.
+func _step_slams() -> void:
+	for enemy: Node2D in _enemies:
+		var spot: Vector2 = enemy.slammed
+		if spot == Vector2.INF:
+			continue
+		enemy.slammed = Vector2.INF
+		if enemy.hp <= 0:
+			continue
+		var blow: float = enemy.full_hp * SLAM_SHARE
+		cover.hit(spot, blow)
+		enemy.hit(blow, Vector2.ZERO)
+		effect("fx-smoke2", spot)
+		effect("dec-fx-spark", spot)
+		Sound.play("hit")
+		feel.shake(0.12, 2.0)
+		if Meta.setting("numbers"):
+			number(enemy.position + Vector2(0, -enemy.radius * 2), blow, false)
+
+
+func _on_perfect() -> void:
+	_slowmo = SLOWMO_TIME
+	Sound.play("block")
+	effect("fx-shockwave", _hero.position)
+	toast("Perfect dodge")
+
+
+func _reward_combo() -> void:
+	if combo % COMBO_STEP != 0:
+		return
+	match (combo / COMBO_STEP - 1) % 3:
+		0:
+			coins += 5
+			toast("Combo x%d: +5 coins" % combo)
+		1:
+			_hero.energy = minf(_hero.energy + 20, _hero.max_energy)
+			toast("Combo x%d: +20 energy" % combo)
+		2:
+			_hero.rush_left = 5.0
+			toast("Combo x%d: speed up" % combo)
+	Sound.play("buy")
 
 
 ## An elite medic mends everyone near it, so it is the one to kill first.

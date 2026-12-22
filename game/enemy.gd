@@ -15,6 +15,8 @@ const CHARGE_TIME := 0.45
 const WARNING_SHOT := 0.3
 ## Below this share of health an ordinary enemy dies at once.
 const FINISH := 0.04
+## A shove this fast (shotguns, hammers, a dash strike) hurts when it ends in something solid.
+const SLAM_SPEED := 145.0
 ## Damage a second while the fire mark is on; a real burn takes its place, they do not add up.
 const FIRE_MARK_DPS := 2.0
 
@@ -31,6 +33,8 @@ var elite := ""
 var shield := 0.0
 ## Seconds until a medic mends those around it again.
 var mend_wait := 2.0
+## Where it has just been thrown into something solid; INF when it has not.
+var slammed := Vector2.INF
 ## The element on it, waiting for a second one.
 var aura := ""
 var aura_left := 0.0
@@ -247,9 +251,24 @@ func step(delta: float, hero: Node2D) -> void:
 	pull = Vector2.ZERO
 	_knockback = _knockback.move_toward(Vector2.ZERO, delta * 500)
 	_sprite.flip_h = hero.position.x < position.x
+	var thrown := _knockback
 	move_and_slide()
+	_feel_slam(thrown)
 	if pace > 0 and position.distance_to(hero.position) < radius + 6:
 		hero.hurt(damage)
+
+
+## A wall, a crate or a barrel stops a hard shove; another body does not count.
+func _feel_slam(thrown: Vector2) -> void:
+	if thrown.length() < SLAM_SPEED:
+		return
+	for i in get_slide_collision_count():
+		var met := get_slide_collision(i)
+		if met.get_collider() is CharacterBody2D or thrown.dot(-met.get_normal()) < SLAM_SPEED * 0.6:
+			continue
+		slammed = met.get_position() - met.get_normal() * 3.0
+		_knockback = Vector2.ZERO
+		return
 
 
 ## Which of the two kinds of attack this enemy queues for, "" for none.

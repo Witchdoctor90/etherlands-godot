@@ -4,6 +4,7 @@ extends RefCounted
 const Meta := preload("res://game/meta.gd")
 const Projectile := preload("res://game/projectile.gd")
 const Reactions := preload("res://game/reactions.gd")
+const DASH_SHOT := 1.4
 const Casts := preload("res://game/casts.gd")
 const Melee := preload("res://game/melee.gd")
 
@@ -55,6 +56,11 @@ func fire(hero: Node2D, damage: float) -> void:
 	var element: String = weapon["element"]
 	Sound.play(weapon["sound"])
 	hero.attack_pose(weapon["kind"] == "melee")
+	if weapon["kind"] != "melee" and hero.dash_shot:
+		hero.dash_shot = false
+		damage *= DASH_SHOT
+		var trail: AnimatedSprite2D = run.effect("fx-dash-strike", from + hero.aim * 14)
+		trail.rotation = hero.aim.angle()
 	if weapon["kind"] != "melee":
 		# The harder a gun hits, the harder it kicks.
 		var force := clampf(1.0 + weapon["damage"] * weapon["pellets"] / 10.0, 1.5, 5.0)

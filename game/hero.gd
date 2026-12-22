@@ -3,6 +3,7 @@ extends CharacterBody2D
 const Altar := preload("res://game/altar.gd")
 const Meta := preload("res://game/meta.gd")
 signal died
+signal perfected
 signal hurt_taken
 signal landed
 
@@ -14,6 +15,10 @@ const AMBUSH_TIME := 1.5
 const BUFFER := 0.12
 ## The dash still protects this long after it ends.
 const DODGE_GRACE := 0.05
+## A blow that lands this soon after the dash began was dodged at the last moment.
+const PERFECT_WINDOW := 0.1
+const PERFECT_REST := 2.5
+const PERFECT_ENERGY := 8.0
 ## A combo is forgotten after this long without the next hit; a dash does not count.
 const COMBO_PAUSE := 0.6
 ## The breath after a finisher, as a share of the weapon's usual wait.
@@ -99,6 +104,11 @@ var aegis := false
 ## What drags the hero along for this frame; a dash breaks free of it.
 var drag := Vector2.ZERO
 var _hurt_left := 0.0
+var _perfect_wait := 0.0
+## The first shot after a dash hits harder, until it is spent.
+var dash_shot := false
+## Seconds of the hurry a long combo gives.
+var rush_left := 0.0
 var _shot_left := 0.0
 var _slow_left := 0.0
 var _icy := 0.0
@@ -370,6 +380,7 @@ func dodge(direction: Vector2) -> void:
 	_dodge_direction = direction.normalized() if direction != Vector2.ZERO else aim
 	_dodge_left = DODGE_TIME
 	ambush_left = DODGE_TIME + AMBUSH_TIME
+	dash_shot = true
 	_cooldown = DODGE_COOLDOWN * dash_scale * (0.65 if ability["passive"] == "nimble" else 1.0)
 	_sprite.play(&"dodge")
 	Sound.play("roll")
@@ -416,6 +427,10 @@ func slow() -> void:
 
 
 func hurt(amount: float) -> void:
+	if is_alive() and _dodge_left > DODGE_TIME - PERFECT_WINDOW and _perfect_wait <= 0 and _hurt_left <= 0:
+		_perfect_wait = PERFECT_REST
+		energy = minf(energy + PERFECT_ENERGY, max_energy)
+		perfected.emit()
 	if not is_alive() or _dodge_left > -DODGE_GRACE or _hurt_left > 0 or _shield_left > 0:
 		return
 	_hurt_left = 0.6
@@ -489,6 +504,9 @@ func step(delta: float, direction: Vector2, enemies: Array, attacking := false) 
 	waits[1 - slot] = maxf(waits[1 - slot] - delta, 0.0)
 	_dodge_left -= delta
 	ambush_left -= delta
+	dash_shot = dash_shot and ambush_left > 0
+	_perfect_wait -= delta
+	rush_left -= delta
 	_slow_left -= delta
 	_cast_left -= delta
 	if _combo_left > 0 and _dodge_left <= 0:
@@ -505,7 +523,7 @@ func step(delta: float, direction: Vector2, enemies: Array, attacking := false) 
 	if _dodge_buffer > 0 and _cooldown <= 0:
 		dodge(direction if direction != Vector2.ZERO else _buffer_direction)
 	var pace := speed * (0.55 if _slow_left > 0 else 1.0) * (1.0 + (_speed_boost if _boost_left > 0 else 0.0))
-	velocity = _dodge_direction * speed * 2.8 if _dodge_left > 0 else direction * pace
+	velocity = _dodge_direction * speed * 2.8 if _dodge_left > 0 else direction * pace * (1.2 if rush_left > 0 else 1.0)
 	# On ice the feet answer late.
 	_icy -= delta
 	if _icy > 0 and _dodge_left <= 0:

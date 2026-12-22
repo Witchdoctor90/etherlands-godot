@@ -98,6 +98,12 @@ func _process(_delta: float) -> bool:
 	_check(run.boons.has(pick) and run.cells[run.at]["used"] and [run.floor_number, run.stage] == floor_before, "a gift of the altar")
 	run.cells[run.at]["type"] = was
 	run.cells[run.at]["used"] = used
+	# A fallen elite offers a power of its own and leaves the floor alone.
+	run.boon_offer = {}
+	run.elite_boon = true
+	var mine: String = shop.boons()[0]
+	shop.act("boon", mine)
+	_check(run.boons.has(mine) and not run.elite_boon and [run.floor_number, run.stage] == floor_before, "the elite's power")
 	run.boon_offer = boss_offer
 	var floors := preload("res://game/floor_gen.gd")
 	var dice := RandomNumberGenerator.new()
