@@ -405,6 +405,45 @@
    "strip_x4": "02_Sprites_4x/16_Portraits/boss/por-boss-void.png",
    "frames_dir": "03_Frames/16_Portraits/boss/por-boss-void/",
    "group": "boss"
+  },
+  {
+   "id": "por-boss-final",
+   "name": "Етерний Володар",
+   "width": 48,
+   "height": 48,
+   "frames": 1,
+   "fps": 0,
+   "note": "Портрет 48×48.",
+   "strip": "01_Sprites_1x/16_Portraits/boss/por-boss-final.png",
+   "strip_x4": "02_Sprites_4x/16_Portraits/boss/por-boss-final.png",
+   "frames_dir": "03_Frames/16_Portraits/boss/por-boss-final/",
+   "group": "boss"
+  },
+  {
+   "id": "por-boss-final-p3",
+   "name": "Етерний Володар: справжня форма",
+   "width": 48,
+   "height": 48,
+   "frames": 1,
+   "fps": 0,
+   "note": "Портрет 48×48, фаза 3.",
+   "strip": "01_Sprites_1x/16_Portraits/boss/por-boss-final-p3.png",
+   "strip_x4": "02_Sprites_4x/16_Portraits/boss/por-boss-final-p3.png",
+   "frames_dir": "03_Frames/16_Portraits/boss/por-boss-final-p3/",
+   "group": "boss"
+  },
+  {
+   "id": "por-boss-final-p4",
+   "name": "Етерний Володар: остання форма",
+   "width": 48,
+   "height": 48,
+   "frames": 1,
+   "fps": 0,
+   "note": "Портрет 48×48, фаза 4.",
+   "strip": "01_Sprites_1x/16_Portraits/boss/por-boss-final-p4.png",
+   "strip_x4": "02_Sprites_4x/16_Portraits/boss/por-boss-final-p4.png",
+   "frames_dir": "03_Frames/16_Portraits/boss/por-boss-final-p4/",
+   "group": "boss"
   }
  ]
 }

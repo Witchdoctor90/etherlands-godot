@@ -2758,6 +2758,84 @@
    "strip_x4": "02_Sprites_4x/07_Weapons/normal/nm-14.png",
    "frames_dir": "03_Frames/07_Weapons/normal/nm-14/",
    "group": "normal"
+  },
+  {
+   "id": "gun-new-01",
+   "name": "Двостволка",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "fps": 0,
+   "note": "16×16, націлений вправо, як інша зброя паку.",
+   "strip": "01_Sprites_1x/07_Weapons/normal/gun-new-01.png",
+   "strip_x4": "02_Sprites_4x/07_Weapons/normal/gun-new-01.png",
+   "frames_dir": "03_Frames/07_Weapons/normal/gun-new-01/",
+   "group": "normal"
+  },
+  {
+   "id": "gun-new-02",
+   "name": "Авто-дробовик",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "fps": 0,
+   "note": "16×16, націлений вправо, як інша зброя паку.",
+   "strip": "01_Sprites_1x/07_Weapons/normal/gun-new-02.png",
+   "strip_x4": "02_Sprites_4x/07_Weapons/normal/gun-new-02.png",
+   "frames_dir": "03_Frames/07_Weapons/normal/gun-new-02/",
+   "group": "normal"
+  },
+  {
+   "id": "gun-new-03",
+   "name": "Жаканник",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "fps": 0,
+   "note": "16×16, націлений вправо, як інша зброя паку.",
+   "strip": "01_Sprites_1x/07_Weapons/normal/gun-new-03.png",
+   "strip_x4": "02_Sprites_4x/07_Weapons/normal/gun-new-03.png",
+   "frames_dir": "03_Frames/07_Weapons/normal/gun-new-03/",
+   "group": "normal"
+  },
+  {
+   "id": "gun-new-04",
+   "name": "Обріз",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "fps": 0,
+   "note": "16×16, націлений вправо, як інша зброя паку.",
+   "strip": "01_Sprites_1x/07_Weapons/normal/gun-new-04.png",
+   "strip_x4": "02_Sprites_4x/07_Weapons/normal/gun-new-04.png",
+   "frames_dir": "03_Frames/07_Weapons/normal/gun-new-04/",
+   "group": "normal"
+  },
+  {
+   "id": "gun-new-05",
+   "name": "Помпа",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "fps": 0,
+   "note": "16×16, націлений вправо, як інша зброя паку.",
+   "strip": "01_Sprites_1x/07_Weapons/normal/gun-new-05.png",
+   "strip_x4": "02_Sprites_4x/07_Weapons/normal/gun-new-05.png",
+   "frames_dir": "03_Frames/07_Weapons/normal/gun-new-05/",
+   "group": "normal"
+  },
+  {
+   "id": "gun-new-06",
+   "name": "Барабанний дробовик",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "fps": 0,
+   "note": "16×16, націлений вправо, як інша зброя паку.",
+   "strip": "01_Sprites_1x/07_Weapons/normal/gun-new-06.png",
+   "strip_x4": "02_Sprites_4x/07_Weapons/normal/gun-new-06.png",
+   "frames_dir": "03_Frames/07_Weapons/normal/gun-new-06/",
+   "group": "normal"
   }
  ]
 }

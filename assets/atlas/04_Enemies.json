@@ -1313,6 +1313,78 @@
    "frames_dir": "03_Frames/04_Enemies/void/elite/void-walker/",
    "biome": "void",
    "group": "elite"
+  },
+  {
+   "id": "mimic-idle",
+   "name": "Мімік (дерев’яна скриня): спокій",
+   "width": 24,
+   "height": 24,
+   "frames": 4,
+   "fps": 4,
+   "note": "24×24, 4 кадрів, дивиться праворуч.",
+   "strip": "01_Sprites_1x/04_Enemies/_misc/mimic-idle.png",
+   "strip_x4": "02_Sprites_4x/04_Enemies/_misc/mimic-idle.png",
+   "frames_dir": "03_Frames/04_Enemies/_misc/mimic-idle/"
+  },
+  {
+   "id": "mimic-bite",
+   "name": "Мімік (дерев’яна скриня): укус",
+   "width": 24,
+   "height": 24,
+   "frames": 6,
+   "fps": 12,
+   "note": "24×24, 6 кадрів, дивиться праворуч.",
+   "strip": "01_Sprites_1x/04_Enemies/_misc/mimic-bite.png",
+   "strip_x4": "02_Sprites_4x/04_Enemies/_misc/mimic-bite.png",
+   "frames_dir": "03_Frames/04_Enemies/_misc/mimic-bite/"
+  },
+  {
+   "id": "mimic-death",
+   "name": "Мімік (дерев’яна скриня): смерть",
+   "width": 24,
+   "height": 24,
+   "frames": 6,
+   "fps": 10,
+   "note": "24×24, 6 кадрів, дивиться праворуч.",
+   "strip": "01_Sprites_1x/04_Enemies/_misc/mimic-death.png",
+   "strip_x4": "02_Sprites_4x/04_Enemies/_misc/mimic-death.png",
+   "frames_dir": "03_Frames/04_Enemies/_misc/mimic-death/"
+  },
+  {
+   "id": "mimic-gold-idle",
+   "name": "Мімік (золота скриня): спокій",
+   "width": 24,
+   "height": 24,
+   "frames": 4,
+   "fps": 4,
+   "note": "24×24, 4 кадрів, дивиться праворуч.",
+   "strip": "01_Sprites_1x/04_Enemies/_misc/mimic-gold-idle.png",
+   "strip_x4": "02_Sprites_4x/04_Enemies/_misc/mimic-gold-idle.png",
+   "frames_dir": "03_Frames/04_Enemies/_misc/mimic-gold-idle/"
+  },
+  {
+   "id": "mimic-gold-bite",
+   "name": "Мімік (золота скриня): укус",
+   "width": 24,
+   "height": 24,
+   "frames": 6,
+   "fps": 12,
+   "note": "24×24, 6 кадрів, дивиться праворуч.",
+   "strip": "01_Sprites_1x/04_Enemies/_misc/mimic-gold-bite.png",
+   "strip_x4": "02_Sprites_4x/04_Enemies/_misc/mimic-gold-bite.png",
+   "frames_dir": "03_Frames/04_Enemies/_misc/mimic-gold-bite/"
+  },
+  {
+   "id": "mimic-gold-death",
+   "name": "Мімік (золота скриня): смерть",
+   "width": 24,
+   "height": 24,
+   "frames": 6,
+   "fps": 10,
+   "note": "24×24, 6 кадрів, дивиться праворуч.",
+   "strip": "01_Sprites_1x/04_Enemies/_misc/mimic-gold-death.png",
+   "strip_x4": "02_Sprites_4x/04_Enemies/_misc/mimic-gold-death.png",
+   "frames_dir": "03_Frames/04_Enemies/_misc/mimic-gold-death/"
   }
  ]
 }

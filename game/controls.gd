@@ -236,13 +236,11 @@ func _draw() -> void:
 	_stick()
 
 
-## The attack key turned gold with a "!": there is something to do here.
+## The attack key turned dark with a gold "!": there is something to do here.
 func _action_key() -> void:
 	var at := _attack_center()
-	_key(at, 26, Color("ffa62e"), Color("c4701f"), Color("ffe45e"))
-	var from := at + Vector2(-26, 14)
-	draw_string_outline(FONT, from, "!", HORIZONTAL_ALIGNMENT_CENTER, 52, 44, 8, Color("0b0816"))
-	draw_string(FONT, from, "!", HORIZONTAL_ALIGNMENT_CENTER, 52, 44)
+	_key(at, 26, Color("34295f"), Color("231b40"), Color("ffe45e"))
+	_picture("ui-btn-action", at, 48.0)
 
 
 func _stick() -> void:

@@ -1,7 +1,6 @@
 extends RefCounted
 ## Crates that shield until they break, and barrels that blow up when hit.
 
-const BARREL := preload("res://assets/extra/barrel-explosive.png")
 const CRATE_HEALTH := 40.0
 const FUSE := 0.35
 const BLAST := 44.0
@@ -18,7 +17,7 @@ func clear() -> void:
 func place(cell: Vector2i, barrel: bool) -> void:
 	var node := Sprite2D.new()
 	if barrel:
-		node.texture = BARREL
+		node.texture = SpriteLibrary.frame("pr-barrel-explosive")
 	else:
 		var looks: String = {"tech": "tech-prop-crate", "void": "tech-prop-crate", "mines": "mines-prop-crate"}.get(run.biome["id"], "crate")
 		node.texture = SpriteLibrary.frame(looks)

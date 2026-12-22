@@ -173,7 +173,7 @@ func strike(enemy: Node2D, damage: float, push: Vector2, status := "", chance :=
 		enemy.status.active.erase("freeze")
 		dealt *= Reactions.SHATTER
 		_name_reaction("shatter", enemy)
-		run.effect("fx-ice-nova", enemy.position + Vector2(0, -enemy.radius))
+		run.effect("fx-react-shatter", enemy.position + Vector2(0, -enemy.radius))
 		Sound.play("hit")
 	var poison: int = enemy.status.active["poison"]["stacks"] if enemy.status.active.has("poison") else 0
 	var mark: String = enemy.aura
@@ -258,10 +258,10 @@ func _react(reaction: String, enemy: Node2D, damage: float, poison: int, carried
 	match reaction:
 		"freeze":
 			enemy.afflict("freeze")
-			run.effect("fx-ice-nova", centre)
+			run.effect("fx-react-freeze", centre)
 			Sound.play("shield")
 		"melt":
-			run.effect("fx-fire-nova", centre)
+			run.effect("fx-react-melt", centre)
 			run.effect("fx-smoke2", centre)
 			Sound.play("fireball")
 		"current":
@@ -276,7 +276,7 @@ func _react(reaction: String, enemy: Node2D, damage: float, poison: int, carried
 				other.aura = ""
 				other.status.active.erase("wet")
 				other.queue_redraw()
-				run.effect("fx-lightning", at)
+				run.effect("fx-react-current", at)
 				strike(other, damage * Reactions.CURRENT, Vector2.ZERO, "shock", 1.0)
 		"steam":
 			Sound.play("fireball")
@@ -289,7 +289,7 @@ func _react(reaction: String, enemy: Node2D, damage: float, poison: int, carried
 		"toxic":
 			enemy.status.active.erase("poison")
 			Sound.play("explosion")
-			run.effect("fx-poison-nova", centre)
+			run.effect("fx-react-toxic", centre)
 			run.effect("fx-explosion", centre)
 			_blast(enemy.position, Reactions.BLAST_REACH, damage * (Reactions.TOXIC + Reactions.TOXIC_STACK * poison))
 		"swirl":
@@ -307,7 +307,7 @@ func _react(reaction: String, enemy: Node2D, damage: float, poison: int, carried
 		"superconduct":
 			enemy.afflict("conduct")
 			Sound.play("lightning")
-			run.effect("fx-storm-nova", centre)
+			run.effect("fx-react-conduct", centre)
 		"seed":
 			var node: AnimatedSprite2D = run._sprite("fx-react-seed", enemy.position + Vector2(enemy.radius + 8, -2))
 			node.z_index = 5
@@ -321,7 +321,7 @@ func _react(reaction: String, enemy: Node2D, damage: float, poison: int, carried
 		"overload":
 			Sound.play("explosion")
 			run.feel.shake(0.12, 2.0)
-			run.effect("fx-explosion", centre)
+			run.effect("fx-react-overload", centre)
 			for other: Node2D in run.enemies():
 				if other.is_awake() and enemy.position.distance_to(other.position) <= Reactions.OVERLOAD_REACH + other.radius:
 					var away: Vector2 = enemy.position.direction_to(other.position) if other != enemy else run.hero().position.direction_to(enemy.position)
