@@ -23,6 +23,7 @@ func _init() -> void:
 	for id: String in templates:
 		_sprite(templates[id]["projectile"])
 		_check(templates[id]["kind"] in ["shot", "boomerang", "melee", "beam", "chain", "zone"], "template %s: unknown kind" % id)
+		_check(templates[id]["title"] != "" and templates[id]["does"] != "", "template %s: no words" % id)
 		_check(float(templates[id]["knock"]) >= 0 and float(templates[id]["knock"]) <= 10, "template %s: knockback out of range" % id)
 		_check(templates[id]["status"] == "" or statuses.has(templates[id]["status"]), "template %s: unknown status" % id)
 	for id: String in weapons:

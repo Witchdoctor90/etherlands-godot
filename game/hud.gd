@@ -1,6 +1,7 @@
 extends Control
 ## The in-run HUD: the design's hero chip and pills with the pack's bars and banners.
 
+const Reactions := preload("res://game/reactions.gd")
 signal pause_pressed
 
 const Meta := preload("res://game/meta.gd")
@@ -108,7 +109,6 @@ func _picture(sprite: String, at: Vector2, times := 1.0, frame := 0) -> void:
 	draw_texture_rect(texture, Rect2(at, texture.get_size() * times), false)
 
 
-const KINDS := {"shot": "Ranged", "melee": "Melee", "beam": "Beam", "zone": "Zone", "chain": "Chain", "boomerang": "Thrown"}
 const RARITY := {"common": Color("d8d0f5"), "rare": Color("27d3f5"), "epic": Color("ff4fc0"), "legend": Color("ffe45e")}
 const BETTER := Color("5cf07f")
 const WORSE := Color("ff5c6c")
@@ -126,6 +126,31 @@ func _short(value: float) -> String:
 	return str(roundi(value)) if value >= 10 else String.num(value, 1).trim_suffix(".0")
 
 
+## The element of a weapon as a coloured badge, and what it is good for.
+func _element_line(at: Vector2, row: Dictionary) -> void:
+	var element := String(row["element"])
+	var color: Color = Reactions.ELEMENT_COLORS.get(element, Color("8a80b8"))
+	var name := element.to_upper() if element != "" else "NO ELEMENT"
+	var badge := Rect2(at, Vector2(_width(name, 8) + (20 if element != "" else 8), 13))
+	draw_rect(badge, Color(color, 0.18))
+	draw_rect(badge, color, false, 1.0)
+	if element != "":
+		_picture(Data.elements[element]["proj"], at + Vector2(3, 2.5))
+	_words(at + Vector2(15 if element != "" else 4, 10), name, 8, color)
+	var x := badge.end.x + 6
+	var partners := Reactions.partners(element)
+	for pair: Array in partners:
+		var other := "+%s=" % String(pair[0]).capitalize()
+		_words(Vector2(x, at.y + 10), other, 7, Reactions.ELEMENT_COLORS[pair[0]])
+		x += _width(other, 7)
+		var result := String(Reactions.NAMES[pair[1]]).capitalize()
+		_words(Vector2(x, at.y + 10), result, 7, Color.WHITE)
+		x += _width(result, 7) + 7
+	var status := String(row["status"])
+	if partners.is_empty() and Reactions.STATUS_WORDS.has(status):
+		_words(Vector2(x, at.y + 10), "%s (%d%%)" % [Reactions.STATUS_WORDS[status], roundi(float(row["chance"]) * 100)], 7, Color.WHITE)
+
+
 ## The weapon on the floor, set against the one in the hands.
 func _compare(hero: Node, id: String) -> void:
 	var row: Dictionary = Data.weapon(id)
@@ -133,15 +158,15 @@ func _compare(hero: Node, id: String) -> void:
 	var mine: Dictionary = Data.weapon(held)
 	var new := _numbers(hero, id, 0)
 	var old := _numbers(hero, held, hero.levels[hero.slot])
-	var area := Rect2((size.x - 236) / 2, size.y - 70, 236, 62)
+	var area := Rect2((size.x - 236) / 2, size.y - 96, 236, 90)
 	_box(area)
 	_words(area.position + Vector2(7, 12), String(row["name"]), 10, RARITY[row["rarity"]])
-	var kind := "%s %s · %s" % [KINDS.get(row["kind"], "Ranged"), String(row["template"]), String(row["rarity"]).capitalize()]
-	if row["element"] != "":
-		kind += " · " + String(row["element"]).capitalize()
-	elif row["status"] != "":
-		kind += " · " + String(row["status"])
-	_words(Vector2(area.end.x - 7 - _width(kind, 8), area.position.y + 12), kind, 8, Color("aef4ff"))
+	var rarity := String(row["rarity"]).capitalize()
+	_words(Vector2(area.end.x - 7 - _width(rarity, 8), area.position.y + 12), rarity, 8, RARITY[row["rarity"]])
+	# How it attacks.
+	_words(area.position + Vector2(7, 24), String(row["title"]), 8, GOLD)
+	_words(area.position + Vector2(11 + _width(String(row["title"]), 8), 24), String(row["does"]), 7, Color("d8d0f5"))
+	_element_line(area.position + Vector2(7, 28), row)
 	var labels := ["DMG", "RATE", "DPS", "ENERGY", "RANGE", "PUSH"]
 	for i in 6:
 		var x := area.position.x + 7 + i * 38
@@ -151,13 +176,13 @@ func _compare(hero: Node, id: String) -> void:
 		var value := _short(new[i])
 		if i == 0 and row["pellets"] > 1:
 			value += "x%d" % row["pellets"]
-		_words(Vector2(x, area.position.y + 25), labels[i], 7, Color("9a8cd6"))
-		_words(Vector2(x, area.position.y + 38), value, 11, color)
+		_words(Vector2(x, area.position.y + 53), labels[i], 7, Color("9a8cd6"))
+		_words(Vector2(x, area.position.y + 66), value, 11, color)
 		var before := _short(old[i])
 		if i == 0 and mine["pellets"] > 1:
 			before += "x%d" % mine["pellets"]
-		_words(Vector2(x, area.position.y + 49), before, 8, Color("8a80b8"))
-	_words(area.position + Vector2(7, 59), "vs %s" % mine["name"], 7, Color("8a80b8"))
+		_words(Vector2(x, area.position.y + 77), before, 8, Color("8a80b8"))
+	_words(area.position + Vector2(7, 87), "vs %s" % mine["name"], 7, Color("8a80b8"))
 
 
 func _draw() -> void:
@@ -190,6 +215,9 @@ func _draw() -> void:
 		var texture := SpriteLibrary.frame(hero.weapons[i])
 		var side: Vector2 = texture.get_size() * minf(22.0 / texture.get_width(), 18.0 / texture.get_height())
 		draw_texture_rect(texture, Rect2(box.get_center() - side / 2, side), false)
+		var element := String(Data.weapon(hero.weapons[i])["element"])
+		if element != "":
+			draw_rect(Rect2(box.end - Vector2(6, 6), Vector2(5, 5)), Reactions.ELEMENT_COLORS[element])
 		var cost: float = hero.cost_of(hero.weapons[i]) * hero.energy_scale
 		var text := String.num(cost, 1).trim_suffix(".0")
 		_words(Vector2(box.get_center().x - _width(text, 9) / 2, box.end.y + 11), text, 9, Color("aef4ff") if hero.energy >= cost else Color("ff5c6c"))
@@ -221,7 +249,7 @@ func _draw() -> void:
 	if _toast_left > 0:
 		var fade := minf(1.0, _toast_left * 2.5)
 		var wide := _width(_toast, 11) + 18
-		var area := Rect2((size.x - wide) / 2, size.y - (40 if run.loot.near_arm().is_empty() else 92), wide, 18)
+		var area := Rect2((size.x - wide) / 2, size.y - (40 if run.loot.near_arm().is_empty() else 118), wide, 18)
 		draw_rect(area.grow(2), Color(LINE, fade))
 		draw_rect(area, Color(PANEL, fade))
 		draw_rect(Rect2(area.position, Vector2(3, area.size.y)), Color(GOLD, fade))
