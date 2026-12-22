@@ -33,6 +33,9 @@ var _revived := false
 var _layer := CanvasLayer.new()
 var _view: Control
 var _backdrop := ColorRect.new()
+## The screen on show and how deep it lay, to tell which way the next one comes in.
+var _shown := ""
+var _depth := 0
 ## What the player has selected on the open screens (page, talent, mail...).
 var picked: Dictionary = {}
 ## Numbers of the run that just ended.
@@ -354,9 +357,7 @@ func open_lobby() -> void:
 	_end_run()
 	_end_lobby()
 	stack.clear()
-	if _view:
-		_view.queue_free()
-		_view = null
+	_dismiss()
 	_backdrop.hide()
 	lobby = Lobby.new()
 	lobby.chosen.connect(_on_lobby)
@@ -501,9 +502,7 @@ func resume() -> void:
 		open_menu()
 		return
 	stack.clear()
-	if _view:
-		_view.queue_free()
-		_view = null
+	_dismiss()
 	_backdrop.hide()
 	run.set_active(true)
 
@@ -605,6 +604,42 @@ func _show() -> void:
 	else:
 		_placeholder(id)
 	_fit()
+	if id != _shown:
+		_arrive(id)
+	_shown = id
+	_depth = stack.size()
+
+
+## A new screen slides in: from the right going deeper, from the left going back,
+## from below when it is a popup or the first one over the game.
+func _arrive(id: String) -> void:
+	var from := Vector2(36, 0) if stack.size() >= _depth else Vector2(-36, 0)
+	if _shown == "" or screens.get(id, {}).get("popup", false):
+		from = Vector2(0, 28)
+	var rest := _view.position
+	_view.position = rest + from
+	_view.modulate.a = 0.0
+	var motion := _view.create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	motion.tween_property(_view, "position", rest, 0.18)
+	motion.tween_property(_view, "modulate:a", 1.0, 0.14)
+	if _shown == "":
+		_backdrop.modulate.a = 0.0
+		motion.tween_property(_backdrop, "modulate:a", 1.0, 0.14)
+
+
+## The last screen sinks away over the game that is already going on.
+func _dismiss() -> void:
+	if _view:
+		var old := _view
+		_view = null
+		old.process_mode = Node.PROCESS_MODE_DISABLED
+		old.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var motion := create_tween().set_parallel()
+		motion.tween_property(old, "modulate:a", 0.0, 0.12)
+		motion.tween_property(old, "position", old.position + Vector2(0, 16), 0.12)
+		motion.chain().tween_callback(old.queue_free)
+	_shown = ""
+	_depth = 0
 
 
 ## Screens without a design: the floor chest and the developer list.

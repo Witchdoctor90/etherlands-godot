@@ -14,6 +14,11 @@ const Hero := preload("res://game/hero.gd")
 const Enemy := preload("res://game/enemy.gd")
 ## How close the camera sits: 1.5 art pixels of screen for one of the room.
 const ZOOM := 1.5
+## How far past the room's edges the camera goes, so that a corner is not under the HUD.
+const OVERSCROLL := Vector2(72, 48)
+## Seconds the screen takes to close behind the hero and to open on the next room.
+const WIPE_OUT := 0.16
+const WIPE_IN := 0.24
 ## Damage of a blow with the butt of an empty weapon.
 const SHOVE_DAMAGE := 8.0
 ## How many enemies may shoot, and how many may rush, at the same moment.
@@ -202,6 +207,10 @@ var _boon_asked := false
 var _tells: Array = []
 ## The side the hero walked into this room from, and the counts at that moment.
 var _from := Vector2i.ZERO
+## The way out that is waiting for the screen to close, and the transition it closed with.
+var _leaving := Callable()
+var _leaving_left := 0.0
+var _leaving_wipe := ""
 var _entry: Dictionary = {}
 
 ## Plain numbers and lists of the run and of the hero that go into the file as they are.
@@ -255,6 +264,7 @@ func _ready() -> void:
 				loot.drop_weapon(id, _hero.position + Vector2(randf_range(-40, 40), randf_range(-30, 30)))
 	else:
 		_restore(resume_data)
+	screen_fx.wipe("fx-tr-iris", false, WIPE_IN * 1.5)
 
 
 ## Everything needed to stand in this room again. A fight starts over on return, so its
@@ -320,8 +330,6 @@ func _new_stage() -> void:
 	if stage == 1:
 		var choices: Array = Data.biomes.values().filter(func(row: Dictionary) -> bool: return int(row["tier"]) == floor_number)
 		biome = choices[random.randi() % choices.size()]
-		if floor_number > 1:
-			screen_fx.flash(["fx-tr-iris", "fx-tr-dissolve", "fx-tr-diag", "fx-tr-bars", "fx-tr-glitch", "fx-tr-spiral"][floor_number % 6])
 		_weather.sprite = biome["weather"]
 	cells = FloorGen.arena(random, stage) if mode == "rush" else FloorGen.generate(random, stage)
 	at = Vector2i.ZERO
@@ -957,6 +965,9 @@ func _physics_process(delta: float) -> void:
 		_time += delta
 		_watch(delta)
 	_fit_camera()
+	if _leaving.is_valid():
+		_step_leaving(delta)
+		return
 	var still := feel.stopped(delta)
 	feel.camera(delta, _camera, _hero, _controls.move_vector() != Vector2.ZERO)
 	if still:
@@ -1053,7 +1064,8 @@ func _step_room(delta: float) -> void:
 				_controls.release()
 				interact.emit("Boon")
 			else:
-				_next_stage()
+				# A new floor arrives with a transition of its own.
+				_leave(_next_stage, ["fx-tr-iris", "fx-tr-dissolve", "fx-tr-diag", "fx-tr-bars", "fx-tr-glitch", "fx-tr-spiral"][(floor_number + 1) % 6] if stage == 2 else "fx-tr-iris")
 			return
 	if _ally:
 		_step_ally(delta)
@@ -1061,8 +1073,26 @@ func _step_room(delta: float) -> void:
 		for direction: Vector2i in _room.doors:
 			var past := (_hero.position - Room.entrance(direction)).dot(Vector2(direction))
 			if past > 13 and absf((_hero.position - Room.SIZE / 2).dot(Vector2(direction.y, direction.x))) < 18:
-				_enter(at + direction, -direction)
+				_leave(_enter.bind(at + direction, -direction), "fx-tr-iris")
 				return
+
+
+## Goes on to another room once the screen has closed.
+func _leave(way: Callable, sprite: String) -> void:
+	_leaving = way
+	_leaving_left = WIPE_OUT
+	_leaving_wipe = sprite
+	screen_fx.wipe(sprite, true, WIPE_OUT)
+
+
+func _step_leaving(delta: float) -> void:
+	_leaving_left -= delta
+	if _leaving_left > 0:
+		return
+	var way := _leaving
+	_leaving = Callable()
+	screen_fx.wipe(_leaving_wipe, false, WIPE_IN)
+	way.call()
 
 
 func _on_cleared(info: Dictionary) -> void:
@@ -1767,6 +1797,7 @@ func _update_buffs() -> void:
 func _fit_camera() -> void:
 	var view := get_viewport_rect().size / ZOOM
 	var spare := Vector2(maxf(view.x - Room.SIZE.x, 0), maxf(view.y - Room.SIZE.y, 0)) / 2
+	spare += OVERSCROLL
 	_camera.limit_left = int(-spare.x)
 	_camera.limit_top = int(-spare.y)
 	_camera.limit_right = int(Room.SIZE.x + spare.x)

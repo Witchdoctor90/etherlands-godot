@@ -43,6 +43,11 @@ static func apply(id: String, to: View, owner: Node) -> void:
 # --- helpers ----------------------------------------------------------------------
 
 func _common() -> void:
+	# The design puts a pause key on room screens, where it only ever closes them: it shows a cross.
+	for node: Dictionary in view.nodes(func(n: Dictionary) -> bool: return n.get("label", "") == "Pause"):
+		_icon_in(node, "cross")
+		node["href"] = ""
+		View.on(node, "@resume")
 	for node: Dictionary in view.nodes(func(n: Dictionary) -> bool: return n.has("href")):
 		var target: String = LINKS.get(node["href"], node["href"])
 		if target != "":

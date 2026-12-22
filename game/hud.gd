@@ -17,6 +17,8 @@ const COIN := 29
 const ESSENCE := 59
 const KEY := 26
 const FLAG := 63
+## With this many foes left, the ones out of sight get an arrow at the edge of the screen.
+const FEW_FOES := 3
 
 var run: Node
 var _pause := Button.new()
@@ -128,6 +130,29 @@ func _short(value: float) -> String:
 	return str(roundi(value)) if value >= 10 else String.num(value, 1).trim_suffix(".0")
 
 
+## Arrows to the last foes of a fight that are off the screen.
+func _stragglers() -> void:
+	if run._waves_left > 0 or run._enemies.is_empty() or run._enemies.size() > FEW_FOES:
+		return
+	var centre: Vector2 = run._camera.get_screen_center_position()
+	# Kept clear of the hero's chip above and the buttons below.
+	var inside := Rect2(Vector2.ZERO, size).grow_individual(-18, -44, -18, -44)
+	for enemy in run._enemies:
+		if enemy.seen:
+			continue
+		var at: Vector2 = (enemy.position - centre) * run.ZOOM + size / 2
+		var spot := at.clamp(inside.position, inside.end)
+		# Around the chip in the top corner and the keys in the bottom one.
+		if spot.x < 165 and spot.y < 105:
+			spot.y = 105
+		elif spot.x > size.x - 135 and spot.y > size.y - 130:
+			spot.y = size.y - 130
+		draw_set_transform(spot, (at - spot).angle())
+		var texture := SpriteLibrary.frame("ui-offscreen-arrow", int(Time.get_ticks_msec() / 125) % 4)
+		draw_texture_rect(texture, Rect2(Vector2(-12, -12), Vector2(24, 24)), false)
+		draw_set_transform(Vector2.ZERO)
+
+
 ## The element of a weapon as a coloured badge; a weapon without one shows nothing.
 func _element_line(at: Vector2, row: Dictionary) -> void:
 	var element := String(row["element"])
@@ -231,6 +256,7 @@ func _draw() -> void:
 	var near: Array = run.loot.near_arm()
 	if not near.is_empty():
 		_compare(hero, near[1])
+	_stragglers()
 	# Pause.
 	var pause := Rect2(_pause.position, _pause.size)
 	_box(pause, Color("34295f"))
