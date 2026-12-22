@@ -57,6 +57,7 @@ const TRAP_SLOTS: Array[Vector2] = [Vector2(112, 88), Vector2(368, 88), Vector2(
 const MUSIC := {"tech": "cyberpunk_100bpm_loop", "void": "cyberpunk_100bpm_loop", "garden": "elven_chant_76bpm_loop",
 	"cave": "ethno_kobza_92bpm_loop", "dungeon": "ethno_kobza_92bpm_loop"}
 
+const Build := preload("res://game/build.gd")
 const FLOORS := 5
 const WAVES := 2
 ## Which special door leads to a room of this type.
@@ -180,6 +181,9 @@ var _floor_layer: Node2D
 var _map := Minimap.new()
 var _time := 0.0
 var _done := false
+## Set by the trainer of debug builds only; never saved.
+var cheat_frozen := false
+var cheat_foe_health := 1.0
 ## Set before the run enters the tree to take it up where it stood; empty starts anew.
 var resume_data: Dictionary = {}
 var run_id := ""
@@ -266,8 +270,8 @@ func _ready() -> void:
 		if mode != "":
 			_hero.give(loot.roll_weapon(1, _hero.weapons, "rare"))
 		_new_stage()
-		# A test build on a phone lays the newest guns at the start, to try them.
-		if OS.is_debug_build() and OS.has_feature("mobile") and mode == "":
+		# A trainer build on a phone lays the newest guns at the start, to try them.
+		if Build.trainer() and OS.has_feature("mobile") and mode == "":
 			for id: String in ["gun-new-01", "gun-new-02", "gun-new-05", "sf-24", "gun-new-03", "gun-new-06", "sf-12"]:
 				loot.drop_weapon(id, _hero.position + Vector2(randf_range(-40, 40), randf_range(-30, 30)))
 	else:
@@ -1020,7 +1024,9 @@ func _physics_process(delta: float) -> void:
 	_slowmo -= delta
 	for enemy in _enemies.duplicate():
 		enemy.seen = screen.has_point(enemy.position + Vector2(0, -enemy.radius))
-		enemy.step(foe_delta, _hero)
+		# A frozen foe still appears, it only does nothing afterwards.
+		if not (cheat_frozen and enemy.is_awake()):
+			enemy.step(foe_delta, _hero)
 	_step_slams()
 	_step_falls()
 	_step_medics(foe_delta)
@@ -1357,6 +1363,11 @@ func _add_enemy(enemy: CharacterBody2D) -> void:
 	enemy.may_attack = may_attack
 	enemy.shoot.connect(_add_enemy_shot)
 	enemy.summon.connect(_summon)
+	if cheat_foe_health != 1.0:
+		enemy.hp *= cheat_foe_health
+		enemy.full_hp = enemy.hp
+		if enemy.is_boss:
+			enemy.max_hp *= cheat_foe_health
 	_enemies.append(enemy)
 	_world.add_child(enemy)
 
@@ -1680,13 +1691,14 @@ func _free_point(area: Rect2) -> Vector2:
 	return _room.free_near(point)
 
 
-func _spawn_boss(type: String) -> void:
+## "pick" names the boss; empty takes one of the biome.
+func _spawn_boss(type: String, pick := "") -> void:
 	var row: Dictionary = Data.floors[str(floor_number)]
 	_boss = Boss.new()
 	var kind := "mini" if type == "mini" else "boss"
 	var choices: Array = Data.bosses.keys().filter(func(id: String) -> bool:
 		return Data.bosses[id]["biome"] == biome["id"] and Data.bosses[id]["kind"] == kind)
-	_boss.setup_boss(choices[random.randi() % choices.size()], row["boss_hp" if type == "boss" else "miniboss_hp"] * Difficulty.health(difficulty),
+	_boss.setup_boss(pick if pick != "" else choices[random.randi() % choices.size()], row["boss_hp" if type == "boss" else "miniboss_hp"] * Difficulty.health(difficulty),
 		row["dmg"] * Difficulty.damage(difficulty))
 	_boss.rage_at = Difficulty.rage_at(difficulty)
 	_boss.roared.connect(_on_roar)

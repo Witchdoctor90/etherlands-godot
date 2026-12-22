@@ -5,12 +5,19 @@ on:
     branches: [main]
     paths-ignore: ["**.md"]
   workflow_dispatch:
+    inputs:
+      trainer:
+        description: "Debug build with the trainer"
+        type: boolean
+        default: true
 
 permissions:
   contents: read
 
 env:
   GODOT: "4.8"
+  # Builds from a push carry the trainer; untick the box of a manual run to leave it out.
+  TRAINER: ${{ github.event_name == 'push' || inputs.trainer }}
 
 jobs:
   apk:
@@ -71,6 +78,10 @@ jobs:
         run: |
           # A phone only needs the ARM builds; x86_64 is for emulators.
           sed -i 's/^architectures\/x86_64=true/architectures\/x86_64=false/' export_presets.cfg
+          if [ "$TRAINER" = "true" ]; then
+            sed -i 's/^custom_features=""/custom_features="trainer"/' export_presets.cfg
+            grep -q '^custom_features="trainer"' export_presets.cfg
+          fi
           mkdir -p build
           "$HOME/godot/godot" --headless --path . --install-android-build-template --export-debug Android build/etherlands.apk
           test -s build/etherlands.apk

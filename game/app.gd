@@ -3,6 +3,8 @@ extends Node
 
 ## How many runs a day a rewarded ad can add essence to.
 const ErrorBanner := preload("res://ui/error_banner.gd")
+const Build := preload("res://game/build.gd")
+const Trainer := preload("res://game/trainer.gd")
 const ESSENCE_ADS := 5
 const Journal := preload("res://game/journal.gd")
 const Unlocks := preload("res://game/unlocks.gd")
@@ -26,6 +28,8 @@ var screens: Dictionary
 var run: Node
 ## The hall between runs, while the player is in it.
 var lobby: Node
+## The panel of cheats; null outside debug builds with the trainer.
+var trainer: Node
 var services := Services.new()
 var stack: Array[String] = []
 var _result: Dictionary = {}
@@ -49,6 +53,10 @@ var _ad := ""
 func _ready() -> void:
 	if OS.is_debug_build():
 		add_child(ErrorBanner.new())
+	if Build.trainer():
+		trainer = Trainer.new()
+		trainer.app = self
+		add_child(trainer)
 	# The pack's pointers on computers; phones have no cursor.
 	Input.set_custom_mouse_cursor(SpriteLibrary.frame("cr-cur-arrow"))
 	Input.set_custom_mouse_cursor(SpriteLibrary.frame("cr-cur-hand"), Input.CURSOR_POINTING_HAND)
@@ -694,7 +702,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func _go_back() -> void:
-	if stack.is_empty():
+	if trainer and trainer.is_open():
+		trainer.close()
+	elif stack.is_empty():
 		if run:
 			pause()
 		elif lobby:

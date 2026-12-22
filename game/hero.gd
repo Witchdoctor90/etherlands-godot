@@ -97,6 +97,10 @@ var _dodge_buffer := 0.0
 var _buffer_direction := Vector2.ZERO
 var _recoil := 0.0
 var _cooldown := 0.0
+## Set by the trainer of debug builds only; never saved.
+var cheat_invincible := false
+var cheat_damage := 1.0
+var cheat_speed := 1.0
 ## Share of the usual rest between two dashes.
 var dash_scale := 1.0
 ## Time left of the stronger blows that follow a dash.
@@ -376,7 +380,7 @@ func is_alive() -> bool:
 
 ## Current damage multiplier, with the low-health talent.
 func strength() -> float:
-	return power + (_power_boost if _boost_left > 0 else 0.0) + (Talents.total(id, "rage") if hp < max_hp * 0.5 else 0.0)
+	return cheat_damage * (power + (_power_boost if _boost_left > 0 else 0.0) + (Talents.total(id, "rage") if hp < max_hp * 0.5 else 0.0))
 
 
 func dodge(direction: Vector2) -> void:
@@ -437,6 +441,8 @@ func slow() -> void:
 
 
 func hurt(amount: float) -> void:
+	if cheat_invincible:
+		return
 	if is_alive() and _dodge_left > DODGE_TIME - PERFECT_WINDOW and _perfect_wait <= 0 and _hurt_left <= 0:
 		_perfect_wait = PERFECT_REST
 		energy = minf(energy + PERFECT_ENERGY, max_energy)
@@ -532,7 +538,7 @@ func step(delta: float, direction: Vector2, enemies: Array, attacking := false) 
 	_dodge_buffer -= delta
 	if _dodge_buffer > 0 and _cooldown <= 0:
 		dodge(direction if direction != Vector2.ZERO else _buffer_direction)
-	var pace := speed * (0.55 if _slow_left > 0 else 1.0) * (1.0 + (_speed_boost if _boost_left > 0 else 0.0))
+	var pace := speed * cheat_speed * (0.55 if _slow_left > 0 else 1.0) * (1.0 + (_speed_boost if _boost_left > 0 else 0.0))
 	velocity = _dodge_direction * speed * 2.8 if _dodge_left > 0 else direction * pace * (1.2 if rush_left > 0 else 1.0)
 	# On ice the feet answer late.
 	_icy -= delta
