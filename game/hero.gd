@@ -89,6 +89,8 @@ var _dodge_buffer := 0.0
 var _buffer_direction := Vector2.ZERO
 var _recoil := 0.0
 var _cooldown := 0.0
+## Share of the usual rest between two dashes.
+var dash_scale := 1.0
 var _hurt_left := 0.0
 var _shot_left := 0.0
 var _slow_left := 0.0
@@ -358,10 +360,14 @@ func dodge(direction: Vector2) -> void:
 	_dodge_buffer = 0.0
 	_dodge_direction = direction.normalized() if direction != Vector2.ZERO else aim
 	_dodge_left = DODGE_TIME
-	_cooldown = DODGE_COOLDOWN * (0.65 if ability["passive"] == "nimble" else 1.0)
+	_cooldown = DODGE_COOLDOWN * dash_scale * (0.65 if ability["passive"] == "nimble" else 1.0)
 	_sprite.play(&"dodge")
 	Sound.play("roll")
 	Sound.play("jump")
+
+
+func dashing() -> bool:
+	return _dodge_left > 0
 
 
 ## The weapon jumps back after a shot.

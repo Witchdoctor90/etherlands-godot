@@ -21,6 +21,13 @@ const ITEM_PRICE := {"common": 70, "rare": 100, "epic": 140, "legend": 200}
 var run: Node
 var _selected := ""
 var _item := ""
+## The next tap on a power strikes it from the run instead of taking it.
+var banishing := false
+
+const BOON_CHANCE := {2: 60, 3: 30, 4: 10}
+const REROLL_PRICE := 40
+const REROLL_STEP := 20
+const BANISH_PRICE := 60
 
 
 ## Three weapons and one passive item per special room, the same while the hero stays there.
@@ -46,14 +53,52 @@ func offers() -> Array:
 	return cell["offers"]
 
 
-## Three powers the run does not have yet; the same three until one is taken.
+## Three powers the run does not have; the same three until one is taken or rolled anew.
+## A floor boss and the altar of the floor each make their own offer.
 func boons() -> Array:
-	if run.boon_offer.get("floor", 0) != run.floor_number:
-		var pool: Array = Boons.ALL.keys().filter(func(id: String) -> bool: return not run.boons.has(id) and Unlocks.boon_open(id))
-		pool.shuffle()
-		run.boon_offer = {"floor": run.floor_number, "picks": pool.slice(0, 3)}
+	var key: int = run.floor_number * 10 + (1 if at_altar() else 0)
+	if run.boon_offer.get("key", -1) != key:
+		var picks: Array = []
+		while picks.size() < 3:
+			var next := _roll_boon(picks)
+			if next == "":
+				break
+			picks.append(next)
+		run.boon_offer = {"key": key, "picks": picks}
+		banishing = false
 		run.checkpoint()
 	return run.boon_offer["picks"]
+
+
+func at_altar() -> bool:
+	return run.cells.has(run.at) and run.cells[run.at]["type"] == "altar"
+
+
+## A rarity first, then a power of it; "" when the pool is empty.
+func _roll_boon(skip: Array) -> String:
+	var pools := {}
+	for id: String in Boons.ALL:
+		if not (id in run.boons or id in run.banished or id in skip) and Unlocks.boon_open(id):
+			pools.get_or_add(Boons.ALL[id][3], []).append(id)
+	if pools.is_empty():
+		return ""
+	var total := 0
+	for rarity: int in pools:
+		total += BOON_CHANCE[rarity]
+	var roll := randi() % total
+	for rarity: int in pools:
+		roll -= BOON_CHANCE[rarity]
+		if roll < 0:
+			return pools[rarity].pick_random()
+	return ""
+
+
+func reroll_price() -> int:
+	return cost(REROLL_PRICE + REROLL_STEP * run.rerolls)
+
+
+func banish_price() -> int:
+	return cost(BANISH_PRICE)
 
 
 func item_offer() -> String:
@@ -69,7 +114,7 @@ func screen(id: String) -> Dictionary:
 			var picks := []
 			for boon: String in boons():
 				picks.append([Boons.ALL[boon][0], "@do:boon:" + boon])
-			return _data("THE BOSS HAS FALLEN", ["Choose one power for the rest of the run."], picks, "por-myst-oracle")
+			return _data("THE ALTAR" if at_altar() else "THE BOSS HAS FALLEN", ["Choose one power for the rest of the run."], picks, "por-myst-oracle")
 		"MerchantGreet":
 			return _data("OLD MERCHANT", ["Rare goods, rarer prices."], [["Browse wares", "MerchantRoom"], ["Leave", "@resume"]], "por-folk-merchant")
 		"MerchantRoom":
@@ -211,7 +256,38 @@ func _act(command: String, argument: String) -> String:
 			run.use_feature()
 		"boon":
 			Boons.apply(run, argument)
-			run.leave_floor()
+			banishing = false
+			if at_altar():
+				run.use_feature()
+			else:
+				run.leave_floor()
+		"reroll":
+			if not _pay(reroll_price()):
+				Sound.play("error")
+				return "Boon"
+			run.rerolls += 1
+			run.boon_offer = {}
+			boons()
+			Sound.play("buy")
+			return "Boon"
+		"banishing":
+			banishing = not banishing and run.coins >= banish_price()
+			if not banishing and run.coins < banish_price():
+				Sound.play("error")
+			return "Boon"
+		"banish":
+			var picks: Array = boons()
+			var slot := picks.find(argument)
+			if slot >= 0 and _pay(banish_price()):
+				run.banished.append(argument)
+				var next := _roll_boon(picks)
+				if next == "":
+					picks.remove_at(slot)
+				else:
+					picks[slot] = next
+				Sound.play("buy")
+			banishing = false
+			return "Boon"
 		"free":
 			run.has_ally = true
 			run.use_feature()

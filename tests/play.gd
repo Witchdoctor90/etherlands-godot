@@ -49,7 +49,7 @@ func _process(_delta: float) -> bool:
 	if _app.current() == "RunVictory":
 		var run_stats: Dictionary = _app.run.stats()
 		print("run: ", run_stats, " rooms used: ", _used.keys(), " powers: ", _app.run.boons)
-		_check(_app.run.boons.size() == 4, "a power after every floor boss but the last")
+		_check(_app.run.boons.size() >= 4, "a power after every floor boss but the last")
 		# The whole chain of screens after a run, by their own buttons.
 		var steps := []
 		for i in 12:

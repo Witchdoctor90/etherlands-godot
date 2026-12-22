@@ -150,7 +150,7 @@ func drop_from_enemy(enemy: Node2D) -> void:
 	run.spoils["coins"] += enemy.cost * 1.5
 	if enemy.is_boss:
 		return
-	if run.random.randf() < ENERGY_CHANCE:
+	if run.random.randf() < ENERGY_CHANCE * (2.0 if run.boons.has("scavenger") else 1.0):
 		drop("it-orb-blue", enemy.position)
 	if run.random.randf() < (ELITE_ARM_CHANCE if enemy.cost >= 4 else ARM_CHANCE):
 		run.spoils["weapon"] = true

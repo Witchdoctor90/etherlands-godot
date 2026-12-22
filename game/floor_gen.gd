@@ -1,5 +1,6 @@
 extends RefCounted
 ## A stage is a handful of rooms on a grid: start, fights, two special rooms and a boss.
+## The first stage of a floor has one room more, the sacrificial altar.
 
 const Layouts := preload("res://game/layouts.gd")
 const DIRS: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
@@ -10,7 +11,7 @@ const FIGHTS := 4
 static func generate(random: RandomNumberGenerator, stage: int) -> Dictionary:
 	var order: Array[Vector2i] = [Vector2i.ZERO]
 	var links := {Vector2i.ZERO: []}
-	while order.size() < FIGHTS + 4:
+	while order.size() < FIGHTS + 4 + (1 if stage == 1 else 0):
 		var from: Vector2i = order[random.randi() % order.size()]
 		var to: Vector2i = from + DIRS[random.randi() % DIRS.size()]
 		if links.has(to):
@@ -26,6 +27,8 @@ static func generate(random: RandomNumberGenerator, stage: int) -> Dictionary:
 	var rest: Array = order.slice(1).filter(func(cell: Vector2i) -> bool: return cell != boss)
 	_shuffle(rest, random)
 	var special := ["chest", "merchant" if stage == 2 else SERVICES[random.randi() % SERVICES.size()]]
+	if stage == 1:
+		special.append("altar")
 	# Wherever two rooms touch there is a door.
 	for cell in order:
 		for direction: Vector2i in DIRS:

@@ -67,6 +67,46 @@ func _process(_delta: float) -> bool:
 	Boons.apply(run, "fury")
 	_check(is_equal_approx(run.damage_bonus, bonus * 1.25), "fury adds damage")
 
+	# Rolling anew and striking out cost coins, and dearer each roll.
+	run.coins = 1000.0
+	run.boon_offer = {}
+	var first: Array = shop.boons().duplicate()
+	var price: int = shop.reroll_price()
+	shop.act("reroll", "")
+	_check(run.coins == 1000 - price and shop.reroll_price() > price and shop.boons().size() == 3, "reroll is paid and dearer next time")
+	var gone: String = shop.boons()[0]
+	shop.act("banishing", "")
+	shop.act("banish", gone)
+	_check(run.banished == [gone] and not shop.boons().has(gone) and shop.boons().size() == 3, "a struck power is replaced")
+	for i in 20:
+		shop.act("reroll", "")
+		run.coins = 1000.0
+		_check(not shop.boons().has(gone), "and never comes back")
+	run.coins = 0.0
+	first = shop.boons().duplicate()
+	shop.act("reroll", "")
+	_check(shop.boons() == first and run.coins == 0, "nothing without coins")
+	# The altar makes an offer of its own and does not end the floor.
+	var was: String = run.cells[run.at]["type"]
+	var used: bool = run.cells[run.at]["used"]
+	var boss_offer: Dictionary = run.boon_offer.duplicate(true)
+	run.cells[run.at]["type"] = "altar"
+	run.cells[run.at]["used"] = false
+	var floor_before: Array = [run.floor_number, run.stage]
+	var pick: String = shop.boons()[0]
+	shop.act("boon", pick)
+	_check(run.boons.has(pick) and run.cells[run.at]["used"] and [run.floor_number, run.stage] == floor_before, "a gift of the altar")
+	run.cells[run.at]["type"] = was
+	run.cells[run.at]["used"] = used
+	run.boon_offer = boss_offer
+	var floors := preload("res://game/floor_gen.gd")
+	var dice := RandomNumberGenerator.new()
+	for stage in [1, 2]:
+		var made: Dictionary = floors.generate(dice, stage)
+		var altars := made.values().filter(func(cell: Dictionary) -> bool: return cell["type"] == "altar").size()
+		var fights := made.values().filter(func(cell: Dictionary) -> bool: return cell["type"] == "fight").size()
+		_check(altars == (1 if stage == 1 else 0) and fights == 4, "one altar a floor, stage %d: %d altars %d fights" % [stage, altars, fights])
+
 	# The back button closes a room screen and resumes the run.
 	_app._on_interact("Oracle")
 	_app._go_back()

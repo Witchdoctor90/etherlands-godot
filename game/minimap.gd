@@ -4,7 +4,7 @@ extends Control
 const STEP := 13
 const ICONS := {"mini": "map-room-mini", "boss": "map-room-boss", "chest": "map-room-treasure",
 	"merchant": "map-room-shop", "mystic": "map-room-mystic", "oracle": "map-room-shrine", "start": "map-room-start",
-	"secret": "map-room-secret", "smith": "map-room-shop", "alchemist": "map-room-heal", "captive": "map-room-key"}
+	"secret": "map-room-secret", "altar": "map-room-trap", "smith": "map-room-shop", "alchemist": "map-room-heal", "captive": "map-room-key"}
 
 var cells: Dictionary = {}
 var current := Vector2i.ZERO

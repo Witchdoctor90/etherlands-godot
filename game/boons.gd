@@ -1,5 +1,6 @@
 extends RefCounted
-## The strong buffs offered one of three after a floor boss; each can be taken once a run.
+## Buffs offered one of three, after a floor boss and at a sacrificial altar; each is
+## taken once a run. The last number is the rarity: 2 rare, 3 epic, 4 legendary.
 
 ## id -> [name, what it does, sprite, rarity slot]
 const ALL := {
@@ -11,6 +12,13 @@ const ALL := {
 	"haste": ["Quick hands", "Attack 25% faster", "it-eq-16", 2],
 	"vampire": ["Vampire", "Heal from the damage you deal", "it-eq-12", 4],
 	"fury": ["Fury", "+25% damage", "it-eq-10", 4],
+	"pierce": ["Piercing rounds", "Shots go through one more foe", "gun-new-05", 2],
+	"pointblank": ["Point blank", "+35% damage up close", "gun-new-04", 2],
+	"lasting": ["Lasting mark", "Element marks stay twice as long", "it-eq-06", 2],
+	"catalyst": ["Catalyst", "Reactions hit 40% harder", "it-eq-08", 3],
+	"static": ["Static dash", "Your dash shocks all it crosses", "it-eq-14", 3],
+	"wind": ["Second wind", "Dash recharges 30% sooner", "it-eq-02", 2],
+	"scavenger": ["Scavenger", "Foes drop energy twice as often", "it-orb-blue", 2],
 }
 
 
@@ -29,3 +37,5 @@ static func apply(run: Node, id: String) -> void:
 			hero.lifesteal += 0.04
 		"fury":
 			run.damage_bonus *= 1.25
+		"wind":
+			hero.dash_scale = 0.7

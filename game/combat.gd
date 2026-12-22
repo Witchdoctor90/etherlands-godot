@@ -10,6 +10,7 @@ const Melee := preload("res://game/melee.gd")
 var run: Node
 var casts := Casts.new()
 var melee := Melee.new()
+const POINT_BLANK := 42.0
 ## Areas that keep hurting: [position, radius, damage, status, time left, time to next tick, node]
 var _zones: Array = []
 ## Seeds waiting to burst: [place, seconds left, damage, node].
@@ -73,6 +74,8 @@ func fire(hero: Node2D, damage: float) -> void:
 				shot.position = from
 				shot.life = weapon["life"]
 				shot.pierce = int(weapon["pierce"])
+				if run.boons.has("pierce") and weapon["kind"] == "shot" and weapon["blast"] <= 0:
+					shot.pierce += 1
 				shot.bounces = 2 if run.boons.has("ricochet") and weapon["kind"] == "shot" and weapon["blast"] <= 0 else 0
 				if weapon["kind"] == "bounce":
 					shot.bounces = 4
@@ -181,11 +184,16 @@ func strike(enemy: Node2D, damage: float, push: Vector2, status := "", chance :=
 	var poison: int = enemy.status.active["poison"]["stacks"] if enemy.status.active.has("poison") else 0
 	var mark: String = enemy.aura
 	var reaction: String = enemy.touch(element)
+	var catalyst := 1.4 if run.boons.has("catalyst") else 1.0
 	match reaction:
 		"melt":
-			dealt *= Reactions.MELT
+			dealt *= Reactions.MELT * catalyst
 		"steam":
-			dealt *= Reactions.STEAM
+			dealt *= Reactions.STEAM * catalyst
+	if run.boons.has("lasting") and element != "" and enemy.aura == element:
+		enemy.aura_left = Reactions.AURA_TIME * 2.0
+	if run.boons.has("pointblank") and hero.position.distance_to(enemy.position) < POINT_BLANK + enemy.radius:
+		dealt *= 1.35
 	match element:
 		"shadow":
 			if enemy.full_hp > 0 and enemy.hp < enemy.full_hp * Reactions.SHADOW_BELOW:
@@ -221,7 +229,7 @@ func strike(enemy: Node2D, damage: float, push: Vector2, status := "", chance :=
 	if hero.lifesteal > 0:
 		hero.heal(dealt * hero.lifesteal)
 	if reaction != "":
-		_react(reaction, enemy, damage, poison, mark if element == "air" else element)
+		_react(reaction, enemy, damage * catalyst, poison, mark if element == "air" else element)
 	match element:
 		"holy":
 			if randf() < Reactions.HOLY_CHANCE:

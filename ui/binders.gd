@@ -1536,14 +1536,47 @@ func _Boon() -> void:
 	if not run:
 		return
 	var offers: Array = app.services.boons()
+	var banishing: bool = app.services.banishing
 	var places := [["Vital surge", "+30 max HP"], ["Storm touch", "Attacks chain lightning"], ["Far sight", "Reveal the whole map"]]
 	for i in places.size():
 		var card: Dictionary = View.above(view.first(places[i][0]), "pn")
+		if i >= offers.size():
+			View.hide_node(card)
+			continue
 		var row: Array = Boons.ALL[offers[i]]
-		View.on(card, "@do:boon:" + offers[i])
-		_picture(view.by_class("slot", card)[0], row[2])
+		View.on(card, ("@do:banish:" if banishing else "@do:boon:") + offers[i])
+		var slot: Dictionary = view.by_class("slot", card)[0]
+		_picture(slot, row[2])
+		var rarity: String = {2: "rare", 3: "epic", 4: "legend"}[row[3]]
+		_outline(slot, SLOT_COLORS[RARITY_SLOT[rarity]])
+		var title := view.first(places[i][0])
 		_text(places[i][0], row[0])
-		_text(places[i][1], row[1])
+		_tint(title, COLOR_NAMES[rarity])
+		# The line has the whole card to itself, not only the width of the words it replaces.
+		var about := view.first(places[i][1])
+		var across := Rect2(card["rect"].position.x + 6, about["rect"].position.y, card["rect"].size.x - 12, about["rect"].size.y)
+		about["rect"] = across
+		about["t"][0]["rect"] = Rect2(across.position.x, about["t"][0]["rect"].position.y, across.size.x, about["t"][0]["rect"].size.y)
+		about["t"][0]["align"] = 1
+		view.set_text(about, row[1])
+	if app.services.at_altar():
+		_text("THE BOSS HAS FALLEN", "THE ALTAR")
+	if banishing:
+		_text("Choose one power for the rest of the run.", "Tap a power to strike it from this run.")
+	_offer_button(Rect2(212, 268, 200, 40), "Reroll  %d" % app.services.reroll_price(), "@do:reroll", run.coins >= app.services.reroll_price())
+	_offer_button(Rect2(432, 268, 200, 40), "Cancel" if banishing else "Banish  %d" % app.services.banish_price(), "@do:banishing", banishing or run.coins >= app.services.banish_price())
+	if app.services.at_altar():
+		_offer_button(Rect2(322, 320, 200, 36), "Leave", "@resume", true)
+	_label(Rect2(212, 246, 420, 16), "Coins: %d" % int(run.coins), 12, "rgb(255, 228, 94)")
+
+
+## A plain button added under the cards; dim when it cannot be paid for.
+func _offer_button(rect: Rect2, words: String, action: String, ready: bool) -> void:
+	var box := _box(rect, "rgb(59, 43, 112)")
+	box["op"] = 1.0 if ready else 0.5
+	View.on(box, action)
+	var label := _label(Rect2(rect.position + Vector2(0, rect.size.y / 2 - 9), Vector2(rect.size.x, 18)), words, 14, "rgb(255, 255, 255)")
+	label["op"] = box["op"]
 
 
 func _Captive() -> void:

@@ -385,6 +385,7 @@ func _melee(data: Node, hero: Node2D) -> void:
 	_cuts(hero)
 	_orbs()
 	_guns(root.get_node("Data"), hero)
+	_boons(hero)
 
 
 ## A swing cuts only so many enemy shots.
@@ -467,3 +468,35 @@ func _guns(data: Node, hero: Node2D) -> void:
 	_check(data.weapon("sf-24")["kind"] == "sonic", "the emitter is a sound gun")
 	_clear()
 	_clear_shots()
+
+
+## The powers that change a fight.
+func _boons(hero: Node2D) -> void:
+	_clear()
+	_clear_shots()
+	hero.position = Vector2(100, 140)
+	var far := _dummy(Vector2(240, 140))
+	var near := _dummy(Vector2(125, 140))
+	var plain := _hit(near, "")
+	_run.boons.append("pointblank")
+	_check(is_equal_approx(_hit(near, ""), plain * 1.35) and is_equal_approx(_hit(far, ""), plain), "point blank only up close")
+	_run.boons.erase("pointblank")
+	_hit(far, "fire")
+	far.react_wait = 0.0
+	var melt := _hit(far, "ice")
+	_run.boons.append_array(["catalyst", "lasting"])
+	far.react_wait = 0.0
+	_hit(far, "fire")
+	_check(far.aura_left > Reactions.AURA_TIME * 1.5, "the mark lasts longer")
+	far.react_wait = 0.0
+	_check(is_equal_approx(_hit(far, "ice"), melt * 1.4), "catalyst")
+	_clear()
+	_run.boons.append("static")
+	var crossed := _dummy(Vector2(100, 140))
+	hero._cooldown = 0.0
+	hero.dodge(Vector2.RIGHT)
+	_run._static_dash()
+	_run._static_dash()
+	_check(is_equal_approx(100000 - crossed.hp, _run.STATIC_DAMAGE * hero.strength() * _run.damage_bonus), "the dash shocks once: %s" % (100000 - crossed.hp))
+	_run.boons.clear()
+	_clear()

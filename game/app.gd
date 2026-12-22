@@ -481,7 +481,7 @@ func _do(command: String, argument: String) -> void:
 	run.checkpoint()
 	if next.is_empty():
 		resume()
-	elif next in ["MerchantBought", "SmithDone"]:
+	elif next in ["MerchantBought", "SmithDone", "Boon"]:
 		stack.clear()
 		open(next)
 	else:

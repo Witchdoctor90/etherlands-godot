@@ -47,14 +47,14 @@ const FLOORS := 5
 const WAVES := 2
 ## Which special door leads to a room of this type.
 const DOOR_KINDS := {"mini": "boss", "boss": "boss", "chest": "iron", "mystic": "magic", "secret": "magic",
-	"oracle": "magic", "merchant": "wood", "smith": "wood", "alchemist": "wood", "captive": "iron"}
+	"oracle": "magic", "altar": "magic", "merchant": "wood", "smith": "wood", "alchemist": "wood", "captive": "iron"}
 const CHEST_KINDS: Array[String] = ["wood", "iron", "gold", "magic", "cursed"]
 ## Sprite shown in the middle of each special room.
 const FEATURES := {"chest": "chest", "merchant": "npc-merchant-idle", "smith": "npc-smith-idle",
 	"alchemist": "npc-alch-idle", "oracle": "npc-oracle-idle", "captive": "npc-captive-idle",
-	"mystic": "npc-orb-idle", "secret": "it-coin-gold"}
+	"mystic": "npc-orb-idle", "secret": "it-coin-gold", "altar": "pr-altar-curse"}
 const SCREENS := {"chest": "FloorChest", "merchant": "MerchantGreet", "smith": "SmithRoom",
-	"alchemist": "AlchemistRoom", "oracle": "Oracle", "captive": "Captive", "mystic": "Mystic", "secret": "Secret"}
+	"alchemist": "AlchemistRoom", "oracle": "Oracle", "captive": "Captive", "mystic": "Mystic", "secret": "Secret", "altar": "Boon"}
 
 var hero_id := "knight"
 var floor_number := 1
@@ -173,6 +173,11 @@ var revived := false
 var day := ""
 ## The powers offered after a boss, so that a restart does not roll them again.
 var boon_offer: Dictionary = {}
+## Powers struck from the pool for this run, and how many times an offer was rolled anew.
+var banished: Array = []
+var rerolls := 0
+## Foes already shocked by the dash that is going on.
+var _shocked: Array = []
 ## The side the hero walked into this room from, and the counts at that moment.
 var _from := Vector2i.ZERO
 var _entry: Dictionary = {}
@@ -180,10 +185,10 @@ var _entry: Dictionary = {}
 ## Plain numbers and lists of the run and of the hero that go into the file as they are.
 const KEPT: Array[String] = ["hero_id", "mode", "difficulty", "floor_number", "stage", "at", "coins", "xp", "kills", "dealt",
 	"bosses_slain", "best_combo", "_time", "keys", "damage_bonus", "has_ally", "second_life", "_boon_floor", "carried",
-	"run_id", "revived", "day", "boon_offer", "_from", "essence", "winded"]
+	"run_id", "revived", "day", "boon_offer", "_from", "essence", "winded", "banished", "rerolls"]
 const HERO_KEPT: Array[String] = ["max_hp", "hp", "max_energy", "energy", "speed", "armor", "crit", "lifesteal", "power",
 	"greed", "rate_bonus", "cooldown_cut", "block_time", "regen", "energy_regen", "magnet", "energy_scale", "heal_scale",
-	"slot", "taken"]
+	"slot", "taken", "dash_scale"]
 
 
 func _ready() -> void:
@@ -258,7 +263,7 @@ func checkpoint() -> void:
 
 func _restore(data: Dictionary) -> void:
 	for key: String in KEPT:
-		set(key, data[key])
+		set(key, data.get(key, get(key)))
 	boons.assign(data["boons"])
 	random.seed = data["seed"]
 	random.state = data["state"]
@@ -663,7 +668,7 @@ func _furnish(info: Dictionary, seed_value: int) -> void:
 			_sprite(choose.call("stairs") if stage == 2 else "pr-stairs-up", size / 2 + Vector2(64, -40))
 	elif FEATURES.has(type):
 		for side: float in [-48.0, 48.0]:
-			_sprite(choose.call(type), size / 2 + Vector2(side, -4))
+			_sprite(choose.call("oracle" if type == "altar" else type), size / 2 + Vector2(side, -4))
 	if info.get("shrine", "") != "":
 		_add_shrine(info["shrine"])
 
@@ -728,7 +733,7 @@ func _update_focus() -> void:
 		var best := REACH
 		var options: Array = []
 		if _feature and not info["used"]:
-			var word: String = {"chest": "OPEN", "merchant": "TRADE", "smith": "FORGE", "alchemist": "TRADE", "captive": "TALK"}.get(info["type"], "USE")
+			var word: String = {"chest": "OPEN", "merchant": "TRADE", "smith": "FORGE", "alchemist": "TRADE", "captive": "TALK", "altar": "OFFER"}.get(info["type"], "USE")
 			options.append({"kind": "feature", "word": word, "at": _feature.position})
 		for entry: Array in _chests:
 			options.append({"kind": "chest", "word": "OPEN", "at": entry[0].position, "entry": entry})
@@ -877,6 +882,19 @@ func _sprite(id: String, position_in_room: Vector2) -> AnimatedSprite2D:
 
 # --- frame ---
 
+const STATIC_DAMAGE := 20.0
+
+
+func _static_dash() -> void:
+	if not boons.has("static") or not _hero.dashing():
+		_shocked.clear()
+		return
+	for enemy: Node2D in _enemies.duplicate():
+		if not _shocked.has(enemy) and enemy.is_awake() and _hero.position.distance_to(enemy.position) < enemy.radius + 14:
+			_shocked.append(enemy)
+			combat.strike(enemy, STATIC_DAMAGE * _hero.strength() * damage_bonus, Vector2.ZERO, "", 0.0, "storm")
+			effect("fx-emp", enemy.position + Vector2(0, -enemy.radius))
+
 func _physics_process(delta: float) -> void:
 	if not _done:
 		_time += delta
@@ -895,6 +913,7 @@ func _physics_process(delta: float) -> void:
 	_ability_buffer -= delta
 	if _ability_buffer > 0 and _hero.ability_wait <= 0:
 		use_ability()
+	_static_dash()
 	combat.step(delta)
 	cover.step(delta)
 	var view := get_viewport_rect().size / ZOOM
