@@ -32,6 +32,11 @@ var _cells: Array[Texture2D] = []
 ## Inner walls and cover by cell: the body of a wall, null for cover pieces.
 var _blocks: Dictionary = {}
 var _inner_walls: Array[Vector2i] = []
+## Holes by cell: they stop walking but not shots, and a shoved foe falls in.
+var pits: Dictionary = {}
+## Biomes where a hole glows with lava.
+const MOLTEN: Array[String] = ["lava", "hoard"]
+var molten := false
 var _wall_face: Texture2D
 var _wall_top: Texture2D
 var _paths := AStarGrid2D.new()
@@ -44,8 +49,9 @@ var _open: Texture2D
 var _special: Dictionary = {}
 
 
-func setup(door_directions: Array, seed_value: int, biome: Dictionary, boss_room := false, door_kinds := {}, plan_walls: Array[Vector2i] = []) -> void:
+func setup(door_directions: Array, seed_value: int, biome: Dictionary, boss_room := false, door_kinds := {}, plan_walls: Array[Vector2i] = [], plan_pits: Array[Vector2i] = []) -> void:
 	_inner_walls = plan_walls
+	molten = biome["id"] in MOLTEN
 	_wall_face = SpriteLibrary.frame(_list(biome, "walls")[0])
 	_wall_top = SpriteLibrary.frame("wall-top") if biome["id"] == "dungeon" else SpriteLibrary.frame(biome["id"] + "-top", 10)
 	_paths.region = Rect2i(0, 0, COLUMNS, ROWS)
@@ -59,6 +65,11 @@ func setup(door_directions: Array, seed_value: int, biome: Dictionary, boss_room
 				_paths.set_point_solid(Vector2i(x, y))
 	for cell: Vector2i in plan_walls:
 		block(cell)
+	for cell: Vector2i in plan_pits:
+		pits[cell] = true
+		var body: StaticBody2D = _body((Vector2(cell) + Vector2(0.5, 0.5)) * TILE, Vector2(TILE, TILE)).get_parent()
+		body.collision_layer = WATER
+		_paths.set_point_solid(cell)
 	# Below traps, sanctuaries and the big door, which lie flat on the floor.
 	z_index = -2
 	doors = door_directions
@@ -96,7 +107,7 @@ func setup(door_directions: Array, seed_value: int, biome: Dictionary, boss_room
 	if biome["liquid"] != "":
 		# Ponds only where no wall of the plan stands.
 		var corners := POOLS.filter(func(at: Vector2i) -> bool:
-			return not plan_walls.any(func(cell: Vector2i) -> bool: return Rect2i(at, Vector2i(4, 3)).grow(1).has_point(cell)))
+			return not (plan_walls + plan_pits).any(func(cell: Vector2i) -> bool: return Rect2i(at, Vector2i(4, 3)).grow(1).has_point(cell)))
 		for i in mini(random.randi_range(0, 2), corners.size()):
 			var at: Vector2i = corners.pop_at(random.randi() % corners.size())
 			if biome["liquid"] == "shared":
@@ -106,7 +117,7 @@ func setup(door_directions: Array, seed_value: int, biome: Dictionary, boss_room
 			ponds.append(Rect2(Vector2(at) * TILE, Vector2(4, 3) * TILE))
 			var pond := Rect2(Vector2(at) * TILE, Vector2(4, 3) * TILE).grow(10)
 			decor = decor.filter(func(item: Array) -> bool: return not pond.has_point(item[1]))
-	for cell: Vector2i in plan_walls:
+	for cell: Vector2i in plan_walls + plan_pits:
 		var tile := Rect2(Vector2(cell) * TILE, Vector2(TILE, TILE))
 		decor = decor.filter(func(item: Array) -> bool: return not tile.grow(4).has_point(item[1]))
 	for x in COLUMNS:
@@ -147,6 +158,11 @@ func blocked(point: Vector2) -> bool:
 	return _blocks.has(Vector2i((point / TILE).floor()))
 
 
+## True over a hole.
+func pit(point: Vector2) -> bool:
+	return pits.has(Vector2i((point / TILE).floor()))
+
+
 ## True when nothing solid stands between two points.
 func sees(from: Vector2, to: Vector2) -> bool:
 	var steps := int(from.distance_to(to) / 6) + 1
@@ -159,7 +175,14 @@ func sees(from: Vector2, to: Vector2) -> bool:
 ## True when a body, not only a line, can go straight there.
 func walks(from: Vector2, to: Vector2) -> bool:
 	var side := from.direction_to(to).orthogonal() * 7
-	return sees(from + side, to + side) and sees(from - side, to - side)
+	if not (sees(from + side, to + side) and sees(from - side, to - side)):
+		return false
+	var steps := int(from.distance_to(to) / 6) + 1
+	for i in steps + 1:
+		var point := from.lerp(to, float(i) / steps)
+		if pit(point + side) or pit(point - side):
+			return false
+	return true
 
 
 ## The way to walk from one point to another around the walls.
@@ -172,12 +195,12 @@ func way(from: Vector2, to: Vector2) -> Vector2:
 
 ## The nearest point that is not inside something solid.
 func free_near(point: Vector2) -> Vector2:
-	if not blocked(point):
+	if not blocked(point) and not pit(point):
 		return point
 	for ring in range(1, 8):
 		for i in 8:
 			var next := point + Vector2.from_angle(TAU * i / 8) * ring * TILE
-			if inner().has_point(next) and not blocked(next):
+			if inner().has_point(next) and not blocked(next) and not pit(next):
 				return next
 	return point
 
@@ -295,6 +318,7 @@ func _draw() -> void:
 		draw_texture(_cells[i], Vector2(i % COLUMNS, i / COLUMNS) * TILE)
 	for mark: Array in _marks:
 		draw_texture(mark[0], mark[1])
+	_draw_pits()
 	# Inner walls: a shadow on the floor, the face below, the cap above it.
 	for cell: Vector2i in _inner_walls:
 		if not Vector2i(cell.x, cell.y + 1) in _inner_walls:
@@ -311,3 +335,21 @@ func _draw() -> void:
 		var pair: Array = _special.get(direction, [_closed, _open])
 		for cell: Vector2i in DOORS[direction]:
 			draw_texture(pair[0] if locked else pair[1], Vector2(cell) * TILE)
+
+
+## A hole is a dark drop with the far wall of it showing; a molten one glows.
+func _draw_pits() -> void:
+	for cell: Vector2i in pits:
+		var box := Rect2(Vector2(cell) * TILE, Vector2(TILE, TILE))
+		if molten:
+			draw_texture(SpriteLibrary.frame("shared-liquid-lava"), box.position)
+		else:
+			draw_rect(box, Color("0b0816"))
+			if not pits.has(cell + Vector2i.UP):
+				draw_rect(Rect2(box.position, Vector2(TILE, 5)), Color(0.25, 0.2, 0.33))
+				draw_rect(Rect2(box.position + Vector2(0, 5), Vector2(TILE, 3)), Color(0.13, 0.1, 0.2))
+		var rim := Color(1.0, 0.62, 0.2) if molten else Color(0.55, 0.5, 0.66)
+		for side: Array in [[Vector2i.LEFT, box.position, Vector2(1, TILE)], [Vector2i.RIGHT, box.position + Vector2(TILE - 1, 0), Vector2(1, TILE)],
+				[Vector2i.UP, box.position, Vector2(TILE, 1)], [Vector2i.DOWN, box.position + Vector2(0, TILE - 1), Vector2(TILE, 1)]]:
+			if not pits.has(cell + side[0]):
+				draw_rect(Rect2(side[1], side[2]), rim)

@@ -13,6 +13,8 @@ const CENTRE := Vector2(240, 135)
 const FONT := preload("res://game/controls.gd").FONT
 
 var kind := "circle"
+## Whose blow it is, so that the strike looks like theirs; "" for a plain one.
+var style := ""
 var radius := 30.0
 ## The safe middle of a "ring".
 var inner := 0.0

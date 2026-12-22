@@ -23,6 +23,7 @@ const REACH := 26.0
 const Cover := preload("res://game/cover.gd")
 const Feel := preload("res://game/feel.gd")
 const Layouts := preload("res://game/layouts.gd")
+const Strikes := preload("res://game/strikes.gd")
 const Forge := preload("res://game/forge.gd")
 const Difficulty := preload("res://game/difficulty.gd")
 const Boss := preload("res://game/boss.gd")
@@ -188,6 +189,7 @@ const SLOWMO_TIME := 0.6
 const SLOWMO_PACE := 0.35
 ## The share of its health a foe loses when thrown into something solid.
 const SLAM_SHARE := 0.15
+const PIT_SHARE := 0.35
 ## A combo pays at every fifth kill: coins, then energy, then a hurry, and round again.
 const COMBO_STEP := 5
 const COMBO_TIME := 3.0
@@ -371,7 +373,7 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 		if DOOR_KINDS.has(next):
 			door_kinds[direction] = DOOR_KINDS[next]
 	var plan := Layouts.build(info["plan"], hash([floor_number, stage, cell, info["plan"], random.seed]))
-	_room.setup(info["doors"], hash([floor_number, stage, cell, biome["id"]]), biome, info["type"] in ["mini", "boss"], door_kinds, plan["walls"])
+	_room.setup(info["doors"], hash([floor_number, stage, cell, biome["id"]]), biome, info["type"] in ["mini", "boss"], door_kinds, plan["walls"], plan["pits"])
 	add_child(_room)
 	# Remains and stains lie under everyone.
 	_floor_layer = Node2D.new()
@@ -557,7 +559,7 @@ func _add_hazards(info: Dictionary, dice: RandomNumberGenerator) -> void:
 		if pool.is_empty() or slots.is_empty():
 			break
 		var where: Vector2 = slots.pop_at(dice.randi() % slots.size())
-		if _room.blocked(where) or _room.ponds.any(func(pond: Rect2) -> bool: return pond.grow(8).has_point(where)):
+		if _room.blocked(where) or _room.pit(where) or _room.ponds.any(func(pond: Rect2) -> bool: return pond.grow(8).has_point(where)):
 			continue
 		var trap := Trap.new()
 		trap.setup(self, pool[dice.randi() % pool.size()], where, dice.randf() * 3)
@@ -982,6 +984,7 @@ func _physics_process(delta: float) -> void:
 		enemy.seen = screen.has_point(enemy.position + Vector2(0, -enemy.radius))
 		enemy.step(foe_delta, _hero)
 	_step_slams()
+	_step_falls()
 	_step_medics(foe_delta)
 	_step_tells(foe_delta)
 	# Shots leave from chest height: against the top wall they start above the floor.
@@ -1346,6 +1349,45 @@ func add_tell(shape: Dictionary) -> void:
 	_tells.append(warning)
 
 
+## A foe shoved into a hole is gone; an elite claws its way out, hurt.
+func _step_falls() -> void:
+	for enemy: Node2D in _enemies:
+		var spot: Vector2 = enemy.fell
+		if spot == Vector2.INF:
+			continue
+		enemy.fell = Vector2.INF
+		if enemy.hp <= 0:
+			continue
+		effect("fx-expl-16" if _room.molten else "fx-dust", spot)
+		effect("fx-smoke2", spot)
+		Sound.play("lava" if _room.molten else "rockfall")
+		feel.shake(0.12, 2.0)
+		if enemy.elite != "":
+			var blow: float = enemy.full_hp * PIT_SHARE
+			enemy.hit(blow, Vector2.ZERO)
+			if Meta.setting("numbers"):
+				number(enemy.position + Vector2(0, -enemy.radius * 2), blow, false)
+			continue
+		_sink(enemy, spot)
+		# Nothing is left of it on the floor, and its loot lands at the edge.
+		enemy.remains = ""
+		enemy.shield = 0.0
+		enemy.hit(enemy.full_hp * 10, Vector2.ZERO)
+
+
+## The last sight of it, shrinking away into the hole.
+func _sink(enemy: Node2D, where: Vector2) -> void:
+	var ghost := Sprite2D.new()
+	ghost.texture = enemy.picture()
+	ghost.position = where + Vector2(0, -8)
+	_world.add_child(ghost)
+	var tween := ghost.create_tween().set_parallel()
+	tween.tween_property(ghost, "scale", Vector2.ZERO, 0.4)
+	tween.tween_property(ghost, "position:y", where.y + 4, 0.4)
+	tween.tween_property(ghost, "modulate", Color(1.0, 0.4, 0.1, 0.4) if _room.molten else Color(0, 0, 0, 0.4), 0.4)
+	tween.chain().tween_callback(ghost.queue_free)
+
+
 ## Foes thrown into walls, crates and barrels pay for it.
 func _step_slams() -> void:
 	for enemy: Node2D in _enemies:
@@ -1409,7 +1451,11 @@ func _step_tells(delta: float) -> void:
 	for warning: Node2D in _tells.duplicate():
 		if warning.step(delta, _hero):
 			continue
-		if warning.struck:
+		if warning.struck and warning.style != "":
+			Strikes.show(self, warning)
+			feel.shake(0.14, 2.5)
+			Sound.play("rockfall")
+		elif warning.struck:
 			effect("fx-expl-32", warning.position)
 			effect("fx-smoke2", warning.position)
 			feel.shake(0.1, 2.0)
@@ -1582,7 +1628,8 @@ func _spawn_boss(type: String) -> void:
 	_boss.rage_at = Difficulty.rage_at(difficulty)
 	_boss.roared.connect(_on_roar)
 	_boss.slam.connect(_on_slam)
-	_boss.tell.connect(add_tell)
+	var look := Strikes.style_of(_boss._boss["id"])
+	_boss.tell.connect(func(shape: Dictionary) -> void: add_tell(shape.merged({"style": look})))
 	_boss.phased.connect(_on_phase)
 	_boss.crowd = func() -> int: return _enemies.size() - 1
 	# Energy shaken out of the boss: it falls towards the hero, so that a fight never runs dry.

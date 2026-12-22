@@ -35,6 +35,15 @@ var shield := 0.0
 var mend_wait := 2.0
 ## Where it has just been thrown into something solid; INF when it has not.
 var slammed := Vector2.INF
+## Where it has just been shoved into a hole; INF when it has not.
+var fell := Vector2.INF
+## The last solid floor under it.
+var footing := Vector2.ZERO
+## A shove this fast carries a foe over the edge.
+const FALL_SPEED := 80.0
+## These are in the air already.
+const FLOATS: Array[String] = ["bat", "cave-bat", "cave-batking", "ghost", "lib-ghost", "eyeball", "void-eye", "void-shade",
+	"imp", "lava-imp", "wisp", "tech-drone", "garden-bee", "skullfly"]
 ## The element on it, waiting for a second one.
 var aura := ""
 var aura_left := 0.0
@@ -139,6 +148,11 @@ func build(animations: Dictionary, height: float) -> void:
 
 func is_awake() -> bool:
 	return _spawn_left <= 0
+
+
+## The frame it shows right now.
+func picture() -> Texture2D:
+	return _sprite.sprite_frames.get_frame_texture(_sprite.animation, _sprite.frame)
 
 
 ## Returns true when this hit killed it.
@@ -248,12 +262,24 @@ func step(delta: float, hero: Node2D) -> void:
 		_sprite.play(&"cast" if _timer < 0.45 else &"idle")
 	# Whoever the wind holds cannot walk away from it.
 	velocity = (Vector2.ZERO if pull != Vector2.ZERO else wanted) + _knockback + pull
+	var shove := (_knockback + pull).length()
+	var grounded: bool = room != null and not is_boss and not id in FLOATS
+	# Nobody steps off an edge of their own accord.
+	if grounded and shove < FALL_SPEED and not room.pit(position) and room.pit(position + velocity * delta * 2):
+		velocity = Vector2.ZERO
 	pull = Vector2.ZERO
 	_knockback = _knockback.move_toward(Vector2.ZERO, delta * 500)
 	_sprite.flip_h = hero.position.x < position.x
 	var thrown := _knockback
 	move_and_slide()
 	_feel_slam(thrown)
+	if grounded:
+		if not room.pit(position):
+			footing = position
+		elif shove >= FALL_SPEED and footing != Vector2.ZERO:
+			fell = position
+			position = footing
+			_knockback = Vector2.ZERO
 	if pace > 0 and position.distance_to(hero.position) < radius + 6:
 		hero.hurt(damage)
 

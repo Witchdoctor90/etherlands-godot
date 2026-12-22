@@ -873,4 +873,71 @@ func _cover(hero: Node2D) -> void:
 	cover.hit_area(centre, 8.0, 1.0)
 	_check(cover.pieces[cell]["fuse"] > 0, "a blast only lights a barrel")
 	cover._remove(cell)
+	_pits(hero)
+
+
+func _pits(hero: Node2D) -> void:
+	var layouts: GDScript = load("res://game/layouts.gd")
+	var dug := 0
+	var sound := true
+	for seed_value in 200:
+		var plan: Dictionary = layouts.build(layouts.FIGHT[seed_value % layouts.FIGHT.size()], seed_value)
+		var solid := {}
+		for kind: String in ["walls", "crates", "barrels"]:
+			for cell: Vector2i in plan[kind]:
+				solid[cell] = true
+		for cell: Vector2i in plan["pits"]:
+			sound = sound and not solid.has(cell) and not layouts.CLEAR.any(func(rect: Rect2i) -> bool: return rect.has_point(cell))
+			solid[cell] = true
+		dug += 1 if not plan["pits"].is_empty() else 0
+		var reached := {Vector2i(14, 2): true}
+		var queue: Array[Vector2i] = [Vector2i(14, 2)]
+		while not queue.is_empty():
+			var cell: Vector2i = queue.pop_back()
+			for step: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+				var next := cell + step
+				if next.x >= 1 and next.y >= 1 and next.x <= 28 and next.y <= 16 and not solid.has(next) and not reached.has(next):
+					reached[next] = true
+					queue.append(next)
+		sound = sound and reached.size() == 28 * 16 - solid.size()
+	_check(sound and dug > 50, "pits leave every room walkable: %d of 200 have some" % dug)
+	_clear()
+	var room: Node2D = _run._room
+	var cell := Vector2i(10, 6)
+	var centre := (Vector2(cell) + Vector2(0.5, 0.5)) * 16
+	room.pits[cell] = true
+	hero.position = centre + Vector2(-80, 0)
+	var foe: Node2D = load("res://game/enemy.gd").new()
+	foe.setup("slime")
+	_run._add_enemy(foe)
+	foe.position = centre + Vector2(-12, 0)
+	foe._spawn_left = 0
+	foe.footing = foe.position
+	foe.hit(1.0, Vector2.RIGHT * 2.0)
+	for i in 20:
+		foe.step(1.0 / 60, hero)
+		if foe.fell != Vector2.INF:
+			break
+	_check(foe.fell != Vector2.INF and not room.pit(foe.position), "a shove sends a foe into a pit")
+	_run._step_falls()
+	_check(foe.hp <= 0, "a foe that falls is gone")
+	room.pits.erase(cell)
+	_clear()
+	_strikes()
+
+
+func _strikes() -> void:
+	var strikes: GDScript = load("res://game/strikes.gd")
+	var data: Node = root.get_node("Data")
+	var missing := []
+	for id: String in data.bosses:
+		var style: Array = strikes.STYLES.get(strikes.style_of(id), [])
+		if style.is_empty() or not style.all(func(sprite: String) -> bool: return load("res://scripts/sprite_library.gd").has(sprite)):
+			missing.append(id)
+	_check(missing.is_empty(), "every boss has the look of its blow: %s" % str(missing))
+	for kind: String in ["circle", "cone", "line", "ring"]:
+		var before: int = _run._world.get_child_count()
+		_run.add_tell({"kind": kind, "position": Vector2(240, 140), "radius": 60.0, "inner": 30.0, "length": 120.0, "fill": 0.01, "damage": 0.0, "style": "bear"})
+		_run._step_tells(0.05)
+		_check(_run._world.get_child_count() > before + 2, "a %s strikes with something to see" % kind)
 	_clear()

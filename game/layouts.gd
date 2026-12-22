@@ -6,13 +6,14 @@ const FIGHT: Array[String] = ["scatter", "pillars", "bunkers", "lanes", "ring", 
 ## Boss rooms stay roomy: bosses are wide and charge.
 const BOSS: Array[String] = ["open", "corners", "posts"]
 const OTHER: Array[String] = ["open", "corners", "arena"]
+const PIT_CHANCE := 0.5
 const COLUMNS := 30
 const ROWS := 18
 ## The floor in front of each of the four doors stays free.
 const CLEAR: Array[Rect2i] = [Rect2i(13, 1, 4, 4), Rect2i(13, 13, 4, 4), Rect2i(1, 7, 4, 4), Rect2i(25, 7, 4, 4)]
 
 
-## {"walls": cells, "crates": cells, "barrels": cells} for the named plan.
+## {"walls": cells, "crates": cells, "barrels": cells, "pits": cells} for the named plan.
 static func build(plan: String, seed_value: int) -> Dictionary:
 	var dice := RandomNumberGenerator.new()
 	dice.seed = seed_value
@@ -122,7 +123,32 @@ static func build(plan: String, seed_value: int) -> Dictionary:
 			cells.append(turned)
 		result[pair[0]] = cells
 	_open_up(result, taken)
+	result["pits"] = _dig(plan, dice, taken)
 	return result
+
+
+## Holes to knock foes into, in some fight rooms. A patch keeps a free tile all
+## round it, so it can never close a way through.
+static func _dig(plan: String, dice: RandomNumberGenerator, taken: Dictionary) -> Array[Vector2i]:
+	var pits: Array[Vector2i] = []
+	if not plan in FIGHT or dice.randf() >= PIT_CHANCE:
+		return pits
+	var used := taken.duplicate()
+	var patches := dice.randi_range(1, 2)
+	for attempt in 40:
+		if patches == 0:
+			break
+		var patch := Rect2i(dice.randi_range(3, 24), dice.randi_range(3, 12), dice.randi_range(2, 3), 2)
+		var around := patch.grow(1)
+		if CLEAR.any(func(rect: Rect2i) -> bool: return rect.intersects(around)) \
+				or used.keys().any(func(cell: Vector2i) -> bool: return around.has_point(cell)):
+			continue
+		for x in range(patch.position.x, patch.end.x):
+			for y in range(patch.position.y, patch.end.y):
+				pits.append(Vector2i(x, y))
+				used[Vector2i(x, y)] = true
+		patches -= 1
+	return pits
 
 
 ## Drops pieces until every free tile can be walked to from the top door.
