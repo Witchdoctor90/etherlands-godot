@@ -1,5 +1,6 @@
 extends CharacterBody2D
 
+const Rim := preload("res://game/rim.gd")
 const Altar := preload("res://game/altar.gd")
 const Meta := preload("res://game/meta.gd")
 signal died
@@ -146,6 +147,7 @@ func setup(hero_id: String) -> void:
 	_sprite.position.y = -8
 	_sprite.play(&"idle")
 	add_child(_sprite)
+	Rim.dress(_sprite, Rim.HERO)
 	cooldown_cut = Talents.total(id, "cooldown")
 	block_time = Talents.total(id, "block")
 	regen = Talents.total(id, "regen")

@@ -44,6 +44,13 @@ const Hints := preload("res://game/hints.gd")
 const Loot := preload("res://game/loot.gd")
 const Trap := preload("res://game/trap.gd")
 const ScreenFx := preload("res://game/screen_fx.gd")
+const Lights := preload("res://game/lights.gd")
+## Scenery is drawn quieter than what can be used or what fights.
+const BACKDROP := Color(0.56, 0.59, 0.7)
+## Props and effects with these words in their names give off light.
+const SHINING: Array[String] = ["brazier", "campfire", "crystal", "candle", "vent", "magma", "lantern", "generator", "holo",
+	"reactor", "-orb", "geode", "fireflies", "giantshroom", "rift", "torch"]
+const BURSTING: Array[String] = ["explo", "-hit", "strike", "nova", "blast", "shock"]
 const SPIRITS: Array[String] = ["orb", "phoenix", "cat", "tree", "seraph"]
 const BOSS_DOORS: Array[String] = ["cave", "ice", "lava", "swamp", "desert"]
 const TRAP_SLOTS: Array[Vector2] = [Vector2(112, 88), Vector2(368, 88), Vector2(112, 200), Vector2(368, 200), Vector2(184, 144), Vector2(296, 144)]
@@ -116,6 +123,7 @@ var _shrine: Node2D
 var _shrine_kind := ""
 var traps: Array = []
 var screen_fx := ScreenFx.new()
+var lights: Node2D
 var second_life := false
 var _lever: Node2D
 var _chests: Array = []
@@ -386,6 +394,13 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 	# Remains and stains lie under everyone.
 	_floor_layer = Node2D.new()
 	_room.add_child(_floor_layer)
+	if not lights:
+		lights = Lights.new()
+		lights.run = self
+		add_child(lights)
+	lights.begin(biome["id"])
+	for at: Vector2 in _room.torches:
+		lights.lamp(at + Vector2(0, 10), 46.0, lights.flame(), 0.34)
 	_world = Node2D.new()
 	_world.y_sort_enabled = true
 	add_child(_world)
@@ -411,7 +426,7 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 	_world.add_child(_prompt)
 	_add_top_door(info, cell)
 	for item: Array in _room.decor:
-		_sprite(item[0], item[1])
+		_scenery(item[0], item[1])
 	_hero.sight = _room.sees
 	_hero.position = _room.free_near(_hero.position)
 	var gone: Dictionary = info.get("cleared_cover", {})
@@ -682,9 +697,10 @@ func _furnish(info: Dictionary, seed_value: int) -> void:
 	for x: float in [size.x * 0.22, size.x * 0.78]:
 		if dice.randf() < 0.7:
 			_sprite(choose.call("light"), Vector2(x, 30))
+			lights.lamp(Vector2(x, 38), 58.0, lights.flame(), 0.36)
 	for x: float in [44.0, size.x - 44]:
 		if dice.randf() < 0.35:
-			_sprite(choose.call("decor"), Vector2(x, 58))
+			_scenery(choose.call("decor"), Vector2(x, 58))
 	if type in ["fight", "start"]:
 		var broken: Dictionary = info.get("broken", {})
 		for i in dice.randi_range(1, 4):
@@ -698,6 +714,7 @@ func _furnish(info: Dictionary, seed_value: int) -> void:
 	if type == "start":
 		# A light by the door and the spirit of the floor's first room.
 		_sprite(biome["torch"], Vector2(size.x / 2, 8))
+		lights.lamp(Vector2(size.x / 2, 20), 52.0, lights.flame(), 0.34)
 		_sprite(choose.call("start"), size / 2 + Vector2(-64, -40))
 		if stage == 2 or floor_number > 1:
 			_sprite(choose.call("stairs") if stage == 2 else "pr-stairs-up", size / 2 + Vector2(64, -40))
@@ -717,6 +734,15 @@ func _add_feature(sprite: String) -> void:
 	_feature = _sprite(sprite, _room.free_near(Room.SIZE / 2))
 
 
+## A piece of scenery: turned down, unless it is something that glows.
+func _scenery(id: String, where: Vector2) -> void:
+	var node := _sprite(id, where)
+	if SHINING.any(func(word: String) -> bool: return word in id):
+		lights.lamp(where, 40.0, lights.flame(), 0.26)
+	else:
+		node.modulate = BACKDROP
+
+
 func _add_portal() -> void:
 	_portal_wait = 1.2
 	_portal_armed = false
@@ -730,6 +756,7 @@ func _add_portal() -> void:
 	# The way on is the biggest thing in the room and says what it is.
 	var side: float = SpriteLibrary.entry("room-exit-1" if stage == 2 else sprite)["width"]
 	_portal.scale = Vector2.ONE * 48.0 / side
+	lights.lamp(_portal.position, 70.0, Color("7fe9ff"), 0.4)
 	var pulse := _portal.create_tween().set_loops()
 	pulse.tween_property(_portal, "scale", Vector2.ONE * 54.0 / side, 0.6)
 	pulse.tween_property(_portal, "scale", Vector2.ONE * 48.0 / side, 0.6)
@@ -1684,9 +1711,18 @@ func effect(sprite: String, where: Vector2) -> AnimatedSprite2D:
 	node.sprite_frames = SpriteLibrary.animations({"idle": sprite}, ["idle"])
 	node.position = where
 	node.animation_finished.connect(node.queue_free)
+	if lights and BURSTING.any(func(word: String) -> bool: return word in sprite):
+		lights.flash(where, _burst_colour(sprite))
 	_world.add_child(node)
 	node.play(&"idle")
 	return node
+
+
+func _burst_colour(sprite: String) -> Color:
+	for element: String in Reactions.ELEMENT_COLORS:
+		if element in sprite:
+			return Reactions.ELEMENT_COLORS[element]
+	return Color("ffb45a")
 
 
 # --- HUD ---

@@ -10,6 +10,7 @@ const RunSave := preload("res://game/run_save.gd")
 const Room := preload("res://game/room.gd")
 const Hero := preload("res://game/hero.gd")
 const Controls := preload("res://game/controls.gd")
+const Lights := preload("res://game/lights.gd")
 const Meta := preload("res://game/meta.gd")
 const Difficulty := preload("res://game/difficulty.gd")
 ## Far enough out that the whole hall is in sight.
@@ -35,6 +36,16 @@ func _ready() -> void:
 	dry["liquid"] = ""
 	_room.setup([], 7, dry)
 	add_child(_room)
+	var lights := Lights.new()
+	lights.begin("dungeon")
+	for at: Vector2 in _room.torches:
+		lights.lamp(at + Vector2(0, 10), 46.0, lights.flame(), 0.34)
+	# The portal, the altar and the two banners.
+	lights.lamp(Vector2(Room.SIZE.x / 2, 148), 80.0, Color("7fe9ff"), 0.36)
+	lights.lamp(Vector2(Room.SIZE.x / 2, 258), 52.0, Color("ffd27a"), 0.3)
+	for side in [-1, 1]:
+		lights.lamp(Vector2(Room.SIZE.x / 2 + side * 56, 146), 40.0, lights.flame(), 0.3)
+	add_child(lights)
 	_world.y_sort_enabled = true
 	add_child(_world)
 	# Only banners by the portal: stray furniture would look like something to use.

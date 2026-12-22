@@ -24,6 +24,10 @@ var doors: Array = []
 var locked := false
 ## Things standing in the room: [sprite id, position]. The run adds them to its sorted layer.
 var decor: Array = []
+## Where torches burn in the walls.
+var torches: Array[Vector2] = []
+## Floor and walls are turned down by this, so that what stands on them reads.
+var _shade := Color.WHITE
 ## Areas covered by ponds; nothing spawns there.
 var ponds: Array[Rect2] = []
 ## Tiles of real water, not lava or bog: standing by one gets an enemy wet.
@@ -51,6 +55,8 @@ var _special: Dictionary = {}
 
 func setup(door_directions: Array, seed_value: int, biome: Dictionary, boss_room := false, door_kinds := {}, plan_walls: Array[Vector2i] = [], plan_pits: Array[Vector2i] = []) -> void:
 	_inner_walls = plan_walls
+	var dim := float(biome.get("dim", 1.0))
+	_shade = Color(dim * 0.97, dim, minf(dim * 1.12, 1.0))
 	molten = biome["id"] in MOLTEN
 	_wall_face = SpriteLibrary.frame(_list(biome, "walls")[0])
 	_wall_top = SpriteLibrary.frame("wall-top") if biome["id"] == "dungeon" else SpriteLibrary.frame(biome["id"] + "-top", 10)
@@ -90,6 +96,8 @@ func setup(door_directions: Array, seed_value: int, biome: Dictionary, boss_room
 				var id: String = walls[0]
 				if random.randf() < 0.15:
 					id = biome["torch"] if random.randf() < 0.3 else walls[random.randi() % walls.size()]
+				if id == biome["torch"]:
+					torches.append((Vector2(x, y) + Vector2(0.5, 0.5)) * TILE)
 				texture = SpriteLibrary.frame(id)
 			elif random.randf() < 0.06:
 				texture = SpriteLibrary.frame(variants[random.randi() % variants.size()])
@@ -315,9 +323,9 @@ func _body(centre: Vector2, size: Vector2) -> CollisionShape2D:
 
 func _draw() -> void:
 	for i in _cells.size():
-		draw_texture(_cells[i], Vector2(i % COLUMNS, i / COLUMNS) * TILE)
+		draw_texture(_cells[i], Vector2(i % COLUMNS, i / COLUMNS) * TILE, _shade)
 	for mark: Array in _marks:
-		draw_texture(mark[0], mark[1])
+		draw_texture(mark[0], mark[1], _shade)
 	_draw_pits()
 	# Inner walls: a shadow on the floor, the face below, the cap above it.
 	for cell: Vector2i in _inner_walls:
@@ -325,7 +333,7 @@ func _draw() -> void:
 			draw_rect(Rect2(Vector2(cell.x, cell.y + 1) * TILE, Vector2(TILE, 5)), Color(0, 0, 0, 0.35))
 	for cell: Vector2i in _inner_walls:
 		var below := Vector2i(cell.x, cell.y + 1) in _inner_walls
-		draw_texture(_wall_top if below else _wall_face, Vector2(cell) * TILE)
+		draw_texture(_wall_top if below else _wall_face, Vector2(cell) * TILE, _shade.lightened(0.45))
 		var box := Rect2(Vector2(cell) * TILE, Vector2(TILE, TILE))
 		for side: Array in [[Vector2i.LEFT, box.position, Vector2(1, TILE)], [Vector2i.RIGHT, box.position + Vector2(TILE - 1, 0), Vector2(1, TILE)],
 				[Vector2i.UP, box.position, Vector2(TILE, 1)], [Vector2i.DOWN, box.position + Vector2(0, TILE - 1), Vector2(TILE, 1)]]:
@@ -348,7 +356,7 @@ func _draw_pits() -> void:
 					mask |= 1 << side
 			draw_texture(SpriteLibrary.frame("lava-shore", mask), where)
 		else:
-			draw_texture(SpriteLibrary.frame(pit_tile(cell)), where)
+			draw_texture(SpriteLibrary.frame(pit_tile(cell)), where, _shade)
 
 
 ## The piece for a hole's cell: a corner, an edge or the dark middle.

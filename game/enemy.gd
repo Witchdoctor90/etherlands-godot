@@ -1,6 +1,7 @@
 extends CharacterBody2D
 ## One enemy; how it moves and attacks is the "behaviour" column of data/enemies.csv.
 
+const Rim := preload("res://game/rim.gd")
 const Reactions := preload("res://game/reactions.gd")
 signal shoot(sprite: String, from: Vector2, direction: Vector2, speed: float, damage: float, status: String)
 signal summon(id: String, at: Vector2)
@@ -133,6 +134,7 @@ func make_elite(kind: String) -> void:
 
 func build(animations: Dictionary, height: float) -> void:
 	_sprite.sprite_frames = SpriteLibrary.animations(animations)
+	Rim.dress(_sprite, Rim.FOE)
 	_sprite.position.y = height
 	_sprite.play(&"idle")
 	_sprite.visible = false

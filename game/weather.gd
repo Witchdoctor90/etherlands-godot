@@ -13,8 +13,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	# Fog covers whole tiles, so it stays fainter than falling things.
-	modulate.a = 0.25 if sprite == "fx-wx-fog" else 0.6
+	# A hint of weather: stronger, it lies over everything as grain.
+	modulate.a = 0.15 if sprite == "fx-wx-fog" else 0.22
 	_time += delta
 	queue_redraw()
 
