@@ -136,7 +136,7 @@ func _element_line(at: Vector2, row: Dictionary) -> void:
 	var badge := Rect2(at, Vector2(_width(name, 8) + 20, 13))
 	draw_rect(badge, Color(color, 0.18))
 	draw_rect(badge, color, false, 1.0)
-	_picture(Data.elements[element]["proj"], at + Vector2(3, 2.5))
+	_picture("fx-mark-" + element, at + Vector2(3, 2.5))
 	_words(at + Vector2(15, 10), name, 8, color)
 	# What it does on its own; reactions belong to the handbook.
 	var status := String(row["status"])
