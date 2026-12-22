@@ -1196,7 +1196,12 @@ func may_attack(enemy: Node2D) -> bool:
 
 ## A boss attack that rises from the ground: it shows first and bites a moment later.
 func _on_slam(sprite: String, where: Vector2, reach: float) -> void:
-	effect(sprite, where)
+	# A wide blow is a ring of spikes, so that what will hurt is what is seen.
+	var places: Array = [where]
+	if reach > 20:
+		places = range(10).map(func(i: int) -> Vector2: return where + Vector2.from_angle(TAU * i / 10.0) * (reach - 10.0))
+	for place: Vector2 in places:
+		effect(sprite, place + Vector2(0, -8))
 	Sound.play("rockfall")
 	get_tree().create_timer(0.45, false).timeout.connect(func() -> void:
 		if is_instance_valid(_hero) and _hero.position.distance_to(where) < reach:

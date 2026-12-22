@@ -38,6 +38,8 @@ var _enraged_attack := false
 var _cap := 0.0
 ## Health taken off since the last orb.
 var _unshed := 0.0
+## Seconds the body still shows its own blow into the ground.
+var _slam_left := 0.0
 ## Full-strength damage still allowed; refills by _cap a second.
 var _budget := 0.0
 ## The bubble over the boss while it cannot be hurt.
@@ -63,6 +65,9 @@ func setup_boss(kind: String, health: float, damage_scale: float) -> void:
 	for column: String in ["idle", "move", "attack", "shoot", "roar", "rage_idle", "rage_move", "rage_attack", "ult", "hit"]:
 		if _boss[column] != "":
 			animations[column] = _boss[column]
+	# The enraged lich has a blow of its own.
+	if id == "lich":
+		animations["slam"] = "boss-lich-rslam"
 	build(animations, -radius)
 	_shield.position.y = -radius * 1.3
 	_shield.visible = false
@@ -138,6 +143,9 @@ func step(delta: float, hero: Node2D) -> void:
 		wanted = "roar"
 	elif enraged:
 		wanted = {"attack": "rage_attack", "shoot": "ult", "move": "rage_move"}.get(wanted, wanted)
+	_slam_left -= delta
+	if _slam_left > 0:
+		wanted = "slam"
 	if not _sprite.sprite_frames.has_animation(wanted):
 		wanted = "idle"
 	_sprite.play(wanted)
@@ -167,8 +175,9 @@ func _act(hero: Node2D, enraged: bool) -> void:
 	_pose = "shoot" if move in ["ring", "aimed"] else "attack"
 	# The lich raises a spike under the hero, and slams the ground when enraged.
 	if _boss["id"] == "lich":
-		slam.emit("boss-lich-rslam" if enraged else "boss-lich-spike", position if enraged else hero.position,
-			radius + 30.0 if enraged else 12.0)
+		slam.emit("boss-lich-spike", position if enraged else hero.position, radius + 30.0 if enraged else 12.0)
+		if enraged:
+			_slam_left = 0.8
 	match move:
 		"ring":
 			for i in (4 if enraged else 3):
