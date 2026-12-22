@@ -7,7 +7,7 @@ const Meta := preload("res://game/meta.gd")
 const Data_ := preload("res://autoload/data.gd")
 
 ## Open from the start beside every common and the heroes' own weapons.
-const STARTERS := {"rare": 24, "epic": 8, "legend": 2}
+const STARTERS := {"rare": 26, "epic": 10, "legend": 2}
 const PACK := {"rare": 2, "epic": 2, "legend": 1}
 const LOCKED_BOONS: Array[String] = ["twin", "fire", "vampire"]
 ## In the order they are expected to be met: [counter, goal, power or "" for a weapon pack].

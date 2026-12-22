@@ -22,7 +22,13 @@ whip,melee,13,1.8,1,70,0,fx-slash,0,99,0,0,84,0.7,,0,sword,0,4,LASH,long reach m
 dagger,melee,7,4,1,90,0,fx-slash,0,99,0,0,40,0.4,,0,dagger,0,1,STABS,quick and very close
 knives,shot,6,1.6,3,30,250,proj-dagger-fly,0.8,0,0,0,150,0.4,,0,dagger,2,1,THROWN KNIVES,three at a time
 sniper,shot,42,0.6,1,0,460,proj-laser-fly,1.2,3,0,0,230,1,,0,lazer,6,7,PIERCING SHOT,long range; goes through
-minigun,shot,3,9,1,16,300,proj-bullet-fly,0.9,0,0,0,180,0.2,,0,burst,0.5,1,BULLET HOSE,very fast and wild
+minigun,shot,3,9,1,16,300,proj-bullet-fly,0.9,0,0,0,180,0.2,,0,burst,0.5,1,BULLET HOSE,spins up while held
 mine,zone,11,0.8,1,0,0,fx-storm-glyph,2.2,0,0,30,150,0.3,,0,electric,5,2,MINE,blast zone under the enemy
 swarm,shot,7,1.2,4,70,150,proj-grenade-fly,2.2,0,4,0,200,0.3,,0,grenade,4,2,SEEKERS,four homing charges
 disc,boomerang,13,1.3,1,0,240,proj-shuriken-fly,1.1,99,0,0,130,1,,0,sword,3,2,DISCS,fly out and come back
+double,shot,7,0.7,6,40,240,proj-bullet-fly,0.55,0,0,0,120,0.3,,0,shotgun,4,10,DOUBLE BARREL,two blasts then a reload
+auto,shot,4,2.4,4,30,240,proj-bullet-fly,0.5,0,0,0,115,0.25,,0,shotgun,2,4,AUTO SHOTGUN,keeps firing buckshot
+slug,shot,30,0.9,1,0,380,proj-slug-fly,0.9,3,0,0,210,1,,0,shotgun,4,9,HEAVY SLUG,one round; goes through
+sonic,sonic,15,1.2,1,70,0,fx-sonic-wave,0,99,0,0,112,0.6,,0,plasma,3,9,SONIC WAVE,shoves all in a cone
+dragon,shot,4,1.1,7,36,200,proj-fireball-fly,0.45,1,0,0,90,0.25,burn,0.5,fireball,4,4,DRAGON BREATH,burning pellets
+burst,shot,9,1.5,1,3,320,proj-bullet-fly,1.1,0,0,0,200,1,,0,pistol,0.7,3,BURST OF THREE,accurate; then a pause

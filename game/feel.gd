@@ -8,7 +8,7 @@ const STOP_GAP := 0.1
 const KICK_RETURN := 30.0
 const LEAD := 24.0
 const CASINGS := 60
-const BRASS_GUNS: Array[String] = ["pistol", "smg", "shotgun", "minigun", "sniper"]
+const BRASS_GUNS: Array[String] = ["pistol", "smg", "shotgun", "minigun", "sniper", "double", "auto", "slug", "burst"]
 
 var run: Node
 var _stop := 0.0

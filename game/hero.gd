@@ -17,6 +17,12 @@ const DODGE_GRACE := 0.05
 const COMBO_PAUSE := 0.6
 ## The breath after a finisher, as a share of the weapon's usual wait.
 const FINISH_REST := 1.35
+## Guns that fire several shots at one press: shots and the seconds between them.
+const VOLLEYS := {"double": [2, 0.18], "burst": [3, 0.08]}
+## A minigun starts slow and ends faster than its number says, after this long held.
+const SPIN_FROM := 0.4
+const SPIN_TO := 1.35
+const SPIN_TIME := 1.5
 ## A blow that would kill a hero with more than this share of health leaves 1 HP.
 const LAST_CHANCE := 0.25
 const LAST_CHANCE_SAFE := 1.0
@@ -69,6 +75,10 @@ var _power_boost := 0.0
 var _step_wait := 0.0
 var _blind_left := 0.0
 var _pose_left := 0.0
+## Shots already fired of the volley in the making.
+var _volley := 0
+var _spin := 0.0
+var _smoke := AnimatedSprite2D.new()
 var _glide := Vector2.ZERO
 var _glide_left := 0.0
 var _aura := AnimatedSprite2D.new()
@@ -122,6 +132,10 @@ func setup(hero_id: String) -> void:
 	equip(row["weapon"])
 	_gun.scale = Vector2(0.75, 0.75)
 	add_child(_gun)
+	_smoke.sprite_frames = SpriteLibrary.animations({"idle": "fx-spinup"})
+	_smoke.visible = false
+	add_child(_smoke)
+	_smoke.play(&"idle")
 	_aura.position.y = -26
 	_aura.visible = false
 	add_child(_aura)
@@ -140,6 +154,8 @@ func equip(weapon_id: String) -> void:
 		waits[slot] = 0.0
 		_shot_left = minf(_shot_left, 0.15)
 		_combo_left = 0.0
+		_volley = 0
+		_spin = 0.0
 	weapons[slot] = weapon_id
 	weapon = Data.weapon(weapon_id)
 	weapon["energy"] = cost_of(weapon_id)
@@ -212,7 +228,9 @@ func fuse(weapon_id: String) -> void:
 func switch_weapon() -> bool:
 	if weapons[1 - slot] == "" or not is_alive():
 		return false
-	waits[slot] = maxf(_shot_left, 0.0)
+	# Changing hands does not skip a reload.
+	waits[slot] = 1.0 / weapon["rate"] if _volley > 0 else maxf(_shot_left, 0.0)
+	_volley = 0
 	slot = 1 - slot
 	var wait := maxf(waits[slot], 0.15)
 	equip(weapons[slot])
@@ -231,8 +249,15 @@ func pay_shot() -> bool:
 
 ## A blow with the butt of the weapon, for when the energy is gone.
 func shove() -> void:
+	_volley = 0
 	_shot_left = SHOVE_TIME
 	attack_pose(true)
+
+
+## Attacks a second of a weapon row, with volleys counted in.
+static func per_second(row: Dictionary) -> float:
+	var volley: Array = VOLLEYS.get(row["template"], [1, 0.0])
+	return volley[0] / (volley[1] * (volley[0] - 1) + 1.0 / row["rate"])
 
 
 ## Puts on a passive item from data/items.csv.
@@ -506,12 +531,20 @@ func step(delta: float, direction: Vector2, enemies: Array, attacking := false) 
 	_gun.flip_v = aim.x < 0
 	var melee: bool = weapon["kind"] == "melee"
 	# Only a blade can strike out of a dash.
-	if not attacking or (_dodge_left > 0 and not melee) or _shot_left > 0:
+	_spin_up(delta, attacking and _dodge_left <= 0)
+	# A volley once begun is fired to its end.
+	if not (attacking or _volley > 0) or (_dodge_left > 0 and not melee) or _shot_left > 0:
 		return false
 	# A long-resting cast is not thrown at empty air.
 	if weapon.get("cast", "") == "tornado" and not target:
 		return false
-	_shot_left = 1.0 / (weapon["rate"] * (1.0 + rate_bonus))
+	var volley: Array = VOLLEYS.get(weapon["template"], [1, 0.0])
+	_volley = (_volley + 1) % int(volley[0])
+	if _volley > 0:
+		_shot_left = volley[1]
+	else:
+		var turn := lerpf(SPIN_FROM, SPIN_TO, _spin) if weapon["template"] == "minigun" else 1.0
+		_shot_left = 1.0 / (weapon["rate"] * turn * (1.0 + rate_bonus))
 	dash_strike = melee and _dodge_left > 0
 	if melee and not dash_strike:
 		combo = (combo + 1) % 3 if _combo_left > 0 else 0
@@ -520,6 +553,14 @@ func step(delta: float, direction: Vector2, enemies: Array, attacking := false) 
 			_shot_left *= FINISH_REST
 		queue_redraw()
 	return true
+
+
+## The barrels of a minigun gather speed while the button is held and lose it twice as fast.
+func _spin_up(delta: float, firing: bool) -> void:
+	var spinning: bool = weapon["template"] == "minigun"
+	_spin = clampf(_spin + delta / SPIN_TIME * (1.0 if firing else -2.0), 0.0, 1.0) if spinning else 0.0
+	_smoke.visible = _spin >= 1.0
+	_smoke.position = _gun.position + aim * 9.0
 
 
 ## Three pips under the feet count the hits of a combo.

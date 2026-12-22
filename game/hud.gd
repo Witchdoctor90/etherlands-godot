@@ -5,6 +5,7 @@ const Reactions := preload("res://game/reactions.gd")
 signal pause_pressed
 
 const Meta := preload("res://game/meta.gd")
+const Hero := preload("res://game/hero.gd")
 const ICONS := preload("res://assets/design/fd8bcbfd.png")
 const FONT := preload("res://assets/fonts/pixelify-sans-latin-700-normal.woff2")
 const LINE := Color("0b0816")
@@ -119,7 +120,8 @@ func _numbers(hero: Node, id: String, level: int) -> Array:
 	var row: Dictionary = Data.weapon(id)
 	# Each smith upgrade adds 15% damage.
 	var damage: float = row["damage"] * (1.0 + 0.15 * level)
-	return [damage, float(row["rate"]), damage * row["pellets"] * row["rate"], hero.price(id) * hero.energy_scale, float(row["reach"]), float(row["knock"])]
+	var rate: float = Hero.per_second(row)
+	return [damage, rate, damage * row["pellets"] * rate, hero.price(id) * hero.energy_scale, float(row["reach"]), float(row["knock"])]
 
 
 func _short(value: float) -> String:

@@ -88,6 +88,8 @@ func fire(hero: Node2D, damage: float) -> void:
 				run.add_shot(shot)
 		"melee":
 			melee.attack(self, hero, damage)
+		"sonic":
+			_sonic(hero, weapon, damage)
 		"beam":
 			var to: Vector2 = from + hero.aim * weapon["reach"]
 			# The ray stops at the first wall or crate, and wears the crate down.
@@ -125,6 +127,22 @@ func fire(hero: Node2D, damage: float) -> void:
 				add_zone(hero.target.position, weapon["blast"], damage, status, chance, weapon["life"], glyph, weapon["element"])
 		_:
 			casts.cast(self, hero, weapon, damage, from)
+
+
+## A wall of sound: no bullet, everyone in the cone is hit and thrown away from the hero.
+func _sonic(hero: Node2D, weapon: Dictionary, damage: float) -> void:
+	var reach: float = weapon["reach"]
+	var half := deg_to_rad(weapon["spread"]) / 2
+	var wave: AnimatedSprite2D = run.effect(weapon["projectile"], hero.position + Vector2(0, -6) + hero.aim * reach / 2)
+	wave.rotation = hero.aim.angle()
+	wave.scale = Vector2.ONE * reach / 64.0
+	Reactions.paint(wave, weapon["projectile"], weapon["element"])
+	for enemy: Node2D in run.enemies():
+		var offset: Vector2 = enemy.position - hero.position
+		if enemy.is_awake() and offset.length() <= reach + enemy.radius and absf(hero.aim.angle_to(offset)) <= half:
+			strike(enemy, damage, offset.normalized() * Reactions.force(weapon["knock"]), weapon["status"], weapon["chance"] * weapon["proc"], weapon["element"])
+			_splash(enemy, weapon["element"], damage)
+	run.cover.swing(hero.position, hero.aim, reach, half, damage)
 
 
 ## The blow of an empty weapon: short, weak and free.

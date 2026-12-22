@@ -30,7 +30,7 @@ func _init() -> void:
 		_check(casts[id]["kind"] in ["shot", "bounce", "beam", "chain", "zone", "meteor", "strike", "spikes", "wave", "rain", "ring", "burst", "pulsar", "satellites", "tornado"], "cast %s: unknown kind" % id)
 	for id: String in templates:
 		_sprite(templates[id]["projectile"])
-		_check(templates[id]["kind"] in ["shot", "boomerang", "melee", "beam", "chain", "zone"], "template %s: unknown kind" % id)
+		_check(templates[id]["kind"] in ["shot", "boomerang", "melee", "beam", "chain", "zone", "sonic"], "template %s: unknown kind" % id)
 		_check(templates[id]["title"] != "" and templates[id]["does"] != "", "template %s: no words" % id)
 		_check(float(templates[id]["knock"]) >= 0 and float(templates[id]["knock"]) <= 10, "template %s: knockback out of range" % id)
 		_check(templates[id]["status"] == "" or statuses.has(templates[id]["status"]), "template %s: unknown status" % id)

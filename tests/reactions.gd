@@ -384,6 +384,7 @@ func _melee(data: Node, hero: Node2D) -> void:
 	_clear_shots()
 	_cuts(hero)
 	_orbs()
+	_guns(root.get_node("Data"), hero)
 
 
 ## A swing cuts only so many enemy shots.
@@ -424,3 +425,45 @@ func _orbs() -> void:
 		boss.hit(25.0, Vector2.ZERO)
 	_check(shed[0] == 6, "a mini boss sheds six orbs before it falls: %d" % shed[0])
 	boss.free()
+
+
+## Each kind of gun behaves in its own way.
+func _guns(data: Node, hero: Node2D) -> void:
+	_clear()
+	_clear_shots()
+	hero.position = Vector2(100, 140)
+	for case: Array in [["gun-new-01", 2], ["gun-new-06", 3]]:
+		hero.equip("gun-pistol")
+		hero.equip(case[0])
+		hero._shot_left = 0.0
+		var shots := 0
+		# One tap: the volley finishes by itself and then the gun rests.
+		for i in 36:
+			if hero.step(1.0 / 60.0, Vector2.ZERO, [], i == 0):
+				shots += 1
+		_check(shots == case[1], "%s fires %d at a tap: %d" % [case[0], case[1], shots])
+	hero.equip("sf-12")
+	hero._shot_left = 0.0
+	var early := 0
+	var late := 0
+	for i in 180:
+		if hero.step(1.0 / 60.0, Vector2.ZERO, [], true):
+			early += 1 if i < 60 else 0
+			late += 1 if i >= 120 else 0
+	_check(late >= early * 1.8, "the minigun spins up: %d then %d" % [early, late])
+	_check(hero._smoke.visible, "and smokes at full speed")
+	for i in 90:
+		hero.step(1.0 / 60.0, Vector2.ZERO, [], false)
+	_check(hero._spin == 0.0, "and winds down")
+	hero.aim = Vector2.RIGHT
+	for id: String in ["gun-new-01", "gun-new-02", "gun-new-03", "gun-new-04", "gun-new-05", "gun-new-06", "sf-24"]:
+		_clear()
+		_clear_shots()
+		hero.equip(id)
+		var foe := _dummy(Vector2(160, 140))
+		_run.combat.fire(hero, 20.0)
+		_fly(0.5)
+		_check(foe.hp < 100000, "%s reaches: %s" % [data.weapons[id]["name"], foe.hp])
+	_check(data.weapon("sf-24")["kind"] == "sonic", "the emitter is a sound gun")
+	_clear()
+	_clear_shots()

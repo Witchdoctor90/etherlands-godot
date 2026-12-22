@@ -123,7 +123,7 @@ var _buff_key := ""
 var _mark := AnimatedSprite2D.new()
 var _fx_wait := 0.0
 var _range: AnimatedSprite2D
-const SIGHTS := {"pistol": "cr-classic", "smg": "cr-dot", "minigun": "cr-dot", "shotgun": "cr-circle", "bow": "cr-bracket",
+const SIGHTS := {"double": "cr-circle", "auto": "cr-circle", "dragon": "cr-circle", "sonic": "cr-circle", "burst": "cr-dot", "pistol": "cr-classic", "smg": "cr-dot", "minigun": "cr-dot", "shotgun": "cr-circle", "bow": "cr-bracket",
 	"crossbow": "cr-bracket", "rocket": "cr-diamond", "swarm": "cr-diamond", "mine": "cr-diamond", "sniper": "cr-sniper",
 	"beam": "cr-sniper", "staff": "cr-arcane", "wand": "cr-arcane", "orb": "cr-arcane", "tome": "cr-arcane", "spirit": "cr-arcane",
 	"plasma": "cr-plasma"}
@@ -219,9 +219,9 @@ func _ready() -> void:
 		if mode != "":
 			_hero.give(loot.roll_weapon(1, _hero.weapons, "rare"))
 		_new_stage()
-		# A test build on a phone lays one weapon of each element at the start, to try the reactions.
+		# A test build on a phone lays the newest guns at the start, to try them.
 		if OS.is_debug_build() and OS.has_feature("mobile") and mode == "":
-			for id: String in ["st-14", "st-04", "wd-03", "tm-14", "wd-01", "ob-02", "st-16"]:
+			for id: String in ["gun-new-01", "gun-new-02", "gun-new-05", "sf-24", "gun-new-03", "gun-new-06", "sf-12"]:
 				loot.drop_weapon(id, _hero.position + Vector2(randf_range(-40, 40), randf_range(-30, 30)))
 	else:
 		_restore(resume_data)
