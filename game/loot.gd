@@ -1,6 +1,7 @@
 extends RefCounted
 ## Everything that lies on the floor or can be smashed, and what items do.
 
+const Altar := preload("res://game/altar.gd")
 const Meta := preload("res://game/meta.gd")
 const DROP_CHANCE := 0.1
 const ENERGY_CHANCE := 0.3
@@ -41,6 +42,9 @@ func roll_rarity(floor_number: int) -> String:
 	for rarity in RARITY_COLUMNS:
 		roll -= row[rarity]
 		if roll <= 0:
+			# The altar's fortune lifts some of the common finds.
+			if rarity == "common" and Altar.rank("luck") > 0 and run.random.randf() < Altar.total("luck"):
+				return "rare"
 			return rarity
 	return "common"
 

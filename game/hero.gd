@@ -1,5 +1,6 @@
 extends CharacterBody2D
 
+const Altar := preload("res://game/altar.gd")
 const Meta := preload("res://game/meta.gd")
 signal died
 signal hurt_taken
@@ -84,15 +85,15 @@ func setup(hero_id: String) -> void:
 	var row: Dictionary = Data.heroes[id]
 	ability = Data.abilities[id]
 	var level := Talents.level_bonus()
-	max_hp = roundf(row["hp"] * (1.0 + level + Talents.total(id, "hp")))
+	max_hp = roundf(row["hp"] * (1.0 + level + Talents.total(id, "hp") + Altar.total("hp")))
 	hp = max_hp
-	max_energy = row["energy"] * (1.0 + Talents.total(id, "energy"))
+	max_energy = row["energy"] * (1.0 + Talents.total(id, "energy") + Altar.total("energy"))
 	energy = max_energy
 	speed = row["speed"] * (1.0 + Talents.total(id, "speed"))
-	armor = row["armor"] + Talents.total(id, "armor")
+	armor = row["armor"] + Talents.total(id, "armor") + Altar.total("armor")
 	crit = row["crit"] + Talents.total(id, "crit") + (0.1 if ability["passive"] == "eagle" else 0.0)
 	lifesteal = Talents.total(id, "lifesteal")
-	power = 1.0 + level + Talents.total(id, "damage")
+	power = 1.0 + level + Talents.total(id, "damage") + Altar.total("damage")
 	var prefix := "hero-%s-" % id
 	_sprite.sprite_frames = SpriteLibrary.animations(
 		{"idle": prefix + "idle", "run": prefix + "run", "dodge": prefix + "dodge", "death": prefix + "death", "ability": prefix + "ability",

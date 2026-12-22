@@ -1,10 +1,10 @@
 extends RefCounted
-## Blueprints (found on bosses, forged for coins into start weapons for good)
+## Blueprints (found on bosses, forged for essence into start weapons for good)
 ## and fusion (two weapons of a run become one better one).
 
 const Meta := preload("res://game/meta.gd")
 const RANKS: Array[String] = ["common", "rare", "epic", "legend"]
-const FORGE_PRICE := {"rare": 1500, "epic": 4000, "legend": 9000}
+const FORGE_PRICE := {"rare": 300, "epic": 700, "legend": 1500}
 const FUSE_PRICE := {"rare": 80, "epic": 140, "legend": 220}
 
 

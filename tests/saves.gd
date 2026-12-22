@@ -45,7 +45,7 @@ func _process(_delta: float) -> bool:
 			# Files of an earlier build are taken over.
 			_wipe()
 			var old := FileAccess.open("user://save.json", FileAccess.WRITE)
-			old.store_string('{"coins": 777, "xp": 300, "settings": {"master": 0.3}}')
+			old.store_string('{"coins": 777, "xp": 300, "runs": 7, "settings": {"master": 0.3}}')
 			old.close()
 			var wallet := ConfigFile.new()
 			wallet.set_value("wallet", "gems", 42)
@@ -53,7 +53,8 @@ func _process(_delta: float) -> bool:
 			save.data.erase("settings")
 			save.load_all()
 			store.load_account()
-			_check(save.data["coins"] == 777 and save.data["xp"] == 300, "old progress taken over")
+			_check(save.data["essence"] == 0 and save.data["xp"] == 0 and save.data["runs"] == 7 and not save.data.has("coins"),
+				"power starts anew, records stay")
 			_check(store.gems == 42, "old gems taken over")
 			_check(FileAccess.file_exists("user://progress.json"), "progress file written")
 			var progress: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("user://progress.json"))
@@ -69,6 +70,7 @@ func _process(_delta: float) -> bool:
 		20:
 			var run: Node = _app.run
 			run.coins = 55.0
+			run.essence = 30
 			run.xp = 90
 			run.hero().hp = 31.0
 			run.hero().give("gun-shotgun")
@@ -85,7 +87,7 @@ func _process(_delta: float) -> bool:
 			var run: Node = _app.run
 			_check(run != null, "the run goes on")
 			var now: Dictionary = run.snapshot()
-			for key: String in ["run_id", "floor_number", "stage", "coins", "xp", "seed", "biome", "at", "damage_bonus"]:
+			for key: String in ["run_id", "floor_number", "stage", "coins", "essence", "xp", "seed", "biome", "at", "damage_bonus"]:
 				_check(now[key] == _before[key], "%s: %s -> %s" % [key, _before[key], now[key]])
 			for key: String in ["hp", "max_hp", "energy", "weapons", "items", "slot", "armor", "speed"]:
 				_check(now["hero"][key] == _before["hero"][key], "hero %s: %s -> %s" % [key, _before["hero"][key], now["hero"][key]])
@@ -94,18 +96,18 @@ func _process(_delta: float) -> bool:
 			# Killed again, then given up: counted once.
 			_restart()
 		60:
-			var coins: int = save.data["coins"]
+			var essence: int = save.data["essence"]
 			var runs: int = save.data["runs"]
 			var saved: Dictionary = load("res://game/run_save.gd").read()
 			_app.abandon_saved()
-			_check(save.data["coins"] == coins + 27 and save.data["runs"] == runs + 1, "given up: half the coins, %d" % (save.data["coins"] - coins))
+			_check(save.data["essence"] == essence + 30 and save.data["runs"] == runs + 1, "given up: the essence is kept")
 			# The same file back, as if the app died before it was removed.
 			load("res://game/run_save.gd").write(saved)
 			_app.abandon_saved()
-			_check(save.data["coins"] == coins + 27 and save.data["runs"] == runs + 1, "never counted twice")
+			_check(save.data["essence"] == essence + 30 and save.data["runs"] == runs + 1, "never counted twice")
 			_app.act("@run")
 		70:
-			_app.run.coins = 100.0
+			_app.run.essence = 40
 			_app.run.hero().hp = 1.0
 			_app.run.hero().set("_hurt_left", 0.0)
 			_app.run.hero().set("_shield_left", 0.0)
@@ -114,11 +116,11 @@ func _process(_delta: float) -> bool:
 			_app.run.hero().hurt(100000)
 			_check(not _app.run.hero().is_alive(), "the hero is dead")
 			# Closed during the death animation.
-			_before = {"coins": save.data["coins"], "runs": save.data["runs"]}
+			_before = {"essence": save.data["essence"], "runs": save.data["runs"]}
 			_restart()
 		80:
 			_check(save.data["runs"] == _before["runs"] + 1, "a death is counted after a restart")
-			_check(save.data["coins"] == _before["coins"] + 50, "with half the coins: %d" % (save.data["coins"] - _before["coins"]))
+			_check(save.data["essence"] == _before["essence"] + 40, "with its essence: %d" % (save.data["essence"] - _before["essence"]))
 			_check(load("res://game/run_save.gd").read().is_empty(), "no run left")
 			_app.act("@run")
 		90:

@@ -162,6 +162,8 @@ func _check_links() -> void:
 	var seen := {}
 	var queue := ["Main", "Pause", "RunVictory", "RunDefeat", "Loading", "LevelUp", "DailyDeal", "RateGame",
 		"AchievementToast", "ConnectionLost", "HeroUnlocked",
+		# Opened from the hall and by a card too dear to unlock.
+		"Altar", "HeroLocked", "NotEnoughCoins",
 		# Opened by walking up to something in a room, or after buying there.
 		"MerchantGreet", "SmithRoom", "AlchemistRoom", "Oracle", "Captive", "Boon", "MerchantBought", "MerchantBroke", "SmithDone",
 		# The chain after a run, and screens that need progress to be offered.
@@ -180,6 +182,8 @@ func _check_links() -> void:
 				target = target.get_slice(":", 1)
 			elif target.begins_with("@hero:"):
 				target = "HeroDetail"
+			elif target.begins_with("@locked:"):
+				target = "HeroLocked"
 			elif target.begins_with("@entry:"):
 				target = "CollectionEntry"
 			elif target.begins_with("@"):

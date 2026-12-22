@@ -35,7 +35,7 @@ func _draw() -> void:
 	# Purse and records.
 	var best: int = data["best_floor"]
 	var x := 10.0
-	x = _pill(Vector2(x, 47), COIN, str(data["coins"]), GOLD)
+	x = _pill(Vector2(x, 47), ESSENCE, str(data["essence"]), Color("d9b8ff"))
 	x = _pill(Vector2(x, 47), GEM, str(Store.gems), Color("aef4ff"))
 	x = _pill(Vector2(x, 47), FLAG, "%d-%d" % [best / 10, best % 10] if best > 0 else "-")
 	_pill(Vector2(x, 47), CUP, str(data["wins"]))

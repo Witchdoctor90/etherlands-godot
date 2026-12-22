@@ -187,10 +187,13 @@ func _finish(data: Node) -> void:
 	var talents: GDScript = load("res://game/talents.gd")
 	save.data["talents"] = {}
 	save.data["xp"] = 0
-	_check(not talents.learn("knight", "vitality"), "no points at level 1")
-	save.data["xp"] = 250 * 45
-	_check(talents.points("knight") == 9, "level 10 gives 9 points, got %d" % talents.points("knight"))
+	save.data["mastery"] = {}
+	_check(not talents.learn("knight", "vitality"), "no points without mastery")
+	# Level 19: the full level bonus the checks below count on.
 	save.data["xp"] = 250 * 190
+	save.data["mastery"] = {"knight": 3}
+	_check(talents.points("knight") == 10, "three ranks give 10 points, got %d" % talents.points("knight"))
+	save.data["mastery"] = {"knight": 5}
 	_check(not talents.learn("knight", "plating"), "branches are learnt in order")
 	for id in ["vitality", "plating", "block", "fortress", "edge", "rage", "crit", "warlord"]:
 		_check(talents.learn("knight", id), "learn " + id)
@@ -263,6 +266,7 @@ func _finish(data: Node) -> void:
 				_check(map[cell]["doors"].has(direction) == map.has(cell + direction), "a door wherever rooms touch")
 	save.data["talents"] = {}
 	save.data["xp"] = 0
+	save.data["mastery"] = {}
 	save.save()
 	print("systems: cases=%d errors=%d" % [_cases.size(), _errors])
 	quit(1 if _errors else 0)

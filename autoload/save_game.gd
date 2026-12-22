@@ -7,12 +7,12 @@ const PATH := "user://progress.json"
 const SETTINGS_PATH := "user://settings.json"
 ## The single file of earlier builds: read once and left where it is.
 const OLD_PATH := "user://save.json"
-const VERSION := 1
+const VERSION := 2
 
 ## While above zero, save() waits: several changes then land in one write.
 var _held := 0
 
-var data := {"hero": "knight", "coins": 0, "runs": 0, "wins": 0, "best_floor": 0, "total_kills": 0, "xp": 0, "talents": {}}
+var data := {"hero": "knight", "essence": 0, "altar": {}, "mastery": {}, "heroes": {}, "runs": 0, "wins": 0, "best_floor": 0, "total_kills": 0, "xp": 0, "talents": {}}
 
 
 func _ready() -> void:
@@ -24,6 +24,9 @@ func load_all() -> void:
 	var old := stored.is_empty()
 	if old:
 		stored = SaveFile.read(OLD_PATH)
+	var reset := not stored.is_empty() and int(stored.get("version", 0)) < 2
+	if reset:
+		_start_power_anew(stored)
 	data.merge(stored, true)
 	var settings := SaveFile.read(SETTINGS_PATH)
 	if not settings.is_empty():
@@ -32,8 +35,18 @@ func load_all() -> void:
 	for key: String in data:
 		if data[key] is float:
 			data[key] = int(data[key])
-	if old and not stored.is_empty():
+	if reset or (old and not stored.is_empty()):
 		save()
+
+
+## Essence replaced coins and account-wide talent points: power and heroes start from zero,
+## records, achievements and the plans found stay.
+func _start_power_anew(stored: Dictionary) -> void:
+	for key: String in ["coins", "xp", "talents", "heroes", "cleared", "difficulty", "next_weapon"]:
+		stored.erase(key)
+	stored["hero"] = "knight"
+	for id: String in stored.get("blueprints", {}):
+		stored["blueprints"][id] = false
 
 
 func save() -> void:
@@ -61,8 +74,8 @@ func release() -> void:
 func finish_run(run: Dictionary, won: bool) -> void:
 	data["runs"] += 1
 	data["wins"] += int(won)
-	# Half of the coins survive a lost run.
-	data["coins"] += run["run_coins"] if won else run["run_coins"] / 2
+	# Coins stay in the run; essence is kept even from a lost one.
+	data["essence"] += run.get("essence", 0) + run.get("bonus", 0)
 	data["xp"] += run["xp"]
 	data["total_kills"] += run["kills"]
 	data["best_floor"] = maxi(data["best_floor"], run["depth"])

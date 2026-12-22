@@ -12,6 +12,7 @@ const EDGE := Color("4b3f82")
 const GOLD := Color("ffe45e")
 ## Cells of the design's small icon sheet.
 const COIN := 29
+const ESSENCE := 59
 const KEY := 26
 const FLAG := 63
 
@@ -175,6 +176,7 @@ func _draw() -> void:
 	var x := 10.0
 	x = _pill(Vector2(x, 47), FLAG, "%d-%d" % [run.floor_number, run.stage])
 	x = _pill(Vector2(x, 47), COIN, str(int(run.coins)), GOLD)
+	x = _pill(Vector2(x, 47), ESSENCE, str(run.essence), Color("d9b8ff"))
 	if run.keys > 0:
 		_pill(Vector2(x, 47), KEY, str(run.keys))
 	# The two weapons with what an attack costs; the one in the hands is framed in gold.

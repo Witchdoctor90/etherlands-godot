@@ -20,12 +20,39 @@ static func learnt(hero: String) -> Array:
 	return SaveGame.data["talents"].get(hero, [])
 
 
-## One point per level above the first, spent separately by each hero.
+## Mastery of a hero is bought with essence; each rank gives that hero talent points.
+const MASTERY_COSTS: Array[int] = [300, 500, 800, 1200, 1700]
+const MASTERY_POINTS: Array[int] = [3, 3, 4, 4, 4]
+
+
+static func mastery(hero: String) -> int:
+	return int(SaveGame.data.get("mastery", {}).get(hero, 0))
+
+
+static func mastery_price(hero: String) -> int:
+	var rank := mastery(hero)
+	return MASTERY_COSTS[rank] if rank < MASTERY_COSTS.size() else 0
+
+
+static func buy_mastery(hero: String) -> bool:
+	var cost := mastery_price(hero)
+	if cost == 0 or int(SaveGame.data["essence"]) < cost:
+		return false
+	SaveGame.data["essence"] -= cost
+	var ranks: Dictionary = SaveGame.data.get("mastery", {})
+	ranks[hero] = mastery(hero) + 1
+	SaveGame.data["mastery"] = ranks
+	SaveGame.save()
+	return true
+
+
 static func points(hero: String) -> int:
-	var spent := 0
+	var total := 0
+	for rank in mastery(hero):
+		total += MASTERY_POINTS[rank]
 	for id: String in learnt(hero):
-		spent += int(Data.talents[id]["cost"])
-	return Save.level_for(SaveGame.data["xp"]) - 1 - spent
+		total -= int(Data.talents[id]["cost"])
+	return total
 
 
 static func learn(hero: String, id: String) -> bool:

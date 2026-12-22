@@ -5,6 +5,7 @@ signal finished(won: bool)
 signal pause_requested
 signal interact(kind: String)
 
+const Altar := preload("res://game/altar.gd")
 const Hud := preload("res://game/hud.gd")
 const Meta := preload("res://game/meta.gd")
 const RunSave := preload("res://game/run_save.gd")
@@ -63,6 +64,10 @@ var stage := 1
 var cells: Dictionary
 var at := Vector2i.ZERO
 var coins := 0.0
+## Earned by cleared rooms and kept whatever happens to the run.
+var essence := 0
+## The altar's second wind has been spent.
+var winded := false
 var xp := 0
 var kills := 0
 var dealt := 0.0
@@ -170,7 +175,7 @@ var _entry: Dictionary = {}
 ## Plain numbers and lists of the run and of the hero that go into the file as they are.
 const KEPT: Array[String] = ["hero_id", "mode", "difficulty", "floor_number", "stage", "at", "coins", "xp", "kills", "dealt",
 	"bosses_slain", "best_combo", "_time", "keys", "damage_bonus", "has_ally", "second_life", "_boon_floor", "carried",
-	"run_id", "revived", "day", "boon_offer", "_from"]
+	"run_id", "revived", "day", "boon_offer", "_from", "essence", "winded"]
 const HERO_KEPT: Array[String] = ["max_hp", "hp", "max_energy", "energy", "speed", "armor", "crit", "lifesteal", "power",
 	"greed", "rate_bonus", "cooldown_cut", "block_time", "regen", "energy_regen", "magnet", "energy_scale", "heal_scale",
 	"slot", "taken"]
@@ -188,7 +193,7 @@ func _ready() -> void:
 	_hero.equip(Data.heroes[hero_id]["weapon"] if mode == "daily" else Meta.start_weapon(hero_id))
 	_hero.max_hp *= Difficulty.max_health(difficulty)
 	_hero.hp = _hero.max_hp
-	_hero.heal_scale = Difficulty.healing(difficulty)
+	_hero.heal_scale = Difficulty.healing(difficulty) * (1.0 + Altar.total("healing"))
 	carried = Meta.data().get("carry", "potion")
 	Engine.max_fps = Meta.setting("fps")
 	_hero.died.connect(_on_died)
@@ -204,6 +209,7 @@ func _ready() -> void:
 		run_id = "%d-%d" % [int(Time.get_unix_time_from_system()), randi()]
 		day = Meta.day()
 		_reseed([0])
+		coins = Altar.total("coins")
 		# These two start with a better second weapon.
 		if mode != "":
 			_hero.give(loot.roll_weapon(1, _hero.weapons, "rare"))
@@ -961,6 +967,7 @@ func _step_room(delta: float) -> void:
 func _on_cleared(info: Dictionary) -> void:
 	_hud.banner("ui-hud-clear")
 	info["cleared"] = true
+	essence += Altar.room_essence(info["type"], difficulty)
 	_room.set_locked(false)
 	if _hero.ability["passive"] == "grace":
 		_hero.heal(_hero.max_hp * 0.08)
@@ -1480,7 +1487,7 @@ func boss() -> Node:
 func stats() -> Dictionary:
 	return {"run_id": run_id, "seconds": int(_time), "dealt": int(dealt), "taken": int(_hero.taken), "bosses": bosses_slain,
 		"best_combo": best_combo, "floor": "%d-%d" % [floor_number, stage], "depth": 0 if mode == "rush" else floor_number * 10 + stage, "mode": mode, "kills": kills,
-		"run_coins": int(coins), "xp": xp, "time": "%02d:%02d" % [int(_time) / 60, int(_time) % 60]}
+		"run_coins": int(coins), "essence": essence, "xp": xp, "time": "%02d:%02d" % [int(_time) / 60, int(_time) % 60]}
 
 
 func revive() -> void:
@@ -1512,12 +1519,22 @@ func _on_died() -> void:
 	_done = true
 	_controls.release()
 	# Written at once: closing the app during the animation must not undo a death.
-	if not second_life:
+	var wind := not winded and Altar.rank("wind") > 0
+	if not second_life and not wind:
 		var result := stats()
 		result["won"] = false
 		RunSave.write({"result": result, "difficulty": difficulty})
 	# Lets the death animation play before the screen changes.
 	await get_tree().create_timer(1.0, false).timeout
+	if wind:
+		winded = true
+		_done = false
+		_hero.revive()
+		_hero.hp = _hero.max_hp * Altar.total("wind")
+		effect("hero-nova", _hero.position)
+		screen_fx.flash("fx-flash-level")
+		toast("Second wind")
+		return
 	if second_life:
 		second_life = false
 		_done = false

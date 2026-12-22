@@ -7,14 +7,14 @@ const Save := preload("res://autoload/save_game.gd")
 
 const SEASON_STEP := 1000
 const PRO_PRICE := 600
-const HERO_PRICE := {"engineer": 8000}
-const HERO_LEVEL := {"engineer": 15}
+## Heroes beyond the first, in the order they are meant to be opened; essence.
+const HERO_PRICE := {"mage": 500, "archer": 1500, "rogue": 3000, "priest": 5000, "engineer": 8000}
 ## Free and PRO reward of every season level: kind, amount.
-const SEASON_FREE := [["coins", 300], ["coins", 500], ["gems", 2], ["coins", 600], ["coins", 900], ["gems", 3], ["weapon", "rare"]]
-const SEASON_PRO := [["gems", 5], ["coins", 1500], ["gems", 8], ["coins", 2000], ["weapon", "epic"], ["gems", 10], ["weapon", "legend"]]
-const LOGIN := [["coins", 300], ["coins", 500], ["gems", 2], ["coins", 800], ["coins", 1200], ["gems", 5], ["weapon", "epic"]]
+const SEASON_FREE := [["essence", 40], ["essence", 60], ["gems", 2], ["essence", 70], ["essence", 100], ["gems", 3], ["weapon", "rare"]]
+const SEASON_PRO := [["gems", 5], ["essence", 150], ["gems", 8], ["essence", 200], ["weapon", "epic"], ["gems", 10], ["weapon", "legend"]]
+const LOGIN := [["essence", 30], ["essence", 50], ["gems", 2], ["essence", 70], ["essence", 100], ["gems", 5], ["weapon", "epic"]]
 const QUEST_XP := 140
-const DEAL_PRICE := {"rare": 250, "epic": 500, "legend": 1000}
+const DEAL_PRICE := {"rare": 100, "epic": 200, "legend": 400}
 ## Start-of-run gifts the hero can carry, by id.
 const CARRY := {"potion": "Health potion", "energy": "Energy potion", "bomb": "Bomb", "scroll": "Map scroll"}
 const DEFAULTS := {"master": 0.8, "music": 0.6, "effects": 0.9, "haptics": true, "mute_background": true,
@@ -67,15 +67,15 @@ static func set_setting(key: String, value: Variant) -> void:
 
 static func give(kind: String, amount: Variant) -> void:
 	match kind:
-		"coins":
-			data()["coins"] += int(amount)
+		"essence":
+			data()["essence"] += int(amount)
 		"gems":
 			Store.add(int(amount))
 		"weapon":
 			var pool: Array = Data.weapons.keys().filter(func(id: String) -> bool:
 				return Data.weapons[id]["rarity"] == amount and not seen("weapons").has(id))
 			if pool.is_empty():
-				data()["coins"] += 1000
+				data()["essence"] += 100
 			else:
 				var id: String = pool[randi() % pool.size()]
 				discover("weapons", id)
@@ -83,10 +83,10 @@ static func give(kind: String, amount: Variant) -> void:
 	save()
 
 
-static func pay(coins: int) -> bool:
-	if data()["coins"] < coins:
+static func pay(essence: int) -> bool:
+	if data()["essence"] < essence:
 		return false
-	data()["coins"] -= coins
+	data()["essence"] -= essence
 	save()
 	return true
 
@@ -308,7 +308,7 @@ static func claim_mail(id: String) -> void:
 		return
 	section("mail")[id] = true
 	give("gems", mails[id]["gems"])
-	give("coins", mails[id]["coins"])
+	give("essence", mails[id]["essence"])
 
 
 # --- heroes and loadout ---
@@ -318,7 +318,7 @@ static func unlocked(hero: String) -> bool:
 
 
 static func unlock(hero: String) -> bool:
-	if unlocked(hero) or Save.level_for(data()["xp"]) < HERO_LEVEL[hero] or not pay(HERO_PRICE[hero]):
+	if unlocked(hero) or not pay(HERO_PRICE[hero]):
 		return false
 	section("heroes")[hero] = true
 	save()

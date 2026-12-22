@@ -3,7 +3,7 @@ extends RefCounted
 
 const SaveFile := preload("res://scripts/save_file.gd")
 const PATH := "user://run.bin"
-const VERSION := 1
+const VERSION := 2
 
 
 ## Empty when there is no run, or it comes from another version of the format.
@@ -26,4 +26,4 @@ static func clear() -> void:
 static func result_of(saved: Dictionary) -> Dictionary:
 	var depth: int = 0 if saved["mode"] == "rush" else saved["floor_number"] * 10 + saved["stage"]
 	return {"run_id": saved["run_id"], "mode": saved["mode"], "won": false, "bosses": saved["bosses_slain"], "kills": saved["kills"],
-		"seconds": int(saved["_time"]), "run_coins": int(saved["coins"]), "xp": saved["xp"], "depth": depth}
+		"seconds": int(saved["_time"]), "run_coins": int(saved["coins"]), "xp": saved["xp"], "depth": depth, "essence": saved["essence"]}

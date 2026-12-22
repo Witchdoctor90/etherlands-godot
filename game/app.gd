@@ -1,6 +1,10 @@
 extends Node
 ## Root of the game: shows menu screens and keeps the run alive underneath them.
 
+## How many runs a day a rewarded ad can add essence to.
+const ESSENCE_ADS := 5
+const Altar := preload("res://game/altar.gd")
+const Talents_ := preload("res://game/talents.gd")
 const RunSave := preload("res://game/run_save.gd")
 const Screen := preload("res://ui/screen.gd")
 const View := preload("res://ui/design_view.gd")
@@ -164,10 +168,20 @@ func _progress(command: String, argument: String, action: String) -> bool:
 			for id: String in Meta.mails:
 				Meta.claim_mail(id)
 			Sound.play("coin")
+		"@locked":
+			picked["hero"] = argument
+			if current() != "HeroLocked":
+				open("HeroLocked")
+				return true
 		"@unlock":
-			if Meta.unlock("engineer"):
+			if Meta.unlock(picked.get("hero", "mage")):
+				Sound.play("buy")
 				stack.pop_back()
 				stack.append("HeroUnlocked")
+		"@altar":
+			Sound.play("buy" if Altar.buy(argument) else "error")
+		"@mastery":
+			Sound.play("buy" if Talents_.buy_mastery(SaveGame.data["hero"]) else "error")
 		"@difficulty":
 			Difficulty.select(argument.to_int())
 		"@forge":
@@ -351,6 +365,8 @@ func _apply(result: Dictionary, difficulty: int) -> int:
 			return gems
 	SaveGame.hold()
 	SaveGame.data["last_run"] = id
+	if won and mode == "" and difficulty > int(SaveGame.data.get("cleared", -1)):
+		result["bonus"] = Altar.first_win(difficulty)
 	Meta.count("runs")
 	Meta.count("playtime", result.get("seconds", 0))
 	Meta.season_xp(100 + 40 * result.get("bosses", 0) + result.get("kills", 0))
@@ -482,14 +498,16 @@ func _on_rewarded() -> void:
 		"gift":
 			Meta.daily()["gift"] = true
 			Meta.give("gems", 5)
-			Meta.give("coins", 200)
+			Meta.give("essence", 50)
 			_show()
 		"double":
-			if not _result.is_empty() and not _result.get("doubled", false):
-				var coins: int = _result["run_coins"] if _result["won"] else _result["run_coins"] / 2
-				Meta.give("coins", coins)
+			# A quarter more essence, a few times a day.
+			if not _result.is_empty() and not _result.get("doubled", false) and int(Meta.daily().get("ads", 0)) < ESSENCE_ADS:
+				var more := ceili(_result.get("essence", 0) * 0.25)
 				_result["doubled"] = true
-				_result["run_coins"] *= 2
+				_result["extra"] = more
+				Meta.daily()["ads"] = int(Meta.daily().get("ads", 0)) + 1
+				Meta.give("essence", more)
 				_show()
 	_ad = ""
 
@@ -520,13 +538,13 @@ func _values() -> Dictionary:
 	values["level"] = SaveGame.level_for(values["xp"])
 	var best: int = values["best_floor"]
 	values["best"] = "%d-%d" % [best / 10, best % 10] if best > 0 else "-"
-	values.merge({"floor": "1-1", "kills": 0, "run_coins": 0, "time": "00:00", "kept": 0}, false)
+	values.merge({"floor": "1-1", "kills": 0, "run_coins": 0, "essence": 0, "time": "00:00", "kept": 0}, false)
 	if not _result.is_empty():
 		values.merge(_result, true)
 	elif run:
 		values.merge(run.stats(), true)
 	if not _result.is_empty():
-		values["kept"] = _result["run_coins"] if _result["won"] else _result["run_coins"] / 2
+		values["kept"] = _result.get("essence", 0) + _result.get("bonus", 0)
 	return values
 
 
@@ -545,7 +563,7 @@ func _show() -> void:
 	_backdrop.show()
 	# The strange spirit and the coin stash talk through the captive's dialog; the
 	# floor chest looks like the reward chest.
-	var layout: String = {"Mystic": "Captive", "Secret": "Captive", "Forge": "Achievements"}.get(id, id)
+	var layout: String = {"Mystic": "Captive", "Secret": "Captive", "Forge": "Achievements", "Altar": "Achievements"}.get(id, id)
 	if View.exists(layout):
 		var view := View.new()
 		view.setup(layout)

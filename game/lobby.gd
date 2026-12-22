@@ -43,7 +43,7 @@ func _ready() -> void:
 	_build()
 	_hero = Hero.new()
 	_hero.setup(SaveGame.data["hero"])
-	_hero.position = Room.SIZE / 2 + Vector2(0, 96)
+	_hero.position = Room.SIZE / 2 + Vector2(0, 62)
 	_world.add_child(_hero)
 	_camera.zoom = Vector2(ZOOM, ZOOM)
 	_hero.add_child(_camera)
@@ -66,7 +66,7 @@ func _build() -> void:
 	else:
 		_station("portal", Vector2(middle, 156), "CONTINUE THE RUN", "PLAY", "@continue",
 			"%s  %d-%d" % [Data.heroes[saved["hero_id"]]["name"], saved["floor_number"], saved["stage"]])
-		_station("pr-altar-4", Vector2(middle + 78, 168), "GIVE IT UP", "END", "@abandon", "")
+		_station("uni-prop-shard", Vector2(middle + 78, 168), "GIVE IT UP", "END", "@abandon", "")
 	# The other heroes wait on both sides of the hall.
 	var others: Array = Data.heroes.keys().filter(func(id: String) -> bool: return id != SaveGame.data["hero"])
 	for i in others.size():
@@ -74,9 +74,10 @@ func _build() -> void:
 		var at := Vector2(56 + i * 52, 160) if i < 3 else Vector2(Room.SIZE.x - 56 - (i - 3) * 52, 160)
 		var open := Meta.unlocked(id)
 		var node := _station("hero-%s-idle" % id, at, String(Data.heroes[id]["name"]).to_upper(), "PICK" if open else "UNLOCK",
-			"@hero:" + id if open else "HeroLocked", "")
+			"@hero:" + id if open else "@locked:" + id, "")
 		if not open:
 			node.modulate = Color(0.25, 0.22, 0.4)
+	_station("pr-altar-1", Vector2(middle, 266), "ALTAR", "PRAY", "Altar", "")
 	var plans := Meta.section("blueprints").size()
 	_station("pr-anvil", Vector2(72, 220), "FORGE", "FORGE", "Forge", "%d plans" % plans)
 	_station("it-chest-magic", Vector2(148, 270), "SHOP", "TRADE", "GemStore", "")
