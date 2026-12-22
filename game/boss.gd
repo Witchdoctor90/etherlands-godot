@@ -27,6 +27,13 @@ const PULL_TIME := 1.1
 const PULL_SPEED := 55.0
 const LEAP_TIME := 0.75
 const LEAP_HEIGHT := 40.0
+const HOP_TIME := 0.6
+## The knight's lunge is longer and faster than a plain rush.
+const LUNGE_SPEED := 330.0
+## Bosses whose room changes in a way of their own; the others get the traps of the biome.
+const OWN_ARENA := ["bear", "slime", "knight", "lich"]
+## Seconds between the blows the room itself deals in a later phase.
+const AMBIENT := {"bear": 2.2, "lich": 6.0}
 const DASH_PAUSE := 0.3
 ## Share of the health taken off for every orb of energy it sheds.
 const SHED_SHARE := {"boss": 0.07, "mini": 0.14}
@@ -40,6 +47,11 @@ var _pulling := 0.0
 var _leaping := 0.0
 var _leap_from := Vector2.ZERO
 var _leap_to := Vector2.ZERO
+var _leap_time := LEAP_TIME
+var _ambient := 0.0
+var _aimed_lunge := Vector2.RIGHT
+var _chain_from := Vector2.ZERO
+var _chain_step := Vector2.ZERO
 var _attack := 0
 var _pose := "shoot"
 var _roared := false
@@ -142,6 +154,7 @@ func step(delta: float, hero: Node2D) -> void:
 		velocity = toward * speed * (1.5 if enraged else 1.0)
 	velocity *= pace
 	_drag_and_leap(delta, hero)
+	_room_blows(delta, hero)
 	_sprite.flip_h = hero.position.x < position.x
 	move_and_slide()
 	_roar_left -= delta
@@ -198,7 +211,36 @@ func _change_phase(enraged: bool) -> bool:
 	_roar_left = 0.9
 	Sound.play("roar")
 	phased.emit(self, phase)
+	_lay_arena()
 	return true
+
+
+## What stays on the floor for the rest of the phase. The floor was cleared just before.
+func _lay_arena() -> void:
+	_ambient = PHASE_PAUSE
+	var centre := Vector2(240, 135)
+	match _boss["id"]:
+		"slime":
+			for offset: Vector2 in [Vector2(-110, -50), Vector2(110, -50), Vector2(-110, 50), Vector2(110, 50)]:
+				tell.emit({"kind": "puddle", "position": centre + offset, "radius": 30.0, "fill": INF})
+		"knight":
+			for i in phase:
+				tell.emit({"kind": "disc", "position": centre, "radius": 90.0, "turn": TAU * i / phase, "damage": damage * 0.6})
+
+
+## Falling rocks and closing darkness, on their own clock, between and during attacks.
+func _room_blows(delta: float, hero: Node2D) -> void:
+	if phase < 2 or not AMBIENT.has(_boss["id"]) or not hero.is_alive():
+		return
+	_ambient -= delta
+	if _ambient > 0:
+		return
+	_ambient = AMBIENT[_boss["id"]]
+	if _boss["id"] == "bear":
+		var at: Vector2 = hero.position + Vector2.from_angle(randf() * TAU) * randf_range(0.0, 50.0)
+		tell.emit({"kind": "circle", "position": at, "radius": 22.0, "fill": 1.0, "damage": damage * 0.6})
+	else:
+		tell.emit({"kind": "ring", "position": position, "radius": 260.0, "inner": 70.0, "fill": 1.6, "damage": damage * 0.8})
 
 
 ## The pull on the hero and the boss's own flight, both of which last over many frames.
@@ -209,7 +251,7 @@ func _drag_and_leap(delta: float, hero: Node2D) -> void:
 			hero.drag = hero.position.direction_to(position) * PULL_SPEED
 	if _leaping > 0:
 		_leaping -= delta
-		var done := clampf(1.0 - _leaping / LEAP_TIME, 0.0, 1.0)
+		var done := clampf(1.0 - _leaping / _leap_time, 0.0, 1.0)
 		velocity = Vector2.ZERO
 		position = _leap_from.lerp(_leap_to, done)
 		_sprite.position.y = -radius - sin(PI * done) * LEAP_HEIGHT
@@ -226,7 +268,7 @@ func _act(hero: Node2D, enraged: bool) -> void:
 	var move := _moves[_attack % _moves.size()]
 	_attack += 1
 	_enraged_attack = enraged
-	_pose = "shoot" if move in ["ring", "aimed", "rain", "wave"] else "attack"
+	_pose = "move" if move == "hops" else "shoot" if move in ["ring", "aimed", "rain", "wave", "roots", "chain"] else "attack"
 	# The lich raises a spike under the hero, and slams the ground when enraged.
 	if _boss["id"] == "lich":
 		slam.emit("boss-lich-spike", position if enraged else hero.position, radius + 30.0 if enraged else 12.0)
@@ -256,6 +298,29 @@ func _act(hero: Node2D, enraged: bool) -> void:
 			for i in (3 if enraged else 2):
 				_waves.append([0.2 if i == 0 else 0.6, "wave", i])
 			_waves.append([0.9, "wait", 0])
+		"paws":
+			for i in (4 if enraged else 3):
+				_waves.append([0.15 if i == 0 else 0.6, "paw", i])
+			_waves.append([0.6, "wait", 0])
+		"roots":
+			for i in (3 if enraged else 2):
+				_waves.append([0.15 if i == 0 else 0.7, "root", i])
+			_waves.append([0.8, "wait", 0])
+		"hops":
+			for i in (4 if enraged else 3):
+				_waves.append([0.15 if i == 0 else 0.2, "hop", i])
+				_waves.append([HOP_TIME, "land", i])
+		"lunge":
+			for i in (3 if enraged else 2):
+				_waves.append([0.15 if i == 0 else 0.3, "sight", i])
+				_waves.append([0.55, "thrust", i])
+				_waves.append([CHARGE_TIME, "spin", i])
+				_waves.append([0.5, "wait", i])
+		"chain":
+			for side in (2 if enraged else 1):
+				for i in 6:
+					_waves.append([0.15 if i == 0 else 0.13, "link", side * 10 + i])
+			_waves.append([0.7, "wait", 0])
 		"pull":
 			_waves.append([0.1, "pull", 0])
 			_waves.append([PULL_TIME, "mark", 0])
@@ -317,6 +382,7 @@ func _step_waves(delta: float, hero: Node2D) -> void:
 		"mark":
 			_leap_from = position
 			_leap_to = room.free_near(hero.position) if room else hero.position
+			_leap_time = LEAP_TIME
 			_leaping = LEAP_TIME
 			Sound.play("jump")
 			tell.emit({"kind": "circle", "position": _leap_to, "radius": 46.0, "fill": LEAP_TIME, "damage": damage})
@@ -325,6 +391,45 @@ func _step_waves(delta: float, hero: Node2D) -> void:
 			_leaping = 0.0
 			_sprite.position.y = -radius
 			Sound.play("rockfall")
+			if _boss["id"] == "slime":
+				tell.emit({"kind": "puddle", "position": position, "radius": 24.0, "fill": 7.0})
+		"hop":
+			_leap_from = position
+			var toward: Vector2 = _leap_from + (hero.position - _leap_from).limit_length(120.0)
+			_leap_to = room.free_near(toward) if room else toward
+			_leap_time = HOP_TIME
+			_leaping = HOP_TIME
+			Sound.play("jump")
+			tell.emit({"kind": "circle", "position": _leap_to, "radius": 34.0, "fill": HOP_TIME, "damage": damage * 0.8})
+		"paw":
+			Sound.play("bossattack")
+			tell.emit({"kind": "cone", "position": position, "radius": 110.0 if enraged else 90.0, "half": 0.6,
+				"direction": position.direction_to(hero.position), "fill": 0.55, "damage": damage})
+		"root":
+			Sound.play("bossattack")
+			# Every other volley fills the gaps of the one before.
+			var lines := 5 if enraged else 3
+			var way := position.direction_to(hero.position).rotated(0.22 * (index % 2))
+			for i in lines:
+				tell.emit({"kind": "line", "position": position, "direction": way.rotated((i - (lines - 1) / 2.0) * 0.44),
+					"length": 340.0, "width": 18.0, "fill": 0.8, "damage": damage * 0.8})
+		"sight":
+			_aimed_lunge = position.direction_to(hero.position)
+			tell.emit({"kind": "line", "position": position, "direction": _aimed_lunge, "length": LUNGE_SPEED * CHARGE_TIME,
+				"width": 28.0, "fill": 0.55, "damage": damage})
+		"thrust":
+			Sound.play("sword")
+			_charge = _aimed_lunge * LUNGE_SPEED
+			_charge_left = CHARGE_TIME
+		"spin":
+			tell.emit({"kind": "circle", "position": position, "radius": 56.0, "fill": 0.45, "damage": damage})
+		"link":
+			# A row of spikes that walks from the lich through where the hero stood.
+			if index % 10 == 0:
+				_chain_from = position
+				var side := 0.0 if index < 10 else 0.5
+				_chain_step = position.direction_to(hero.position).rotated(side) * maxf(position.distance_to(hero.position) / 4.0, 30.0)
+			tell.emit({"kind": "circle", "position": _chain_from + _chain_step * (index % 10 + 1), "radius": 20.0, "fill": 0.6, "damage": damage * 0.8})
 		"summon":
 			Sound.play("summon")
 			for side in [-40.0, 40.0]:

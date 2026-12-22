@@ -633,7 +633,7 @@ func _bosses(hero: Node2D) -> void:
 	shape.free()
 
 	var boss: Node2D = load("res://game/boss.gd").new()
-	boss.setup_boss("bear", 1000.0, 1.0)
+	boss.setup_boss("mech", 1000.0, 1.0)
 	_run._add_enemy(boss)
 	var shapes := []
 	boss.tell.connect(func(data: Dictionary) -> void: shapes.append(data["kind"]))
@@ -670,5 +670,58 @@ func _bosses(hero: Node2D) -> void:
 	_run.add_tell({"kind": "circle", "position": Vector2(100, 100)})
 	_run._on_phase(boss, 2)
 	_check(_run._tells.is_empty() and not _run.traps.is_empty(), "a new phase clears the floor and raises traps: %d" % _run.traps.size())
+	_signatures(hero)
+	hero.hp = hero.max_hp
+	_clear()
+
+
+## Each boss of the first floor plays its own moves and lays its own arena.
+func _signatures(hero: Node2D) -> void:
+	var data: Node = root.get_node("Data")
+	for id: String in ["bear", "ent", "slime", "knight", "lich"]:
+		for column: String in ["moves", "moves2", "moves3"]:
+			for move: String in String(data.bosses[id][column]).split("|"):
+				_clear()
+				var boss: Node2D = load("res://game/boss.gd").new()
+				boss.setup_boss(id, 1000.0, 1.0)
+				_run._add_enemy(boss)
+				var shapes := []
+				boss.tell.connect(func(shape: Dictionary) -> void: shapes.append(shape["kind"]))
+				boss.position = Vector2(300, 140)
+				boss._spawn_left = 0
+				boss.seen = true
+				boss._moves = PackedStringArray([move])
+				hero.position = Vector2(150, 140)
+				hero.hp = hero.max_hp
+				boss._act(hero, column == "moves3")
+				var steps := 0
+				while not boss._waves.is_empty() and steps < 900:
+					boss.step(1.0 / 60, hero)
+					hero.drag = Vector2.ZERO
+					steps += 1
+				_check(steps < 900, "%s %s ends" % [id, move])
+				if move in ["paws", "roots", "hops", "lunge", "chain"]:
+					_check(not shapes.is_empty(), "%s %s warns" % [id, move])
+					_check(is_equal_approx(boss._sprite.position.y, -boss.radius), "%s %s ends on the ground" % [id, move])
+		var other: Node2D = load("res://game/boss.gd").new()
+		other.setup_boss(id, 1000.0, 1.0)
+		_run._add_enemy(other)
+		var arena := []
+		other.tell.connect(func(shape: Dictionary) -> void: arena.append(shape["kind"]))
+		other.position = Vector2(300, 140)
+		other.hp = 500.0
+		other._change_phase(false)
+		other.phase = 2
+		other._ambient = 0.0
+		other._room_blows(0.1, hero)
+		if id != "ent":
+			_check(not arena.is_empty(), "%s changes its room: %s" % [id, arena])
+	var pool: Node2D = load("res://game/telegraph.gd").new()
+	pool.kind = "puddle"
+	pool.position = hero.position
+	pool.fill = INF
+	hero._slow_left = 0.0
+	_check(pool.step(0.1, hero) and hero._slow_left > 0 and hero._slow_left < 0.2, "a puddle slows while stood in")
+	pool.free()
 	hero.hp = hero.max_hp
 	_clear()

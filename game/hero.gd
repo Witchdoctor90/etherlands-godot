@@ -399,6 +399,11 @@ func blink(offset: Vector2) -> void:
 	_hurt_left = maxf(_hurt_left, 0.5)
 
 
+## Slowed for no longer than the hero stands in it.
+func mire() -> void:
+	_slow_left = maxf(_slow_left, 0.1)
+
+
 func slow() -> void:
 	_slow_left = 1.5
 

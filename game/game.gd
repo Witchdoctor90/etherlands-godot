@@ -1324,13 +1324,15 @@ func _on_phase(boss: Node2D, phase: int) -> void:
 	_enemy_shots.clear()
 	effect("fx-shockwave", boss.position)
 	feel.shake(0.3, 3.0)
-	if phase >= 2 and traps.is_empty():
+	if phase >= 2 and traps.is_empty() and not boss._boss["id"] in Boss.OWN_ARENA:
 		_raise_traps(boss)
 
 
 ## A few traps of the biome come up in the arena, clear of where the two now stand.
 func _raise_traps(boss: Node2D) -> void:
 	var pool: Array = Data.traps.keys().filter(func(id: String) -> bool: return biome["id"] in Data.traps[id]["biomes"].split("|"))
+	if boss._boss["id"] == "ent":
+		pool = ["trap-spikes"]
 	var slots := TRAP_SLOTS.filter(func(where: Vector2) -> bool:
 		return where.distance_to(_hero.position) > 60 and where.distance_to(boss.position) > 40 and not _room.blocked(where))
 	for i in mini(4, slots.size()):

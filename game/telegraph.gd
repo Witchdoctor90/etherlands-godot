@@ -5,6 +5,8 @@ extends Node2D
 const TINT := Color(1.0, 0.22, 0.28)
 ## Half the thickness of the running ring.
 const WAVE_HALF := 6.0
+const DISC_REACH := 13.0
+const DISC_SPIN := 1.1
 
 var kind := "circle"
 var radius := 30.0
@@ -18,6 +20,8 @@ var half := 0.5
 var fill := 0.9
 var damage := 10.0
 var speed := 110.0
+## Where on its circle a "disc" starts, in radians.
+var turn := 0.0
 ## True once a filled shape has struck.
 var struck := false
 var _age := 0.0
@@ -30,6 +34,15 @@ func step(delta: float, hero: Node2D) -> bool:
 	match kind:
 		"suck":
 			return _age < fill
+		"puddle":
+			# It slows only while stood in.
+			if hero.position.distance_to(position) < radius and not hero.dashing():
+				hero.mire()
+			return _age < fill
+		"disc":
+			if hero.position.distance_to(disc_at()) < DISC_REACH:
+				hero.hurt(damage)
+			return true
 		"wave":
 			var reach := _age * speed
 			if absf(hero.position.distance_to(position) - reach) < WAVE_HALF:
@@ -41,6 +54,11 @@ func step(delta: float, hero: Node2D) -> bool:
 	if contains(hero.position):
 		hero.hurt(damage)
 	return false
+
+
+## Where a circling blade is now.
+func disc_at() -> Vector2:
+	return position + Vector2.from_angle(turn + _age * DISC_SPIN) * radius
 
 
 func contains(point: Vector2) -> bool:
@@ -62,6 +80,13 @@ func _draw() -> void:
 	var full := Color(TINT, 0.34)
 	var edge := Color(TINT, 0.9)
 	match kind:
+		"puddle":
+			var box := Rect2(-radius, -radius * 0.6, radius * 2, radius * 1.2)
+			draw_texture_rect(SpriteLibrary.frame("dec-pud-slime", int(_age * 5) % 4), box, false)
+		"disc":
+			var offset := disc_at() - position
+			draw_arc(Vector2.ZERO, radius, 0, TAU, 64, Color(TINT, 0.14), 2.0)
+			draw_texture(SpriteLibrary.frame("boss-knight-whirl", int(_age * 12) % 4), offset - Vector2(11, 11))
 		"circle":
 			var frames := int(SpriteLibrary.entry("fx-tell-circle")["frames"])
 			var box := Rect2(-radius, -radius, radius * 2, radius * 2)
