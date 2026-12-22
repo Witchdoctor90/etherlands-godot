@@ -1,8 +1,8 @@
 id,kind,damage,rate,pellets,spread,speed,projectile,life,pierce,homing,blast,reach,proc,status,chance,sound,energy,knock,title,does
-meteor,meteor,48,0.7,1,0,0,fx-fire-proj,1,0,0,42,170,1,,0,fireball,5,8,METEOR,falls late and hits wide
+meteor,meteor,33.6,0.7,1,0,0,fx-fire-proj,1,0,0,42,170,1,,0,fireball,5,8,METEOR,falls late and hits wide
 fan,shot,7,1.4,5,55,260,fx-arcane-proj,0.7,0,0,0,170,0.35,,0,magic,3,2,SHARD FAN,five shards spread wide
 raybeam,beam,6,5,1,0,0,fx-laser,0.1,99,0,0,170,0.2,,0,lazer,1,0,MAGIC BEAM,a ray through everything
-spikes,spikes,16,1.1,1,0,0,fx-arcane-proj,1,0,0,16,170,1,,0,hammer,3,4,SPIKES,a line bursting from the floor
+spikes,spikes,11.2,1.1,1,0,0,fx-arcane-proj,1,0,0,16,170,1,,0,hammer,3,4,SPIKES,a line bursting from the floor
 seal,zone,8,0.9,1,0,0,fx-poison-glyph,1.6,0,0,32,170,0.3,,0,poison,4,1,SEAL,damage circle under the enemy
 strike,strike,34,0.9,1,0,0,fx-arcane-proj,1,0,0,20,170,1,,0,lightning,4,5,SKY STRIKE,a bolt from above
 wave,wave,18,1.1,1,70,0,fx-arcane-proj,1,0,0,0,82,1,,0,fireball,3,6,WAVE,a cone before the hero
