@@ -25,6 +25,8 @@ var _roared := false
 var _roar_left := 0.0
 var _hit_left := 0.0
 var _health := 0.0
+## Share of health below which it is enraged.
+var rage_at := 0.35
 ## Steps of the attack in progress: [delay after the one before, what, number].
 var _waves: Array = []
 var _wave_wait := 0.0
@@ -83,7 +85,7 @@ func step(delta: float, hero: Node2D) -> void:
 	if guarded():
 		hp = before
 	delta *= pace
-	var enraged := hp < max_hp * 0.35
+	var enraged := hp < max_hp * rage_at
 	var attacking := not _waves.is_empty()
 	if attacking:
 		_step_waves(delta, hero)

@@ -5,6 +5,7 @@ const Screen := preload("res://ui/screen.gd")
 const View := preload("res://ui/design_view.gd")
 const Binders := preload("res://ui/binders.gd")
 const Meta := preload("res://game/meta.gd")
+const Difficulty := preload("res://game/difficulty.gd")
 const Game := preload("res://game/game.gd")
 const Services := preload("res://game/services.gd")
 const Talents := preload("res://game/talents.gd")
@@ -150,6 +151,8 @@ func _progress(command: String, argument: String, action: String) -> bool:
 			if Meta.unlock("engineer"):
 				stack.pop_back()
 				stack.append("HeroUnlocked")
+		"@difficulty":
+			Difficulty.select(argument.to_int())
 		"@weapon_pick":
 			SaveGame.data["next_weapon"] = argument
 			SaveGame.save()
@@ -257,6 +260,8 @@ func _bank() -> void:
 	Meta.count("playtime", _result.get("seconds", 0))
 	Meta.season_xp(100 + 40 * _result.get("bosses", 0) + _result.get("kills", 0))
 	SaveGame.finish_run(_result, _result["won"])
+	if _result["won"] and run:
+		Difficulty.won(run.difficulty)
 	# The three weapons of the reward chest.
 	var pool: Array = Data.weapons.keys()
 	pool.shuffle()

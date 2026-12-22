@@ -2,6 +2,7 @@ extends RefCounted
 ## Puts the game's data and actions into the design screens.
 
 const Meta := preload("res://game/meta.gd")
+const Difficulty := preload("res://game/difficulty.gd")
 const Talents := preload("res://game/talents.gd")
 const View := preload("res://ui/design_view.gd")
 const Services := preload("res://game/services.gd")
@@ -303,6 +304,38 @@ func _Loadout() -> void:
 	var words := view.first("Damage 12 · Speed fast")
 	view.set_text(words, "Damage %d · %.1f/s · %s" % [int(row["damage"]), row["rate"], Meta.CARRY[held]])
 	View.on(view.first("Start"), "Loading")
+	_difficulty_panel()
+
+
+## A box of its own between the weapon card and Start: the level and its newest rule.
+func _difficulty_panel() -> void:
+	var level := Difficulty.selected()
+	_box(Rect2(630, 196, 196, 102), "rgb(36, 26, 66)")
+	_label(Rect2(630, 202, 196, 16), "DIFFICULTY %d" % level, 16, "rgb(255, 228, 94)")
+	for step: Array in [["<", 636, level - 1], [">", 788, level + 1]]:
+		var open: bool = step[2] >= 0 and step[2] <= Difficulty.highest()
+		var button := _box(Rect2(step[1], 222, 32, 30), "rgb(109, 95, 174)" if open else "rgb(54, 44, 92)")
+		_label(button["rect"], step[0], 18, "rgb(255, 255, 255)")
+		if open:
+			View.on(button, "@difficulty:%d" % step[2])
+	var note := "Win to unlock more" if level == Difficulty.highest() and level < Difficulty.MAX else "Rules add up"
+	_label(Rect2(670, 228, 116, 18), "%d / %d" % [level, Difficulty.MAX], 14, "rgb(216, 208, 245)")
+	_label(Rect2(630, 258, 196, 16), Difficulty.RULES[level], 12, "rgb(174, 244, 255)")
+	_label(Rect2(630, 278, 196, 14), note, 11, "rgb(154, 140, 214)")
+
+
+## A plain panel added on top of a design screen.
+func _box(rect: Rect2, color: String) -> Dictionary:
+	var node := {"up": view.tree, "rect": rect, "bg": color}
+	view.tree["kids"].append(node)
+	return node
+
+
+## One centred line of words added on top of a design screen.
+func _label(rect: Rect2, words: String, px: int, color: String) -> Dictionary:
+	var node := _box(rect, "rgba(0, 0, 0, 0)")
+	node["t"] = [{"s": words, "f": "b", "px": px, "c": color, "rect": rect, "align": 1}]
+	return node
 
 
 var _plain_slot := ""
@@ -1091,7 +1124,7 @@ func _wares() -> void:
 		var texts := view.nodes(func(n: Dictionary) -> bool: return n.has("t"), card)
 		view.set_text(texts[0], Data.items[id]["name"] if passive else Data.weapons[id]["name"])
 		_tint(texts[0], COLOR_NAMES[rarity])
-		view.set_text(texts[1], "SOLD" if passive and sold else str(Services.ITEM_PRICE[rarity] if passive else Services.WEAPON_PRICE[rarity]))
+		view.set_text(texts[1], "SOLD" if passive and sold else str(app.services.cost(Services.ITEM_PRICE[rarity] if passive else Services.WEAPON_PRICE[rarity])))
 		View.on(card, "@do:buyitem" if passive else "@do:inspect:" + id)
 
 
@@ -1121,7 +1154,7 @@ func _MerchantItem() -> void:
 	view.set_text(texts[1], "%s · %s" % [String(row["rarity"]).to_upper(), String(row["template"]).to_upper()])
 	var effect: String = "" if row["status"] == "" else ", " + row["status"]
 	view.set_text(texts[2], "Damage %d, %.1f/s%s" % [int(row["damage"]), row["rate"], effect])
-	view.set_text(texts[3], str(Services.WEAPON_PRICE[row["rarity"]]))
+	view.set_text(texts[3], str(app.services.cost(Services.WEAPON_PRICE[row["rarity"]])))
 	View.on(view.first("Buy"), "@do:buy")
 
 
@@ -1195,6 +1228,10 @@ func _AlchemistRoom() -> void:
 	View.on(cards[0], "@do:potion")
 	View.on(cards[1], "@do:elixir")
 	View.on(view.first("Buy"), "@do:potion")
+	# The prices drawn in the design follow the difficulty.
+	for base: int in [Services.POTION_PRICE, 55]:
+		for node: Dictionary in view.by_text(str(base)):
+			view.set_text(node, str(app.services.cost(base)))
 	_picture(view.by_class("slot", cards[0])[0], "ic-potion-hp")
 	_picture(view.by_class("slot", cards[1])[0], "ic-potion-en")
 

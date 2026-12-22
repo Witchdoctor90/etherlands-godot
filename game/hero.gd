@@ -33,6 +33,8 @@ var levels: Array[int] = [0, 0]
 var slot := 0
 ## Share of an attack's energy the hero pays.
 var energy_scale := 1.0
+## Share of every healing that gets through.
+var heal_scale := 1.0
 ## Tells whether a straight line is free; set by the room.
 var sight := Callable()
 var ability: Dictionary
@@ -336,7 +338,7 @@ func revive() -> void:
 
 
 func heal(amount: float) -> void:
-	hp = minf(hp + amount, max_hp)
+	hp = minf(hp + amount * heal_scale, max_hp)
 
 
 func _open(point: Vector2) -> bool:

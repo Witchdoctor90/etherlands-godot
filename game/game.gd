@@ -21,6 +21,7 @@ const REACH := 26.0
 const Cover := preload("res://game/cover.gd")
 const Feel := preload("res://game/feel.gd")
 const Layouts := preload("res://game/layouts.gd")
+const Difficulty := preload("res://game/difficulty.gd")
 const Boss := preload("res://game/boss.gd")
 const Projectile := preload("res://game/projectile.gd")
 const Combat := preload("res://game/combat.gd")
@@ -52,6 +53,8 @@ const SCREENS := {"chest": "FloorChest", "merchant": "MerchantGreet", "smith": "
 
 var hero_id := "knight"
 var floor_number := 1
+## Chosen before the run, see difficulty.gd.
+var difficulty := 0
 var stage := 1
 var cells: Dictionary
 var at := Vector2i.ZERO
@@ -151,6 +154,7 @@ var _done := false
 
 
 func _ready() -> void:
+	difficulty = Difficulty.selected()
 	random.randomize()
 	RenderingServer.set_default_clear_color(Color(0.07, 0.06, 0.11))
 	combat.run = self
@@ -158,6 +162,9 @@ func _ready() -> void:
 	feel.run = self
 	_hero.setup(hero_id)
 	_hero.equip(Meta.start_weapon(hero_id))
+	_hero.max_hp *= Difficulty.max_health(difficulty)
+	_hero.hp = _hero.max_hp
+	_hero.heal_scale = Difficulty.healing(difficulty)
 	carried = Meta.data().get("carry", "potion")
 	Engine.max_fps = Meta.setting("fps")
 	_hero.died.connect(_on_died)
@@ -272,7 +279,7 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 	if info.has("reward"):
 		_place_reward(info["reward"]["spot"])
 	var type: String = info["type"]
-	_waves_left = WAVES if type == "fight" and not info["cleared"] else 0
+	_waves_left = Difficulty.waves(difficulty) if type == "fight" and not info["cleared"] else 0
 	_next_wave = 0.4
 	if type in ["mini", "boss"]:
 		if info["cleared"]:
@@ -1025,6 +1032,7 @@ func use_ability() -> void:
 
 
 func _add_enemy_shot(sprite: String, from: Vector2, direction: Vector2, speed: float, damage: float, status: String) -> void:
+	speed *= Difficulty.shot_speed(difficulty)
 	var shot := Projectile.new()
 	shot.setup(sprite, direction, speed, damage)
 	shot.position = from
@@ -1049,7 +1057,7 @@ func may_attack(enemy: Node2D) -> bool:
 	for other: Node2D in _enemies:
 		if other != enemy and other.group() == enemy.group() and other.busy():
 			count += 1
-	return count < ATTACKERS
+	return count < ATTACKERS + Difficulty.attackers(difficulty)
 
 
 ## A boss attack that rises from the ground: it shows first and bites a moment later.
@@ -1124,7 +1132,7 @@ func _summon(id: String, where: Vector2) -> void:
 		return
 	var row: Dictionary = Data.floors[str(floor_number)]
 	var enemy := Enemy.new()
-	enemy.setup(id, row["hp"], row["dmg"])
+	enemy.setup(id, row["hp"] * Difficulty.health(difficulty), row["dmg"] * Difficulty.damage(difficulty))
 	enemy.position = _room.free_near(where.clamp(_room.inner().position + Vector2(8, 8), _room.inner().end - Vector2(8, 8)))
 	_add_enemy(enemy)
 
@@ -1134,7 +1142,7 @@ func _spawn_wave() -> void:
 	_waves_left -= 1
 	_next_wave = 0.8
 	var row: Dictionary = Data.floors[str(floor_number)]
-	var budget := int(row["budget"]) / WAVES
+	var budget := int(row["budget"] * Difficulty.budget(difficulty)) / WAVES
 	var area := _room.inner().grow(-12)
 	while budget > 0:
 		# Only enemies of this floor that the rest of the budget can pay for.
@@ -1143,7 +1151,7 @@ func _spawn_wave() -> void:
 		if pool.is_empty():
 			break
 		var enemy := Enemy.new()
-		enemy.setup(pool[random.randi() % pool.size()], row["hp"], row["dmg"])
+		enemy.setup(pool[random.randi() % pool.size()], row["hp"] * Difficulty.health(difficulty), row["dmg"] * Difficulty.damage(difficulty))
 		budget -= enemy.cost
 		enemy.position = _free_point(area)
 		_add_enemy(enemy)
@@ -1165,7 +1173,9 @@ func _spawn_boss(type: String) -> void:
 	var kind := "mini" if type == "mini" else "boss"
 	var choices: Array = Data.bosses.keys().filter(func(id: String) -> bool:
 		return Data.bosses[id]["biome"] == biome["id"] and Data.bosses[id]["kind"] == kind)
-	_boss.setup_boss(choices[random.randi() % choices.size()], row["boss_hp" if type == "boss" else "miniboss_hp"], row["dmg"])
+	_boss.setup_boss(choices[random.randi() % choices.size()], row["boss_hp" if type == "boss" else "miniboss_hp"] * Difficulty.health(difficulty),
+		row["dmg"] * Difficulty.damage(difficulty))
+	_boss.rage_at = Difficulty.rage_at(difficulty)
 	_boss.roared.connect(_on_roar)
 	_boss.slam.connect(_on_slam)
 	_boss.position = Room.SIZE / 2 + Vector2(0, -40)

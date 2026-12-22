@@ -4,6 +4,7 @@ extends RefCounted
 const Boons := preload("res://game/boons.gd")
 const Meta := preload("res://game/meta.gd")
 const Loot := preload("res://game/loot.gd")
+const Difficulty := preload("res://game/difficulty.gd")
 const HEAL_PRICE := 45
 const POTION_PRICE := 40
 const SMITH_PRICE := 75
@@ -79,9 +80,9 @@ func screen(id: String) -> Dictionary:
 				buttons.append(["%s  %d" % [_name(weapon), _price(weapon)], "@do:inspect:" + weapon])
 			var item := item_offer()
 			if not run.cells[run.at].get("item_sold", false):
-				buttons.append(["%s (%s)  %d" % [Data.items[item]["name"], run.loot.describe(item), ITEM_PRICE[Data.items[item]["rarity"]]], "@do:buyitem"])
+				buttons.append(["%s (%s)  %d" % [Data.items[item]["name"], run.loot.describe(item), cost(ITEM_PRICE[Data.items[item]["rarity"]])], "@do:buyitem"])
 			if not _healed():
-				buttons.append(["Heal 50%%  %d" % HEAL_PRICE, "@do:heal"])
+				buttons.append(["Heal 50%%  %d" % cost(HEAL_PRICE), "@do:heal"])
 			buttons.append(["Leave", "@resume"])
 			return _data("MERCHANT", ["Coins: %d" % coins], buttons, "por-folk-merchant")
 		"MerchantItem":
@@ -96,7 +97,7 @@ func screen(id: String) -> Dictionary:
 				[["Upgrade  %d" % _smith_price(), "@do:upgrade"], ["Leave", "@resume"]], "por-folk-smith")
 		"AlchemistRoom":
 			return _data("ALCHEMIST", ["One potion, restores 40 HP.", "HP %d / %d   Coins: %d" % [int(run._hero.hp), int(run._hero.max_hp), coins]],
-				[["Drink  %d" % POTION_PRICE, "@do:potion"], ["Leave", "@resume"]], "por-folk-alch")
+				[["Drink  %d" % cost(POTION_PRICE), "@do:potion"], ["Leave", "@resume"]], "por-folk-alch")
 		"Oracle":
 			return _data("THE ORACLE SPEAKS", ["Choose one blessing for this run."],
 				[["+30 max HP", "@do:bless:hp"], ["+20% damage", "@do:bless:damage"], ["Reveal map", "@do:bless:map"], ["Decline", "@resume"]], "por-myst-oracle")
@@ -161,14 +162,14 @@ func _act(command: String, argument: String) -> String:
 		"buyitem":
 			if run.cells[run.at].get("item_sold", false):
 				return ""
-			if not _pay(ITEM_PRICE[Data.items[item_offer()]["rarity"]]):
+			if not _pay(cost(ITEM_PRICE[Data.items[item_offer()]["rarity"]])):
 				return "MerchantBroke"
 			run.loot.apply(item_offer())
 			run.cells[run.at]["item_sold"] = true
 		"heal":
 			if _healed():
 				return ""
-			if not _pay(HEAL_PRICE):
+			if not _pay(cost(HEAL_PRICE)):
 				return "MerchantBroke"
 			hero.heal(hero.max_hp * 0.5)
 			run.cells[run.at]["healed"] = true
@@ -179,12 +180,12 @@ func _act(command: String, argument: String) -> String:
 			run.use_feature()
 			return "SmithDone"
 		"elixir":
-			if not _pay(55):
+			if not _pay(cost(55)):
 				return "MerchantBroke"
 			hero.energy = hero.max_energy
 			run.use_feature()
 		"potion":
-			if not _pay(POTION_PRICE):
+			if not _pay(cost(POTION_PRICE)):
 				return "MerchantBroke"
 			hero.heal(40)
 			run.use_feature()
@@ -252,6 +253,11 @@ func _equip(weapon: String) -> void:
 		run.loot.drop_weapon(dropped, run._hero.position)
 
 
+## A price with the difficulty's markup.
+func cost(base: int) -> int:
+	return roundi(base * Difficulty.prices(run.difficulty if run else 0))
+
+
 func _pay(price: int) -> bool:
 	if int(run.coins) < price:
 		return false
@@ -260,11 +266,11 @@ func _pay(price: int) -> bool:
 
 
 func _price(weapon: String) -> int:
-	return WEAPON_PRICE[Data.weapons[weapon]["rarity"]]
+	return cost(WEAPON_PRICE[Data.weapons[weapon]["rarity"]])
 
 
 func _smith_price() -> int:
-	return SMITH_PRICE + 35 * run.weapon_level
+	return cost(SMITH_PRICE + 35 * run.weapon_level)
 
 
 func _name(weapon: String) -> String:
