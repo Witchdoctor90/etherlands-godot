@@ -983,6 +983,18 @@ func add_shot(shot: Node2D) -> void:
 
 
 ## A looping picture that stays until its owner frees it.
+## Destroys enemy shots inside the arc of a swing.
+func parry(at: Vector2, aim: Vector2, reach: float, half: float) -> void:
+	var chest := at + Vector2(0, -6)
+	for shot: Node2D in _enemy_shots.duplicate():
+		var offset: Vector2 = shot.position - chest
+		if offset.length() <= reach and (offset.length() < 10 or absf(aim.angle_to(offset)) <= half):
+			_enemy_shots.erase(shot)
+			effect("dec-fx-spark", shot.position)
+			Sound.play("clang")
+			shot.queue_free()
+
+
 func marker(sprite: String, where: Vector2) -> AnimatedSprite2D:
 	return _sprite(sprite, where)
 

@@ -12,11 +12,16 @@ var _turret_left := 0.0
 var _turret_wait := 0.0
 var _turret_damage := 0.0
 var _crit_tries := 1
+## How long a swing keeps cutting enemy shots out of the air.
+const PARRY_TIME := 0.15
+var _parry_left := 0.0
+var _parry: Array = []
 
 
 func clear() -> void:
 	_zones.clear()
 	_turret = null
+	_parry_left = 0.0
 
 
 ## One attack of the hero's weapon towards where the hero aims.
@@ -65,6 +70,10 @@ func fire(hero: Node2D, damage: float) -> void:
 				run.add_shot(shot)
 		"melee":
 			var half := deg_to_rad(weapon["spread"]) / 2
+			# The blade also cuts enemy shots, a little wider than it wounds.
+			_parry = [hero, hero.aim, weapon["reach"] + 8.0, maxf(half, PI / 3)]
+			_parry_left = PARRY_TIME
+			run.parry(hero.position, hero.aim, _parry[2], _parry[3])
 			for enemy in run.enemies():
 				var offset: Vector2 = enemy.position - hero.position
 				if enemy.is_awake() and offset.length() <= weapon["reach"] + enemy.radius and absf(hero.aim.angle_to(offset)) <= half:
@@ -242,6 +251,9 @@ func ability(hero: Node2D, scale: float) -> void:
 
 
 func step(delta: float) -> void:
+	if _parry_left > 0:
+		_parry_left -= delta
+		run.parry(_parry[0].position, _parry[1], _parry[2], _parry[3])
 	for zone: Array in _zones.duplicate():
 		zone[5] -= delta
 		zone[6] -= delta
