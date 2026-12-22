@@ -5,6 +5,15 @@ signal roared(boss: Node2D)
 signal slam(sprite: String, where: Vector2, reach: float)
 
 const WARNING := 0.6
+const RAGE_WARNING := 0.45
+## Seconds between attacks, when the boss can be hurt and nothing new flies.
+const REST := 1.0
+const RAGE_REST := 0.6
+## Damage a second that counts in full is this share of the health: no gun melts a boss.
+const CAP_SHARE := {"boss": 1.0 / 32.0, "mini": 1.0 / 18.0}
+## What is left of the damage above the cap.
+const OVER_CAP := 0.08
+const DASH_PAUSE := 0.3
 
 var max_hp: float
 var title: String
@@ -16,6 +25,15 @@ var _roared := false
 var _roar_left := 0.0
 var _hit_left := 0.0
 var _health := 0.0
+## Steps of the attack in progress: [delay after the one before, what, number].
+var _waves: Array = []
+var _wave_wait := 0.0
+var _enraged_attack := false
+var _cap := 0.0
+## Full-strength damage still allowed; refills by _cap a second.
+var _budget := 0.0
+## The bubble over the boss while it cannot be hurt.
+var _shield := Node2D.new()
 
 
 func setup_boss(kind: String, health: float, damage_scale: float) -> void:
@@ -30,27 +48,56 @@ func setup_boss(kind: String, health: float, damage_scale: float) -> void:
 	radius = _boss["radius"]
 	_moves = String(_boss["moves"]).split("|")
 	_timer = 1.5
+	_cap = health * CAP_SHARE[_boss["kind"]]
+	_budget = _cap
 	var animations := {}
 	for column: String in ["idle", "move", "attack", "shoot", "roar", "rage_idle", "rage_move", "rage_attack", "ult", "hit"]:
 		if _boss[column] != "":
 			animations[column] = _boss[column]
 	build(animations, -radius)
+	_shield.position.y = -radius * 1.3
+	_shield.visible = false
+	_shield.draw.connect(_draw_shield)
+	add_child(_shield)
+
+
+## True while an attack plays out: nothing hurts the boss then.
+func guarded() -> bool:
+	return hp > 0 and not _waves.is_empty()
+
+
+func hit(amount: float, push: Vector2) -> bool:
+	if guarded():
+		return false
+	var full := minf(amount, _budget)
+	_budget -= full
+	return super(full + (amount - full) * OVER_CAP, push)
 
 
 func step(delta: float, hero: Node2D) -> void:
 	if not _wake(delta):
 		return
+	_budget = minf(_budget + _cap * delta, _cap)
+	var before := hp
 	var pace := _step_status(delta)
+	if guarded():
+		hp = before
 	delta *= pace
-	_timer -= delta
 	var enraged := hp < max_hp * 0.35
-	var warning := _timer < WARNING
+	var attacking := not _waves.is_empty()
+	if attacking:
+		_step_waves(delta, hero)
+	else:
+		_timer -= delta
+	var warning := not attacking and _timer < (RAGE_WARNING if enraged else WARNING)
 	if _flash <= 0 and warning and fmod(_timer, 0.2) > 0.1:
 		_sprite.modulate = Color(1.8, 1.2, 0.6)
+	elif attacking and _flash <= 0:
+		_sprite.modulate = Color(0.65, 0.8, 1.6)
 	if _charge_left > 0:
 		_charge_left -= delta
 		velocity = _charge
-	elif warning or not hero.is_alive():
+	elif warning or attacking or not hero.is_alive():
 		velocity = Vector2.ZERO
 	else:
 		var toward: Vector2 = position.direction_to(hero.position) if not room or room.walks(position, hero.position) else room.way(position, hero.position)
@@ -64,12 +111,12 @@ func step(delta: float, hero: Node2D) -> void:
 		_roar_left = 0.9
 		roared.emit(self)
 		Sound.play("roar")
-	var wanted := "attack" if _charge_left > 0 else _pose if warning else "move"
+	var wanted := "attack" if _charge_left > 0 else _pose if warning or attacking else "move"
 	_hit_left -= delta
 	if hp < _health and _sprite.sprite_frames.has_animation("hit"):
 		_hit_left = 0.12
 	_health = hp
-	if _hit_left > 0 and not warning:
+	if _hit_left > 0 and not warning and not attacking:
 		wanted = "hit"
 	if _roar_left > 0:
 		wanted = "roar"
@@ -78,43 +125,95 @@ func step(delta: float, hero: Node2D) -> void:
 	if not _sprite.sprite_frames.has_animation(wanted):
 		wanted = "idle"
 	_sprite.play(wanted)
+	queue_redraw()
+	_shield.visible = guarded()
+	_shield.queue_redraw()
 	# No attack comes from off the screen.
-	if _timer <= 0 and not seen:
+	if _timer <= 0 and not seen and not attacking:
 		_timer = WARNING + 0.2
 	if pace > 0 and position.distance_to(hero.position) < radius + 6:
 		hero.hurt(damage)
-	if _timer <= 0 and hero.is_alive():
+	if not attacking and _timer <= 0 and hero.is_alive():
 		_act(hero, enraged)
-		_pose = "shoot" if _moves[_attack % _moves.size()] in ["ring", "aimed"] else "attack"
-		_timer = 1.7 if enraged else 2.6
 
 
+func _draw_shield() -> void:
+	var size: float = SpriteLibrary.entry(_boss["idle"])["width"] * 0.55
+	var glow := 0.75 + 0.25 * sin(Time.get_ticks_msec() / 90.0)
+	_shield.draw_circle(Vector2.ZERO, size, Color(0.45, 0.7, 1.0, 0.16))
+	_shield.draw_arc(Vector2.ZERO, size, 0, TAU, 48, Color(0.7, 0.9, 1.0, glow), 1.5)
+
+
+## Queues the steps of the next move.
 func _act(hero: Node2D, enraged: bool) -> void:
 	var move := _moves[_attack % _moves.size()]
 	_attack += 1
-	Sound.play("summon" if move == "summon" else "bossattack")
-	var from := position + Vector2(0, -radius)
-	var aim := from.direction_to(hero.position + Vector2(0, -6))
-	var shot: String = _boss["projectile"]
+	_enraged_attack = enraged
+	_pose = "shoot" if move in ["ring", "aimed"] else "attack"
 	# The lich raises a spike under the hero, and slams the ground when enraged.
 	if _boss["id"] == "lich":
 		slam.emit("boss-lich-rslam" if enraged else "boss-lich-spike", position if enraged else hero.position,
 			radius + 30.0 if enraged else 12.0)
 	match move:
 		"ring":
+			for i in (4 if enraged else 3):
+				_waves.append([0.15 if i == 0 else 0.34, "ring", i])
+		"aimed":
+			for i in (5 if enraged else 4):
+				_waves.append([0.15 if i == 0 else 0.24, "aimed", i])
+		"charge":
+			for i in (3 if enraged else 2):
+				_waves.append([0.05 if i == 0 else CHARGE_TIME + 0.1, "aim", i])
+				_waves.append([DASH_PAUSE, "dash", i])
+			_waves.append([CHARGE_TIME + 0.1, "ring", 0])
+		"summon":
+			_waves.append([0.2, "summon", 0])
+			for i in (3 if enraged else 2):
+				_waves.append([0.35, "aimed", i])
+	# The pause lets the last volley be seen before the shield drops.
+	_waves.append([0.25, "rest", 0])
+	_wave_wait = _waves[0][0]
+
+
+func _step_waves(delta: float, hero: Node2D) -> void:
+	_wave_wait -= delta
+	if _wave_wait > 0:
+		return
+	var wave: Array = _waves.pop_front()
+	if not _waves.is_empty():
+		_wave_wait = _waves[0][0]
+	if not hero.is_alive():
+		_waves.clear()
+	var enraged := _enraged_attack
+	var index: int = wave[2]
+	var from := position + Vector2(0, -radius)
+	var aim := from.direction_to(hero.position + Vector2(0, -6))
+	var shot: String = _boss["projectile"]
+	match wave[1]:
+		"ring":
 			# An enraged boss fills the ring with its stronger projectile.
 			if enraged and _boss["ult_projectile"] != "":
 				shot = _boss["ult_projectile"]
-			var count := 14 if enraged else 9
+			var count := 16 if enraged else 12
+			Sound.play("bossattack")
+			# Every other ring is turned half a step, so the gap has to be found again.
 			for i in count:
-				shoot.emit(shot, from, Vector2.from_angle(TAU * i / count + _attack * 0.2), 85.0, damage * 0.6, "")
+				shoot.emit(shot, from, Vector2.from_angle(TAU * (i + 0.5 * (index % 2)) / count + _attack * 0.2), 85.0, damage * 0.6, "")
 		"aimed":
 			var count := 5 if enraged else 3
+			Sound.play("bossattack")
 			for i in count:
-				shoot.emit(shot, from, aim.rotated((i - (count - 1) / 2.0) * 0.22), 130.0, damage * 0.7, "")
-		"charge":
-			_charge = aim * 170
-			_charge_left = 0.45
+				shoot.emit(shot, from, aim.rotated((i - (count - 1) / 2.0) * 0.24), 140.0, damage * 0.7, "")
+		"aim":
+			_aimed = position.direction_to(hero.position)
+		"dash":
+			Sound.play("bossattack")
+			_charge = _aimed * CHARGE_SPEED
+			_charge_left = CHARGE_TIME
+			_aimed = Vector2.ZERO
 		"summon":
+			Sound.play("summon")
 			for side in [-40.0, 40.0]:
 				summon.emit(_boss["helper"], position + Vector2(side, 0))
+	if _waves.is_empty():
+		_timer = (RAGE_REST + RAGE_WARNING) if enraged else (REST + WARNING)

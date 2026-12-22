@@ -130,11 +130,18 @@ func shove(hero: Node2D, damage: float) -> void:
 func strike(enemy: Node2D, damage: float, push: Vector2, status := "", chance := 0.0) -> void:
 	if enemy.hp <= 0:
 		return
+	# A shielded boss only rings: no numbers, no stop, nothing to leech.
+	if enemy.is_boss and enemy.guarded():
+		Sound.play("clang")
+		run.effect("dec-fx-spark", enemy.position + Vector2(0, -enemy.radius))
+		return
 	var hero: Node2D = run.hero()
 	var critical := _roll_crit(hero.crit)
 	var dealt := damage * (2.0 if critical else 1.0)
-	run.dealt += minf(dealt, enemy.hp)
+	var before: float = enemy.hp
 	enemy.hit(dealt, push)
+	dealt = minf(before - enemy.hp, before)
+	run.dealt += dealt
 	if enemy.hp <= 0 and enemy.is_boss:
 		run.feel.stop(0.08)
 		run.feel.shake(0.3, 3.0)
