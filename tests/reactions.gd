@@ -857,7 +857,7 @@ func _cover(hero: Node2D) -> void:
 	hero.position = centre + Vector2(-60, 0)
 	cover.place(cell, false)
 	cover.hit(centre, cover.pieces[cell]["full"] * 0.5)
-	_check(cover.pieces[cell]["worn"] == 1 and cover.pieces[cell]["node"].get_child_count() == 1, "a damaged crate cracks")
+	_check(cover.pieces[cell]["worn"] == 1 and cover.pieces[cell]["node"].texture != load("res://scripts/sprite_library.gd").frame(cover.pieces[cell]["node"].get_meta(&"looks")), "a damaged crate cracks")
 	cover.hit(centre, cover.pieces[cell]["full"])
 	_check(not cover.pieces.has(cell) and not _run._room.blocked(centre), "a worn out crate breaks")
 	var foe: Node2D = _dummy(centre + Vector2(60, 0))
@@ -942,7 +942,7 @@ func _strikes() -> void:
 	var data: Node = root.get_node("Data")
 	var missing := []
 	for id: String in data.bosses:
-		var style: Array = strikes.STYLES.get(strikes.style_of(id), [])
+		var style: Array = strikes.look(strikes.style_of(id))
 		if style.is_empty() or not style.all(func(sprite: String) -> bool: return load("res://scripts/sprite_library.gd").has(sprite)):
 			missing.append(id)
 	_check(missing.is_empty(), "every boss has the look of its blow: %s" % str(missing))

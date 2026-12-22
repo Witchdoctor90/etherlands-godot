@@ -175,8 +175,13 @@ func _draw() -> void:
 				draw_colored_polygon(_slice(radius), faint)
 				draw_colored_polygon(_slice(maxf(radius * done, 2.0)), full)
 			else:
-				draw_colored_polygon(_slice(radius), Color(1.0, 0.5, 0.1, 0.55))
-				draw_colored_polygon(_slice(radius * (0.55 + 0.2 * sin(_age * 25.0))), Color(1.0, 0.85, 0.3, 0.6))
+				# The flame shoots out, rages, and thins at the end; the faint cone is what bites.
+				draw_colored_polygon(_slice(radius), faint)
+				var lit := _age - fill
+				var frame := int(lit * 12.0) if lit < 0.17 else 5 if life - lit < 0.12 else 2 + int(lit * 12.0) % 3
+				var tall := radius * 0.5
+				draw_set_transform(Vector2.ZERO, direction.angle())
+				draw_texture_rect(SpriteLibrary.frame("fx-breath-fire", frame), Rect2(0, -tall / 2, radius, tall), false)
 		"beam":
 			if sprite != "":
 				var eye := _picture(6.0)
@@ -187,8 +192,9 @@ func _draw() -> void:
 				draw_rect(Rect2(0, -width / 2 * done, length, width * done), full)
 				draw_rect(Rect2(0, -width / 2, length, width), edge, false, 1.0)
 			else:
-				draw_rect(Rect2(0, -width / 2, length, width), Color(TINT, 0.7))
-				draw_rect(Rect2(0, -width / 6, length, width / 3), Color(1.0, 0.95, 0.85))
+				var segment := SpriteLibrary.frame("fx-beam-mech" if style == "mech" else "fx-beam-eye", int(_age * 12.0) % 4)
+				for i in ceili(length / 16.0):
+					draw_texture_rect(segment, Rect2(i * 16.0, -width / 2, 16.0, width), false)
 		"disc":
 			var offset := disc_at() - position
 			draw_arc(Vector2.ZERO, radius, 0, TAU, 64, Color(TINT, 0.14), 2.0)
@@ -216,8 +222,15 @@ func _draw() -> void:
 			draw_rect(Rect2(0, -width / 2, length, width), edge, false, 1.0)
 		"wave":
 			var reach := _age * speed
-			draw_arc(Vector2.ZERO, reach, 0, TAU, 64, Color(TINT, 0.45), WAVE_HALF * 2)
-			draw_arc(Vector2.ZERO, reach + WAVE_HALF, 0, TAU, 64, Color(1.0, 0.75, 0.6, 0.95), 2.0)
+			# A thin band for the reach of the bite, the drawn crest running along it.
+			draw_arc(Vector2.ZERO, reach, 0, TAU, 64, Color(TINT, 0.3), WAVE_HALF * 2)
+			var crest := SpriteLibrary.frame("fx-wave-seg", int(_age * 12.0) % 4)
+			var pieces := maxi(int(TAU * reach / 14.0), 6)
+			for i in pieces:
+				var angle := TAU * i / pieces
+				draw_set_transform(Vector2.from_angle(angle) * reach, angle)
+				draw_texture(crest, Vector2(-8, -8), Color(1.0, 0.75, 0.65))
+			draw_set_transform(Vector2.ZERO)
 		"suck":
 			for i in 3:
 				var at := 1.0 - fmod(_age * 1.6 + i / 3.0, 1.0)

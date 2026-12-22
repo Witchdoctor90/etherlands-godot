@@ -2589,6 +2589,58 @@
    "strip_x4": "02_Sprites_4x/09_Effects/misc/fx-legend-beam.png",
    "frames_dir": "03_Frames/09_Effects/misc/fx-legend-beam/",
    "group": "misc"
+  },
+  {
+   "id": "fx-beam-mech",
+   "name": "Промінь механіка",
+   "width": 16,
+   "height": 16,
+   "frames": 4,
+   "fps": 16,
+   "note": "тайлиться по довжині",
+   "strip": "01_Sprites_1x/09_Effects/bossfx/fx-beam-mech.png",
+   "strip_x4": "02_Sprites_4x/09_Effects/bossfx/fx-beam-mech.png",
+   "frames_dir": "03_Frames/09_Effects/bossfx/fx-beam-mech/",
+   "group": "bossfx"
+  },
+  {
+   "id": "fx-beam-eye",
+   "name": "Промінь споглядача",
+   "width": 16,
+   "height": 16,
+   "frames": 4,
+   "fps": 16,
+   "note": "тайлиться по довжині",
+   "strip": "01_Sprites_1x/09_Effects/bossfx/fx-beam-eye.png",
+   "strip_x4": "02_Sprites_4x/09_Effects/bossfx/fx-beam-eye.png",
+   "frames_dir": "03_Frames/09_Effects/bossfx/fx-beam-eye/",
+   "group": "bossfx"
+  },
+  {
+   "id": "fx-breath-fire",
+   "name": "Подих дракона",
+   "width": 128,
+   "height": 64,
+   "frames": 6,
+   "fps": 14,
+   "note": "конус вогню, one-shot",
+   "strip": "01_Sprites_1x/09_Effects/bossfx/fx-breath-fire.png",
+   "strip_x4": "02_Sprites_4x/09_Effects/bossfx/fx-breath-fire.png",
+   "frames_dir": "03_Frames/09_Effects/bossfx/fx-breath-fire/",
+   "group": "bossfx"
+  },
+  {
+   "id": "fx-wave-seg",
+   "name": "Сегмент ударної хвилі",
+   "width": 16,
+   "height": 16,
+   "frames": 4,
+   "fps": 12,
+   "note": "рухається по кільцю",
+   "strip": "01_Sprites_1x/09_Effects/bossfx/fx-wave-seg.png",
+   "strip_x4": "02_Sprites_4x/09_Effects/bossfx/fx-wave-seg.png",
+   "frames_dir": "03_Frames/09_Effects/bossfx/fx-wave-seg/",
+   "group": "bossfx"
   }
  ]
 }

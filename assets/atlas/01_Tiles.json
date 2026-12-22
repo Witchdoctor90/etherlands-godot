@@ -7916,6 +7916,86 @@
    "frames_dir": "03_Frames/01_Tiles/universal/uw/tile-crack-collapse/",
    "biome": "universal",
    "group": "uw"
+  },
+  {
+   "id": "crate-dmg1",
+   "name": "Ящик, стадія 1",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "fps": 0,
+   "note": "16×16, 1 кадр. Тріснутий.",
+   "strip": "01_Sprites_1x/01_Tiles/_misc/crate-dmg1.png",
+   "strip_x4": "02_Sprites_4x/01_Tiles/_misc/crate-dmg1.png",
+   "frames_dir": "03_Frames/01_Tiles/_misc/crate-dmg1/"
+  },
+  {
+   "id": "crate-dmg2",
+   "name": "Ящик, стадія 2",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "fps": 0,
+   "note": "16×16, 1 кадр. Майже розбитий.",
+   "strip": "01_Sprites_1x/01_Tiles/_misc/crate-dmg2.png",
+   "strip_x4": "02_Sprites_4x/01_Tiles/_misc/crate-dmg2.png",
+   "frames_dir": "03_Frames/01_Tiles/_misc/crate-dmg2/"
+  },
+  {
+   "id": "tech-prop-crate-dmg1",
+   "name": "Техно-склеп · Контейнер, стадія 1",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "fps": 0,
+   "note": "16×16, 1 кадр. Тріснутий.",
+   "strip": "01_Sprites_1x/01_Tiles/tech/prop/tech-prop-crate-dmg1.png",
+   "strip_x4": "02_Sprites_4x/01_Tiles/tech/prop/tech-prop-crate-dmg1.png",
+   "frames_dir": "03_Frames/01_Tiles/tech/prop/tech-prop-crate-dmg1/",
+   "biome": "tech",
+   "group": "prop"
+  },
+  {
+   "id": "tech-prop-crate-dmg2",
+   "name": "Техно-склеп · Контейнер, стадія 2",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "fps": 0,
+   "note": "16×16, 1 кадр. Майже розбитий.",
+   "strip": "01_Sprites_1x/01_Tiles/tech/prop/tech-prop-crate-dmg2.png",
+   "strip_x4": "02_Sprites_4x/01_Tiles/tech/prop/tech-prop-crate-dmg2.png",
+   "frames_dir": "03_Frames/01_Tiles/tech/prop/tech-prop-crate-dmg2/",
+   "biome": "tech",
+   "group": "prop"
+  },
+  {
+   "id": "mines-prop-crate-dmg1",
+   "name": "Кристальні шахти · Контейнер, стадія 1",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "fps": 0,
+   "note": "16×16, 1 кадр. Тріснутий.",
+   "strip": "01_Sprites_1x/01_Tiles/mines/prop/mines-prop-crate-dmg1.png",
+   "strip_x4": "02_Sprites_4x/01_Tiles/mines/prop/mines-prop-crate-dmg1.png",
+   "frames_dir": "03_Frames/01_Tiles/mines/prop/mines-prop-crate-dmg1/",
+   "biome": "mines",
+   "group": "prop"
+  },
+  {
+   "id": "mines-prop-crate-dmg2",
+   "name": "Кристальні шахти · Контейнер, стадія 2",
+   "width": 16,
+   "height": 16,
+   "frames": 1,
+   "fps": 0,
+   "note": "16×16, 1 кадр. Майже розбитий.",
+   "strip": "01_Sprites_1x/01_Tiles/mines/prop/mines-prop-crate-dmg2.png",
+   "strip_x4": "02_Sprites_4x/01_Tiles/mines/prop/mines-prop-crate-dmg2.png",
+   "frames_dir": "03_Frames/01_Tiles/mines/prop/mines-prop-crate-dmg2/",
+   "biome": "mines",
+   "group": "prop"
   }
  ]
 }

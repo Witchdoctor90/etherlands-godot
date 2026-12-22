@@ -9,9 +9,8 @@ const FUSE := 0.35
 const BLAST := 44.0
 const ROLL_SPEED := 160.0
 const ROLL_REACH := 8.0
-## Cracks drawn over a crate as its health falls below these shares.
+## A crate shows the next stage of damage as its health falls below these shares.
 const WORN: Array[float] = [0.66, 0.33]
-const CRACKS: Array[String] = ["cave-decal-crack", "graveyard-decal-crack"]
 
 var run: Node
 ## cell -> {node, health, full, barrel, fuse, worn}
@@ -34,6 +33,7 @@ func place(cell: Vector2i, barrel: bool) -> void:
 	else:
 		var looks: String = {"tech": "tech-prop-crate", "void": "tech-prop-crate", "mines": "mines-prop-crate"}.get(run.biome["id"], "crate")
 		node.texture = SpriteLibrary.frame(looks)
+		node.set_meta(&"looks", looks)
 	node.position = (Vector2(cell) + Vector2(0.5, 1.0)) * 16
 	node.offset = Vector2(0, -8)
 	run._world.add_child(node)
@@ -98,13 +98,8 @@ func _wear(piece: Dictionary) -> void:
 	var node: Sprite2D = piece["node"]
 	var share: float = piece["health"] / piece["full"]
 	while piece["worn"] < WORN.size() and share <= WORN[piece["worn"]]:
-		var crack := Sprite2D.new()
-		crack.texture = SpriteLibrary.frame(CRACKS[piece["worn"]])
-		crack.position = node.offset
-		crack.scale = Vector2.ONE * 0.9
-		node.add_child(crack)
-		node.modulate = node.modulate.darkened(0.12)
 		piece["worn"] += 1
+		node.texture = SpriteLibrary.frame("%s-dmg%d" % [node.get_meta(&"looks"), piece["worn"]])
 		run.effect("dec-deb-plank", node.position + Vector2(0, -6))
 	var tween := node.create_tween()
 	tween.tween_property(node, "offset:x", 1.5, 0.03)
@@ -123,10 +118,9 @@ func _roll(cell: Vector2i, push: Vector2) -> bool:
 		return false
 	_remove(cell)
 	var node := AnimatedSprite2D.new()
-	node.sprite_frames = SpriteLibrary.animations({"idle": "pr-barrel-roll"})
+	node.sprite_frames = SpriteLibrary.animations({"idle": "pr-barrel-explosive-roll"})
 	node.position = from
 	node.flip_h = way.x < 0
-	node.modulate = Color(1.5, 0.6, 0.6)
 	run._world.add_child(node)
 	node.play(&"idle")
 	rolling.append({"node": node, "way": way, "gone": 0.0})

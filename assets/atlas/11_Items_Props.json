@@ -3122,6 +3122,19 @@
    "strip_x4": "02_Sprites_4x/11_Items_Props/hall/pr-hall-10.png",
    "frames_dir": "03_Frames/11_Items_Props/hall/pr-hall-10/",
    "group": "hall"
+  },
+  {
+   "id": "pr-barrel-explosive-roll",
+   "name": "Вибухова бочка котиться",
+   "width": 16,
+   "height": 16,
+   "frames": 8,
+   "fps": 14,
+   "note": "8 кадрів, червона вибухова",
+   "strip": "01_Sprites_1x/11_Items_Props/furn/pr-barrel-explosive-roll.png",
+   "strip_x4": "02_Sprites_4x/11_Items_Props/furn/pr-barrel-explosive-roll.png",
+   "frames_dir": "03_Frames/11_Items_Props/furn/pr-barrel-explosive-roll/",
+   "group": "furn"
   }
  ]
 }
