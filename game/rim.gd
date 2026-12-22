@@ -3,13 +3,15 @@ extends RefCounted
 
 const SHADER := preload("res://game/rim.gdshader")
 const FOE := Color(1.0, 0.42, 0.36)
-const HERO := Color(0.85, 0.97, 1.0)
+## The hero's aura when the weapon in hand has no element.
+const HERO := Color(0.5, 0.85, 1.0)
 
 
-static func dress(sprite: AnimatedSprite2D, color: Color) -> void:
+static func dress(sprite: AnimatedSprite2D, color: Color, living := false) -> void:
 	var material := ShaderMaterial.new()
 	material.shader = SHADER
 	material.set_shader_parameter("rim", color)
+	material.set_shader_parameter("living", living)
 	sprite.material = material
 	# Strips differ in frame width: the shader follows the one on show.
 	var fit := func() -> void:

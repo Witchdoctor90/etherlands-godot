@@ -1,6 +1,7 @@
 extends CharacterBody2D
 
 const Rim := preload("res://game/rim.gd")
+const Reactions := preload("res://game/reactions.gd")
 const Altar := preload("res://game/altar.gd")
 const Meta := preload("res://game/meta.gd")
 signal died
@@ -147,7 +148,7 @@ func setup(hero_id: String) -> void:
 	_sprite.position.y = -8
 	_sprite.play(&"idle")
 	add_child(_sprite)
-	Rim.dress(_sprite, Rim.HERO)
+	Rim.dress(_sprite, Rim.HERO, true)
 	cooldown_cut = Talents.total(id, "cooldown")
 	block_time = Talents.total(id, "block")
 	regen = Talents.total(id, "regen")
@@ -185,6 +186,13 @@ func equip(weapon_id: String) -> void:
 	if weapon_id == Data.heroes[id]["weapon"]:
 		weapon["slash_energy"] = 0.0
 	_gun.texture = SpriteLibrary.frame(weapon_id)
+	if _sprite.material:
+		(_sprite.material as ShaderMaterial).set_shader_parameter("rim", glow_colour())
+
+
+## The colour of the aura: the element in hand, or a pale blue.
+func glow_colour() -> Color:
+	return Reactions.ELEMENT_COLORS.get(weapon.get("element", ""), Rim.HERO)
 
 
 ## Seconds before the weapon of a slot can attack again.

@@ -99,7 +99,7 @@ func _draw() -> void:
 		_light(burst[0], burst[1], burst[2], 0.55 * left)
 	if not run:
 		return
-	_light(run._hero.position + Vector2(0, -4), 52.0, Color("ffe9c8"), 0.13)
+	_draw_hero(run._hero.position, run._hero.glow_colour())
 	for shot in run._shots:
 		_light(shot.position, 17.0, Reactions.ELEMENT_COLORS.get(shot.element, Color("ffd27a")), 0.32)
 	for shot in run._enemy_shots:
@@ -109,7 +109,38 @@ func _draw() -> void:
 			_light((Vector2(cell) + Vector2(0.5, 0.5)) * Room.TILE, 24.0 + 2.0 * sin(_time * 3.0 + cell.x), Color("ff6a1f"), 0.2)
 
 
+## Warm light round the hero, a pool of the aura's colour and a ring of runes turning at the feet.
+func _draw_hero(at: Vector2, color: Color) -> void:
+	var breath := 0.5 + 0.5 * sin(_time * 2.6)
+	_light(at + Vector2(0, -4), 52.0, Color("ffe9c8"), 0.1)
+	_light(at + Vector2(0, -1), 24.0 + 3.0 * breath, color, 0.3 + 0.1 * breath)
+	for i in 4:
+		_ring(at, 13.0, _time * 1.4 + i * TAU / 4.0, 0.8, Color(color, 0.55))
+	for i in 3:
+		_ring(at, 9.0, -_time * 2.2 + i * TAU / 3.0, 0.5, Color(color, 0.3))
+
+
+## An arc of an ellipse lying on the floor, in single pixels.
+func _ring(centre: Vector2, radius: float, from: float, length: float, color: Color) -> void:
+	for step in int(length * radius):
+		var angle := from + step / radius
+		draw_rect(Rect2((centre + Vector2(cos(angle) * radius, sin(angle) * radius * 0.45)).floor(), Vector2.ONE), color)
+
+
+## Sparks that leave the hero and rise, each on its own round.
+func _draw_sparks(at: Vector2, color: Color) -> void:
+	for i in 9:
+		var life := fposmod(_time * (0.7 + 0.06 * i) + i * 0.618, 1.0)
+		var angle := i * 2.399 + floorf(_time * (0.7 + 0.06 * i) + i * 0.618)
+		var spot := (at + Vector2(cos(angle) * 9.0 * (1.0 - 0.4 * life), sin(angle) * 3.0 - 20.0 * life)).floor()
+		var fade := sin(life * PI)
+		_motes.draw_rect(Rect2(spot, Vector2(1, 2 if life < 0.5 else 1)), Color(color.lightened(0.35), 0.9 * fade))
+		_motes.draw_rect(Rect2(spot - Vector2.ONE, Vector2(3, 3)), Color(color, 0.18 * fade))
+
+
 func _draw_motes() -> void:
+	if run:
+		_draw_sparks(run._hero.position, run._hero.glow_colour())
 	var motes: Array = MOTES.get(_biome, [])
 	if motes.is_empty():
 		return
