@@ -15,6 +15,7 @@ const NODES := {
 	"healing": ["Mending", "+8% healing", 0.08, "potion"],
 	"luck": ["Fortune", "+4% rarer weapons", 0.04, "star"],
 	"wind": ["Second wind", "Rise once with +5% HP", 0.05, "leaf"],
+	"guard": ["Blade guard", "+1 shot cut per swing", 1.0, "shieldp"],
 }
 ## Essence for a cleared room; a level of difficulty adds a tenth.
 const ROOM := {"fight": 3, "mini": 8, "boss": 20}

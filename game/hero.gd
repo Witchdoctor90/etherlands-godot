@@ -69,6 +69,8 @@ var _power_boost := 0.0
 var _step_wait := 0.0
 var _blind_left := 0.0
 var _pose_left := 0.0
+var _glide := Vector2.ZERO
+var _glide_left := 0.0
 var _aura := AnimatedSprite2D.new()
 var _boost_left := 0.0
 var _shield_left := 0.0
@@ -175,6 +177,12 @@ func pay_slash() -> bool:
 func leap(offset: Vector2, safe := 0.0) -> void:
 	move_and_collide(offset)
 	_hurt_left = maxf(_hurt_left, safe)
+
+
+## A step of an attack that is seen being taken, not a jump.
+func glide(offset: Vector2, time: float) -> void:
+	_glide = offset / time
+	_glide_left = time
 
 
 ## Takes a new weapon into the empty slot, or instead of the one in the hands.
@@ -443,6 +451,9 @@ func step(delta: float, direction: Vector2, enemies: Array, attacking := false) 
 	var pace := speed * (0.55 if _slow_left > 0 else 1.0) * (1.0 + (_speed_boost if _boost_left > 0 else 0.0))
 	velocity = _dodge_direction * speed * 2.8 if _dodge_left > 0 else direction * pace
 	velocity += _slip(velocity)
+	if _glide_left > 0:
+		velocity += _glide * minf(_glide_left / delta, 1.0)
+		_glide_left -= delta
 	move_and_slide()
 	_sprite.modulate = Color(1, 0.45, 0.45) if _hurt_left > 0.4 else Color(0.7, 0.85, 1.4) if _shield_left > 0 else Color.WHITE
 	# Blinks for as long as nothing can hurt.

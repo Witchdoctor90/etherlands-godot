@@ -32,7 +32,7 @@ func _process(_delta: float) -> bool:
 		while Altar.buy(id):
 			pass
 		_check(Altar.rank(id) == 5, "full: " + id)
-	_check(save.data["essence"] == 100000 - 19600, "the altar costs 19 600: %d" % (100000 - save.data["essence"]))
+	_check(save.data["essence"] == 100000 - 22050, "the altar costs 22 050: %d" % (100000 - save.data["essence"]))
 	var strong: Node = Hero.new()
 	root.add_child(strong)
 	strong.setup("knight")

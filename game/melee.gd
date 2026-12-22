@@ -3,11 +3,15 @@ extends RefCounted
 
 const Reactions := preload("res://game/reactions.gd")
 const Projectile := preload("res://game/projectile.gd")
+const Altar := preload("res://game/altar.gd")
 
 const FINISH := 1.6
 const DASH := 1.4
 const DASH_REACH := 1.25
-const LUNGE_STEP := 28.0
+const LUNGE_STEP := 16.0
+const LUNGE_TIME := 0.14
+## Enemy shots one swing can cut down, before the altar adds its ranks.
+const CUTS := 2
 const LUNGE_WIDTH := 12.0
 const SLAM_RADIUS := 42.0
 ## How near a foe has to be for a dagger to leap behind it.
@@ -18,6 +22,8 @@ const SKY_SWORDS := 4
 ## The chains of flying hooks: [hook, line].
 var _chains: Array = []
 var _link: Texture2D
+## Shots the swing in the making may still cut.
+var cuts := 0
 
 
 func clear() -> void:
@@ -28,6 +34,7 @@ func clear() -> void:
 
 
 func attack(combat: RefCounted, hero: Node2D, damage: float) -> void:
+	cuts = CUTS + int(Altar.total("guard"))
 	if hero.dash_strike:
 		_dash(combat, hero, damage)
 	elif hero.combo < 2:
@@ -70,9 +77,9 @@ func _finish(combat: RefCounted, hero: Node2D, damage: float) -> void:
 	run.feel.kick(aim, 3.0)
 	match weapon["template"]:
 		"spear":
-			hero.leap(aim * LUNGE_STEP)
+			hero.glide(aim * LUNGE_STEP, LUNGE_TIME)
 			var from: Vector2 = hero.position
-			var to: Vector2 = from + aim * reach * 1.3
+			var to: Vector2 = from + aim * (reach * 1.3 + LUNGE_STEP * 0.5)
 			for enemy: Node2D in run.enemies():
 				if enemy.is_awake() and Geometry2D.get_closest_point_to_segment(enemy.position, from, to).distance_to(enemy.position) <= LUNGE_WIDTH + enemy.radius:
 					_land(combat, hero, enemy, damage * FINISH, aim, weapon["knock"])
@@ -88,7 +95,7 @@ func _finish(combat: RefCounted, hero: Node2D, damage: float) -> void:
 					_land(combat, hero, enemy, damage * FINISH, at.direction_to(enemy.position), maxf(weapon["knock"], Reactions.HEAVY_KNOCK))
 			run.loot.swing(hero.position, aim, reach, PI / 2)
 			run.cover.hit_area(at, SLAM_RADIUS, damage)
-			run.parry(at, aim, SLAM_RADIUS, PI)
+			cut(run, at, aim, SLAM_RADIUS, PI)
 			_picture(combat, "fx-combo-slam", at + Vector2(0, -6), element, SLAM_RADIUS * 2 / 48.0)
 		"whip":
 			var wide := reach * 0.85
@@ -118,6 +125,12 @@ func _finish(combat: RefCounted, hero: Node2D, damage: float) -> void:
 			_picture(combat, "fx-combo-spin", chest, element, reach * 2 / 48.0)
 
 
+## Cuts enemy shots as long as the swing has any cuts left.
+func cut(run: Node, at: Vector2, aim: Vector2, reach: float, half: float) -> void:
+	if cuts > 0:
+		cuts -= run.parry(at, aim, reach, half, cuts)
+
+
 ## Everyone in a slice before the hero takes the hit; returns them.
 func _arc(combat: RefCounted, hero: Node2D, aim: Vector2, reach: float, half: float, damage: float, knock: float) -> Array:
 	var struck: Array = []
@@ -135,7 +148,7 @@ func _arc(combat: RefCounted, hero: Node2D, aim: Vector2, reach: float, half: fl
 func _guard(combat: RefCounted, hero: Node2D, aim: Vector2, reach: float, half: float, damage: float) -> void:
 	combat._parry = [hero, aim, reach + 8.0, maxf(half, PI / 3)]
 	combat._parry_left = combat.PARRY_TIME
-	combat.run.parry(hero.position, aim, combat._parry[2], combat._parry[3])
+	cut(combat.run, hero.position, aim, combat._parry[2], combat._parry[3])
 	combat.run.loot.swing(hero.position, aim, reach, half)
 	combat.run.cover.swing(hero.position, aim, reach, half, damage)
 
@@ -213,7 +226,7 @@ func _project(combat: RefCounted, hero: Node2D, damage: float) -> void:
 			for enemy: Node2D in run.enemies():
 				if enemy.is_awake() and Geometry2D.get_closest_point_to_segment(enemy.position, from, to).distance_to(enemy.position) <= 12.0 + enemy.radius:
 					_land(combat, hero, enemy, damage, aim, weapon["knock"])
-			run.parry(from, aim, 96.0, PI / 6)
+			cut(run, from, aim, 96.0, PI / 6)
 			for i in 3:
 				var rake := _picture(combat, "fx-claws", from + Vector2(0, -6) + aim * (30.0 + i * 28.0), element, 1.0 + i * 0.15)
 				rake.rotation = aim.angle()
@@ -227,7 +240,7 @@ func _project(combat: RefCounted, hero: Node2D, damage: float) -> void:
 				_picture(combat, "fx-combo-spin", chest, element, 4.2)
 				_picture(combat, "fx-ring-wave", chest, element, 2.1)
 				combat.casts._area(combat, hero.position, 100.0, hit, false)
-				run.parry(hero.position, hero.aim, 100.0, PI))
+				cut(run, hero.position, hero.aim, 100.0, PI))
 
 
 func _hit(weapon: Dictionary, damage: float) -> Dictionary:

@@ -408,7 +408,7 @@ func step(delta: float) -> void:
 			enemy.touch("water")
 	if _parry_left > 0:
 		_parry_left -= delta
-		run.parry(_parry[0].position, _parry[1], _parry[2], _parry[3])
+		melee.cut(run, _parry[0].position, _parry[1], _parry[2], _parry[3])
 	for zone: Array in _zones.duplicate():
 		zone[5] -= delta
 		zone[6] -= delta

@@ -1114,15 +1114,21 @@ func add_shot(shot: Node2D) -> void:
 
 ## A looping picture that stays until its owner frees it.
 ## Destroys enemy shots inside the arc of a swing.
-func parry(at: Vector2, aim: Vector2, reach: float, half: float) -> void:
+## Knocks enemy shots down in a slice, at most "limit" of them (-1 is no limit); returns how many.
+func parry(at: Vector2, aim: Vector2, reach: float, half: float, limit := -1) -> int:
 	var chest := at + Vector2(0, -6)
+	var cut := 0
 	for shot: Node2D in _enemy_shots.duplicate():
+		if cut == limit:
+			break
 		var offset: Vector2 = shot.position - chest
 		if offset.length() <= reach and (offset.length() < 10 or absf(aim.angle_to(offset)) <= half):
 			_enemy_shots.erase(shot)
 			effect("dec-fx-spark", shot.position)
 			Sound.play("clang")
 			shot.queue_free()
+			cut += 1
+	return cut
 
 
 func marker(sprite: String, where: Vector2) -> AnimatedSprite2D:
@@ -1308,6 +1314,10 @@ func _spawn_boss(type: String) -> void:
 	_boss.rage_at = Difficulty.rage_at(difficulty)
 	_boss.roared.connect(_on_roar)
 	_boss.slam.connect(_on_slam)
+	# Energy shaken out of the boss: it falls towards the hero, so that a fight never runs dry.
+	_boss.shed.connect(func(from: Node2D) -> void:
+		var way := Vector2.from_angle(random.randf() * TAU) * 18.0
+		loot.drop("it-orb-blue", from.position.lerp(_hero.position, 0.45) + way))
 	_boss.position = Room.SIZE / 2 + Vector2(0, -40)
 	if _boss.position.distance_to(_hero.position) < 90:
 		_boss.position = Room.SIZE - _hero.position

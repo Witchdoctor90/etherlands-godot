@@ -382,3 +382,45 @@ func _melee(data: Node, hero: Node2D) -> void:
 	hero.energy = hero.max_energy
 	_clear()
 	_clear_shots()
+	_cuts(hero)
+	_orbs()
+
+
+## A swing cuts only so many enemy shots.
+func _cuts(hero: Node2D) -> void:
+	_clear()
+	_clear_shots()
+	hero.equip("nm-01")
+	hero.position = Vector2(100, 140)
+	hero.aim = Vector2.RIGHT
+	for shot: Node2D in _run._enemy_shots:
+		shot.queue_free()
+	_run._enemy_shots.clear()
+	for i in 6:
+		var shot: Node2D = load("res://game/projectile.gd").new()
+		shot.setup("proj-b-void-fly", Vector2.LEFT, 0.0, 1.0)
+		shot.position = Vector2(120, 134)
+		_run._world.add_child(shot)
+		_run._enemy_shots.append(shot)
+	hero.combo = 0
+	hero.dash_strike = false
+	_run.combat.fire(hero, 1.0)
+	_run.combat.step(0.05)
+	var cuts: int = _run.combat.melee.CUTS
+	_check(_run._enemy_shots.size() == 6 - cuts, "one swing cuts %d shots: %d left" % [cuts, _run._enemy_shots.size()])
+	for shot: Node2D in _run._enemy_shots:
+		shot.queue_free()
+	_run._enemy_shots.clear()
+
+
+## A boss sheds energy as it loses health.
+func _orbs() -> void:
+	var boss: Node2D = load("res://game/boss.gd").new()
+	boss.setup_boss("mini-cave", 1000.0, 1.0)
+	var shed := [0]
+	boss.shed.connect(func(_from: Node2D) -> void: shed[0] += 1)
+	for i in 40:
+		boss._budget = 1000.0
+		boss.hit(25.0, Vector2.ZERO)
+	_check(shed[0] == 6, "a mini boss sheds six orbs before it falls: %d" % shed[0])
+	boss.free()

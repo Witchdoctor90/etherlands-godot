@@ -3,6 +3,8 @@ extends "res://game/enemy.gd"
 
 signal roared(boss: Node2D)
 signal slam(sprite: String, where: Vector2, reach: float)
+## A piece of the boss's strength has been knocked out of it.
+signal shed(boss: Node2D)
 
 const WARNING := 0.6
 const RAGE_WARNING := 0.45
@@ -14,6 +16,8 @@ const CAP_SHARE := {"boss": 1.0 / 32.0, "mini": 1.0 / 18.0}
 ## What is left of the damage above the cap.
 const OVER_CAP := 0.08
 const DASH_PAUSE := 0.3
+## Share of the health taken off for every orb of energy it sheds.
+const SHED_SHARE := {"boss": 0.07, "mini": 0.14}
 
 var max_hp: float
 var title: String
@@ -32,6 +36,8 @@ var _waves: Array = []
 var _wave_wait := 0.0
 var _enraged_attack := false
 var _cap := 0.0
+## Health taken off since the last orb.
+var _unshed := 0.0
 ## Full-strength damage still allowed; refills by _cap a second.
 var _budget := 0.0
 ## The bubble over the boss while it cannot be hurt.
@@ -74,7 +80,14 @@ func hit(amount: float, push: Vector2) -> bool:
 		return false
 	var full := minf(amount, _budget)
 	_budget -= full
-	return super(full + (amount - full) * OVER_CAP, push)
+	var before := hp
+	var result: bool = super(full + (amount - full) * OVER_CAP, push)
+	_unshed += before - maxf(hp, 0.0)
+	var piece: float = max_hp * SHED_SHARE[_boss["kind"]]
+	while _unshed >= piece and hp > 0:
+		_unshed -= piece
+		shed.emit(self)
+	return result
 
 
 func step(delta: float, hero: Node2D) -> void:

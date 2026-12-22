@@ -2,6 +2,7 @@ extends Node
 ## Root of the game: shows menu screens and keeps the run alive underneath them.
 
 ## How many runs a day a rewarded ad can add essence to.
+const ErrorBanner := preload("res://ui/error_banner.gd")
 const ESSENCE_ADS := 5
 const Journal := preload("res://game/journal.gd")
 const Unlocks := preload("res://game/unlocks.gd")
@@ -43,6 +44,8 @@ var _ad := ""
 
 
 func _ready() -> void:
+	if OS.is_debug_build():
+		add_child(ErrorBanner.new())
 	# The pack's pointers on computers; phones have no cursor.
 	Input.set_custom_mouse_cursor(SpriteLibrary.frame("cr-cur-arrow"))
 	Input.set_custom_mouse_cursor(SpriteLibrary.frame("cr-cur-hand"), Input.CURSOR_POINTING_HAND)

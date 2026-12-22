@@ -638,7 +638,7 @@ func _Forge() -> void:
 		card["kids"].append(button)
 
 
-## The altar's eight nodes, on the cards of the achievements list; the bar is the rank.
+## The altar's nodes, on the cards of the achievements list; the bar is the rank.
 func _Altar() -> void:
 	var cards := _cards(["First blood", "Monster hunter", "Explorer", "Treasure seeker", "Combo master", "Untouchable"])
 	var all: Array = Altar.NODES.keys()
