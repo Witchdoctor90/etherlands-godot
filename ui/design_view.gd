@@ -4,6 +4,8 @@ extends Control
 ## (text, visibility, fill, action) and call queue_redraw().
 
 signal chosen(action: String)
+## A slider under the finger: its action and the value 0..1, many times in one drag.
+signal slid(action: String, value: float)
 
 const SIZE := Vector2(844, 390)
 const DARK := Color("0b0816")
@@ -15,6 +17,7 @@ static var _colors := RegEx.create_from_string("rgba?\\(([^)]*)\\)([^,]*(?:\\([^
 
 var tree: Dictionary
 var _pressed: Dictionary = {}
+var _dragged: Dictionary = {}
 
 
 static func exists(id: String) -> bool:
@@ -490,6 +493,17 @@ static func _font(kind: String, spacing: int) -> Font:
 
 # --- Input ------------------------------------------------------------------------
 
+func _drag(x: float) -> void:
+	var rect: Rect2 = _dragged["rect"]
+	var value := clampf(snappedf((x - rect.position.x) / rect.size.x, 0.05), 0.0, 1.0)
+	if value != _dragged["value"]:
+		_dragged["value"] = value
+		if _dragged.has("readout"):
+			set_text(_dragged["readout"], str(roundi(value * 100)))
+		slid.emit(_dragged["on"], value)
+		queue_redraw()
+
+
 func _hit(node: Dictionary, at: Vector2) -> Dictionary:
 	if node.get("hide", false):
 		return {}
@@ -498,7 +512,10 @@ func _hit(node: Dictionary, at: Vector2) -> Dictionary:
 		var found := _hit(kids[i], at)
 		if not found.is_empty():
 			return found
-	return node if node.has("on") and node["rect"].grow(3).has_point(at) else {}
+	var reach: Rect2 = node["rect"].grow(3)
+	if node.get("type", "") == "range":
+		reach = node["rect"].grow_individual(8, 16, 8, 16)
+	return node if node.has("on") and reach.has_point(at) else {}
 
 
 ## An animation of the pack on top of the screen, in design coordinates.
@@ -515,13 +532,23 @@ func play(sprite: String, at: Vector2, times := 2.0, forever := false) -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		if not _dragged.is_empty():
+			_drag(event.position.x)
+		return
 	if not event is InputEventMouseButton or event.button_index != MOUSE_BUTTON_LEFT:
 		return
+	if not _dragged.is_empty() and not event.pressed:
+		_dragged = {}
+		return
 	var node := _hit(tree, event.position)
+	if event.pressed and node.get("type", "") == "range":
+		# A slider answers at once and follows the finger until it lifts.
+		_dragged = node
+		_drag(event.position.x)
+		return
 	if event.pressed:
 		_pressed = node
-		if not node.is_empty():
-			play("fb-tap", event.position)
 	else:
 		var same := is_same(node, _pressed)
 		_pressed = {}

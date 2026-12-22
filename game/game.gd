@@ -1385,6 +1385,14 @@ func number(where: Vector2, amount: float, critical: bool) -> void:
 	tween.tween_callback(label.queue_free)
 
 
+## The coins just taken, rising in gold.
+func gain(where: Vector2, amount: float) -> void:
+	number(where, amount, true)
+	var label: Label = _world.get_child(-1)
+	label.text = "+" + label.text
+	label.add_theme_font_size_override("font_size", 8)
+
+
 func boss() -> Node:
 	return _boss
 

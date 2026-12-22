@@ -1,6 +1,8 @@
 extends Control
 ## The weather sprite of a biome, tiled over the whole screen.
 
+const Meta := preload("res://game/meta.gd")
+
 var sprite := ""
 var _time := 0.0
 
@@ -18,7 +20,8 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	if sprite == "":
+	var quality := int(Meta.setting("quality"))
+	if sprite == "" or quality == 0 or (quality == 1 and sprite == "fx-wx-fog"):
 		return
 	var data := SpriteLibrary.entry(sprite)
 	var frame := SpriteLibrary.frame(sprite, int(_time * data["fps"]) % int(data["frames"]))

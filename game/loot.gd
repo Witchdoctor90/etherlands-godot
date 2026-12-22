@@ -238,10 +238,11 @@ func _collect(entry: Array) -> void:
 	if item_kind == "scroll" or item_kind == "key":
 		run.effect("fx-levelup", run.hero().position)
 	Sound.play({"coin": "coin", "potion": "potion", "scroll": "scroll", "key": "key"}.get(item_kind, "pickup"))
-	run.effect("fx-coin" if item_kind == "coin" else "fx-pickup", entry[0].position)
-	if item_kind == "coin":
-		run.feedback("fb-coin-up")
+	run.effect("fx-hit", entry[0].position)
+	var before: float = run.coins
 	apply(entry[1], entry[2])
+	if item_kind == "coin":
+		run.gain(entry[0].position, run.coins - before)
 	entry[0].queue_free()
 
 

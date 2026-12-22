@@ -231,7 +231,7 @@ func attack_pose(melee: bool) -> void:
 ## The picture above the head for the strongest effect on the hero.
 func _update_aura() -> void:
 	var sprite := ""
-	if not Meta.setting("glow"):
+	if not Meta.setting("glow") or int(Meta.setting("quality")) == 0:
 		sprite = ""
 	elif _shield_left > 0:
 		sprite = "fx-st-shielded"

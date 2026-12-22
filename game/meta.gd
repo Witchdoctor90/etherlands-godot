@@ -14,7 +14,7 @@ const SEASON_FREE := [["coins", 300], ["coins", 500], ["gems", 2], ["coins", 600
 const SEASON_PRO := [["gems", 5], ["coins", 1500], ["gems", 8], ["coins", 2000], ["weapon", "epic"], ["gems", 10], ["weapon", "legend"]]
 const LOGIN := [["coins", 300], ["coins", 500], ["gems", 2], ["coins", 800], ["coins", 1200], ["gems", 5], ["weapon", "epic"]]
 const QUEST_XP := 140
-const DEAL_PRICE := {"rare": 800, "epic": 1300, "legend": 2400}
+const DEAL_PRICE := {"rare": 250, "epic": 500, "legend": 1000}
 ## Start-of-run gifts the hero can carry, by id.
 const CARRY := {"potion": "Health potion", "energy": "Energy potion", "bomb": "Bomb", "scroll": "Map scroll"}
 const DEFAULTS := {"master": 0.8, "music": 0.6, "effects": 0.9, "haptics": true, "mute_background": true,

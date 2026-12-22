@@ -490,6 +490,69 @@ func _cards(model_texts: Array) -> Array:
 	return model_texts.map(func(value: String) -> Dictionary: return View.above(view.first(value), "pn"))
 
 
+## Blueprints, on the cards of the achievements list: forge one, or take a forged weapon.
+func _Forge() -> void:
+	var cards := _cards(["First blood", "Monster hunter", "Explorer", "Treasure seeker", "Combo master", "Untouchable"])
+	var plans := Forge.blueprints()
+	var all: Array = plans.keys().filter(func(id: String) -> bool: return Data.weapons.has(id))
+	all.sort_custom(func(a: String, b: String) -> bool: return int(plans[a]) > int(plans[b]))
+	var page := _page("Forge", all.size(), cards.size(), Vector2(292, 10))
+	_text("ACHIEVEMENTS", "FORGE")
+	View.hide_node(view.first("Profile"))
+	# The wallet on the right says the rest.
+	View.hide_node(view.first("7 / 48"))
+	var model: Dictionary = view.first("Claim").duplicate()
+	model.erase("up")
+	var offset: Vector2 = model["rect"].position - cards[0]["rect"].position
+	for i in cards.size():
+		var card: Dictionary = cards[i]
+		var index := page * cards.size() + i
+		var empty := all.is_empty() and i == 0
+		View.hide_node(card, index >= all.size() and not empty)
+		if index >= all.size() and not empty:
+			continue
+		var texts := view.nodes(func(n: Dictionary) -> bool: return n.has("t"), card)
+		var keep := []
+		for kid: Dictionary in card["kids"]:
+			if kid["rect"].position.x < card["rect"].position.x + offset.x - 4:
+				keep.append(kid)
+		card["kids"] = keep
+		View.hide_node(_bars(card)[0])
+		View.hide_node(texts[2])
+		var slot: Dictionary = view.by_class("slot", card)[0]
+		slot.erase("op")
+		if empty:
+			view.set_text(texts[0], "No blueprints yet")
+			view.set_text(texts[1], "Bosses drop them.")
+			_picture(slot, "pr-anvil")
+			continue
+		var id: String = all[index]
+		var row: Dictionary = Data.weapon(id)
+		view.set_text(texts[0], row["name"])
+		_tint(texts[0], COLOR_NAMES[row["rarity"]])
+		view.set_text(texts[1], "%s · %d dmg" % [String(row["rarity"]).capitalize(), int(row["damage"])])
+		_picture(slot, id)
+		var button: Dictionary = model.duplicate()
+		button["up"] = card
+		button["rect"] = Rect2(card["rect"].position + offset, model["rect"].size)
+		var label: Dictionary = model["t"][0].duplicate()
+		label["rect"] = button["rect"]
+		label["align"] = 1
+		if not plans[id]:
+			label["s"] = _number(Forge.FORGE_PRICE[row["rarity"]])
+			View.on(button, "@forge:" + id)
+			if SaveGame.data["coins"] < Forge.FORGE_PRICE[row["rarity"]]:
+				button["op"] = 0.55
+		elif SaveGame.data.get("next_weapon", "") == id:
+			label["s"] = "Picked"
+			button["op"] = 0.55
+		else:
+			label["s"] = "Take"
+			View.on(button, "@weapon_pick:" + id)
+		button["t"] = [label]
+		card["kids"].append(button)
+
+
 func _Achievements() -> void:
 	var cards := _cards(["First blood", "Monster hunter", "Explorer", "Treasure seeker", "Combo master", "Untouchable"])
 	var all: Array = Meta.achievements.keys()
@@ -889,6 +952,7 @@ func _slider(label: String, key: String) -> void:
 	slider["value"] = value
 	var number: Dictionary = view.nodes(func(n: Dictionary) -> bool: return view.text_of(n).is_valid_int(), row)[0]
 	view.set_text(number, str(roundi(value * 100)))
+	slider["readout"] = number
 	View.on(slider, "@slide:" + key)
 
 

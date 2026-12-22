@@ -178,12 +178,6 @@ func _progress(command: String, argument: String, action: String) -> bool:
 			picked[argument] = action.get_slice(":", 2).to_int()
 		"@flip":
 			Meta.set_setting(argument, not Meta.setting(argument))
-		"@slide":
-			# A tap on a slider moves it where the finger is.
-			var at := _view.get_local_mouse_position().x
-			for node: Dictionary in _view.nodes(func(n: Dictionary) -> bool: return str(n.get("on", "")) == action):
-				Meta.set_setting(argument, clampf(snappedf((at - node["rect"].position.x) / node["rect"].size.x, 0.1), 0.0, 1.0))
-			Sound.apply_volume()
 		"@set":
 			Meta.set_setting(argument, str_to_var(action.get_slice(":", 2)))
 		"@restore":
@@ -487,11 +481,12 @@ func _show() -> void:
 	_backdrop.show()
 	# The strange spirit and the coin stash talk through the captive's dialog; the
 	# floor chest looks like the reward chest.
-	var layout: String = {"Mystic": "Captive", "Secret": "Captive"}.get(id, id)
+	var layout: String = {"Mystic": "Captive", "Secret": "Captive", "Forge": "Achievements"}.get(id, id)
 	if View.exists(layout):
 		var view := View.new()
 		view.setup(layout)
 		view.chosen.connect(act)
+		view.slid.connect(_slide)
 		_view = view
 		_layer.add_child(view)
 		Binders.apply(id, view, self)
@@ -513,29 +508,16 @@ func _placeholder(id: String) -> void:
 		for other: String in screens:
 			if other != "DevIndex":
 				data["buttons"].append([other, other])
-	if id == "Forge":
-		data = _forge_screen()
 	_view = Screen.new()
 	_view.setup(data, _values())
 	_view.chosen.connect(act)
 	_layer.add_child(_view)
 
 
-## Every blueprint found: forge it for coins, or take a forged weapon into the next run.
-func _forge_screen() -> Dictionary:
-	var buttons := [["Back", "@back"]]
-	var plans := Forge.blueprints()
-	for id: String in plans:
-		var row: Dictionary = Data.weapons[id]
-		var words := "%s (%s)" % [row["name"], row["rarity"]]
-		if not plans[id]:
-			buttons.append(["Forge %s  %d" % [words, Forge.FORGE_PRICE[row["rarity"]]], "@forge:" + id])
-		elif SaveGame.data.get("next_weapon", "") == id:
-			buttons.append(["> %s <" % words, "@back"])
-		else:
-			buttons.append(["Take %s" % words, "@weapon_pick:" + id])
-	var hint := "Bosses drop weapon blueprints." if plans.is_empty() else "A forged weapon is yours for good."
-	return {"title": "Forge", "lines": [hint, "Coins: %d" % SaveGame.data["coins"]], "sprite": "por-folk-smith", "popup": false, "buttons": buttons}
+## A slider being dragged ("@slide:key"): the screen stays, only the setting moves.
+func _slide(action: String, value: float) -> void:
+	Meta.set_setting(action.get_slice(":", 1), value)
+	Sound.apply_volume()
 
 
 ## The design is 844x390: it is scaled to the window and centred.
