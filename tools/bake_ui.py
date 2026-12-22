@@ -95,6 +95,7 @@ IDS = {'MainMenu': 'Main', 'ConfirmLearnTalent': 'UpgradeConfirm', 'HeroLevelUp'
        'MenuShopGems': 'GemStore', 'MerchantItemBought': 'MerchantBought', 'ErrorConnectionLost': 'ConnectionLost', 'ErrorNotEnoughCoins': 'NotEnoughCoins',
        'ConfirmLeaveRun': 'ConfirmQuit', 'MerchantGreeting': 'MerchantGreet', 'MerchantInspectItem': 'MerchantItem',
        'MerchantNotEnoughCoins': 'MerchantBroke', 'SmithWeaponUpgraded': 'SmithDone', 'OracleChooseABlessing': 'Oracle',
+       'BossReward': 'Boon',
        'CaptiveRescue': 'Captive', 'RunReviveOffer': 'ReviveOffer', 'RunRewardChest': 'RunChest',
        'RunItemsFound': 'RunLoot', 'RunNewRecord': 'NewRecord'}
 

@@ -54,6 +54,19 @@ func _process(_delta: float) -> bool:
 	for id in ["MerchantGreet", "MerchantRoom", "SmithRoom", "AlchemistRoom", "Oracle", "Captive", "Mystic", "Secret", "FloorChest"]:
 		_check(not shop.screen(id).is_empty(), "screen " + id)
 
+	# Three different powers, and each one does what it says.
+	var powers: Array = shop.boons()
+	_check(powers.size() == 3 and not shop.screen("Boon").is_empty(), "three powers offered")
+	var Boons := load("res://game/boons.gd")
+	var health: float = hero.max_hp
+	Boons.apply(run, "skin")
+	_check(hero.max_hp == health + 40 and hero.hp == hero.max_hp, "stone skin")
+	Boons.apply(run, "siphon")
+	_check(hero.energy_scale == 0.5, "siphon halves the cost")
+	var bonus: float = run.damage_bonus
+	Boons.apply(run, "fury")
+	_check(is_equal_approx(run.damage_bonus, bonus * 1.25), "fury adds damage")
+
 	# The back button closes a room screen and resumes the run.
 	_app._on_interact("Oracle")
 	_app._go_back()

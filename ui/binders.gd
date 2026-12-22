@@ -5,6 +5,7 @@ const Meta := preload("res://game/meta.gd")
 const Talents := preload("res://game/talents.gd")
 const View := preload("res://ui/design_view.gd")
 const Services := preload("res://game/services.gd")
+const Boons := preload("res://game/boons.gd")
 
 ## Links of the design pages that are not screen ids.
 const LINKS := {"Main": "@menu", "Hub": "@resume", "Loading": "Loading", "#": "", "GemStore": "GemStore"}
@@ -1206,6 +1207,21 @@ func _Oracle() -> void:
 	_text("Storm touch", "Battle fury")
 	_text("Attacks chain lightning", "+20% damage")
 	View.on(view.first("Decline"), "@resume")
+
+
+func _Boon() -> void:
+	_portrait(_images()[0], "npc-oracle-idle")
+	if not run:
+		return
+	var offers: Array = app.services.boons()
+	var places := [["Vital surge", "+30 max HP"], ["Storm touch", "Attacks chain lightning"], ["Far sight", "Reveal the whole map"]]
+	for i in places.size():
+		var card: Dictionary = View.above(view.first(places[i][0]), "pn")
+		var row: Array = Boons.ALL[offers[i]]
+		View.on(card, "@do:boon:" + offers[i])
+		_picture(view.by_class("slot", card)[0], row[2])
+		_text(places[i][0], row[0])
+		_text(places[i][1], row[1])
 
 
 func _Captive() -> void:

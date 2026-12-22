@@ -32,14 +32,19 @@ func fire(hero: Node2D, damage: float) -> void:
 	match weapon["kind"]:
 		"shot", "boomerang":
 			var pellets := int(weapon["pellets"])
+			var spread: float = weapon["spread"]
+			if run.boons.has("twin") and weapon["kind"] == "shot":
+				pellets += 1
+				spread = maxf(spread, 10.0)
 			for i in pellets:
-				var angle: float = deg_to_rad(weapon["spread"]) * (float(i) / (pellets - 1) - 0.5) if pellets > 1 \
-					else deg_to_rad(run.random.randf_range(-0.5, 0.5) * weapon["spread"])
+				var angle: float = deg_to_rad(spread) * (float(i) / (pellets - 1) - 0.5) if pellets > 1 \
+					else deg_to_rad(run.random.randf_range(-0.5, 0.5) * spread)
 				var shot := Projectile.new()
 				shot.setup(weapon["projectile"], hero.aim.rotated(angle), weapon["speed"], damage)
 				shot.position = from
 				shot.life = weapon["life"]
 				shot.pierce = int(weapon["pierce"])
+				shot.bounces = 2 if run.boons.has("ricochet") and weapon["kind"] == "shot" and weapon["blast"] <= 0 else 0
 				shot.homing = weapon["homing"]
 				shot.blast = weapon["blast"]
 				shot.status = status
@@ -133,6 +138,8 @@ func strike(enemy: Node2D, damage: float, push: Vector2, status := "", chance :=
 		run.effect("fx-crit", enemy.position + Vector2(0, -enemy.radius * 2))
 	if status != "" and run.random.randf() < chance:
 		enemy.afflict(status)
+	if run.boons.has("fire") and run.random.randf() < 0.3:
+		enemy.afflict("burn")
 	if hero.lifesteal > 0:
 		hero.heal(dealt * hero.lifesteal)
 

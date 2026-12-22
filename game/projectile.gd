@@ -5,6 +5,7 @@ var velocity: Vector2
 var damage: float
 var life := 1.2
 var pierce := 0
+var bounces := 0
 var homing := 0.0
 var blast := 0.0
 var status := ""
@@ -67,6 +68,27 @@ func step(delta: float, enemies: Array, bounds: Rect2, on_hit: Callable) -> bool
 	if not alive and blast > 0:
 		on_hit.call(self, null)
 	return alive
+
+
+## Turns back off a wall or the edge of the room; true when it did.
+func bounce(room: Node2D, delta: float) -> bool:
+	var floor_point := position + Vector2(0, 4)
+	var area: Rect2 = room.inner()
+	if area.has_point(floor_point) and not room.blocked(floor_point):
+		return false
+	bounces -= 1
+	var back := floor_point - velocity * delta
+	# Which of the two moves ran into it decides the side that turns.
+	var side: bool = room.blocked(Vector2(floor_point.x, back.y)) or floor_point.x < area.position.x or floor_point.x > area.end.x
+	var front: bool = room.blocked(Vector2(back.x, floor_point.y)) or floor_point.y < area.position.y or floor_point.y > area.end.y
+	if side or not front:
+		velocity.x = -velocity.x
+	if front or not side:
+		velocity.y = -velocity.y
+	position = back - Vector2(0, 4)
+	rotation = velocity.angle()
+	_hit.clear()
+	return true
 
 
 func step_hostile(delta: float, hero: Node2D, bounds: Rect2) -> bool:

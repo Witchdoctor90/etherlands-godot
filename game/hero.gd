@@ -24,6 +24,8 @@ var weapon: Dictionary
 var weapons: Array[String] = ["", ""]
 var levels: Array[int] = [0, 0]
 var slot := 0
+## Share of an attack's energy the hero pays.
+var energy_scale := 1.0
 ## Tells whether a straight line is free; set by the room.
 var sight := Callable()
 var ability: Dictionary
@@ -144,9 +146,9 @@ func switch_weapon() -> bool:
 
 ## Pays the energy of one attack; false when there is not enough for it.
 func pay_shot() -> bool:
-	if energy < weapon["energy"]:
+	if energy < weapon["energy"] * energy_scale:
 		return false
-	energy -= weapon["energy"]
+	energy -= weapon["energy"] * energy_scale
 	return true
 
 

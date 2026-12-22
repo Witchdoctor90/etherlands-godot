@@ -1,6 +1,7 @@
 extends RefCounted
 ## Screens and effects of the special rooms. Prices follow the balance table.
 
+const Boons := preload("res://game/boons.gd")
 const Meta := preload("res://game/meta.gd")
 const Loot := preload("res://game/loot.gd")
 const HEAL_PRICE := 45
@@ -41,6 +42,21 @@ func offers() -> Array:
 	return _offers
 
 
+var _boons: Array = []
+var _boons_stage := ""
+
+
+## Three powers the run does not have yet; the same three until one is taken.
+func boons() -> Array:
+	var key := "%d/%d" % [run.get_instance_id(), run.floor_number]
+	if _boons_stage != key:
+		_boons_stage = key
+		var pool: Array = Boons.ALL.keys().filter(func(id: String) -> bool: return not run.boons.has(id))
+		pool.shuffle()
+		_boons = pool.slice(0, 3)
+	return _boons
+
+
 func item_offer() -> String:
 	offers()
 	return _item
@@ -50,6 +66,11 @@ func item_offer() -> String:
 func screen(id: String) -> Dictionary:
 	var coins := int(run.coins)
 	match id:
+		"Boon":
+			var picks := []
+			for boon: String in boons():
+				picks.append([Boons.ALL[boon][0], "@do:boon:" + boon])
+			return _data("THE BOSS HAS FALLEN", ["Choose one power for the rest of the run."], picks, "por-myst-oracle")
 		"MerchantGreet":
 			return _data("OLD MERCHANT", ["Rare goods, rarer prices."], [["Browse wares", "MerchantRoom"], ["Leave", "@resume"]], "por-folk-merchant")
 		"MerchantRoom":
@@ -116,7 +137,7 @@ func act(command: String, argument: String) -> String:
 		Sound.play("buy")
 	elif command == "potion":
 		Sound.play("potion")
-	elif command in ["mystic", "bless", "free"]:
+	elif command in ["mystic", "bless", "free", "boon"]:
 		Sound.play("curse" if command == "mystic" else "holy")
 	return next
 
@@ -178,6 +199,9 @@ func _act(command: String, argument: String) -> String:
 					run.cells[cell]["visited"] = true
 				run._map.show_map(run.cells, run.at)
 			run.use_feature()
+		"boon":
+			Boons.apply(run, argument)
+			run.leave_floor()
 		"free":
 			run.has_ally = true
 			run.use_feature()

@@ -67,6 +67,9 @@ var _last_taken := 0.0
 var carried := ""
 ## Multiplier from blessings, the smith and allies.
 var damage_bonus := 1.0
+## The powers taken after floor bosses, and the floor whose power is taken.
+var boons: Array[String] = []
+var _boon_floor := 0
 ## Smith upgrades of the weapon in the hands.
 var weapon_level: int:
 	get:
@@ -618,6 +621,8 @@ func _physics_process(delta: float) -> void:
 	for shot in _shots.duplicate():
 		var flying: bool = shot.step(delta, _enemies, _room.inner().grow(10), combat.on_hit)
 		# The floor point under the shot decides what it runs into.
+		if shot.bounces > 0 and not shot.back_to and shot.life > 0:
+			flying = shot.bounce(_room, delta) or flying
 		if flying and not shot.back_to and _room.blocked(shot.position + Vector2(0, 4)):
 			cover.hit(shot.position + Vector2(0, 4), shot.damage)
 			if shot.blast > 0:
@@ -676,7 +681,14 @@ func _step_room(delta: float) -> void:
 		var gap := _hero.position.distance_to(_portal.position)
 		_portal_armed = _portal_armed or (_portal_wait <= 0 and gap > 20)
 		if _portal_armed and gap < 12:
-			_next_stage()
+			# The way off a floor goes through the choice of a power.
+			if stage == 2 and _boon_floor != floor_number:
+				_portal_armed = false
+				_portal_wait = 0.5
+				_controls.release()
+				interact.emit("Boon")
+			else:
+				_next_stage()
 			return
 	if _ally:
 		_step_ally(delta)
@@ -719,6 +731,11 @@ func _on_cleared(info: Dictionary) -> void:
 		Sound.play("rockfall")
 		Sound.music(MUSIC.get(biome["id"], "chillstep_140bpm_loop"))
 		_add_portal()
+
+
+func leave_floor() -> void:
+	_boon_floor = floor_number
+	_next_stage()
 
 
 func _next_stage() -> void:

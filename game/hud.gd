@@ -139,7 +139,7 @@ func _draw() -> void:
 		var texture := SpriteLibrary.frame(hero.weapons[i])
 		var side: Vector2 = texture.get_size() * minf(22.0 / texture.get_width(), 18.0 / texture.get_height())
 		draw_texture_rect(texture, Rect2(box.get_center() - side / 2, side), false)
-	var cost: float = hero.weapon["energy"]
+	var cost: float = hero.weapon["energy"] * hero.energy_scale
 	if cost > 0:
 		_words(Vector2(78, 83), "-%s" % String.num(cost, 1).trim_suffix(".0"), 9, Color("aef4ff") if hero.energy >= cost else Color("ff5c6c"))
 	var near: Array = run.loot.near_arm()

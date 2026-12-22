@@ -6,7 +6,7 @@ var _frame := 0
 var _errors := 0
 const Room := preload("res://game/room.gd")
 var View: GDScript
-var _rooms := ["FloorChest", "MerchantGreet", "SmithRoom", "AlchemistRoom", "Oracle", "Captive", "Mystic", "Secret"]
+var _rooms := ["FloorChest", "MerchantGreet", "SmithRoom", "AlchemistRoom", "Oracle", "Captive", "Mystic", "Secret", "Boon"]
 var _used := {}
 var _shots := {200: "run", 700: "room"}
 
@@ -48,7 +48,8 @@ func _process(_delta: float) -> bool:
 			root.get_texture().get_image().save_png("/tmp/shot_%s.png" % key)
 	if _app.current() == "RunVictory":
 		var run_stats: Dictionary = _app.run.stats()
-		print("run: ", run_stats, " rooms used: ", _used.keys())
+		print("run: ", run_stats, " rooms used: ", _used.keys(), " powers: ", _app.run.boons)
+		_check(_app.run.boons.size() == 4, "a power after every floor boss but the last")
 		# The whole chain of screens after a run, by their own buttons.
 		var steps := []
 		for i in 12:
@@ -160,7 +161,7 @@ func _check_links() -> void:
 	var queue := ["Main", "Pause", "RunVictory", "RunDefeat", "Loading", "LevelUp", "DailyDeal", "RateGame",
 		"AchievementToast", "ConnectionLost", "HeroUnlocked",
 		# Opened by walking up to something in a room, or after buying there.
-		"MerchantGreet", "SmithRoom", "AlchemistRoom", "Oracle", "Captive", "MerchantBought", "MerchantBroke", "SmithDone",
+		"MerchantGreet", "SmithRoom", "AlchemistRoom", "Oracle", "Captive", "Boon", "MerchantBought", "MerchantBroke", "SmithDone",
 		# The chain after a run, and screens that need progress to be offered.
 		"RunChest", "RunLoot", "NewRecord", "UpgradeConfirm", "CollectionEntry"]
 	for id: String in queue:
