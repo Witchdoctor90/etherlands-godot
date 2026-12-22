@@ -26,6 +26,7 @@ const Layouts := preload("res://game/layouts.gd")
 const Forge := preload("res://game/forge.gd")
 const Difficulty := preload("res://game/difficulty.gd")
 const Boss := preload("res://game/boss.gd")
+const Telegraph := preload("res://game/telegraph.gd")
 const Projectile := preload("res://game/projectile.gd")
 const Combat := preload("res://game/combat.gd")
 const Reactions := preload("res://game/reactions.gd")
@@ -180,6 +181,8 @@ var rerolls := 0
 var _shocked: Array = []
 var _ember_at := Vector2.INF
 var _thorns_due := false
+## Warnings lying on the floor.
+var _tells: Array = []
 ## The side the hero walked into this room from, and the counts at that moment.
 var _from := Vector2i.ZERO
 var _entry: Dictionary = {}
@@ -325,6 +328,7 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 	_enemies.clear()
 	_shots.clear()
 	_enemy_shots.clear()
+	_tells.clear()
 	combat.clear()
 	loot.clear()
 	feel.clear()
@@ -957,6 +961,7 @@ func _physics_process(delta: float) -> void:
 	for enemy in _enemies.duplicate():
 		enemy.seen = screen.has_point(enemy.position + Vector2(0, -enemy.radius))
 		enemy.step(delta, _hero)
+	_step_tells(delta)
 	# Shots leave from chest height: against the top wall they start above the floor.
 	for shot in _shots.duplicate():
 		var flying: bool = shot.step(delta, _enemies, _room.inner().grow(10), combat.on_hit)
@@ -1148,6 +1153,9 @@ func _remove_dead() -> void:
 			loot.drop_from_enemy(enemy)
 			if enemy == _boss:
 				_boss = null
+				_clear_tells()
+				for trap: Node2D in traps:
+					trap.off = true
 			_enemies.erase(enemy)
 			enemy.queue_free()
 
@@ -1280,6 +1288,63 @@ func _on_slam(sprite: String, where: Vector2, reach: float) -> void:
 			_hero.hurt(20))
 
 
+func add_tell(shape: Dictionary) -> void:
+	var warning := Telegraph.new()
+	for key: String in shape:
+		warning.set(key, shape[key])
+	warning.z_index = -1
+	_world.add_child(warning)
+	_tells.append(warning)
+
+
+func _step_tells(delta: float) -> void:
+	for warning: Node2D in _tells.duplicate():
+		if warning.step(delta, _hero):
+			continue
+		if warning.struck:
+			effect("fx-expl-32", warning.position)
+			effect("fx-smoke2", warning.position)
+			feel.shake(0.1, 2.0)
+			Sound.play("rockfall")
+		_tells.erase(warning)
+		warning.queue_free()
+
+
+func _clear_tells() -> void:
+	for warning: Node2D in _tells:
+		warning.queue_free()
+	_tells.clear()
+
+
+## Between the phases of a boss the air clears, and the room turns against the hero.
+func _on_phase(boss: Node2D, phase: int) -> void:
+	_clear_tells()
+	for shot: Node2D in _enemy_shots:
+		shot.queue_free()
+	_enemy_shots.clear()
+	effect("fx-shockwave", boss.position)
+	feel.shake(0.3, 3.0)
+	if phase >= 2 and traps.is_empty():
+		_raise_traps(boss)
+
+
+## A few traps of the biome come up in the arena, clear of where the two now stand.
+func _raise_traps(boss: Node2D) -> void:
+	var pool: Array = Data.traps.keys().filter(func(id: String) -> bool: return biome["id"] in Data.traps[id]["biomes"].split("|"))
+	var slots := TRAP_SLOTS.filter(func(where: Vector2) -> bool:
+		return where.distance_to(_hero.position) > 60 and where.distance_to(boss.position) > 40 and not _room.blocked(where))
+	for i in mini(4, slots.size()):
+		if pool.is_empty():
+			return
+		var where: Vector2 = slots.pop_at(random.randi() % slots.size())
+		var trap := Trap.new()
+		trap.setup(self, pool[random.randi() % pool.size()], where, randf() * 3)
+		trap.z_index = -1
+		traps.append(trap)
+		_world.add_child(trap)
+		effect("fx-smoke2", where)
+
+
 func _on_roar(boss: Node2D) -> void:
 	effect("boss-fx-roar", boss.position + Vector2(0, -boss.radius * 2))
 	effect("boss-fx-embers", boss.position + Vector2(0, -boss.radius))
@@ -1391,6 +1456,8 @@ func _spawn_boss(type: String) -> void:
 	_boss.rage_at = Difficulty.rage_at(difficulty)
 	_boss.roared.connect(_on_roar)
 	_boss.slam.connect(_on_slam)
+	_boss.tell.connect(add_tell)
+	_boss.phased.connect(_on_phase)
 	# Energy shaken out of the boss: it falls towards the hero, so that a fight never runs dry.
 	_boss.shed.connect(func(from: Node2D) -> void:
 		var way := Vector2.from_angle(random.randf() * TAU) * 18.0

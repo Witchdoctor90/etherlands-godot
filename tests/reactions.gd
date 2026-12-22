@@ -500,6 +500,7 @@ func _boons(hero: Node2D) -> void:
 	_check(is_equal_approx(100000 - crossed.hp, _run.STATIC_DAMAGE * hero.strength() * _run.damage_bonus), "the dash shocks once: %s" % (100000 - crossed.hp))
 	_batch_two(hero)
 	_batch_three(hero)
+	_bosses(hero)
 	_run.boons.clear()
 	_clear()
 
@@ -612,3 +613,62 @@ func _batch_three(hero: Node2D) -> void:
 	_run.boons.assign(["widearc"])
 	_run.combat.melee._arc(_run.combat, hero, Vector2.RIGHT, hero.weapon["reach"], 0.5, 10.0, 0.0)
 	_check(missed and edge.hp < 100000, "wide arc reaches farther")
+
+
+## Warnings strike only inside their shape, and a boss changes and pulls.
+func _bosses(hero: Node2D) -> void:
+	_clear()
+	_run.boons.clear()
+	var shape: Node2D = load("res://game/telegraph.gd").new()
+	shape.position = Vector2(200, 140)
+	shape.radius = 50.0
+	_check(shape.contains(Vector2(230, 140)) and not shape.contains(Vector2(260, 140)), "circle")
+	shape.kind = "ring"
+	shape.inner = 20.0
+	_check(not shape.contains(Vector2(205, 140)) and shape.contains(Vector2(230, 140)), "ring has a safe middle")
+	shape.kind = "cone"
+	_check(shape.contains(Vector2(230, 140)) and not shape.contains(Vector2(170, 140)), "cone points one way")
+	shape.kind = "line"
+	_check(shape.contains(Vector2(300, 148)) and not shape.contains(Vector2(300, 170)), "line")
+	shape.free()
+
+	var boss: Node2D = load("res://game/boss.gd").new()
+	boss.setup_boss("bear", 1000.0, 1.0)
+	_run._add_enemy(boss)
+	var shapes := []
+	boss.tell.connect(func(data: Dictionary) -> void: shapes.append(data["kind"]))
+	boss.position = Vector2(300, 140)
+	boss._spawn_left = 0
+	boss.seen = true
+	_check(not boss._change_phase(false), "a whole boss stays in the first phase")
+	boss.hp = 600.0
+	_check(boss._change_phase(false) and boss.phase == 2 and boss.guarded(), "second phase under two thirds, shielded")
+	boss.hp = 200.0
+	boss._waves.clear()
+	_check(boss._change_phase(true) and boss.phase == 3 and "pull" in boss._moves, "third phase pulls")
+	hero.position = Vector2(150, 140)
+	hero.hp = hero.max_hp
+	for move in ["rain", "wave", "pull"]:
+		shapes.clear()
+		boss._waves.clear()
+		boss._moves = PackedStringArray([move])
+		boss._act(hero, false)
+		var dragged := false
+		var steps := 0
+		while not boss._waves.is_empty() and steps < 600:
+			boss.step(1.0 / 60, hero)
+			dragged = dragged or hero.drag.x > 0
+			hero.drag = Vector2.ZERO
+			steps += 1
+		_check(steps < 600 and not shapes.is_empty(), "%s plays out: %s" % [move, shapes])
+		if move == "pull":
+			_check(dragged and boss.position.distance_to(hero.position) < 24 and is_equal_approx(boss._sprite.position.y, -boss.radius),
+				"pull drags, then the boss lands on the hero: %s" % boss.position)
+	for trap: Node2D in _run.traps:
+		trap.queue_free()
+	_run.traps.clear()
+	_run.add_tell({"kind": "circle", "position": Vector2(100, 100)})
+	_run._on_phase(boss, 2)
+	_check(_run._tells.is_empty() and not _run.traps.is_empty(), "a new phase clears the floor and raises traps: %d" % _run.traps.size())
+	hero.hp = hero.max_hp
+	_clear()

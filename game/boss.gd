@@ -5,6 +5,10 @@ signal roared(boss: Node2D)
 signal slam(sprite: String, where: Vector2, reach: float)
 ## A piece of the boss's strength has been knocked out of it.
 signal shed(boss: Node2D)
+## A warning to lay on the floor: the properties of game/telegraph.gd.
+signal tell(shape: Dictionary)
+## The boss has moved on to its next phase.
+signal phased(boss: Node2D, phase: int)
 
 const WARNING := 0.6
 const RAGE_WARNING := 0.45
@@ -14,7 +18,15 @@ const RAGE_REST := 0.6
 ## Damage a second that counts in full is this share of the health: no gun melts a boss.
 const CAP_SHARE := {"boss": 1.0 / 32.0, "mini": 1.0 / 18.0}
 ## What is left of the damage above the cap.
-const OVER_CAP := 0.08
+const OVER_CAP := 0.35
+## A big boss changes under this share of health, and again when it is enraged.
+const SECOND_PHASE := 0.66
+## The time a boss takes to change, shielded.
+const PHASE_PAUSE := 1.2
+const PULL_TIME := 1.1
+const PULL_SPEED := 55.0
+const LEAP_TIME := 0.75
+const LEAP_HEIGHT := 40.0
 const DASH_PAUSE := 0.3
 ## Share of the health taken off for every orb of energy it sheds.
 const SHED_SHARE := {"boss": 0.07, "mini": 0.14}
@@ -23,6 +35,11 @@ var max_hp: float
 var title: String
 var _boss: Dictionary
 var _moves: PackedStringArray
+var phase := 1
+var _pulling := 0.0
+var _leaping := 0.0
+var _leap_from := Vector2.ZERO
+var _leap_to := Vector2.ZERO
 var _attack := 0
 var _pose := "shoot"
 var _roared := false
@@ -124,6 +141,7 @@ func step(delta: float, hero: Node2D) -> void:
 		var toward: Vector2 = position.direction_to(hero.position) if not room or room.walks(position, hero.position) else room.way(position, hero.position)
 		velocity = toward * speed * (1.5 if enraged else 1.0)
 	velocity *= pace
+	_drag_and_leap(delta, hero)
 	_sprite.flip_h = hero.position.x < position.x
 	move_and_slide()
 	_roar_left -= delta
@@ -155,16 +173,52 @@ func step(delta: float, hero: Node2D) -> void:
 	# No attack comes from off the screen.
 	if _timer <= 0 and not seen and not attacking:
 		_timer = WARNING + 0.2
-	if pace > 0 and position.distance_to(hero.position) < radius + 6:
+	if pace > 0 and _leaping <= 0 and position.distance_to(hero.position) < radius + 6:
 		hero.hurt(damage)
 	if not attacking and _timer <= 0 and hero.is_alive():
-		_act(hero, enraged)
+		if not _change_phase(enraged):
+			_act(hero, enraged)
+
+
+## Moves on when the health has run low enough; true when it did.
+func _change_phase(enraged: bool) -> bool:
+	if _boss["kind"] != "boss":
+		return false
+	var due := 3 if enraged else 2 if hp < max_hp * SECOND_PHASE else 1
+	if due <= phase:
+		return false
+	phase = due
+	var moves: String = _boss["moves%d" % phase]
+	if moves != "":
+		_moves = moves.split("|")
+	_attack = 0
+	_waves = [[PHASE_PAUSE, "rest", 0]]
+	_wave_wait = PHASE_PAUSE
+	_enraged_attack = enraged
+	_roar_left = 0.9
+	Sound.play("roar")
+	phased.emit(self, phase)
+	return true
+
+
+## The pull on the hero and the boss's own flight, both of which last over many frames.
+func _drag_and_leap(delta: float, hero: Node2D) -> void:
+	if _pulling > 0:
+		_pulling -= delta
+		if hero.is_alive():
+			hero.drag = hero.position.direction_to(position) * PULL_SPEED
+	if _leaping > 0:
+		_leaping -= delta
+		var done := clampf(1.0 - _leaping / LEAP_TIME, 0.0, 1.0)
+		velocity = Vector2.ZERO
+		position = _leap_from.lerp(_leap_to, done)
+		_sprite.position.y = -radius - sin(PI * done) * LEAP_HEIGHT
 
 
 func _draw_shield() -> void:
 	var size: float = SpriteLibrary.entry(_boss["idle"])["width"] * 0.55
 	var picture := SpriteLibrary.frame("fx-boss-shield", int(Time.get_ticks_msec() / 100) % 6)
-	_shield.draw_texture_rect(picture, Rect2(-Vector2(size, size), Vector2(size, size) * 2), false)
+	_shield.draw_texture_rect(picture, Rect2(-Vector2(size, size), Vector2(size, size) * 2), false, Color(1, 1, 1, 0.55))
 
 
 ## Queues the steps of the next move.
@@ -172,7 +226,7 @@ func _act(hero: Node2D, enraged: bool) -> void:
 	var move := _moves[_attack % _moves.size()]
 	_attack += 1
 	_enraged_attack = enraged
-	_pose = "shoot" if move in ["ring", "aimed"] else "attack"
+	_pose = "shoot" if move in ["ring", "aimed", "rain", "wave"] else "attack"
 	# The lich raises a spike under the hero, and slams the ground when enraged.
 	if _boss["id"] == "lich":
 		slam.emit("boss-lich-spike", position if enraged else hero.position, radius + 30.0 if enraged else 12.0)
@@ -194,6 +248,18 @@ func _act(hero: Node2D, enraged: bool) -> void:
 			_waves.append([0.2, "summon", 0])
 			for i in (3 if enraged else 2):
 				_waves.append([0.35, "aimed", i])
+		"rain":
+			for i in (7 if enraged else 5):
+				_waves.append([0.15 if i == 0 else 0.28, "rain", i])
+			_waves.append([0.8, "wait", 0])
+		"wave":
+			for i in (3 if enraged else 2):
+				_waves.append([0.2 if i == 0 else 0.6, "wave", i])
+			_waves.append([0.9, "wait", 0])
+		"pull":
+			_waves.append([0.1, "pull", 0])
+			_waves.append([PULL_TIME, "mark", 0])
+			_waves.append([LEAP_TIME, "land", 0])
 	# The pause lets the last volley be seen before the shield drops.
 	_waves.append([0.25, "rest", 0])
 	_wave_wait = _waves[0][0]
@@ -235,6 +301,30 @@ func _step_waves(delta: float, hero: Node2D) -> void:
 			_charge = _aimed * CHARGE_SPEED
 			_charge_left = CHARGE_TIME
 			_aimed = Vector2.ZERO
+		"rain":
+			# The first falls on the hero, the rest around.
+			var at: Vector2 = hero.position
+			if index > 0:
+				at += Vector2.from_angle(randf() * TAU) * randf_range(22.0, 64.0)
+			tell.emit({"kind": "circle", "position": at, "radius": 26.0, "fill": 0.8, "damage": damage * 0.8})
+		"wave":
+			Sound.play("bossattack")
+			tell.emit({"kind": "wave", "position": position, "radius": 240.0, "damage": damage * 0.7})
+		"pull":
+			Sound.play("teleport")
+			_pulling = PULL_TIME
+			tell.emit({"kind": "suck", "position": position, "radius": 96.0, "fill": PULL_TIME})
+		"mark":
+			_leap_from = position
+			_leap_to = room.free_near(hero.position) if room else hero.position
+			_leaping = LEAP_TIME
+			Sound.play("jump")
+			tell.emit({"kind": "circle", "position": _leap_to, "radius": 46.0, "fill": LEAP_TIME, "damage": damage})
+		"land":
+			position = _leap_to
+			_leaping = 0.0
+			_sprite.position.y = -radius
+			Sound.play("rockfall")
 		"summon":
 			Sound.play("summon")
 			for side in [-40.0, 40.0]:

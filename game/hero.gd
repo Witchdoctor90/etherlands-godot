@@ -96,6 +96,8 @@ var dash_scale := 1.0
 var ambush_left := 0.0
 ## One hit is waiting to be swallowed.
 var aegis := false
+## What drags the hero along for this frame; a dash breaks free of it.
+var drag := Vector2.ZERO
 var _hurt_left := 0.0
 var _shot_left := 0.0
 var _slow_left := 0.0
@@ -493,6 +495,9 @@ func step(delta: float, direction: Vector2, enemies: Array, attacking := false) 
 	var pace := speed * (0.55 if _slow_left > 0 else 1.0) * (1.0 + (_speed_boost if _boost_left > 0 else 0.0))
 	velocity = _dodge_direction * speed * 2.8 if _dodge_left > 0 else direction * pace
 	velocity += _slip(velocity)
+	if _dodge_left <= 0:
+		velocity += drag
+	drag = Vector2.ZERO
 	if _glide_left > 0:
 		velocity += _glide * minf(_glide_left / delta, 1.0)
 		_glide_left -= delta
