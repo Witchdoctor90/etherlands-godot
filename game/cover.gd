@@ -101,6 +101,8 @@ func _explode(cell: Vector2i) -> void:
 	run.effect("fx-smoke2", centre)
 	run._lay("dec-st-scorch", centre)
 	run.screen_fx.flash("fx-flash-white")
+	run.feel.stop(0.07)
+	run.feel.shake(0.25, 3.0)
 	# It hurts both sides: the foes a lot, a hero who stands too close a little.
 	var damage: float = 30.0 + 12.0 * run.floor_number
 	for enemy: Node2D in run.enemies():

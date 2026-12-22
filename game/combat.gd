@@ -23,10 +23,19 @@ func clear() -> void:
 func fire(hero: Node2D, damage: float) -> void:
 	var weapon: Dictionary = hero.weapon
 	var from: Vector2 = hero.position + Vector2(0, -6) + hero.aim * 10
+	# A foe standing right on the hero would be behind the muzzle: the shot starts at the chest.
+	if hero.target and hero.position.distance_to(hero.target.position) < hero.target.radius + 12:
+		from = hero.position + Vector2(0, -6)
 	var status: String = weapon["status"]
 	var chance: float = weapon["chance"]
 	Sound.play(weapon["sound"])
 	hero.attack_pose(weapon["kind"] == "melee")
+	if weapon["kind"] != "melee":
+		# The harder a gun hits, the harder it kicks.
+		var force := clampf(1.0 + weapon["damage"] * weapon["pellets"] / 10.0, 1.5, 5.0)
+		run.feel.kick(hero.aim, force)
+		hero.recoil(minf(force, 3.0))
+		run.feel.casing(hero, weapon["template"])
 	if weapon["kind"] == "shot":
 		run.effect("fx-muzzle", from)
 	match weapon["kind"]:
@@ -126,6 +135,13 @@ func strike(enemy: Node2D, damage: float, push: Vector2, status := "", chance :=
 	var dealt := damage * (2.0 if critical else 1.0)
 	run.dealt += minf(dealt, enemy.hp)
 	enemy.hit(dealt, push)
+	if enemy.hp <= 0 and enemy.is_boss:
+		run.feel.stop(0.08)
+		run.feel.shake(0.3, 3.0)
+	else:
+		run.feel.stop(0.03 if enemy.hp <= 0 or critical else 0.015)
+		if enemy.hp <= 0 or critical:
+			run.feel.shake(0.08, 1.0)
 	if Meta.setting("numbers"):
 		run.number(enemy.position + Vector2(0, -enemy.radius * 2), dealt, critical)
 	if enemy.radius >= 10:
@@ -158,6 +174,7 @@ func on_hit(shot: Node2D, enemy: Node2D) -> void:
 		return
 	shot.pierce = 0
 	Sound.play("explosion")
+	run.feel.shake(0.12, 2.0)
 	run.effect("fx-flash", shot.position)
 	if shot.element == "plasma" or shot.element == "storm":
 		run.effect("fx-emp", shot.position)

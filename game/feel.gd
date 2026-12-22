@@ -1,0 +1,93 @@
+extends RefCounted
+## The small things that make a blow land: a short stop of time, a kick of the camera
+## against the shot, a shake, a look ahead towards the aim and spent cases on the floor.
+
+const Meta := preload("res://game/meta.gd")
+## Ordinary hits stop time no more often than this, so fast guns do not crawl.
+const STOP_GAP := 0.1
+const KICK_RETURN := 30.0
+const LEAD := 24.0
+const CASINGS := 60
+const BRASS_GUNS: Array[String] = ["pistol", "smg", "shotgun", "minigun", "sniper"]
+
+var run: Node
+var _stop := 0.0
+var _gap := 0.0
+var _kick := Vector2.ZERO
+var _shake := 0.0
+var _power := 0.0
+var _lead := Vector2.ZERO
+var _cases: Array = []
+
+
+## A new room: nothing carries over.
+func clear() -> void:
+	_stop = 0.0
+	_kick = Vector2.ZERO
+	_shake = 0.0
+	_lead = Vector2.ZERO
+	_cases.clear()
+
+
+## Stops the fight for a moment. A long stop (a boss, a barrel) ignores the gap.
+func stop(time: float) -> void:
+	if time < 0.05 and _gap > 0:
+		return
+	_stop = maxf(_stop, time)
+	_gap = STOP_GAP
+
+
+## True while the fight stands still.
+func stopped(delta: float) -> bool:
+	_gap -= delta
+	if _stop <= 0:
+		return false
+	_stop -= delta
+	return true
+
+
+func kick(direction: Vector2, pixels: float) -> void:
+	_kick = -direction * maxf(pixels, _kick.length())
+
+
+func shake(time: float, pixels: float) -> void:
+	if _shake <= 0 or pixels >= _power:
+		_power = pixels
+	_shake = maxf(_shake, time)
+
+
+## Where the camera looks from the hero, and how far it jerks.
+func camera(delta: float, camera_node: Camera2D, hero: Node2D, moving: bool) -> void:
+	var wanted := Vector2.ZERO
+	if hero.is_alive() and (hero.target or moving):
+		wanted = hero.aim * LEAD
+	_lead = _lead.lerp(wanted, minf(delta * 4.0, 1.0))
+	camera_node.position = _lead
+	_kick = _kick.move_toward(Vector2.ZERO, delta * KICK_RETURN)
+	_shake -= delta
+	var jitter := Vector2.ZERO
+	if _shake > 0:
+		jitter = Vector2(run.random.randf_range(-_power, _power), run.random.randf_range(-_power, _power))
+	camera_node.offset = _kick + jitter if Meta.setting("shake") else Vector2.ZERO
+
+
+## A spent case flies out of the gun and stays on the floor.
+func casing(hero: Node2D, template: String) -> void:
+	if not BRASS_GUNS.has(template):
+		return
+	var piece := ColorRect.new()
+	piece.size = Vector2(2, 1)
+	piece.color = Color("d94a3a") if template == "shotgun" else Color("e8b84a")
+	piece.position = hero.position + Vector2(0, -7)
+	run._floor_layer.add_child(piece)
+	var side := -1.0 if hero.aim.x >= 0 else 1.0
+	var land: Vector2 = hero.position + Vector2(side * run.random.randf_range(5, 14), run.random.randf_range(-1, 5))
+	var tween := piece.create_tween()
+	tween.tween_property(piece, "position:x", land.x, 0.25)
+	tween.parallel().tween_property(piece, "position:y", piece.position.y - 7, 0.1).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(piece, "position:y", land.y, 0.15).set_delay(0.1).set_ease(Tween.EASE_IN)
+	_cases.append(piece)
+	if _cases.size() > CASINGS:
+		var old: Variant = _cases.pop_front()
+		if is_instance_valid(old):
+			old.queue_free()

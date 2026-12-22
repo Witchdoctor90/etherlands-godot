@@ -15,6 +15,7 @@ const ZOOM := 1.5
 ## Damage of a blow with the butt of an empty weapon.
 const SHOVE_DAMAGE := 8.0
 const Cover := preload("res://game/cover.gd")
+const Feel := preload("res://game/feel.gd")
 const Layouts := preload("res://game/layouts.gd")
 const Boss := preload("res://game/boss.gd")
 const Projectile := preload("res://game/projectile.gd")
@@ -61,7 +62,6 @@ var _combo_left := 0.0
 var _last_weapon := ""
 ## Damage the hero had taken when the current boss room was entered.
 var _boss_taken := 0.0
-var _shake := 0.0
 var _last_taken := 0.0
 ## What the hero carries in from the loadout.
 var carried := ""
@@ -125,6 +125,7 @@ var _feature: Node2D
 var _near := false
 var _portal: Node2D
 var cover := Cover.new()
+var feel := Feel.new()
 ## The portal opens after a moment, and only for a hero who walks into it.
 var _portal_wait := 0.0
 var _portal_armed := false
@@ -143,6 +144,7 @@ func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color(0.07, 0.06, 0.11))
 	combat.run = self
 	loot.run = self
+	feel.run = self
 	_hero.setup(hero_id)
 	_hero.equip(Meta.start_weapon(hero_id))
 	carried = Meta.data().get("carry", "potion")
@@ -191,6 +193,7 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 	_enemy_shots.clear()
 	combat.clear()
 	loot.clear()
+	feel.clear()
 	cover.clear()
 	cover.run = self
 	_shrine = null
@@ -607,6 +610,10 @@ func _physics_process(delta: float) -> void:
 		_time += delta
 		_watch(delta)
 	_fit_camera()
+	var still := feel.stopped(delta)
+	feel.camera(delta, _camera, _hero, _controls.move_vector() != Vector2.ZERO)
+	if still:
+		return
 	if _hero.step(delta, _controls.move_vector(), _enemies, _controls.attacking(delta)):
 		if _hero.pay_shot():
 			combat.fire(_hero, _hero.strength() * damage_bonus * (1.0 + 0.15 * weapon_level) * _hero.weapon["damage"])
@@ -1097,7 +1104,7 @@ func set_active(active: bool) -> void:
 	process_mode = Node.PROCESS_MODE_INHERIT if active else Node.PROCESS_MODE_DISABLED
 
 
-## Combo timer, carried item, new weapons and the screen shake.
+## Combo timer, carried item, new weapons and the shake of a hit taken.
 func _watch(delta: float) -> void:
 	_combo_left -= delta
 	if _combo_left <= 0:
@@ -1129,9 +1136,7 @@ func _watch(delta: float) -> void:
 			loot.apply(_map_scroll())
 	if _hero.taken > _last_taken:
 		_last_taken = _hero.taken
-		_shake = 0.25
-	_shake -= delta
-	_camera.offset = Vector2(random.randf_range(-2, 2), random.randf_range(-2, 2)) if _shake > 0 and Meta.setting("shake") else Vector2.ZERO
+		feel.shake(0.25, 2.0)
 
 
 func _use_carried(title: String) -> void:

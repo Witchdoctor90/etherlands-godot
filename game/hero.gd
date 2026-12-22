@@ -52,6 +52,7 @@ var _aura := AnimatedSprite2D.new()
 var _boost_left := 0.0
 var _shield_left := 0.0
 var _dodge_left := 0.0
+var _recoil := 0.0
 var _cooldown := 0.0
 var _hurt_left := 0.0
 var _shot_left := 0.0
@@ -253,6 +254,11 @@ func dodge(direction: Vector2) -> void:
 	Sound.play("jump")
 
 
+## The weapon jumps back after a shot.
+func recoil(pixels: float) -> void:
+	_recoil = pixels
+
+
 ## Pays for the ability; true when it goes off.
 func cast() -> bool:
 	if not is_alive() or ability_wait > 0 or energy < ability["cost"]:
@@ -333,6 +339,10 @@ func step(delta: float, direction: Vector2, enemies: Array, attacking := false) 
 	velocity = _dodge_direction * speed * 2.8 if _dodge_left > 0 else direction * pace
 	move_and_slide()
 	_sprite.modulate = Color(1, 0.45, 0.45) if _hurt_left > 0.4 else Color(0.7, 0.85, 1.4) if _shield_left > 0 else Color.WHITE
+	# Blinks for as long as nothing can hurt.
+	if _hurt_left > 0 and _hurt_left <= 0.4 and fmod(_hurt_left, 0.16) > 0.08:
+		_sprite.modulate.a = 0.35
+	_recoil = move_toward(_recoil, 0.0, delta * 20.0)
 	_pose_left -= delta
 	_step_wait -= delta
 	_blind_left -= delta
@@ -368,7 +378,7 @@ func step(delta: float, direction: Vector2, enemies: Array, attacking := false) 
 	elif direction != Vector2.ZERO:
 		aim = direction.normalized()
 	_sprite.flip_h = aim.x < 0
-	_gun.position = Vector2(0, -6) + aim * 8
+	_gun.position = Vector2(0, -6) + aim * (8.0 - _recoil)
 	_gun.rotation = aim.angle()
 	_gun.flip_v = aim.x < 0
 	if not attacking or _dodge_left > 0 or _shot_left > 0:
