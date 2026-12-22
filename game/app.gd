@@ -3,6 +3,8 @@ extends Node
 
 ## How many runs a day a rewarded ad can add essence to.
 const ESSENCE_ADS := 5
+const Journal := preload("res://game/journal.gd")
+const Unlocks := preload("res://game/unlocks.gd")
 const Altar := preload("res://game/altar.gd")
 const Talents_ := preload("res://game/talents.gd")
 const RunSave := preload("res://game/run_save.gd")
@@ -175,17 +177,30 @@ func _progress(command: String, argument: String, action: String) -> bool:
 				return true
 		"@unlock":
 			if Meta.unlock(picked.get("hero", "mage")):
+				_bought("hero", picked.get("hero", "mage"))
 				Sound.play("buy")
 				stack.pop_back()
 				stack.append("HeroUnlocked")
 		"@altar":
-			Sound.play("buy" if Altar.buy(argument) else "error")
+			var done := Altar.buy(argument)
+			if done:
+				_bought("altar", "%s %d" % [argument, Altar.rank(argument)])
+			Sound.play("buy" if done else "error")
 		"@mastery":
-			Sound.play("buy" if Talents_.buy_mastery(SaveGame.data["hero"]) else "error")
+			var done := Talents_.buy_mastery(SaveGame.data["hero"])
+			if done:
+				_bought("mastery", "%s %d" % [SaveGame.data["hero"], Talents_.mastery(SaveGame.data["hero"])])
+			Sound.play("buy" if done else "error")
+		"@copy_log":
+			DisplayServer.clipboard_set(Journal.text())
+			picked["copied"] = true
 		"@difficulty":
 			Difficulty.select(argument.to_int())
 		"@forge":
-			Sound.play("buy" if Forge.forge(argument) else "error")
+			var done := Forge.forge(argument)
+			if done:
+				_bought("forge", argument)
+			Sound.play("buy" if done else "error")
 		"@mode":
 			SaveGame.data["mode"] = argument
 			SaveGame.save()
@@ -253,6 +268,10 @@ func _progress(command: String, argument: String, action: String) -> bool:
 	return true
 
 
+func _bought(what: String, id: String) -> void:
+	Journal.write("buy", {"what": what, "id": id, "left": int(SaveGame.data["essence"])})
+
+
 ## The order of the screens after a run; steps with nothing to show are skipped.
 func _after(id: String) -> void:
 	var next := ""
@@ -286,7 +305,7 @@ func _bank() -> void:
 	_result["gems"] = _apply(_result, run.difficulty if run else 0)
 	RunSave.clear()
 	# The three weapons of the reward chest.
-	var pool: Array = Data.weapons.keys()
+	var pool: Array = Unlocks.weapons()
 	pool.shuffle()
 	_result["chest"] = pool.slice(0, 3)
 	_result["found"] = _result.get("found", [])
@@ -314,6 +333,12 @@ func open_menu() -> void:
 
 ## A toast for achievements completed since the last visit to the menu.
 func _announce() -> void:
+	var steps := Unlocks.fresh()
+	if not steps.is_empty():
+		picked["steps"] = steps
+		Meta.save()
+		open("NewInPool")
+		return
 	var fresh := Meta.fresh()
 	if not fresh.is_empty():
 		picked["toast"] = fresh[0]
@@ -367,6 +392,7 @@ func _apply(result: Dictionary, difficulty: int) -> int:
 	SaveGame.data["last_run"] = id
 	if won and mode == "" and difficulty > int(SaveGame.data.get("cleared", -1)):
 		result["bonus"] = Altar.first_win(difficulty)
+	Journal.write("run", result.merged({"difficulty": difficulty}))
 	Meta.count("runs")
 	Meta.count("playtime", result.get("seconds", 0))
 	Meta.season_xp(100 + 40 * result.get("bosses", 0) + result.get("kills", 0))
@@ -563,7 +589,7 @@ func _show() -> void:
 	_backdrop.show()
 	# The strange spirit and the coin stash talk through the captive's dialog; the
 	# floor chest looks like the reward chest.
-	var layout: String = {"Mystic": "Captive", "Secret": "Captive", "Forge": "Achievements", "Altar": "Achievements"}.get(id, id)
+	var layout: String = {"Mystic": "Captive", "Secret": "Captive", "Forge": "Achievements", "Altar": "Achievements", "NewInPool": "HeroUnlocked"}.get(id, id)
 	if View.exists(layout):
 		var view := View.new()
 		view.setup(layout)

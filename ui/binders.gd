@@ -2,6 +2,8 @@ extends RefCounted
 ## Puts the game's data and actions into the design screens.
 
 const Altar := preload("res://game/altar.gd")
+const Journal := preload("res://game/journal.gd")
+const Unlocks := preload("res://game/unlocks.gd")
 const Meta := preload("res://game/meta.gd")
 const Forge := preload("res://game/forge.gd")
 const Difficulty := preload("res://game/difficulty.gd")
@@ -279,6 +281,32 @@ func _HeroUnlocked() -> void:
 	_text("ENGINEER", String(Data.heroes[hero]["name"]).to_upper())
 	_text("Deploys auto-firing turrets.", String(Data.abilities[hero]["passive_text"]).get_slice(":", 0))
 	View.on(view.first("View hero"), "@hero:" + hero)
+
+
+## What has just joined the loot: the hero-unlocked card with the pack on it.
+func _NewInPool() -> void:
+	var steps: Array = app.picked.get("steps", [0])
+	var weapons: Array = []
+	var powers: Array = []
+	for step: int in steps:
+		if Unlocks.STEPS[step][2] == "":
+			weapons.append_array(Unlocks.pack(step))
+		else:
+			powers.append(Services.Boons.ALL[Unlocks.STEPS[step][2]][0])
+	var names: Array = weapons.map(func(id: String) -> String: return Data.weapons[id]["name"])
+	var shown: String = Unlocks.STEPS[steps[0]][2]
+	_portrait(_images()[0], weapons[0] if shown == "" else Services.Boons.ALL[shown][2])
+	_text("ENGINEER", "NEW IN THE POOL")
+	var line := ", ".join(powers.map(func(n: String) -> String: return "Power: " + n))
+	if not names.is_empty():
+		line = ("%s. " % line if line != "" else "") + ", ".join(names.slice(0, 2)) + (" +%d more" % (names.size() - 2) if names.size() > 2 else "")
+	_text("Deploys auto-firing turrets.", line)
+	var button: Dictionary = view.first("View hero")
+	view.set_text(button, "Great")
+	View.on(button, "@back")
+	View.hide_node(view.first("Later"))
+	View.move(button, Vector2(422 - button["rect"].get_center().x, 26))
+	_text("NEW HERO", "NEW LOOT")
 
 
 func _NotEnoughCoins() -> void:
@@ -1134,10 +1162,12 @@ func _SettingsGraphics() -> void:
 
 func _SettingsAccount() -> void:
 	_settings()
-	_text("Synced 2 min ago", "Saved on this device")
-	var sync := view.first("Sync now")
-	view.set_text(sync, "Soon")
-	sync["op"] = 0.55
+	# The run journal leaves the phone only this way, by the player's hand.
+	_text("Synced 2 min ago", "Copied, now paste it" if app.picked.get("copied", false) else "Runs recorded: %d" % Journal.runs())
+	_text("Cloud save", "Run log")
+	View.on(view.first("Sync now"), "@copy_log")
+	view.set_text(view.first("Sync now"), "Copy log")
+	app.picked.erase("copied")
 	View.on(view.first("Restore"), "@restore")
 	View.on(view.first("Open"), "@privacy")
 	View.on(view.first("View"), "@credits")
@@ -1212,6 +1242,16 @@ func _Collection() -> void:
 	for id: String in found:
 		counts[_rarity(tab, id)] += 1
 	view.set_text(line, "Common %d · Rare %d Epic %d · Legend %d" % [counts["common"], counts["rare"], counts["epic"], counts["legend"]])
+	# What to do to make more weapons turn up.
+	if tab == "weapons" and Unlocks.next() != "":
+		var more: Dictionary = line.duplicate()
+		more["rect"] = Rect2(line["rect"].position + Vector2(0, 48), line["rect"].size)
+		# Two lines from the start, so that the words are wrapped to the panel.
+		more["t"] = [line["t"][0].duplicate(), line["t"][0].duplicate()]
+		more["t"][0]["rect"] = more["rect"]
+		more["t"][1]["rect"] = Rect2(more["rect"].position + Vector2(0, 14), more["rect"].size)
+		line["up"]["kids"].append(more)
+		view.set_text(more, "New loot: " + Unlocks.next())
 
 
 func _CollectionEntry() -> void:

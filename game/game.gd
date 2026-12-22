@@ -32,6 +32,7 @@ const Controls := preload("res://game/controls.gd")
 const FloorGen := preload("res://game/floor_gen.gd")
 const Minimap := preload("res://game/minimap.gd")
 const Weather := preload("res://game/weather.gd")
+const Hints := preload("res://game/hints.gd")
 const Loot := preload("res://game/loot.gd")
 const Trap := preload("res://game/trap.gd")
 const ScreenFx := preload("res://game/screen_fx.gd")
@@ -140,6 +141,7 @@ var _next_wave := 0.0
 var _feature: Node2D
 ## What the action button would use now, empty when nothing.
 var _focus: Dictionary = {}
+var hints := Hints.new()
 var _prompt := Label.new()
 ## What this fight has earned so far; it comes out of the chest at its end.
 var spoils: Dictionary = {}
@@ -927,6 +929,7 @@ func _physics_process(delta: float) -> void:
 	_atmosphere(delta)
 	if _hero.is_alive() and not _done:
 		_step_room(delta)
+		_step_hints(delta)
 	_update_hud()
 
 
@@ -1344,6 +1347,29 @@ func _build_hud() -> void:
 	_hud.pause_pressed.connect(func() -> void: pause_requested.emit())
 
 
+## Which things matter right now, for the hints of a new player.
+func _step_hints(delta: float) -> void:
+	var due := ["move"]
+	var cost: float = _hero.weapon["energy"] * _hero.energy_scale
+	if fighting() and not _enemies.is_empty():
+		due.append("attack")
+		if _hero.energy < cost:
+			due.append("energy")
+		if _enemies.size() >= 3 and _hero.ability_wait <= 0 and _hero.energy >= _hero.ability["cost"]:
+			due.append("ability")
+	if _hero.taken > 0:
+		due.append("dash")
+	if not _focus.is_empty():
+		due.append("action")
+	if _hero.weapons[1] != "":
+		due.append("swap")
+	if is_instance_valid(_boss):
+		due.append("boss")
+	if essence > 0 and not fighting():
+		due.append("essence")
+	hints.step(delta, due)
+
+
 func _update_hud() -> void:
 	var cost: float = _hero.weapon["energy"] * _hero.energy_scale
 	_controls.set_weapon(SpriteLibrary.frame(_hero.weapon["id"]), cost, _hero.weapon["kind"] == "melee", _hero.energy >= cost)
@@ -1487,7 +1513,10 @@ func boss() -> Node:
 func stats() -> Dictionary:
 	return {"run_id": run_id, "seconds": int(_time), "dealt": int(dealt), "taken": int(_hero.taken), "bosses": bosses_slain,
 		"best_combo": best_combo, "floor": "%d-%d" % [floor_number, stage], "depth": 0 if mode == "rush" else floor_number * 10 + stage, "mode": mode, "kills": kills,
-		"run_coins": int(coins), "essence": essence, "xp": xp, "time": "%02d:%02d" % [int(_time) / 60, int(_time) % 60]}
+		"run_coins": int(coins), "essence": essence, "xp": xp, "time": "%02d:%02d" % [int(_time) / 60, int(_time) % 60],
+		# For the journal: who played and where the run stopped.
+		"hero": hero_id, "room": cells[at]["type"] if cells.has(at) else "", "boons": boons.duplicate(), "weapon": _hero.weapon["id"],
+		"boss": _boss.id if is_instance_valid(_boss) else ""}
 
 
 func revive() -> void:

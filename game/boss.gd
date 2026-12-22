@@ -39,6 +39,7 @@ var _shield := Node2D.new()
 
 
 func setup_boss(kind: String, health: float, damage_scale: float) -> void:
+	id = kind
 	_boss = Data.bosses[kind]
 	is_boss = true
 	max_hp = health

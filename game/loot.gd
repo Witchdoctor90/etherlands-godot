@@ -3,6 +3,7 @@ extends RefCounted
 
 const Altar := preload("res://game/altar.gd")
 const Meta := preload("res://game/meta.gd")
+const Unlocks := preload("res://game/unlocks.gd")
 const DROP_CHANCE := 0.1
 const ENERGY_CHANCE := 0.3
 const ARM_CHANCE := 0.025
@@ -61,8 +62,12 @@ func roll_weapon(floor_number: int, held: Array, at_least := "common") -> String
 	var rarity := roll_rarity(floor_number)
 	if RARITY_COLUMNS.find(rarity) < RARITY_COLUMNS.find(at_least):
 		rarity = at_least
-	var pool: Array = Data.weapons.keys().filter(func(id: String) -> bool:
-		return Data.weapons[id]["rarity"] == rarity and not id in held)
+	var pool: Array = []
+	# A rarity with nothing open yet gives way to the one below.
+	for at in range(RARITY_COLUMNS.find(rarity), -1, -1):
+		pool = Unlocks.weapons(RARITY_COLUMNS[at]).filter(func(id: String) -> bool: return not id in held)
+		if not pool.is_empty():
+			break
 	return pool[run.random.randi() % pool.size()]
 
 

@@ -210,6 +210,12 @@ func _draw() -> void:
 		var index := mini(int(_banner_time * 10), 5) if _banner == "ui-hud-clear" else int(_banner_time * 6) % 4
 		var texture := SpriteLibrary.frame(_banner, index)
 		_picture(_banner, Vector2((size.x - texture.get_width() * 2) / 2, 96), 2.0, index)
+	if run.hints.line != "":
+		var wide := _width(run.hints.line, 10) + 18
+		var area := Rect2((size.x - wide) / 2, 66, wide, 17)
+		_box(area)
+		draw_rect(Rect2(area.position, Vector2(3, area.size.y)), Color("27d3f5"))
+		_words(area.position + Vector2(10, 12), run.hints.line, 10)
 	if _toast_left > 0:
 		var fade := minf(1.0, _toast_left * 2.5)
 		var wide := _width(_toast, 11) + 18

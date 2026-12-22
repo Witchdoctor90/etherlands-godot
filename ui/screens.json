@@ -1,4 +1,5 @@
 {
+ "NewInPool": {"title": "NEW LOOT", "lines": [], "sprite": "", "popup": false, "buttons": [["Great", "@back"]]},
  "Altar": {"title": "Altar", "lines": [], "sprite": "", "popup": false, "buttons": [["Back", "@back"]]},
  "Forge": {"title": "Forge", "lines": [], "sprite": "", "popup": false, "buttons": [["Back", "@back"]]},
  "Main": {

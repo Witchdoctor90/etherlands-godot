@@ -1,6 +1,7 @@
 extends RefCounted
 ## Screens and effects of the special rooms. Prices follow the balance table.
 
+const Unlocks := preload("res://game/unlocks.gd")
 const Boons := preload("res://game/boons.gd")
 const Meta := preload("res://game/meta.gd")
 const Loot := preload("res://game/loot.gd")
@@ -35,7 +36,7 @@ func offers() -> Array:
 		var list := []
 		while list.size() < 3:
 			var rarity: String = run.loot.roll_rarity(tier)
-			var pool: Array = Data.weapons.keys().filter(func(id: String) -> bool:
+			var pool: Array = Unlocks.weapons().filter(func(id: String) -> bool:
 				return Data.weapons[id]["rarity"] == rarity and not id in run._hero.weapons and not list.has(id))
 			list.append(pool[run.random.randi() % pool.size()])
 		cell["offers"] = list
@@ -48,7 +49,7 @@ func offers() -> Array:
 ## Three powers the run does not have yet; the same three until one is taken.
 func boons() -> Array:
 	if run.boon_offer.get("floor", 0) != run.floor_number:
-		var pool: Array = Boons.ALL.keys().filter(func(id: String) -> bool: return not run.boons.has(id))
+		var pool: Array = Boons.ALL.keys().filter(func(id: String) -> bool: return not run.boons.has(id) and Unlocks.boon_open(id))
 		pool.shuffle()
 		run.boon_offer = {"floor": run.floor_number, "picks": pool.slice(0, 3)}
 		run.checkpoint()
