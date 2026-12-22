@@ -202,6 +202,21 @@ func _finish(data: Node) -> void:
 	hero._hurt_left = 0
 	hero.hurt(60)
 	_check(is_equal_approx(hero.max_hp - hero.hp, 50.0), "armor reduces damage")
+	# A full hero survives any one blow; a press during the dash cooldown is not lost.
+	hero._hurt_left = 0
+	hero.block_time = 0.0
+	hero.hp = hero.max_hp
+	hero.hurt(100000)
+	_check(hero.hp == 1.0, "last chance leaves 1 hp, got %s" % hero.hp)
+	hero._hurt_left = 0
+	hero.hurt(100000)
+	_check(hero.hp == 0.0, "no second last chance when low")
+	hero.hp = hero.max_hp
+	hero._cooldown = 0.05
+	hero.dodge(Vector2.RIGHT)
+	for i in 6:
+		hero.step(1.0 / 60, Vector2.ZERO, [])
+	_check(hero._dodge_left > 0, "dodge pressed early is remembered")
 	save.data["talents"] = {}
 	save.data["xp"] = 0
 	save.save()

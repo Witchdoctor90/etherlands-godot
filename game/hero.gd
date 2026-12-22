@@ -8,6 +8,13 @@ signal landed
 const SHOVE_TIME := 0.45
 const DODGE_TIME := 0.25
 const DODGE_COOLDOWN := 0.9
+## A press this much too early is remembered and happens as soon as it can.
+const BUFFER := 0.12
+## The dash still protects this long after it ends.
+const DODGE_GRACE := 0.05
+## A blow that would kill a hero with more than this share of health leaves 1 HP.
+const LAST_CHANCE := 0.25
+const LAST_CHANCE_SAFE := 1.0
 const Talents := preload("res://game/talents.gd")
 
 var id: String
@@ -51,7 +58,9 @@ var _pose_left := 0.0
 var _aura := AnimatedSprite2D.new()
 var _boost_left := 0.0
 var _shield_left := 0.0
-var _dodge_left := 0.0
+var _dodge_left := -1.0
+var _dodge_buffer := 0.0
+var _buffer_direction := Vector2.ZERO
 var _recoil := 0.0
 var _cooldown := 0.0
 var _hurt_left := 0.0
@@ -244,8 +253,13 @@ func strength() -> float:
 
 
 func dodge(direction: Vector2) -> void:
-	if not is_alive() or _cooldown > 0:
+	if not is_alive():
 		return
+	if _cooldown > 0:
+		_dodge_buffer = BUFFER
+		_buffer_direction = direction
+		return
+	_dodge_buffer = 0.0
 	_dodge_direction = direction.normalized() if direction != Vector2.ZERO else aim
 	_dodge_left = DODGE_TIME
 	_cooldown = DODGE_COOLDOWN * (0.65 if ability["passive"] == "nimble" else 1.0)
@@ -280,7 +294,7 @@ func slow() -> void:
 
 
 func hurt(amount: float) -> void:
-	if not is_alive() or _dodge_left > 0 or _hurt_left > 0 or _shield_left > 0:
+	if not is_alive() or _dodge_left > -DODGE_GRACE or _hurt_left > 0 or _shield_left > 0:
 		return
 	_hurt_left = 0.6
 	if Meta.setting("haptics"):
@@ -292,6 +306,9 @@ func hurt(amount: float) -> void:
 	amount *= 100.0 / (100.0 + armor)
 	if ability["passive"] == "iron_will" and hp < max_hp * 0.5:
 		amount *= 0.85
+	if amount >= hp and hp > max_hp * LAST_CHANCE:
+		amount = hp - 1.0
+		_hurt_left = LAST_CHANCE_SAFE
 	hp = maxf(hp - amount, 0)
 	taken += amount
 	Sound.play("pain")
@@ -318,6 +335,23 @@ func heal(amount: float) -> void:
 	hp = minf(hp + amount, max_hp)
 
 
+func _open(point: Vector2) -> bool:
+	return not sight.is_valid() or sight.call(position, point)
+
+
+## A sideways push past a corner the hero has only just caught on.
+func _slip(motion: Vector2) -> Vector2:
+	var way := motion.normalized()
+	if maxf(absf(way.x), absf(way.y)) < 0.9 or not test_move(transform, way * 3.0):
+		return Vector2.ZERO
+	for offset: float in [2.0, 4.0, 6.0]:
+		for turn: float in [1.0, -1.0]:
+			var side := way.orthogonal() * turn
+			if not test_move(transform, side * offset) and not test_move(transform.translated(side * offset), way * 3.0):
+				return side * motion.length() * 0.8
+	return Vector2.ZERO
+
+
 ## Moves, aims at the closest enemy and returns true when the weapon should attack:
 ## the attack button is held and the weapon is ready.
 func step(delta: float, direction: Vector2, enemies: Array, attacking := false) -> bool:
@@ -335,8 +369,12 @@ func step(delta: float, direction: Vector2, enemies: Array, attacking := false) 
 	_shield_left -= delta
 	energy = minf(energy + delta * energy_regen, max_energy)
 	heal(regen * delta)
+	_dodge_buffer -= delta
+	if _dodge_buffer > 0 and _cooldown <= 0:
+		dodge(direction if direction != Vector2.ZERO else _buffer_direction)
 	var pace := speed * (0.55 if _slow_left > 0 else 1.0) * (1.0 + (_speed_boost if _boost_left > 0 else 0.0))
 	velocity = _dodge_direction * speed * 2.8 if _dodge_left > 0 else direction * pace
+	velocity += _slip(velocity)
 	move_and_slide()
 	_sprite.modulate = Color(1, 0.45, 0.45) if _hurt_left > 0.4 else Color(0.7, 0.85, 1.4) if _shield_left > 0 else Color.WHITE
 	# Blinks for as long as nothing can hurt.
@@ -356,6 +394,7 @@ func step(delta: float, direction: Vector2, enemies: Array, attacking := false) 
 	if _dodge_left <= 0 and _cast_left <= 0 and _pose_left <= 0:
 		_sprite.play(&"run" if direction != Vector2.ZERO else &"idle")
 	# The closest foe in the open comes first, one behind a wall only if there is no other.
+	var previous: Variant = target
 	target = null
 	var best := 190.0
 	var hidden: Node2D = null
@@ -373,6 +412,11 @@ func step(delta: float, direction: Vector2, enemies: Array, attacking := false) 
 			target = enemy
 	if not target:
 		target = hidden
+	# The aim holds on to its foe until another is clearly closer.
+	if target and is_instance_valid(previous) and previous != target and enemies.has(previous) and previous.is_awake() and previous.hp > 0:
+		var held := position.distance_to(previous.position)
+		if held < 190.0 and _open(previous.position) == _open(target.position) and position.distance_to(target.position) > held * 0.8:
+			target = previous
 	if target and Meta.setting("auto_aim"):
 		aim = position.direction_to(target.position)
 	elif direction != Vector2.ZERO:

@@ -126,6 +126,7 @@ var _near := false
 var _portal: Node2D
 var cover := Cover.new()
 var feel := Feel.new()
+var _ability_buffer := 0.0
 ## The portal opens after a moment, and only for a hero who walks into it.
 var _portal_wait := 0.0
 var _portal_armed := false
@@ -620,6 +621,9 @@ func _physics_process(delta: float) -> void:
 		else:
 			_hero.shove()
 			combat.shove(_hero, SHOVE_DAMAGE * _hero.strength() * damage_bonus)
+	_ability_buffer -= delta
+	if _ability_buffer > 0 and _hero.ability_wait <= 0:
+		use_ability()
 	combat.step(delta)
 	cover.step(delta)
 	for enemy in _enemies.duplicate():
@@ -848,8 +852,14 @@ func swap_weapon() -> void:
 
 
 func use_ability() -> void:
-	if not _done and _hero.cast():
+	if _done:
+		return
+	if _hero.cast():
+		_ability_buffer = 0.0
 		combat.ability(_hero, _hero.strength() * damage_bonus)
+	elif _hero.ability_wait > 0 and _hero.ability_wait <= Hero.BUFFER:
+		# Pressed a moment before the ability is back: it goes off then.
+		_ability_buffer = Hero.BUFFER
 
 
 func _add_enemy_shot(sprite: String, from: Vector2, direction: Vector2, speed: float, damage: float, status: String) -> void:

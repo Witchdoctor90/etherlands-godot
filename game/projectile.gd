@@ -1,6 +1,9 @@
 extends AnimatedSprite2D
 ## A flying shot. Hero shots can pierce, seek, explode or come back.
 
+## Smaller than the hero looks: a near miss is a miss.
+const HOSTILE_REACH := 5.0
+
 var velocity: Vector2
 var damage: float
 var life := 1.2
@@ -94,7 +97,7 @@ func bounce(room: Node2D, delta: float) -> bool:
 func step_hostile(delta: float, hero: Node2D, bounds: Rect2) -> bool:
 	position += velocity * delta
 	life -= delta
-	if position.distance_to(hero.position + Vector2(0, -6)) < 8:
+	if position.distance_to(hero.position + Vector2(0, -6)) < HOSTILE_REACH:
 		hero.hurt(damage)
 		if status == "slow":
 			hero.slow()

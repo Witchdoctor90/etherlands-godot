@@ -160,7 +160,8 @@ func _think(delta: float, hero: Node2D) -> Vector2:
 			return (to_hero.orthogonal() * _turn + to_hero * signf(distance - 55)).normalized() * speed
 		"shoot":
 			if ready:
-				_fire(to_hero, 110.0)
+				# From the muzzle to the chest, or the small hitbox is never met.
+				_fire((position + Vector2(0, -radius)).direction_to(hero.position + Vector2(0, -6)), 110.0)
 			if warning:
 				_sprite.modulate = Color(1.8, 1.2, 0.6)
 				return Vector2.ZERO
