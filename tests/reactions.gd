@@ -58,7 +58,9 @@ func _process(_delta: float) -> bool:
 	hero.crit = -1.0
 	hero.position = Vector2(100, 140)
 
-	for pair: Array in [["water", "ice", "freeze"], ["water", "storm", "current"], ["fire", "storm", "overload"], ["fire", "ice", "melt"]]:
+	for pair: Array in [["water", "ice", "freeze"], ["water", "storm", "current"], ["fire", "storm", "overload"], ["fire", "ice", "melt"], ["water", "fire", "steam"], ["poison", "fire", "toxic"],
+			["ice", "storm", "superconduct"], ["nature", "water", "seed"], ["earth", "fire", "crystal"], ["earth", "ice", "crystal"],
+			["earth", "storm", "crystal"], ["earth", "water", "crystal"]]:
 		for order: Array in [[pair[0], pair[1]], [pair[1], pair[0]]]:
 			_check(Reactions.pair(order[0], order[1]) == pair[2], "%s + %s is %s" % [order[0], order[1], pair[2]])
 			_clear()
@@ -76,6 +78,19 @@ func _process(_delta: float) -> bool:
 					_check(second > plain * 1.5, "overload adds a blast: %s %s" % [second, plain])
 				"current":
 					_check(one.status.active.has("shock") and second > plain * 1.2, "current shocks: %s %s" % [second, plain])
+				"steam":
+					_check(one.status.active.has("slow") and second > plain * 1.3, "steam slows: %s %s" % [second, plain])
+				"toxic":
+					_check(second > plain * 1.4, "the poison blows up: %s %s" % [second, plain])
+				"superconduct":
+					_check(one.status.active.has("conduct"), "conduct lowers the defence")
+				"seed":
+					var before: float = one.hp
+					for i in 130:
+						_run.combat.step(1.0 / 60.0)
+					_check(before - one.hp >= 190, "the seed bursts: %s" % (before - one.hp))
+				"crystal":
+					_check(hero._shield_left > 0 or _run.combat._crystal_wait > 0, "the crystal shields")
 
 	# The current runs on to wet enemies near by, and only to them.
 	_clear()
@@ -103,6 +118,36 @@ func _process(_delta: float) -> bool:
 			lit._step_status(1.0 / 60.0)
 		var expected := 6.0 if burning else 2.0
 		_check(absf(from - lit.hp - expected) < 0.2, "fire over a second: %s, not %s" % [from - lit.hp, expected])
+
+	# A heavy blow breaks a frozen enemy, a light one does not.
+	for knock: float in [1.0, 9.0]:
+		_clear()
+		var iced := _dummy(Vector2(240, 140))
+		iced.afflict("freeze")
+		var from: float = iced.hp
+		_run.combat.strike(iced, 100.0, Vector2.RIGHT * Reactions.force(knock))
+		var broke: bool = knock >= 5
+		_check((from - iced.hp >= 240) == broke and iced.status.active.has("freeze") != broke, "shatter at knockback %s: %s" % [knock, from - iced.hp])
+
+	# A puddle wets whoever stands in it.
+	_clear()
+	var wader := _dummy(Vector2(240, 140))
+	_run.combat.add_puddle(wader.position)
+	_run.combat.step(0.1)
+	_check(wader.aura == "water" and wader.status.active.has("wet"), "the puddle wets")
+
+	# The elements without a partner act alone.
+	_clear()
+	var weak := _dummy(Vector2(240, 140))
+	weak.full_hp = 1000.0
+	weak.hp = 200.0
+	_check(_hit(weak, "shadow") > 130, "shadow finishes the weak")
+	_clear()
+	var one_of := _dummy(Vector2(240, 140))
+	var other := _dummy(Vector2(270, 140))
+	var was: float = other.hp
+	_hit(one_of, "plasma")
+	_check(absf(was - other.hp - 30.0) < 0.5, "plasma arcs: %s" % (was - other.hp))
 
 	# One enemy reacts once a second.
 	_clear()

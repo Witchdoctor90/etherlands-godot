@@ -126,29 +126,27 @@ func _short(value: float) -> String:
 	return str(roundi(value)) if value >= 10 else String.num(value, 1).trim_suffix(".0")
 
 
-## The element of a weapon as a coloured badge, and what it is good for.
+## The element of a weapon as a coloured badge; a weapon without one shows nothing.
 func _element_line(at: Vector2, row: Dictionary) -> void:
 	var element := String(row["element"])
-	var color: Color = Reactions.ELEMENT_COLORS.get(element, Color("8a80b8"))
-	var name := element.to_upper() if element != "" else "NO ELEMENT"
-	var badge := Rect2(at, Vector2(_width(name, 8) + (20 if element != "" else 8), 13))
+	if element == "":
+		return
+	var color: Color = Reactions.ELEMENT_COLORS[element]
+	var name := element.to_upper()
+	var badge := Rect2(at, Vector2(_width(name, 8) + 20, 13))
 	draw_rect(badge, Color(color, 0.18))
 	draw_rect(badge, color, false, 1.0)
-	if element != "":
-		_picture(Data.elements[element]["proj"], at + Vector2(3, 2.5))
-	_words(at + Vector2(15 if element != "" else 4, 10), name, 8, color)
-	var x := badge.end.x + 6
-	var partners := Reactions.partners(element)
-	for pair: Array in partners:
-		var other := "+%s=" % String(pair[0]).capitalize()
-		_words(Vector2(x, at.y + 10), other, 7, Reactions.ELEMENT_COLORS[pair[0]])
-		x += _width(other, 7)
-		var result := String(Reactions.NAMES[pair[1]]).capitalize()
-		_words(Vector2(x, at.y + 10), result, 7, Color.WHITE)
-		x += _width(result, 7) + 7
+	_picture(Data.elements[element]["proj"], at + Vector2(3, 2.5))
+	_words(at + Vector2(15, 10), name, 8, color)
+	# What it does on its own; reactions belong to the handbook.
 	var status := String(row["status"])
-	if partners.is_empty() and Reactions.STATUS_WORDS.has(status):
-		_words(Vector2(x, at.y + 10), "%s (%d%%)" % [Reactions.STATUS_WORDS[status], roundi(float(row["chance"]) * 100)], 7, Color.WHITE)
+	var words := ""
+	if Reactions.STATUS_WORDS.has(status):
+		words = "%s (%d%%)" % [Reactions.STATUS_WORDS[status], roundi(float(row["chance"]) * 100)]
+	elif Reactions.ELEMENT_WORDS.has(element):
+		words = Reactions.ELEMENT_WORDS[element]
+	if words != "":
+		_words(Vector2(badge.end.x + 6, at.y + 10), words, 7, Color.WHITE)
 
 
 ## The weapon on the floor, set against the one in the hands.

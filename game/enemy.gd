@@ -317,7 +317,7 @@ func _draw() -> void:
 	if aura != "":
 		var at := Vector2(-radius - 4, -radius * 2 - 3)
 		draw_rect(Rect2(at - Vector2.ONE, Vector2(6, 6)), Color("0b0816"))
-		draw_rect(Rect2(at, Vector2(4, 4)), Reactions.COLORS[aura])
+		draw_rect(Rect2(at, Vector2(4, 4)), Reactions.ELEMENT_COLORS[aura])
 	if _aimed != Vector2.ZERO:
 		var from := Vector2(0, -radius * 0.5)
 		draw_line(from, from + _aimed * CHARGE_SPEED * CHARGE_TIME, Color(1.0, 0.75, 0.2, 0.35), radius)
