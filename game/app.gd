@@ -10,6 +10,8 @@ const Game := preload("res://game/game.gd")
 const Services := preload("res://game/services.gd")
 const Talents := preload("res://game/talents.gd")
 
+const DAILY_GEMS := 5
+
 var screens: Dictionary
 var run: Node
 var services := Services.new()
@@ -153,6 +155,9 @@ func _progress(command: String, argument: String, action: String) -> bool:
 				stack.append("HeroUnlocked")
 		"@difficulty":
 			Difficulty.select(argument.to_int())
+		"@mode":
+			SaveGame.data["mode"] = argument
+			SaveGame.save()
 		"@weapon_pick":
 			SaveGame.data["next_weapon"] = argument
 			SaveGame.save()
@@ -261,7 +266,20 @@ func _bank() -> void:
 	Meta.season_xp(100 + 40 * _result.get("bosses", 0) + _result.get("kills", 0))
 	SaveGame.finish_run(_result, _result["won"])
 	if _result["won"] and run:
-		Difficulty.won(run.difficulty)
+		match run.mode:
+			"":
+				Difficulty.won(run.difficulty)
+			"rush":
+				var best: int = SaveGame.data.get("rush_time", 0)
+				if best == 0 or _result.get("seconds", 0) < best:
+					SaveGame.data["rush_time"] = _result.get("seconds", 0)
+					SaveGame.save()
+			"daily":
+				if SaveGame.data.get("daily_won", "") != Meta.day():
+					SaveGame.data["daily_won"] = Meta.day()
+					_result["gems"] += DAILY_GEMS
+					Store.add(DAILY_GEMS)
+					SaveGame.save()
 	# The three weapons of the reward chest.
 	var pool: Array = Data.weapons.keys()
 	pool.shuffle()
@@ -299,6 +317,7 @@ func start_run() -> void:
 	_end_run()
 	run = Game.new()
 	run.hero_id = SaveGame.data["hero"]
+	run.mode = SaveGame.data.get("mode", "")
 	run.finished.connect(_on_finished)
 	run.pause_requested.connect(pause)
 	run.interact.connect(_on_interact)

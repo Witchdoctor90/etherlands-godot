@@ -55,6 +55,8 @@ var hero_id := "knight"
 var floor_number := 1
 ## Chosen before the run, see difficulty.gd.
 var difficulty := 0
+## "" for a normal run, "rush" for bosses only, "daily" for the dungeon of the day.
+var mode := ""
 var stage := 1
 var cells: Dictionary
 var at := Vector2i.ZERO
@@ -154,7 +156,8 @@ var _done := false
 
 
 func _ready() -> void:
-	difficulty = Difficulty.selected()
+	# The dungeon of the day is the same for everyone.
+	difficulty = 0 if mode == "daily" else Difficulty.selected()
 	random.randomize()
 	RenderingServer.set_default_clear_color(Color(0.07, 0.06, 0.11))
 	combat.run = self
@@ -176,19 +179,30 @@ func _ready() -> void:
 	_camera.zoom = Vector2(ZOOM, ZOOM)
 	_hero.add_child(_camera)
 	_build_hud()
+	_reseed([0])
+	# These two start with a better second weapon.
+	if mode != "":
+		_hero.give(loot.roll_weapon(1, _hero.weapons, "rare"))
 	_new_stage()
+
+
+## In the daily run everything that shapes a room follows from the date.
+func _reseed(place: Array) -> void:
+	if mode == "daily":
+		random.seed = hash([Meta.day()] + place)
 
 
 # --- stages and rooms ---
 
 func _new_stage() -> void:
+	_reseed([floor_number, stage])
 	if stage == 1:
 		var choices: Array = Data.biomes.values().filter(func(row: Dictionary) -> bool: return int(row["tier"]) == floor_number)
 		biome = choices[random.randi() % choices.size()]
 		if floor_number > 1:
 			screen_fx.flash(["fx-tr-iris", "fx-tr-dissolve", "fx-tr-diag", "fx-tr-bars", "fx-tr-glitch", "fx-tr-spiral"][floor_number % 6])
 		_weather.sprite = biome["weather"]
-	cells = FloorGen.generate(random, stage)
+	cells = FloorGen.arena(random, stage) if mode == "rush" else FloorGen.generate(random, stage)
 	at = Vector2i.ZERO
 	_enter(at, Vector2i.ZERO)
 
@@ -278,6 +292,7 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 		loot.place_weapon(left[0], left[1])
 	if info.has("reward"):
 		_place_reward(info["reward"]["spot"])
+	_reseed([floor_number, stage, cell])
 	var type: String = info["type"]
 	_waves_left = Difficulty.waves(difficulty) if type == "fight" and not info["cleared"] else 0
 	_next_wave = 0.4
@@ -1365,7 +1380,7 @@ func boss() -> Node:
 
 func stats() -> Dictionary:
 	return {"seconds": int(_time), "dealt": int(dealt), "taken": int(_hero.taken), "bosses": bosses_slain,
-		"best_combo": best_combo, "floor": "%d-%d" % [floor_number, stage], "depth": floor_number * 10 + stage, "kills": kills,
+		"best_combo": best_combo, "floor": "%d-%d" % [floor_number, stage], "depth": 0 if mode == "rush" else floor_number * 10 + stage, "mode": mode, "kills": kills,
 		"run_coins": int(coins), "xp": xp, "time": "%02d:%02d" % [int(_time) / 60, int(_time) % 60]}
 
 

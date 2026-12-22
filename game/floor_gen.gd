@@ -42,6 +42,13 @@ static func generate(random: RandomNumberGenerator, stage: int) -> Dictionary:
 	return cells
 
 
+## The single room of a Boss Rush stage.
+static func arena(random: RandomNumberGenerator, stage: int) -> Dictionary:
+	var cells := {Vector2i.ZERO: {"type": "boss" if stage == 2 else "mini", "doors": [], "cleared": false, "visited": false, "used": false}}
+	_plan(cells, random)
+	return cells
+
+
 ## Gives each room its tactical plan; fight rooms of a stage do not repeat one.
 static func _plan(cells: Dictionary, random: RandomNumberGenerator) -> void:
 	var fights: Array = Layouts.FIGHT.duplicate()

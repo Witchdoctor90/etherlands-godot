@@ -305,6 +305,7 @@ func _Loadout() -> void:
 	view.set_text(words, "Damage %d · %.1f/s · %s" % [int(row["damage"]), row["rate"], Meta.CARRY[held]])
 	View.on(view.first("Start"), "Loading")
 	_difficulty_panel()
+	_mode_row()
 
 
 ## A box of its own between the weapon card and Start: the level and its newest rule.
@@ -322,6 +323,25 @@ func _difficulty_panel() -> void:
 	_label(Rect2(670, 228, 116, 18), "%d / %d" % [level, Difficulty.MAX], 14, "rgb(216, 208, 245)")
 	_label(Rect2(630, 258, 196, 16), Difficulty.RULES[level], 12, "rgb(174, 244, 255)")
 	_label(Rect2(630, 278, 196, 14), note, 11, "rgb(154, 140, 214)")
+
+
+## Which kind of run Start begins.
+func _mode_row() -> void:
+	var chosen: String = Meta.data().get("mode", "")
+	var x := 258.0
+	for mode: Array in [["", "DUNGEON"], ["rush", "BOSS RUSH"], ["daily", "DAILY RUN"]]:
+		var button := _box(Rect2(x, 298, 112, 34), "rgb(109, 95, 174)" if mode[0] == chosen else "rgb(54, 44, 92)")
+		_label(button["rect"], mode[1], 14, "rgb(255, 228, 94)" if mode[0] == chosen else "rgb(216, 208, 245)")
+		View.on(view.tree["kids"][-1], "@mode:" + String(mode[0]))
+		x += 122.0
+	var best: int = Meta.data().get("rush_time", 0)
+	var note: String = {"": "Five floors, a boss at the end of each half", "rush": "Ten bosses in a row, nothing else",
+		"daily": "Today's dungeon, the same for everyone"}[chosen]
+	if chosen == "rush" and best > 0:
+		note = "Ten bosses in a row · best %02d:%02d" % [best / 60, best % 60]
+	elif chosen == "daily":
+		note += " · won today" if Meta.data().get("daily_won", "") == Meta.day() else " · first win +5 gems"
+	_label(Rect2(250, 340, 366, 16), note, 12, "rgb(174, 244, 255)")
 
 
 ## A plain panel added on top of a design screen.
