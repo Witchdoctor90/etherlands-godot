@@ -102,7 +102,7 @@ func setup(hero_id: String) -> void:
 	cooldown_cut = Talents.total(id, "cooldown")
 	block_time = Talents.total(id, "block")
 	regen = Talents.total(id, "regen")
-	energy_regen = 5.0 if ability["passive"] == "overflow" else 3.0
+	energy_regen = 2.0 if ability["passive"] == "overflow" else 1.0
 	equip(row["weapon"])
 	_gun.scale = Vector2(0.75, 0.75)
 	add_child(_gun)
@@ -196,6 +196,10 @@ func boost(speed_part: float, power_part: float, time: float) -> void:
 	_speed_boost = speed_part
 	_power_boost = power_part
 	_boost_left = time
+
+
+func blinded() -> bool:
+	return _blind_left > 0
 
 
 func blind() -> void:

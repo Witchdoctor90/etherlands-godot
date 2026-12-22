@@ -35,7 +35,7 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if _vignette != "":
 		var data := SpriteLibrary.entry(_vignette)
-		draw_texture_rect(SpriteLibrary.frame(_vignette, int(_time * data["fps"]) % int(data["frames"])), Rect2(Vector2.ZERO, size), false, Color(1, 1, 1, 0.6))
+		draw_texture_rect(SpriteLibrary.frame(_vignette, int(_time * data["fps"]) % int(data["frames"])), Rect2(Vector2.ZERO, size), false, Color(1, 1, 1, 0.45))
 	if _flash != "":
 		var data := SpriteLibrary.entry(_flash)
 		draw_texture_rect(SpriteLibrary.frame(_flash, int(_flash_time * data["fps"])), Rect2(Vector2.ZERO, size), false, Color(1, 1, 1, 0.2 if _flash == "fx-flash-damage" else 0.3 if _flash == "fx-crack" else 0.6))

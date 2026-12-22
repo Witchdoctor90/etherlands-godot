@@ -1,12 +1,14 @@
 extends Control
 ## Touch controls: a floating stick on the left half; attack, ability and dodge buttons
 ## bottom right. Desktop: WASD or arrows to move, J to attack, Space to dodge, E for the
-## ability, Q to take or change the weapon.
+## ability, Q to change the weapon. Near something usable J and the attack button use it.
 
 signal dodge_pressed
 signal ability_pressed
-## Takes the weapon at the feet, or changes to the other one.
+## Changes to the other weapon.
 signal swap_pressed
+## The attack button while it stands for "open", "take" and the like.
+signal action_pressed
 
 const STICK_RADIUS := 34.0
 const Meta := preload("res://game/meta.gd")
@@ -22,8 +24,11 @@ var direction := Vector2.ZERO
 var held := false
 var _fire_finger := -1
 var _tap_left := 0.0
-var _other: Texture2D
-var _taking := false
+var _weapon: Texture2D
+var _cost := 0.0
+var _melee := false
+var _paid := true
+var _action := ""
 var _finger := -1
 var _origin := Vector2.ZERO
 var _knob := Vector2.ZERO
@@ -57,14 +62,26 @@ func move_vector() -> Vector2:
 ## True while the attack button (or J) is down.
 func attacking(delta: float) -> bool:
 	_tap_left -= delta
+	if _action != "":
+		return false
 	return held or _fire_finger != -1 or _tap_left > 0 or Input.is_physical_key_pressed(KEY_J)
 
 
-## What the swap button shows: the weapon at the feet, or the one on the back.
-func set_swap(picture: Texture2D, taking: bool) -> void:
-	_other = picture
-	_taking = taking
+## The weapon in the hands, for the swap button and the look of the attack button.
+func set_weapon(picture: Texture2D, cost: float, melee: bool, paid: bool) -> void:
+	_weapon = picture
+	_cost = cost
+	_melee = melee
+	_paid = paid
 	queue_redraw()
+
+
+## "" for attack; a word turns the attack button into an action button.
+func set_action(word: String) -> void:
+	if word != _action:
+		_action = word
+		_tap_left = 0.0
+		queue_redraw()
 
 
 func set_ability(title: String, wait: float, affordable: bool) -> void:
@@ -89,8 +106,11 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventScreenTouch:
 		if event.pressed and event.position.distance_to(_attack_center()) <= ATTACK_RADIUS:
-			_fire_finger = event.index
-			_tap_left = TAP_TIME
+			if _action != "":
+				action_pressed.emit()
+			else:
+				_fire_finger = event.index
+				_tap_left = TAP_TIME
 			queue_redraw()
 		elif not event.pressed and event.index == _fire_finger:
 			_fire_finger = -1
@@ -119,6 +139,8 @@ func _input(event: InputEvent) -> void:
 		dodge_pressed.emit()
 	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_E:
 		ability_pressed.emit()
+	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_J and _action != "":
+		action_pressed.emit()
 	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_Q:
 		swap_pressed.emit()
 
@@ -155,17 +177,65 @@ func _icon(center: Vector2, index: int, tint := Color.WHITE, side := 24.0) -> vo
 	draw_texture_rect_region(ICONS, Rect2(center - Vector2(side, side) / 2, Vector2(side, side)), Rect2(index % 10 * 24, index / 10 * 24, 24, 24), tint)
 
 
+## A crosshair for guns, one plain blade for melee weapons.
+func _attack_icon(at: Vector2) -> void:
+	var line := Color("0b0816")
+	if _melee:
+		var tip := at + Vector2(13, -13)
+		var grip := at + Vector2(-12, 12)
+		var across := Vector2(1, 1).normalized()
+		var guard := at + Vector2(-5, 5)
+		draw_line(grip, tip, line, 9)
+		draw_line(guard - across * 10, guard + across * 10, line, 8)
+		draw_line(grip, guard, Color("c8894a"), 5)
+		draw_line(guard, tip - Vector2(2, -2), Color.WHITE, 5)
+		draw_line(guard - across * 8, guard + across * 8, Color("ffe45e"), 4)
+		return
+	for pass_color: Array in [[line, 6.0], [Color.WHITE, 3.0]]:
+		draw_arc(at, 11, 0, TAU, 24, pass_color[0], pass_color[1])
+		for side: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+			draw_line(at + side * 7, at + side * 17, pass_color[0], pass_color[1])
+	draw_circle(at, 3, Color.WHITE)
+
+
+## Two arrowheads with streaks behind: a quick dash.
+func _dash_icon(at: Vector2) -> void:
+	for pass_color: Array in [[Color("0b0816"), 6.0], [Color.WHITE, 3.0]]:
+		for x: float in [-1.0, 7.0]:
+			draw_polyline(PackedVector2Array([at + Vector2(x, -8), at + Vector2(x + 7, 0), at + Vector2(x, 8)]), pass_color[0], pass_color[1])
+		for y: float in [-5.0, 0.0, 5.0]:
+			draw_line(at + Vector2(-12 if y == 0.0 else -10, y), at + Vector2(-4, y), pass_color[0], pass_color[1] - 1.0)
+
+
+## A see-through key with a dashed rim: the weapon in the hands, tap to change.
+func _weapon_key() -> void:
+	var box := Rect2(_swap_center() - Vector2(19, 19), Vector2(38, 38))
+	draw_rect(box, Color("171229", 0.35))
+	var corners := [box.position, Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y)]
+	for i in 4:
+		draw_dashed_line(corners[i], corners[(i + 1) % 4], Color(1, 1, 1, 0.6), 1.5, 4.0)
+	if _weapon:
+		var side: Vector2 = _weapon.get_size() * minf(30.0 / _weapon.get_width(), 30.0 / _weapon.get_height())
+		draw_texture_rect(_weapon, Rect2(_swap_center() - side / 2, side), false, Color(1, 1, 1, 0.8))
+	var text := String.num(_cost, 1).trim_suffix(".0")
+	var at := _swap_center() + Vector2(23 if _left else -55, 5)
+	var align := HORIZONTAL_ALIGNMENT_LEFT if _left else HORIZONTAL_ALIGNMENT_RIGHT
+	draw_string_outline(FONT, at, text, align, 32, 13, 4, Color("0b0816"))
+	draw_string(FONT, at, text, align, 32, 13, Color("aef4ff") if _paid else Color("ff5c6c"))
+
+
 func _draw() -> void:
 	var pressed := _fire_finger != -1
-	_key(_attack_center(), 26, Color("c23a4c") if pressed else Color("ff5c6c", 0.9), Color("a8293f"), Color("ffa3ac"))
-	_icon(_attack_center(), 0, Color.WHITE, 36.0)
-	if _other:
-		var face := Color("ffa62e", 0.9) if _taking else Color("34295f", 0.85)
-		_key(_swap_center(), 17, face, Color("231b40"), Color("6d5fae"))
-		var side: Vector2 = _other.get_size() * minf(30.0 / _other.get_width(), 30.0 / _other.get_height())
-		draw_texture_rect(_other, Rect2(_swap_center() - side / 2, side), false)
+	if _action != "":
+		_key(_attack_center(), 26, Color("ffa62e"), Color("c4701f"), Color("ffe45e"))
+		draw_string_outline(FONT, _attack_center() + Vector2(-26, 5), _action, HORIZONTAL_ALIGNMENT_CENTER, 52, 13, 4, Color("0b0816"))
+		draw_string(FONT, _attack_center() + Vector2(-26, 5), _action, HORIZONTAL_ALIGNMENT_CENTER, 52, 13)
+	else:
+		_key(_attack_center(), 26, Color("c23a4c") if pressed else Color("ff5c6c", 0.9), Color("a8293f"), Color("ffa3ac"))
+		_attack_icon(_attack_center())
+	_weapon_key()
 	_key(_button_center(), 18, Color("4b3f82", 0.85), Color("34295f"), Color("6d5fae"))
-	_icon(_button_center(), 9)
+	_dash_icon(_button_center())
 	var ready := _wait <= 0 and _affordable
 	if ready:
 		_key(_ability_center(), 18, Color("ff4fc0", 0.9), Color("c4208f"), Color("ffb8ec"))

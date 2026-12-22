@@ -16,6 +16,8 @@ const ZOOM := 1.5
 const SHOVE_DAMAGE := 8.0
 ## How many enemies may shoot, and how many may rush, at the same moment.
 const ATTACKERS := 2
+## How near the hero must stand for the action button.
+const REACH := 26.0
 const Cover := preload("res://game/cover.gd")
 const Feel := preload("res://game/feel.gd")
 const Layouts := preload("res://game/layouts.gd")
@@ -124,7 +126,13 @@ var _boss: Boss
 var _waves_left := 0
 var _next_wave := 0.0
 var _feature: Node2D
-var _near := false
+## What the action button would use now, empty when nothing.
+var _focus: Dictionary = {}
+var _prompt := Label.new()
+## What this fight has earned so far; it comes out of the chest at its end.
+var spoils: Dictionary = {}
+var _reward: AnimatedSprite2D
+var _reward_wait := 0.0
 var _portal: Node2D
 var cover := Cover.new()
 var feel := Feel.new()
@@ -207,6 +215,9 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 	_npc = null
 	_boss = null
 	_feature = null
+	_focus = {}
+	_reward = null
+	spoils = {"coins": 0.0, "items": [], "weapon": false}
 	_portal = null
 	_ally = null
 	_room = Room.new()
@@ -234,6 +245,16 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 	_range = _sprite("cr-range", Vector2.ZERO)
 	_range.offset = Vector2.ZERO
 	_range.visible = false
+	_prompt = Label.new()
+	_prompt.add_theme_font_size_override("font_size", 8)
+	_prompt.add_theme_color_override("font_color", Color("ffe45e"))
+	_prompt.add_theme_color_override("font_outline_color", Color("0b0816"))
+	_prompt.add_theme_constant_override("outline_size", 3)
+	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_prompt.size = Vector2(64, 12)
+	_prompt.z_index = 20
+	_prompt.visible = false
+	_world.add_child(_prompt)
 	_add_top_door(info, cell)
 	for item: Array in _room.decor:
 		_sprite(item[0], item[1])
@@ -248,6 +269,8 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 	_furnish(info, hash([floor_number, stage, cell, "furniture"]))
 	for left: Array in info.get("arms", []):
 		loot.place_weapon(left[0], left[1])
+	if info.has("reward"):
+		_place_reward(info["reward"]["spot"])
 	var type: String = info["type"]
 	_waves_left = WAVES if type == "fight" and not info["cleared"] else 0
 	_next_wave = 0.4
@@ -420,26 +443,11 @@ func _step_room_objects(delta: float) -> void:
 			trap.off = true
 		Sound.play("click")
 		toast("Traps disarmed")
-	for entry: Array in _chests.duplicate():
-		var chest: AnimatedSprite2D = entry[0]
-		if _hero.position.distance_to(chest.position) < 15:
-			Meta.count("chests")
-			feedback("fb-sparkle")
-			_chests.erase(entry)
-			info["small_chest_open"] = true
-			Sound.play("chest")
-			chest.sprite_frames = SpriteLibrary.animations({"idle": "it-chest-%s-open" % entry[1]}, ["idle"])
-			chest.play(&"idle")
-			loot.drop_weapon(loot.roll_weapon(floor_number, _hero.weapons), chest.position + Vector2(24, -18))
-			for i in 3:
-				loot.drop(loot.pick(["coin"] if i == 0 else ["food", "potion", "loot"] if i == 1 else ["gem", "scroll"]), chest.position + Vector2(20, 0))
-	if _shrine and _hero.position.distance_to(_shrine.position) < 18:
-		_use_shrine(info)
 
 
 func _add_shrine(kind: String) -> void:
 	_shrine_kind = kind
-	_shrine = _sprite("room-shrine-%s-idle" % kind, _room.free_near(Room.SIZE / 2))
+	_shrine = _sprite("room-shrine-%s-idle" % kind, _dry(Room.SIZE / 2 + Vector2(52, 0)))
 
 
 func _use_shrine(info: Dictionary) -> void:
@@ -475,15 +483,9 @@ func _atmosphere(delta: float) -> void:
 	var tint := ""
 	if _hero.hp < _hero.max_hp * 0.3:
 		tint = "fx-vig-hurt"
-	elif biome["id"] in ["swamp", "fungal"]:
-		tint = "fx-vig-poison"
-	elif biome["id"] == "ice":
+	elif _hero.energy < maxf(_hero.weapon["energy"] * _hero.energy_scale, _hero.max_energy * 0.15):
 		tint = "fx-vig-frost"
-	elif cells[at]["type"] in ["mystic", "oracle"]:
-		tint = "fx-vig-magic"
-	elif cells[at]["type"] == "chest" or biome["id"] == "hoard":
-		tint = "fx-vig-gold"
-	elif biome["id"] in ["cave", "mines", "void", "graveyard"]:
+	elif _hero.blinded():
 		tint = "fx-vig-dark"
 	screen_fx.tint(tint)
 	_fx_wait -= delta
@@ -557,7 +559,6 @@ func toast(text: String) -> void:
 
 func _add_feature(sprite: String) -> void:
 	_feature = _sprite(sprite, _room.free_near(Room.SIZE / 2))
-	_near = _hero.position.distance_to(_feature.position) < 30
 
 
 func _add_portal() -> void:
@@ -566,8 +567,160 @@ func _add_portal() -> void:
 	var sprite := "portal" if biome["id"] == "dungeon" else "pr-portal-%d" % (1 + floor_number % 4)
 	if stage == 2:
 		var step_id: String = biome["id"] + "-stairs"
-		_sprite("shared-stairs" if biome["id"] == "dungeon" else step_id, _room.free_near(Room.SIZE / 2 + Vector2(0, -26))).z_index = -1
-	_portal = _sprite("room-exit-%d" % (1 + floor_number % 3) if stage == 2 else sprite, _room.free_near(Room.SIZE / 2 + Vector2(0, -48)))
+		var stairs := _sprite("shared-stairs" if biome["id"] == "dungeon" else step_id, _dry(Room.SIZE / 2 + Vector2(-40, -44)))
+		stairs.z_index = -1
+		stairs.scale = Vector2(2, 2)
+	_portal = _sprite("room-exit-%d" % (1 + floor_number % 3) if stage == 2 else sprite, _dry(Room.SIZE / 2 + Vector2(0, -48)))
+	# The way on is the biggest thing in the room and says what it is.
+	var side: float = SpriteLibrary.entry("room-exit-1" if stage == 2 else sprite)["width"]
+	_portal.scale = Vector2.ONE * 48.0 / side
+	var pulse := _portal.create_tween().set_loops()
+	pulse.tween_property(_portal, "scale", Vector2.ONE * 54.0 / side, 0.6)
+	pulse.tween_property(_portal, "scale", Vector2.ONE * 48.0 / side, 0.6)
+	var name_tag := Label.new()
+	name_tag.text = "NEXT FLOOR" if stage == 2 else "EXIT"
+	name_tag.add_theme_font_size_override("font_size", 8)
+	name_tag.add_theme_color_override("font_outline_color", Color("0b0816"))
+	name_tag.add_theme_constant_override("outline_size", 3)
+	name_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name_tag.size = Vector2(80, 12)
+	name_tag.position = _portal.position + Vector2(-40, 22)
+	name_tag.z_index = 20
+	_world.add_child(name_tag)
+
+
+# --- what the action button reaches ---
+
+func fighting() -> bool:
+	return _waves_left > 0 or not _enemies.is_empty()
+
+
+## A spot near the point that the hero can walk to.
+func _dry(point: Vector2) -> Vector2:
+	for offset: Vector2 in [Vector2.ZERO, Vector2(0, 32), Vector2(48, 0), Vector2(-48, 0), Vector2(0, -32), Vector2(64, 32), Vector2(-64, 32)]:
+		var spot: Vector2 = _room.free_near(point + offset)
+		if not _room.ponds.any(func(pond: Rect2) -> bool: return pond.grow(10).has_point(spot)):
+			return spot
+	return _room.free_near(point)
+
+
+## Picks the closest usable thing; nothing can be used while the fight is on.
+func _update_focus() -> void:
+	_focus = {}
+	if _hero.is_alive() and not _done and not fighting():
+		var info: Dictionary = cells[at]
+		var best := REACH
+		var options: Array = []
+		if _feature and not info["used"]:
+			var word: String = {"chest": "OPEN", "merchant": "TRADE", "smith": "FORGE", "alchemist": "TRADE", "captive": "TALK"}.get(info["type"], "USE")
+			options.append({"kind": "feature", "word": word, "at": _feature.position})
+		for entry: Array in _chests:
+			options.append({"kind": "chest", "word": "OPEN", "at": entry[0].position, "entry": entry})
+		if _shrine:
+			options.append({"kind": "shrine", "word": "USE", "at": _shrine.position})
+		var arm := loot.near_arm()
+		if not arm.is_empty():
+			options.append({"kind": "arm", "word": "TAKE", "at": arm[0].position, "entry": arm})
+		for option: Dictionary in options:
+			var distance: float = _hero.position.distance_to(option["at"])
+			if distance < best:
+				best = distance
+				_focus = option
+	_controls.set_action(_focus.get("word", ""))
+	_prompt.visible = not _focus.is_empty()
+	if not _focus.is_empty():
+		_prompt.text = _focus["word"]
+		_prompt.position = _focus["at"] + Vector2(-32, -30)
+
+
+## The action button: opens, talks or takes whatever is in reach.
+func use() -> void:
+	if _focus.is_empty() or fighting():
+		return
+	var focus := _focus
+	_focus = {}
+	var info: Dictionary = cells[at]
+	match focus["kind"]:
+		"feature":
+			_controls.release()
+			if _npc:
+				_npc.play(&"act")
+			if info["type"] == "chest":
+				_open_room_chest()
+			else:
+				Sound.play("menu")
+				interact.emit(SCREENS[info["type"]])
+		"chest":
+			_open_small_chest(focus["entry"])
+		"shrine":
+			_use_shrine(info)
+		"arm":
+			loot.take_arm(focus["entry"])
+
+
+func _open_small_chest(entry: Array) -> void:
+	var chest: AnimatedSprite2D = entry[0]
+	Meta.count("chests")
+	feedback("fb-sparkle")
+	_chests.erase(entry)
+	cells[at]["small_chest_open"] = true
+	Sound.play("chest")
+	chest.sprite_frames = SpriteLibrary.animations({"idle": "it-chest-%s-open" % entry[1]}, ["idle"])
+	chest.play(&"idle")
+	loot.drop_weapon(loot.roll_weapon(floor_number, _hero.weapons), chest.position + Vector2(24, -18))
+	for i in 3:
+		loot.drop(loot.pick(["coin"] if i == 0 else ["food", "potion", "loot"] if i == 1 else ["gem", "scroll"]), chest.position + Vector2(20, 0))
+
+
+## What the chest at the end of a fight holds.
+func _fill_reward(type: String) -> Dictionary:
+	var reward := {"coins": spoils["coins"], "items": spoils["items"].duplicate(), "weapon": ""}
+	if type == "fight":
+		reward["items"].append("it-orb-blue")
+		if random.randf() < 0.45:
+			reward["items"].append(loot.pick(["food", "potion"]))
+		if spoils["weapon"] or random.randf() < 0.18:
+			reward["weapon"] = loot.roll_weapon(floor_number, _hero.weapons)
+	else:
+		reward["items"].append_array([loot.pick(["gem"]), loot.pick(["gem"]), loot.pick(["key"]), loot.pick(["scroll"]),
+			loot.roll_passive(floor_number), "it-orb-blue", "it-orb-blue", "it-orb-blue"])
+		reward["weapon"] = loot.roll_weapon(floor_number, _hero.weapons, "epic" if type == "boss" else "rare")
+	reward["spot"] = _dry(Room.SIZE / 2 + Vector2(0, 8))
+	return reward
+
+
+func _place_reward(spot: Vector2) -> void:
+	_reward = _sprite(chest_sprite(false), spot)
+	_reward.stop()
+	_reward.frame = 0
+	_reward_wait = 0.6
+	effect("fx-poof", spot + Vector2(0, -8))
+
+
+## The reward needs no button: the room is clear, so a touch opens it.
+func _step_reward(delta: float) -> void:
+	if not _reward:
+		return
+	_reward_wait -= delta
+	if _reward_wait > 0 or _hero.position.distance_to(_reward.position) > 20:
+		return
+	var reward: Dictionary = cells[at]["reward"]
+	cells[at].erase("reward")
+	var where := _reward.position
+	_reward.queue_free()
+	_reward = null
+	_opened(_sprite(chest_sprite(true), where), true)
+	Meta.count("chests")
+	Sound.play("chest")
+	feedback("fb-sparkle")
+	for i in 3:
+		if reward["coins"] >= 1:
+			loot.drop("it-coin-gold", where, reward["coins"] / 3.0)
+	for id: String in reward["items"]:
+		loot.drop(id, where)
+	if reward["weapon"] != "":
+		loot.drop_weapon(reward["weapon"], where + Vector2(0, 24))
+	loot.pull_all()
 
 
 ## The chest of a treasure room: a weapon and an item fall out. A key opens
@@ -678,25 +831,13 @@ func _step_room(delta: float) -> void:
 			_spawn_wave()
 	elif _enemies.is_empty() and _room.locked:
 		_on_cleared(info)
-	if _feature:
-		var distance := _hero.position.distance_to(_feature.position)
-		if distance < 22 and not _near and not info["used"]:
-			_near = true
-			_controls.release()
-			if _npc:
-				_npc.play(&"act")
-			if info["type"] == "chest":
-				_open_room_chest()
-				return
-			Sound.play("menu")
-			interact.emit(SCREENS[info["type"]])
-			return
-		_near = _near and distance < 34
+	_step_reward(delta)
+	_update_focus()
 	if _portal:
 		_portal_wait -= delta
 		var gap := _hero.position.distance_to(_portal.position)
 		_portal_armed = _portal_armed or (_portal_wait <= 0 and gap > 20)
-		if _portal_armed and gap < 12:
+		if _portal_armed and gap < 18:
 			# The way off a floor goes through the choice of a power.
 			if stage == 2 and _boon_floor != floor_number:
 				_portal_armed = false
@@ -728,6 +869,10 @@ func _on_cleared(info: Dictionary) -> void:
 	_map.keys = keys
 	_map.show_map(cells, at)
 	# The spoils of a boss stay on the floor for the hero to walk over.
+	var last: bool = info["type"] == "boss" and floor_number == FLOORS
+	if not last and info["type"] in ["fight", "mini", "boss"]:
+		info["reward"] = _fill_reward(info["type"])
+		_place_reward(info["reward"]["spot"])
 	if info["type"] == "fight":
 		loot.pull_all()
 		Sound.play("quest")
@@ -736,7 +881,8 @@ func _on_cleared(info: Dictionary) -> void:
 			info["shrine"] = "heal" if roll < 0.12 else "curse" if roll < 0.18 else "gamble"
 			_add_shrine(info["shrine"])
 		Sound.music(MUSIC.get(biome["id"], "chillstep_140bpm_loop"))
-	if info["type"] == "boss" and floor_number == FLOORS:
+	if last:
+		coins += spoils["coins"]
 		loot.collect_all()
 		_done = true
 		_controls.release()
@@ -756,6 +902,9 @@ func leave_floor() -> void:
 
 func _next_stage() -> void:
 	_controls.release()
+	# Coins of a chest left shut are not lost.
+	if cells[at].has("reward"):
+		coins += cells[at]["reward"]["coins"]
 	# The rooms of the last stage are gone with what lies in them.
 	loot.arms.clear()
 	Sound.play("portal")
@@ -849,11 +998,7 @@ func flash_line(from: Vector2, to: Vector2, color: Color) -> void:
 
 
 func swap_weapon() -> void:
-	var near := loot.near_arm()
-	if not near.is_empty():
-		loot.take_arm(near)
-	else:
-		_hero.switch_weapon()
+	_hero.switch_weapon()
 
 
 func use_ability() -> void:
@@ -963,7 +1108,7 @@ func _lay(sprite: String, where: Vector2) -> void:
 
 ## Summoned helpers are capped so a slow fight cannot snowball.
 func _summon(id: String, where: Vector2) -> void:
-	if _enemies.size() >= 8:
+	if _enemies.size() >= 14:
 		return
 	var row: Dictionary = Data.floors[str(floor_number)]
 	var enemy := Enemy.new()
@@ -1060,13 +1205,13 @@ func _build_hud() -> void:
 	_controls.ability_pressed.connect(use_ability)
 	_layer.add_child(_controls)
 	_controls.swap_pressed.connect(swap_weapon)
+	_controls.action_pressed.connect(use)
 	_hud.pause_pressed.connect(func() -> void: pause_requested.emit())
 
 
 func _update_hud() -> void:
-	var near := loot.near_arm()
-	var other: String = near[1] if not near.is_empty() else _hero.weapons[1 - _hero.slot]
-	_controls.set_swap(SpriteLibrary.frame(other) if other != "" else null, not near.is_empty())
+	var cost: float = _hero.weapon["energy"] * _hero.energy_scale
+	_controls.set_weapon(SpriteLibrary.frame(_hero.weapon["id"]), cost, _hero.weapon["kind"] == "melee", _hero.energy >= cost)
 	_controls.set_ability(_hero.ability["name"], _hero.ability_wait, _hero.energy >= _hero.ability["cost"])
 	while _bag_size < _hero.items.size():
 		var icon := TextureRect.new()

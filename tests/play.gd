@@ -94,10 +94,12 @@ func _bot() -> void:
 			goal += Vector2(0, 60)
 	elif not run._room.locked:
 		var info: Dictionary = run.cells[run.at]
-		if run._feature and not info["used"]:
-			# Step away first if the room screen was declined, then walk up.
+		if run._reward:
+			goal = run._reward.position
+		elif run._feature and not info["used"]:
 			goal = run._feature.position
-			if run._near:
+			if run._focus.get("kind") == "feature":
+				run.use()
 				info["used"] = true
 		else:
 			var direction: Vector2i = _route()

@@ -111,9 +111,6 @@ func _draw() -> void:
 	if not run:
 		return
 	var hero: Node = run.hero()
-	if hero.hp < hero.max_hp * 0.3 and hero.hp > 0:
-		var vignette := SpriteLibrary.frame("ui-hud-vignette", int(_banner_time * 6) % 4)
-		draw_texture_rect(vignette, Rect2(Vector2.ZERO, size), false, Color(1, 1, 1, 0.3))
 	# Hero chip: portrait, health and energy.
 	_box(Rect2(8, 7, 146, 36))
 	draw_rect(Rect2(12, 10, 30, 30), LINE)
@@ -130,7 +127,7 @@ func _draw() -> void:
 	x = _pill(Vector2(x, 47), COIN, str(int(run.coins)), GOLD)
 	if run.keys > 0:
 		_pill(Vector2(x, 47), KEY, str(run.keys))
-	# The two weapons; the one in the hands is framed in gold.
+	# The two weapons with what an attack costs; the one in the hands is framed in gold.
 	for i in 2:
 		var box := Rect2(10 + i * 33, 68, 28, 22)
 		_box(box, PANEL, GOLD if i == hero.slot else EDGE)
@@ -139,9 +136,9 @@ func _draw() -> void:
 		var texture := SpriteLibrary.frame(hero.weapons[i])
 		var side: Vector2 = texture.get_size() * minf(22.0 / texture.get_width(), 18.0 / texture.get_height())
 		draw_texture_rect(texture, Rect2(box.get_center() - side / 2, side), false)
-	var cost: float = hero.weapon["energy"] * hero.energy_scale
-	if cost > 0:
-		_words(Vector2(78, 83), "-%s" % String.num(cost, 1).trim_suffix(".0"), 9, Color("aef4ff") if hero.energy >= cost else Color("ff5c6c"))
+		var cost: float = hero.cost_of(hero.weapons[i]) * hero.energy_scale
+		var text := String.num(cost, 1).trim_suffix(".0")
+		_words(Vector2(box.get_center().x - _width(text, 9) / 2, box.end.y + 11), text, 9, Color("aef4ff") if hero.energy >= cost else Color("ff5c6c"))
 	var near: Array = run.loot.near_arm()
 	if not near.is_empty():
 		var row: Dictionary = Data.weapon(near[1])

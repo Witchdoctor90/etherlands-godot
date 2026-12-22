@@ -236,6 +236,31 @@ func _finish(data: Node) -> void:
 	_check(archers[0].busy() and archers[1].busy() and not archers[2].busy(), "only two shooters attack at once")
 	archers[0].hit(archers[0].full_hp * 0.98, Vector2.ZERO)
 	_check(archers[0].hp == 0.0, "a sliver of health is finished off")
+	# Nothing opens in a fight; after it the chest opens at a touch.
+	var run: Node = _app.run
+	# The blows above ended this run; take it up again.
+	run._done = false
+	run._add_shrine("heal")
+	hero.position = run._shrine.position
+	run._update_focus()
+	_check(run.fighting() and run._focus.is_empty(), "no action in a fight")
+	for enemy in run.enemies().duplicate():
+		run.enemies().erase(enemy)
+		enemy.free()
+	run._update_focus()
+	_check(run._focus.get("kind") == "shrine", "the shrine can be used after the fight")
+	run.cells[run.at]["reward"] = run._fill_reward("fight")
+	run._place_reward(run.cells[run.at]["reward"]["spot"])
+	hero.position = run._reward.position
+	run._step_reward(1.0)
+	_check(run._reward == null and not run.cells[run.at].has("reward"), "the reward chest opens at a touch")
+	for seed_value in 30:
+		var dice := RandomNumberGenerator.new()
+		dice.seed = seed_value
+		var map: Dictionary = load("res://game/floor_gen.gd").generate(dice, 1 + seed_value % 2)
+		for cell: Vector2i in map:
+			for direction: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+				_check(map[cell]["doors"].has(direction) == map.has(cell + direction), "a door wherever rooms touch")
 	save.data["talents"] = {}
 	save.data["xp"] = 0
 	save.save()

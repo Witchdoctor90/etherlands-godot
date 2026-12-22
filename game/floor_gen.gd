@@ -26,6 +26,11 @@ static func generate(random: RandomNumberGenerator, stage: int) -> Dictionary:
 	var rest: Array = order.slice(1).filter(func(cell: Vector2i) -> bool: return cell != boss)
 	_shuffle(rest, random)
 	var special := ["chest", "merchant" if stage == 2 else SERVICES[random.randi() % SERVICES.size()]]
+	# Wherever two rooms touch there is a door.
+	for cell in order:
+		for direction: Vector2i in DIRS:
+			if links.has(cell + direction) and not links[cell].has(direction):
+				links[cell].append(direction)
 	var cells := {}
 	for cell in order:
 		cells[cell] = {"type": "fight", "doors": links[cell], "cleared": false, "visited": false, "used": false}

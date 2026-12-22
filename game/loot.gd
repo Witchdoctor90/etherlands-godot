@@ -3,7 +3,7 @@ extends RefCounted
 
 const Meta := preload("res://game/meta.gd")
 const DROP_CHANCE := 0.1
-const ENERGY_CHANCE := 0.25
+const ENERGY_CHANCE := 0.3
 const ARM_CHANCE := 0.025
 const ELITE_ARM_CHANCE := 0.08
 const BOOST_TIME := 10.0
@@ -127,31 +127,19 @@ func mote(sprite: String, where: Vector2) -> void:
 	_motes.append(node)
 
 
+## In a fight only energy falls; the rest waits for the chest that closes it.
 func drop_from_enemy(enemy: Node2D) -> void:
-	var value: float = enemy.cost * 1.5
+	run.spoils["coins"] += enemy.cost * 1.5
 	if enemy.is_boss:
-		for i in 8:
-			drop("it-coin-gold", enemy.position + Vector2.from_angle(TAU * i / 8) * 20, value / 8)
-		for i in 2:
-			drop(pick(["gem"]), enemy.position)
-		drop(pick(["key"]), enemy.position)
-		drop(pick(["scroll"]), enemy.position)
-		drop(roll_passive(run.floor_number), enemy.position)
-		for i in 3:
-			drop("it-orb-blue", enemy.position)
-		var last: bool = run.cells[run.at]["type"] == "boss"
-		drop_weapon(roll_weapon(run.floor_number, hero_weapons(), "epic" if last else "rare"), enemy.position + Vector2(0, 26))
 		return
-	var coin := "it-coin-copper" if enemy.cost <= 2 else "it-coin-silver" if enemy.cost <= 4 else "it-coin-soul" if enemy.cost >= 6 else "it-coin-gold"
-	drop(coin, enemy.position, value)
 	if run.random.randf() < ENERGY_CHANCE:
 		drop("it-orb-blue", enemy.position)
 	if run.random.randf() < (ELITE_ARM_CHANCE if enemy.cost >= 4 else ARM_CHANCE):
-		drop_weapon(roll_weapon(run.floor_number, hero_weapons()), enemy.position)
+		run.spoils["weapon"] = true
 	if run.random.randf() < DROP_CHANCE:
 		var roll: float = run.random.randf()
 		var kinds: Array = ["food", "potion"] if roll < 0.55 else ["orb"] if roll < 0.8 else ["loot"] if roll < 0.97 else ["scroll"]
-		drop(pick(kinds), enemy.position)
+		run.spoils["items"].append(pick(kinds))
 
 
 func hero_weapons() -> Array:
@@ -191,10 +179,6 @@ func step(delta: float) -> void:
 			_collect(entry)
 		elif _pull or distance < 28 + hero.magnet:
 			node.position = node.position.move_toward(hero.position, (260 if _pull else 160) * delta)
-	# An empty slot takes the first weapon the hero walks over.
-	var near := near_arm()
-	if not near.is_empty() and hero.weapons[1 - hero.slot] == "" and near[0].position.distance_to(hero.position) < 11:
-		take_arm(near)
 	for node: Node2D in _motes.duplicate():
 		var wait: float = node.get_meta(&"wait") - delta
 		node.set_meta(&"wait", wait)
@@ -231,7 +215,10 @@ func _smash(entry: Array) -> void:
 	run._lay("dec-deb-wood", node.position)
 	run._lay(["dec-deb-plank", "dec-deb-vase", "dec-deb-glass", "dec-deb-metal"][run.random.randi() % 4], node.position + Vector2(6, 3))
 	var roll: float = run.random.randf()
-	if roll < 0.5:
+	if run.fighting():
+		if roll < 0.2:
+			drop("it-orb-blue", node.position)
+	elif roll < 0.5:
 		drop("it-coin-copper", node.position, 1 + run.floor_number)
 	elif roll < 0.75:
 		drop(pick(["food"]), node.position)
