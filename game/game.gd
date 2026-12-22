@@ -14,6 +14,8 @@ const Enemy := preload("res://game/enemy.gd")
 const ZOOM := 1.5
 ## Damage of a blow with the butt of an empty weapon.
 const SHOVE_DAMAGE := 8.0
+const Cover := preload("res://game/cover.gd")
+const Layouts := preload("res://game/layouts.gd")
 const Boss := preload("res://game/boss.gd")
 const Projectile := preload("res://game/projectile.gd")
 const Combat := preload("res://game/combat.gd")
@@ -119,6 +121,7 @@ var _next_wave := 0.0
 var _feature: Node2D
 var _near := false
 var _portal: Node2D
+var cover := Cover.new()
 ## The portal opens after a moment, and only for a hero who walks into it.
 var _portal_wait := 0.0
 var _portal_armed := false
@@ -185,6 +188,8 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 	_enemy_shots.clear()
 	combat.clear()
 	loot.clear()
+	cover.clear()
+	cover.run = self
 	_shrine = null
 	_lever = null
 	traps.clear()
@@ -201,7 +206,8 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 		var next: String = cells[cell + direction]["type"]
 		if DOOR_KINDS.has(next):
 			door_kinds[direction] = DOOR_KINDS[next]
-	_room.setup(info["doors"], hash([floor_number, stage, cell, biome["id"]]), biome, info["type"] in ["mini", "boss"], door_kinds)
+	var plan := Layouts.build(info["plan"], hash([floor_number, stage, cell, info["plan"], random.seed]))
+	_room.setup(info["doors"], hash([floor_number, stage, cell, biome["id"]]), biome, info["type"] in ["mini", "boss"], door_kinds, plan["walls"])
 	add_child(_room)
 	# Remains and stains lie under everyone.
 	_floor_layer = Node2D.new()
@@ -222,6 +228,13 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 	_add_top_door(info, cell)
 	for item: Array in _room.decor:
 		_sprite(item[0], item[1])
+	_hero.sight = _room.sees
+	_hero.position = _room.free_near(_hero.position)
+	var gone: Dictionary = info.get("cleared_cover", {})
+	for barrel: bool in [false, true]:
+		for spot: Vector2i in plan["barrels" if barrel else "crates"]:
+			if not gone.has(spot) and not _room.ponds.any(func(pond: Rect2) -> bool: return pond.grow(4).has_point((Vector2(spot) + Vector2(0.5, 0.5)) * 16)):
+				cover.place(spot, barrel)
 	_camera.reset_smoothing()
 	_furnish(info, hash([floor_number, stage, cell, "furniture"]))
 	for left: Array in info.get("arms", []):
@@ -366,7 +379,7 @@ func _add_hazards(info: Dictionary, dice: RandomNumberGenerator) -> void:
 		if pool.is_empty() or slots.is_empty():
 			break
 		var where: Vector2 = slots.pop_at(dice.randi() % slots.size())
-		if _room.ponds.any(func(pond: Rect2) -> bool: return pond.grow(8).has_point(where)):
+		if _room.blocked(where) or _room.ponds.any(func(pond: Rect2) -> bool: return pond.grow(8).has_point(where)):
 			continue
 		var trap := Trap.new()
 		trap.setup(self, pool[dice.randi() % pool.size()], where, dice.randf() * 3)
@@ -377,12 +390,12 @@ func _add_hazards(info: Dictionary, dice: RandomNumberGenerator) -> void:
 		_world.add_child(trap)
 	if traps.size() > 1 and dice.randf() < 0.6:
 		var kind: String = ["room-lever", "room-plate", "room-button-red", "room-button-cyan"][dice.randi() % 4]
-		_lever = _sprite(kind, Vector2(Room.SIZE.x - 40, Room.SIZE.y / 2 + 36))
+		_lever = _sprite(kind, _room.free_near(Vector2(Room.SIZE.x - 40, Room.SIZE.y / 2 + 36)))
 		_lever.stop()
 		_lever.frame = _lever.sprite_frames.get_frame_count(&"idle") - 1 if info.get("disarmed", false) else 0
 	if dice.randf() < 0.15 and not info.get("small_chest_open", false):
 		var tier: int = clampi(floor_number - 1, 0, 4)
-		var chest := _sprite("it-chest-" + CHEST_KINDS[tier], Vector2(56, Room.SIZE.y / 2 + 36))
+		var chest := _sprite("it-chest-" + CHEST_KINDS[tier], _room.free_near(Vector2(56, Room.SIZE.y / 2 + 36)))
 		_chests.append([chest, CHEST_KINDS[tier]])
 
 
@@ -417,7 +430,7 @@ func _step_room_objects(delta: float) -> void:
 
 func _add_shrine(kind: String) -> void:
 	_shrine_kind = kind
-	_shrine = _sprite("room-shrine-%s-idle" % kind, Room.SIZE / 2)
+	_shrine = _sprite("room-shrine-%s-idle" % kind, _room.free_near(Room.SIZE / 2))
 
 
 func _use_shrine(info: Dictionary) -> void:
@@ -534,7 +547,7 @@ func toast(text: String) -> void:
 
 
 func _add_feature(sprite: String) -> void:
-	_feature = _sprite(sprite, Room.SIZE / 2)
+	_feature = _sprite(sprite, _room.free_near(Room.SIZE / 2))
 	_near = _hero.position.distance_to(_feature.position) < 30
 
 
@@ -544,8 +557,8 @@ func _add_portal() -> void:
 	var sprite := "portal" if biome["id"] == "dungeon" else "pr-portal-%d" % (1 + floor_number % 4)
 	if stage == 2:
 		var step_id: String = biome["id"] + "-stairs"
-		_sprite("shared-stairs" if biome["id"] == "dungeon" else step_id, Room.SIZE / 2 + Vector2(0, -26)).z_index = -1
-	_portal = _sprite("room-exit-%d" % (1 + floor_number % 3) if stage == 2 else sprite, Room.SIZE / 2 + Vector2(0, -48))
+		_sprite("shared-stairs" if biome["id"] == "dungeon" else step_id, _room.free_near(Room.SIZE / 2 + Vector2(0, -26))).z_index = -1
+	_portal = _sprite("room-exit-%d" % (1 + floor_number % 3) if stage == 2 else sprite, _room.free_near(Room.SIZE / 2 + Vector2(0, -48)))
 
 
 ## The chest of a treasure room: a weapon and an item fall out. A key opens
@@ -598,17 +611,29 @@ func _physics_process(delta: float) -> void:
 			_hero.shove()
 			combat.shove(_hero, SHOVE_DAMAGE * _hero.strength() * damage_bonus)
 	combat.step(delta)
+	cover.step(delta)
 	for enemy in _enemies.duplicate():
 		enemy.step(delta, _hero)
 	# Shots leave from chest height: against the top wall they start above the floor.
 	for shot in _shots.duplicate():
-		if not shot.step(delta, _enemies, _room.inner().grow(10), combat.on_hit):
+		var flying: bool = shot.step(delta, _enemies, _room.inner().grow(10), combat.on_hit)
+		# The floor point under the shot decides what it runs into.
+		if flying and not shot.back_to and _room.blocked(shot.position + Vector2(0, 4)):
+			cover.hit(shot.position + Vector2(0, 4), shot.damage)
+			if shot.blast > 0:
+				combat.on_hit(shot, null)
+			flying = false
+		if not flying:
 			_shots.erase(shot)
 			if shot.impact_sprite() != "":
 				effect(shot.impact_sprite(), shot.position)
 			shot.queue_free()
 	for shot in _enemy_shots.duplicate():
-		if not shot.step_hostile(delta, _hero, _room.inner().grow(10)):
+		var coming: bool = shot.step_hostile(delta, _hero, _room.inner().grow(10))
+		if coming and _room.blocked(shot.position + Vector2(0, 4)):
+			cover.hit(shot.position + Vector2(0, 4), shot.damage)
+			coming = false
+		if not coming:
 			_enemy_shots.erase(shot)
 			if shot.impact_sprite() != "":
 				effect(shot.impact_sprite(), shot.position)
@@ -814,6 +839,7 @@ func _add_enemy_shot(sprite: String, from: Vector2, direction: Vector2, speed: f
 
 
 func _add_enemy(enemy: CharacterBody2D) -> void:
+	enemy.room = _room
 	enemy.shoot.connect(_add_enemy_shot)
 	enemy.summon.connect(_summon)
 	_enemies.append(enemy)
@@ -893,7 +919,7 @@ func _summon(id: String, where: Vector2) -> void:
 	var row: Dictionary = Data.floors[str(floor_number)]
 	var enemy := Enemy.new()
 	enemy.setup(id, row["hp"], row["dmg"])
-	enemy.position = where.clamp(_room.inner().position + Vector2(8, 8), _room.inner().end - Vector2(8, 8))
+	enemy.position = _room.free_near(where.clamp(_room.inner().position + Vector2(8, 8), _room.inner().end - Vector2(8, 8)))
 	_add_enemy(enemy)
 
 
@@ -922,9 +948,9 @@ func _free_point(area: Rect2) -> Vector2:
 	for attempt in 20:
 		point = area.position + Vector2(random.randf(), random.randf()) * area.size
 		var dry := not _room.ponds.any(func(pond: Rect2) -> bool: return pond.grow(6).has_point(point))
-		if dry and point.distance_to(_hero.position) >= 80:
+		if dry and not _room.blocked(point) and point.distance_to(_hero.position) >= 80:
 			break
-	return point
+	return _room.free_near(point)
 
 
 func _spawn_boss(type: String) -> void:
@@ -939,6 +965,7 @@ func _spawn_boss(type: String) -> void:
 	_boss.position = Room.SIZE / 2 + Vector2(0, -40)
 	if _boss.position.distance_to(_hero.position) < 90:
 		_boss.position = Room.SIZE - _hero.position
+	_boss.position = _room.free_near(_boss.position)
 	_add_enemy(_boss)
 
 

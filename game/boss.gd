@@ -53,7 +53,8 @@ func step(delta: float, hero: Node2D) -> void:
 	elif warning or not hero.is_alive():
 		velocity = Vector2.ZERO
 	else:
-		velocity = position.direction_to(hero.position) * speed * (1.5 if enraged else 1.0)
+		var toward: Vector2 = position.direction_to(hero.position) if not room or room.walks(position, hero.position) else room.way(position, hero.position)
+		velocity = toward * speed * (1.5 if enraged else 1.0)
 	velocity *= pace
 	_sprite.flip_h = hero.position.x < position.x
 	move_and_slide()

@@ -57,6 +57,7 @@ func fire(hero: Node2D, damage: float) -> void:
 					strike(enemy, damage, hero.aim, status, chance * weapon["proc"])
 					_hit_effect(enemy, weapon["element"])
 			run.loot.swing(hero.position, hero.aim, weapon["reach"], half)
+			run.cover.swing(hero.position, hero.aim, weapon["reach"], half, damage)
 			var picture: String = weapon["projectile"]
 			if picture == "fx-slash":
 				picture = {"fire": "fx-slash-fire", "ice": "fx-slash-ice", "shadow": "fx-slash-shadow", "poison": "fx-slash-shadow",
@@ -65,6 +66,13 @@ func fire(hero: Node2D, damage: float) -> void:
 			slash.rotation = hero.aim.angle()
 		"beam":
 			var to: Vector2 = from + hero.aim * weapon["reach"]
+			# The ray stops at the first wall or crate, and wears the crate down.
+			for i in int(weapon["reach"] / 6):
+				var point: Vector2 = from + hero.aim * i * 6
+				if run._room.blocked(point + Vector2(0, 4)):
+					run.cover.hit(point + Vector2(0, 4), damage)
+					to = point
+					break
 			for enemy in run.enemies():
 				var centre: Vector2 = enemy.position + Vector2(0, -enemy.radius)
 				if enemy.is_awake() and Geometry2D.get_closest_point_to_segment(centre, from, to).distance_to(centre) < enemy.radius + 3:
@@ -99,6 +107,7 @@ func shove(hero: Node2D, damage: float) -> void:
 		if enemy.is_awake() and offset.length() <= 22 + enemy.radius and absf(hero.aim.angle_to(offset)) <= PI / 2:
 			strike(enemy, damage, hero.aim)
 	run.loot.swing(hero.position, hero.aim, 22, PI / 2)
+	run.cover.swing(hero.position, hero.aim, 22, PI / 2, damage)
 	var slash: AnimatedSprite2D = run.effect("fx-slash", hero.position + hero.aim * 12 + Vector2(0, -6))
 	slash.rotation = hero.aim.angle()
 
@@ -151,6 +160,7 @@ func on_hit(shot: Node2D, enemy: Node2D) -> void:
 	run.effect("fx-expl-48" if shot.blast > 32 else "fx-expl-32p" if shot.element == "plasma" else "fx-expl-32" if shot.blast > 20 else "fx-expl-16", shot.position)
 	run.effect("fx-smoke2", shot.position)
 	run._lay("dec-st-scorch", shot.position)
+	run.cover.hit_area(shot.position, shot.blast, shot.damage)
 	for other in run.enemies():
 		if other.is_awake() and shot.position.distance_to(other.position + Vector2(0, -other.radius)) <= shot.blast + other.radius:
 			strike(other, shot.damage, shot.position.direction_to(other.position), shot.status, shot.chance)

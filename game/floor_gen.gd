@@ -1,6 +1,7 @@
 extends RefCounted
 ## A stage is a handful of rooms on a grid: start, fights, two special rooms and a boss.
 
+const Layouts := preload("res://game/layouts.gd")
 const DIRS: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
 const SERVICES := ["smith", "alchemist", "oracle", "captive", "mystic", "secret"]
 const FIGHTS := 4
@@ -32,7 +33,22 @@ static func generate(random: RandomNumberGenerator, stage: int) -> Dictionary:
 	cells[boss]["type"] = "boss" if stage == 2 else "mini"
 	for i in special.size():
 		cells[rest[i]]["type"] = special[i]
+	_plan(cells, random)
 	return cells
+
+
+## Gives each room its tactical plan; fight rooms of a stage do not repeat one.
+static func _plan(cells: Dictionary, random: RandomNumberGenerator) -> void:
+	var fights: Array = Layouts.FIGHT.duplicate()
+	_shuffle(fights, random)
+	for cell: Vector2i in cells:
+		var type: String = cells[cell]["type"]
+		if type == "fight":
+			cells[cell]["plan"] = fights.pop_back()
+		elif type in ["mini", "boss"]:
+			cells[cell]["plan"] = Layouts.BOSS[random.randi() % Layouts.BOSS.size()]
+		else:
+			cells[cell]["plan"] = "open" if type == "start" else Layouts.OTHER[random.randi() % Layouts.OTHER.size()]
 
 
 static func _steps(links: Dictionary, target: Vector2i) -> int:

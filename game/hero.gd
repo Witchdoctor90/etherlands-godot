@@ -24,6 +24,8 @@ var weapon: Dictionary
 var weapons: Array[String] = ["", ""]
 var levels: Array[int] = [0, 0]
 var slot := 0
+## Tells whether a straight line is free; set by the room.
+var sight := Callable()
 var ability: Dictionary
 var ability_wait := 0.0
 var aim := Vector2.RIGHT
@@ -341,13 +343,24 @@ func step(delta: float, direction: Vector2, enemies: Array, attacking := false) 
 	_update_aura()
 	if _dodge_left <= 0 and _cast_left <= 0 and _pose_left <= 0:
 		_sprite.play(&"run" if direction != Vector2.ZERO else &"idle")
+	# The closest foe in the open comes first, one behind a wall only if there is no other.
 	target = null
 	var best := 190.0
+	var hidden: Node2D = null
+	var hidden_best := 190.0
 	for enemy: Node2D in enemies:
 		var distance := position.distance_to(enemy.position)
-		if distance < best and enemy.is_awake():
+		if not enemy.is_awake():
+			continue
+		if sight.is_valid() and not sight.call(position, enemy.position):
+			if distance < hidden_best:
+				hidden_best = distance
+				hidden = enemy
+		elif distance < best:
 			best = distance
 			target = enemy
+	if not target:
+		target = hidden
 	if target and Meta.setting("auto_aim"):
 		aim = position.direction_to(target.position)
 	elif direction != Vector2.ZERO:

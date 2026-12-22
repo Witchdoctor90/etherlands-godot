@@ -23,6 +23,12 @@ var decor: Array = []
 ## Areas covered by ponds; nothing spawns there.
 var ponds: Array[Rect2] = []
 var _cells: Array[Texture2D] = []
+## Inner walls and cover by cell: the body of a wall, null for cover pieces.
+var _blocks: Dictionary = {}
+var _inner_walls: Array[Vector2i] = []
+var _wall_face: Texture2D
+var _wall_top: Texture2D
+var _paths := AStarGrid2D.new()
 ## Flat pictures on the floor and walls: [texture, position].
 var _marks: Array = []
 var _locks: Array[CollisionShape2D] = []
@@ -32,7 +38,21 @@ var _open: Texture2D
 var _special: Dictionary = {}
 
 
-func setup(door_directions: Array, seed_value: int, biome: Dictionary, boss_room := false, door_kinds := {}) -> void:
+func setup(door_directions: Array, seed_value: int, biome: Dictionary, boss_room := false, door_kinds := {}, plan_walls: Array[Vector2i] = []) -> void:
+	_inner_walls = plan_walls
+	_wall_face = SpriteLibrary.frame(_list(biome, "walls")[0])
+	_wall_top = SpriteLibrary.frame("wall-top") if biome["id"] == "dungeon" else SpriteLibrary.frame(biome["id"] + "-top", 10)
+	_paths.region = Rect2i(0, 0, COLUMNS, ROWS)
+	_paths.cell_size = Vector2(TILE, TILE)
+	_paths.offset = Vector2(TILE, TILE) / 2
+	_paths.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	_paths.update()
+	for x in COLUMNS:
+		for y in ROWS:
+			if x == 0 or y == 0 or x == COLUMNS - 1 or y == ROWS - 1:
+				_paths.set_point_solid(Vector2i(x, y))
+	for cell: Vector2i in plan_walls:
+		block(cell)
 	# Below traps, sanctuaries and the big door, which lie flat on the floor.
 	z_index = -2
 	doors = door_directions
@@ -68,8 +88,10 @@ func setup(door_directions: Array, seed_value: int, biome: Dictionary, boss_room
 			_marks.append([SpriteLibrary.frame(hang[random.randi() % hang.size()]), Vector2(random.randi_range(2, 11) * TILE, 0)])
 	_add_props(random, _list(biome, "props"), _list(biome, "unique"))
 	if biome["liquid"] != "":
-		var corners := POOLS.duplicate()
-		for i in random.randi_range(0, 2):
+		# Ponds only where no wall of the plan stands.
+		var corners := POOLS.filter(func(at: Vector2i) -> bool:
+			return not plan_walls.any(func(cell: Vector2i) -> bool: return Rect2i(at, Vector2i(4, 3)).grow(1).has_point(cell)))
+		for i in mini(random.randi_range(0, 2), corners.size()):
 			var at: Vector2i = corners.pop_at(random.randi() % corners.size())
 			if biome["liquid"] == "shared":
 				_shared_pool(random, at)
@@ -78,6 +100,9 @@ func setup(door_directions: Array, seed_value: int, biome: Dictionary, boss_room
 			ponds.append(Rect2(Vector2(at) * TILE, Vector2(4, 3) * TILE))
 			var pond := Rect2(Vector2(at) * TILE, Vector2(4, 3) * TILE).grow(10)
 			decor = decor.filter(func(item: Array) -> bool: return not pond.has_point(item[1]))
+	for cell: Vector2i in plan_walls:
+		var tile := Rect2(Vector2(cell) * TILE, Vector2(TILE, TILE))
+		decor = decor.filter(func(item: Array) -> bool: return not tile.grow(4).has_point(item[1]))
 	for x in COLUMNS:
 		_solid(Vector2i(x, 0))
 		_solid(Vector2i(x, ROWS - 1))
@@ -91,6 +116,59 @@ func setup(door_directions: Array, seed_value: int, biome: Dictionary, boss_room
 	for y in range(1, ROWS - 1):
 		_solid(Vector2i(0, y))
 		_solid(Vector2i(COLUMNS - 1, y))
+
+
+## Makes a tile solid: an inner wall, or a piece of cover standing on it.
+func block(cell: Vector2i) -> void:
+	_blocks[cell] = _body((Vector2(cell) + Vector2(0.5, 0.5)) * TILE, Vector2(TILE, TILE)).get_parent()
+	_paths.set_point_solid(cell)
+
+
+func unblock(cell: Vector2i) -> void:
+	if _blocks.has(cell):
+		_blocks[cell].queue_free()
+		_blocks.erase(cell)
+		_paths.set_point_solid(cell, false)
+
+
+## True inside an inner wall or a piece of cover.
+func blocked(point: Vector2) -> bool:
+	return _blocks.has(Vector2i((point / TILE).floor()))
+
+
+## True when nothing solid stands between two points.
+func sees(from: Vector2, to: Vector2) -> bool:
+	var steps := int(from.distance_to(to) / 6) + 1
+	for i in steps + 1:
+		if blocked(from.lerp(to, float(i) / steps)):
+			return false
+	return true
+
+
+## True when a body, not only a line, can go straight there.
+func walks(from: Vector2, to: Vector2) -> bool:
+	var side := from.direction_to(to).orthogonal() * 7
+	return sees(from + side, to + side) and sees(from - side, to - side)
+
+
+## The way to walk from one point to another around the walls.
+func way(from: Vector2, to: Vector2) -> Vector2:
+	var start := Vector2i((from / TILE).floor()).clamp(Vector2i.ZERO, Vector2i(COLUMNS - 1, ROWS - 1))
+	var goal := Vector2i((to / TILE).floor()).clamp(Vector2i.ZERO, Vector2i(COLUMNS - 1, ROWS - 1))
+	var path := _paths.get_point_path(start, goal, true)
+	return from.direction_to(path[1]) if path.size() > 1 else from.direction_to(to)
+
+
+## The nearest point that is not inside something solid.
+func free_near(point: Vector2) -> Vector2:
+	if not blocked(point):
+		return point
+	for ring in range(1, 8):
+		for i in 8:
+			var next := point + Vector2.from_angle(TAU * i / 8) * ring * TILE
+			if inner().has_point(next) and not blocked(next):
+				return next
+	return point
 
 
 func set_locked(value: bool) -> void:
@@ -202,6 +280,18 @@ func _draw() -> void:
 		draw_texture(_cells[i], Vector2(i % COLUMNS, i / COLUMNS) * TILE)
 	for mark: Array in _marks:
 		draw_texture(mark[0], mark[1])
+	# Inner walls: a shadow on the floor, the face below, the cap above it.
+	for cell: Vector2i in _inner_walls:
+		if not Vector2i(cell.x, cell.y + 1) in _inner_walls:
+			draw_rect(Rect2(Vector2(cell.x, cell.y + 1) * TILE, Vector2(TILE, 5)), Color(0, 0, 0, 0.35))
+	for cell: Vector2i in _inner_walls:
+		var below := Vector2i(cell.x, cell.y + 1) in _inner_walls
+		draw_texture(_wall_top if below else _wall_face, Vector2(cell) * TILE)
+		var box := Rect2(Vector2(cell) * TILE, Vector2(TILE, TILE))
+		for side: Array in [[Vector2i.LEFT, box.position, Vector2(1, TILE)], [Vector2i.RIGHT, box.position + Vector2(TILE - 1, 0), Vector2(1, TILE)],
+				[Vector2i.UP, box.position, Vector2(TILE, 1)], [Vector2i.DOWN, box.position + Vector2(0, TILE - 1), Vector2(TILE, 1)]]:
+			if not cell + side[0] in _inner_walls:
+				draw_rect(Rect2(side[1], side[2]), Color("0b0816"))
 	for direction: Vector2i in doors:
 		var pair: Array = _special.get(direction, [_closed, _open])
 		for cell: Vector2i in DOORS[direction]:

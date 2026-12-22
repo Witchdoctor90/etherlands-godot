@@ -101,8 +101,16 @@ func _bot() -> void:
 		else:
 			var direction: Vector2i = _route()
 			var side := (hero - Room.SIZE / 2).dot(Vector2(direction.y, direction.x))
-			goal = Room.entrance(direction) + Vector2(direction) * 24 if absf(side) < 10 else Room.SIZE / 2
-	run._controls.direction = hero.direction_to(goal) if hero.distance_to(goal) > 2 else Vector2.ZERO
+			var door := Room.entrance(direction)
+			goal = door + Vector2(direction) * 24 if absf(side) < 10 and run._room.sees(hero, door) else door
+	var heading := hero.direction_to(goal)
+	# Round the walls: to a foe it cannot see, and to anything else behind cover.
+	if nearest and not run._portal:
+		if not run._room.walks(hero, nearest.position):
+			heading = run._room.way(hero, nearest.position)
+	elif not run._room.walks(hero, goal):
+		heading = run._room.way(hero, goal)
+	run._controls.direction = heading if hero.distance_to(goal) > 2 else Vector2.ZERO
 
 
 func _route() -> Vector2i:

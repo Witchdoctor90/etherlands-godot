@@ -64,7 +64,7 @@ func roll_weapon(floor_number: int, held: Array, at_least := "common") -> String
 
 func drop_weapon(id: String, where: Vector2) -> void:
 	var inner: Rect2 = run._room.inner().grow(-12)
-	place_weapon(id, where.clamp(inner.position, inner.end))
+	place_weapon(id, run._room.free_near(where.clamp(inner.position, inner.end)))
 
 
 func place_weapon(id: String, where: Vector2) -> void:
@@ -116,7 +116,7 @@ func drop(id: String, where: Vector2, coins := -1.0) -> void:
 		return
 	var inner: Rect2 = run._room.inner().grow(-8)
 	var spot: Vector2 = where + Vector2(run.random.randf_range(-10, 10), run.random.randf_range(-8, 8))
-	var node: AnimatedSprite2D = run._sprite(id, spot.clamp(inner.position, inner.end))
+	var node: AnimatedSprite2D = run._sprite(id, run._room.free_near(spot.clamp(inner.position, inner.end)))
 	node.set_meta(&"wait", SETTLE)
 	pickups.append([node, id, coins])
 

@@ -7,6 +7,8 @@ signal summon(id: String, at: Vector2)
 const Status := preload("res://game/status.gd")
 const SPAWN_TIME := 0.7
 
+## The room it fights in, for walking around walls.
+var room: Node2D
 var hp: float
 var damage: float
 var speed: float
@@ -128,6 +130,8 @@ func step(delta: float, hero: Node2D) -> void:
 		return
 	var pace := _step_status(delta)
 	var wanted := _think(delta * pace, hero) * pace if hero.is_alive() else Vector2.ZERO
+	if room and wanted != Vector2.ZERO and not room.walks(position, hero.position):
+		wanted = room.way(position, hero.position) * wanted.length()
 	if _sprite.sprite_frames.has_animation(&"cast"):
 		_sprite.play(&"cast" if _timer < 0.45 else &"idle")
 	velocity = wanted + _knockback
