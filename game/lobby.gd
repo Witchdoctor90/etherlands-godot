@@ -5,6 +5,7 @@ extends Node2D
 
 signal chosen(action: String)
 
+const Hud := preload("res://game/lobby_hud.gd")
 const Room := preload("res://game/room.gd")
 const Hero := preload("res://game/hero.gd")
 const Controls := preload("res://game/controls.gd")
@@ -37,11 +38,11 @@ func _ready() -> void:
 	add_child(_world)
 	# Only banners by the portal: stray furniture would look like something to use.
 	for side in [-1, 1]:
-		_picture("pr-banner-2", Vector2(Room.SIZE.x / 2 + side * 56, 126))
+		_picture("pr-banner-2", Vector2(Room.SIZE.x / 2 + side * 56, 152))
 	_build()
 	_hero = Hero.new()
 	_hero.setup(SaveGame.data["hero"])
-	_hero.position = Room.SIZE / 2 + Vector2(0, 80)
+	_hero.position = Room.SIZE / 2 + Vector2(0, 96)
 	_world.add_child(_hero)
 	_camera.zoom = Vector2(ZOOM, ZOOM)
 	_hero.add_child(_camera)
@@ -58,27 +59,27 @@ func _ready() -> void:
 func _build() -> void:
 	var middle := Room.SIZE.x / 2
 	var level := Difficulty.selected()
-	_station("portal", Vector2(middle, 130), "ENTER THE DUNGEON", "PLAY", "Loadout", "Difficulty %d" % level if level > 0 else "")
+	_station("portal", Vector2(middle, 156), "ENTER THE DUNGEON", "PLAY", "Loadout", "Difficulty %d" % level if level > 0 else "")
 	# The other heroes wait on both sides of the hall.
 	var others: Array = Data.heroes.keys().filter(func(id: String) -> bool: return id != SaveGame.data["hero"])
 	for i in others.size():
 		var id: String = others[i]
-		var at := Vector2(56 + i * 52, 132) if i < 3 else Vector2(Room.SIZE.x - 56 - (i - 3) * 52, 132)
+		var at := Vector2(56 + i * 52, 160) if i < 3 else Vector2(Room.SIZE.x - 56 - (i - 3) * 52, 160)
 		var open := Meta.unlocked(id)
 		var node := _station("hero-%s-idle" % id, at, String(Data.heroes[id]["name"]).to_upper(), "PICK" if open else "UNLOCK",
 			"@hero:" + id if open else "HeroLocked", "")
 		if not open:
 			node.modulate = Color(0.25, 0.22, 0.4)
 	var plans := Meta.section("blueprints").size()
-	_station("pr-anvil", Vector2(72, 196), "FORGE", "FORGE", "Forge", "%d plans" % plans)
-	_station("it-chest-magic", Vector2(148, 250), "SHOP", "TRADE", "GemStore", "")
-	_station("uni-prop-sack", Vector2(Room.SIZE.x - 148, 250), "DAILY DEAL", "LOOK", "DailyDeal", "")
+	_station("pr-anvil", Vector2(72, 220), "FORGE", "FORGE", "Forge", "%d plans" % plans)
+	_station("it-chest-magic", Vector2(148, 270), "SHOP", "TRADE", "GemStore", "")
+	_station("uni-prop-sack", Vector2(Room.SIZE.x - 148, 270), "DAILY DEAL", "LOOK", "DailyDeal", "")
 	var quests := Meta.todays_quests().filter(func(id: String) -> bool: return Meta.quest_claimable(id)).size() + int(Meta.login_ready())
-	_station("pr-sign", Vector2(Room.SIZE.x - 72, 196), "QUESTS", "ASK", "DailyQuests", "%d ready" % quests if quests > 0 else "")
-	_station("pr-bookshelf", Vector2(middle - 76, 184), "TALENTS", "LEARN", "Talents", "")
+	_station("pr-sign", Vector2(Room.SIZE.x - 72, 220), "QUESTS", "ASK", "DailyQuests", "%d ready" % quests if quests > 0 else "")
+	_station("pr-bookshelf", Vector2(middle - 76, 208), "TALENTS", "LEARN", "Talents", "")
 	var total := Meta.achievements.size()
 	var done := Meta.achievements.keys().filter(func(id: String) -> bool: return Meta.done(id)).size()
-	_station("ic2-trophy", Vector2(middle + 76, 184), "TROPHIES", "SEE", "Achievements", "%d / %d" % [done, total])
+	_station("ic2-trophy", Vector2(middle + 76, 208), "TROPHIES", "SEE", "Achievements", "%d / %d" % [done, total])
 
 
 ## A thing with its name over it; "note" is the progress shown under the name.
@@ -122,21 +123,9 @@ func _picture(sprite: String, at: Vector2) -> AnimatedSprite2D:
 
 
 func _top_bar() -> void:
-	var back := Button.new()
-	back.text = "MENU"
-	back.position = Vector2(8, 8)
-	back.add_theme_font_size_override("font_size", 10)
-	back.pressed.connect(func() -> void: chosen.emit("@menu"))
-	_layer.add_child(back)
-	var words := Label.new()
-	var best: int = SaveGame.data["best_floor"]
-	words.text = "LV %d    Coins %d    Gems %d    Best %s    Wins %d" % [SaveGame.level_for(SaveGame.data["xp"]),
-		SaveGame.data["coins"], Store.gems, "%d-%d" % [best / 10, best % 10] if best > 0 else "-", SaveGame.data["wins"]]
-	words.position = Vector2(62, 11)
-	words.add_theme_font_size_override("font_size", 10)
-	words.add_theme_constant_override("outline_size", 3)
-	words.add_theme_color_override("font_outline_color", Color("0b0816"))
-	_layer.add_child(words)
+	var hud := Hud.new()
+	hud.menu_pressed.connect(func() -> void: chosen.emit("@menu"))
+	_layer.add_child(hud)
 
 
 func _physics_process(delta: float) -> void:
