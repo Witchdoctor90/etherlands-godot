@@ -3,6 +3,9 @@ extends RefCounted
 
 const Meta := preload("res://game/meta.gd")
 const DROP_CHANCE := 0.1
+const ENERGY_CHANCE := 0.25
+const ARM_CHANCE := 0.025
+const ELITE_ARM_CHANCE := 0.08
 const BOOST_TIME := 10.0
 ## Fresh loot lies for a moment, so that it is seen before it is taken.
 const SETTLE := 0.45
@@ -16,12 +19,15 @@ var breakables: Array = []
 ## Experience crumbs flying to the hero: picture only, the XP is already counted.
 var _motes: Array = []
 var _pull := false
+## Weapons lying on the floor: [node, weapon id].
+var arms: Array = []
 
 
 func clear() -> void:
 	pickups.clear()
 	breakables.clear()
 	_motes.clear()
+	arms.clear()
 	_pull = false
 
 
@@ -44,6 +50,59 @@ func pick(kinds: Array, rarity := "") -> String:
 	var pool: Array = Data.items.keys().filter(func(id: String) -> bool:
 		return Data.items[id]["kind"] in kinds and (rarity == "" or Data.items[id]["rarity"] == rarity))
 	return "" if pool.is_empty() else pool[run.random.randi() % pool.size()]
+
+
+## A weapon suited to a floor, not below the given rarity and not one already held.
+func roll_weapon(floor_number: int, held: Array, at_least := "common") -> String:
+	var rarity := roll_rarity(floor_number)
+	if RARITY_COLUMNS.find(rarity) < RARITY_COLUMNS.find(at_least):
+		rarity = at_least
+	var pool: Array = Data.weapons.keys().filter(func(id: String) -> bool:
+		return Data.weapons[id]["rarity"] == rarity and not id in held)
+	return pool[run.random.randi() % pool.size()]
+
+
+func drop_weapon(id: String, where: Vector2) -> void:
+	var inner: Rect2 = run._room.inner().grow(-12)
+	place_weapon(id, where.clamp(inner.position, inner.end))
+
+
+func place_weapon(id: String, where: Vector2) -> void:
+	var node := Sprite2D.new()
+	node.texture = SpriteLibrary.frame(id)
+	node.position = where
+	run._world.add_child(node)
+	arms.append([node, id])
+
+
+func arms_left() -> Array:
+	return arms.map(func(entry: Array) -> Array: return [entry[1], entry[0].position])
+
+
+## The weapon the hero stands next to, empty when there is none.
+func near_arm() -> Array:
+	var best := 20.0
+	var found: Array = []
+	for entry: Array in arms:
+		var distance: float = entry[0].position.distance_to(run.hero().position)
+		if distance < best:
+			best = distance
+			found = entry
+	return found
+
+
+## Picks the weapon up; the one it replaces stays on the floor.
+func take_arm(entry: Array) -> void:
+	var hero: Node2D = run.hero()
+	arms.erase(entry)
+	entry[0].queue_free()
+	Meta.discover("weapons", entry[1])
+	Sound.play("pickup")
+	run.effect("fx-pickup", hero.position)
+	var dropped: String = hero.give(entry[1])
+	if dropped != "":
+		place_weapon(dropped, hero.position + Vector2(0, 6))
+	run.toast(Data.weapons[entry[1]]["name"])
 
 
 ## A passive item (equipment or relic) suited to a floor.
@@ -78,13 +137,25 @@ func drop_from_enemy(enemy: Node2D) -> void:
 		drop(pick(["key"]), enemy.position)
 		drop(pick(["scroll"]), enemy.position)
 		drop(roll_passive(run.floor_number), enemy.position)
+		for i in 3:
+			drop("it-orb-blue", enemy.position)
+		var last: bool = run.cells[run.at]["type"] == "boss"
+		drop_weapon(roll_weapon(run.floor_number, hero_weapons(), "epic" if last else "rare"), enemy.position + Vector2(0, 26))
 		return
 	var coin := "it-coin-copper" if enemy.cost <= 2 else "it-coin-silver" if enemy.cost <= 4 else "it-coin-soul" if enemy.cost >= 6 else "it-coin-gold"
 	drop(coin, enemy.position, value)
+	if run.random.randf() < ENERGY_CHANCE:
+		drop("it-orb-blue", enemy.position)
+	if run.random.randf() < (ELITE_ARM_CHANCE if enemy.cost >= 4 else ARM_CHANCE):
+		drop_weapon(roll_weapon(run.floor_number, hero_weapons()), enemy.position)
 	if run.random.randf() < DROP_CHANCE:
 		var roll: float = run.random.randf()
 		var kinds: Array = ["food", "potion"] if roll < 0.55 else ["orb"] if roll < 0.8 else ["loot"] if roll < 0.97 else ["scroll"]
 		drop(pick(kinds), enemy.position)
+
+
+func hero_weapons() -> Array:
+	return run.hero().weapons
 
 
 ## Pulls everything left in the room to the hero.
@@ -99,9 +170,12 @@ func collect_all() -> void:
 			_collect(entry)
 
 
-## Healing stays on the floor while the hero is unhurt.
+## Healing stays on the floor while the hero is unhurt, energy orbs while full.
 func _waits(id: String) -> bool:
-	return Data.items[id]["effect"] == "heal" and run.hero().hp >= run.hero().max_hp
+	var effect: String = Data.items[id]["effect"]
+	if effect == "energy" and Data.items[id]["kind"] == "orb":
+		return run.hero().energy >= run.hero().max_energy
+	return effect == "heal" and run.hero().hp >= run.hero().max_hp
 
 
 func step(delta: float) -> void:
@@ -117,6 +191,10 @@ func step(delta: float) -> void:
 			_collect(entry)
 		elif _pull or distance < 28 + hero.magnet:
 			node.position = node.position.move_toward(hero.position, (260 if _pull else 160) * delta)
+	# An empty slot takes the first weapon the hero walks over.
+	var near := near_arm()
+	if not near.is_empty() and hero.weapons[1 - hero.slot] == "" and near[0].position.distance_to(hero.position) < 11:
+		take_arm(near)
 	for node: Node2D in _motes.duplicate():
 		var wait: float = node.get_meta(&"wait") - delta
 		node.set_meta(&"wait", wait)

@@ -12,6 +12,8 @@ const Hero := preload("res://game/hero.gd")
 const Enemy := preload("res://game/enemy.gd")
 ## How close the camera sits: 1.5 art pixels of screen for one of the room.
 const ZOOM := 1.5
+## Damage of a blow with the butt of an empty weapon.
+const SHOVE_DAMAGE := 8.0
 const Boss := preload("res://game/boss.gd")
 const Projectile := preload("res://game/projectile.gd")
 const Combat := preload("res://game/combat.gd")
@@ -63,7 +65,12 @@ var _last_taken := 0.0
 var carried := ""
 ## Multiplier from blessings, the smith and allies.
 var damage_bonus := 1.0
-var weapon_level := 0
+## Smith upgrades of the weapon in the hands.
+var weapon_level: int:
+	get:
+		return _hero.levels[_hero.slot]
+	set(value):
+		_hero.levels[_hero.slot] = value
 var has_ally := false
 
 var random := RandomNumberGenerator.new()
@@ -164,6 +171,7 @@ func _new_stage() -> void:
 func _enter(cell: Vector2i, from: Vector2i) -> void:
 	if _room:
 		loot.collect_all()
+		cells[at]["arms"] = loot.arms_left()
 	at = cell
 	var info: Dictionary = cells[cell]
 	info["visited"] = true
@@ -216,6 +224,8 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 		_sprite(item[0], item[1])
 	_camera.reset_smoothing()
 	_furnish(info, hash([floor_number, stage, cell, "furniture"]))
+	for left: Array in info.get("arms", []):
+		loot.place_weapon(left[0], left[1])
 	var type: String = info["type"]
 	_waves_left = WAVES if type == "fight" and not info["cleared"] else 0
 	_next_wave = 0.4
@@ -398,6 +408,7 @@ func _step_room_objects(delta: float) -> void:
 			Sound.play("chest")
 			chest.sprite_frames = SpriteLibrary.animations({"idle": "it-chest-%s-open" % entry[1]}, ["idle"])
 			chest.play(&"idle")
+			loot.drop_weapon(loot.roll_weapon(floor_number, _hero.weapons), chest.position + Vector2(24, -18))
 			for i in 3:
 				loot.drop(loot.pick(["coin"] if i == 0 else ["food", "potion", "loot"] if i == 1 else ["gem", "scroll"]), chest.position + Vector2(20, 0))
 	if _shrine and _hero.position.distance_to(_shrine.position) < 18:
@@ -537,6 +548,22 @@ func _add_portal() -> void:
 	_portal = _sprite("room-exit-%d" % (1 + floor_number % 3) if stage == 2 else sprite, Room.SIZE / 2 + Vector2(0, -48))
 
 
+## The chest of a treasure room: a weapon and an item fall out. A key opens
+## the richer lock.
+func _open_room_chest() -> void:
+	var tier := floor_number
+	if keys > 0:
+		keys -= 1
+		tier += 1
+	var where := _feature.position
+	Meta.count("chests")
+	Sound.play("chest")
+	feedback("fb-sparkle")
+	use_feature()
+	loot.drop_weapon(loot.roll_weapon(tier, _hero.weapons), where + Vector2(-26, 22))
+	loot.drop(loot.roll_passive(tier), where + Vector2(26, 22))
+
+
 ## An opening chest plays once and stays open.
 func _opened(node: AnimatedSprite2D, now: bool) -> void:
 	node.sprite_frames.set_animation_loop(&"idle", false)
@@ -565,7 +592,11 @@ func _physics_process(delta: float) -> void:
 		_watch(delta)
 	_fit_camera()
 	if _hero.step(delta, _controls.move_vector(), _enemies, _controls.attacking(delta)):
-		combat.fire(_hero, _hero.strength() * damage_bonus * (1.0 + 0.15 * weapon_level) * _hero.weapon["damage"])
+		if _hero.pay_shot():
+			combat.fire(_hero, _hero.strength() * damage_bonus * (1.0 + 0.15 * weapon_level) * _hero.weapon["damage"])
+		else:
+			_hero.shove()
+			combat.shove(_hero, SHOVE_DAMAGE * _hero.strength() * damage_bonus)
 	combat.step(delta)
 	for enemy in _enemies.duplicate():
 		enemy.step(delta, _hero)
@@ -608,7 +639,10 @@ func _step_room(delta: float) -> void:
 			_controls.release()
 			if _npc:
 				_npc.play(&"act")
-			Sound.play("chest" if info["type"] == "chest" else "menu")
+			if info["type"] == "chest":
+				_open_room_chest()
+				return
+			Sound.play("menu")
 			interact.emit(SCREENS[info["type"]])
 			return
 		_near = _near and distance < 34
@@ -664,6 +698,8 @@ func _on_cleared(info: Dictionary) -> void:
 
 func _next_stage() -> void:
 	_controls.release()
+	# The rooms of the last stage are gone with what lies in them.
+	loot.arms.clear()
 	Sound.play("portal")
 	effect("fx-teleport", _hero.position)
 	if stage == 1:
@@ -706,7 +742,7 @@ func _remove_dead() -> void:
 				Meta.count(kind)
 				if kind == "bosses" and _hero.taken <= _boss_taken:
 					Meta.count("flawless")
-			_hero.energy = minf(_hero.energy + 3, _hero.max_energy)
+			_hero.energy = minf(_hero.energy + 1, _hero.max_energy)
 			xp += enemy.cost * 2
 			effect("fx-poof", enemy.position + Vector2(0, -enemy.radius))
 			effect("fx-death", enemy.position + Vector2(0, -enemy.radius))
@@ -752,6 +788,14 @@ func flash_line(from: Vector2, to: Vector2, color: Color) -> void:
 	line.default_color = color
 	_world.add_child(line)
 	line.create_tween().tween_property(line, "modulate:a", 0.0, 0.12).finished.connect(line.queue_free)
+
+
+func swap_weapon() -> void:
+	var near := loot.near_arm()
+	if not near.is_empty():
+		loot.take_arm(near)
+	else:
+		_hero.switch_weapon()
 
 
 func use_ability() -> void:
@@ -939,10 +983,14 @@ func _build_hud() -> void:
 		effect("dec-fx-dash", _hero.position))
 	_controls.ability_pressed.connect(use_ability)
 	_layer.add_child(_controls)
+	_controls.swap_pressed.connect(swap_weapon)
 	_hud.pause_pressed.connect(func() -> void: pause_requested.emit())
 
 
 func _update_hud() -> void:
+	var near := loot.near_arm()
+	var other: String = near[1] if not near.is_empty() else _hero.weapons[1 - _hero.slot]
+	_controls.set_swap(SpriteLibrary.frame(other) if other != "" else null, not near.is_empty())
 	_controls.set_ability(_hero.ability["name"], _hero.ability_wait, _hero.energy >= _hero.ability["cost"])
 	while _bag_size < _hero.items.size():
 		var icon := TextureRect.new()

@@ -1,9 +1,12 @@
 extends Control
 ## Touch controls: a floating stick on the left half; attack, ability and dodge buttons
-## bottom right. Desktop: WASD or arrows to move, J to attack, Space to dodge, E for the ability.
+## bottom right. Desktop: WASD or arrows to move, J to attack, Space to dodge, E for the
+## ability, Q to take or change the weapon.
 
 signal dodge_pressed
 signal ability_pressed
+## Takes the weapon at the feet, or changes to the other one.
+signal swap_pressed
 
 const STICK_RADIUS := 34.0
 const Meta := preload("res://game/meta.gd")
@@ -19,6 +22,8 @@ var direction := Vector2.ZERO
 var held := false
 var _fire_finger := -1
 var _tap_left := 0.0
+var _other: Texture2D
+var _taking := false
 var _finger := -1
 var _origin := Vector2.ZERO
 var _knob := Vector2.ZERO
@@ -55,6 +60,13 @@ func attacking(delta: float) -> bool:
 	return held or _fire_finger != -1 or _tap_left > 0 or Input.is_physical_key_pressed(KEY_J)
 
 
+## What the swap button shows: the weapon at the feet, or the one on the back.
+func set_swap(picture: Texture2D, taking: bool) -> void:
+	_other = picture
+	_taking = taking
+	queue_redraw()
+
+
 func set_ability(title: String, wait: float, affordable: bool) -> void:
 	_left = Meta.setting("left_handed")
 	_ability = title
@@ -83,6 +95,8 @@ func _input(event: InputEvent) -> void:
 		elif not event.pressed and event.index == _fire_finger:
 			_fire_finger = -1
 			queue_redraw()
+		elif event.pressed and event.position.distance_to(_swap_center()) <= BUTTON_RADIUS:
+			swap_pressed.emit()
 		elif event.pressed and event.position.distance_to(_button_center()) <= BUTTON_RADIUS:
 			dodge_pressed.emit()
 		elif event.pressed and event.position.distance_to(_ability_center()) <= BUTTON_RADIUS:
@@ -105,10 +119,16 @@ func _input(event: InputEvent) -> void:
 		dodge_pressed.emit()
 	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_E:
 		ability_pressed.emit()
+	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_Q:
+		swap_pressed.emit()
 
 
 func _attack_center() -> Vector2:
 	return Vector2(42 if _left else size.x - 42, size.y - 40)
+
+
+func _swap_center() -> Vector2:
+	return Vector2(96 if _left else size.x - 96, size.y - 92)
 
 
 func _ability_center() -> Vector2:
@@ -139,6 +159,11 @@ func _draw() -> void:
 	var pressed := _fire_finger != -1
 	_key(_attack_center(), 26, Color("c23a4c") if pressed else Color("ff5c6c", 0.9), Color("a8293f"), Color("ffa3ac"))
 	_icon(_attack_center(), 0, Color.WHITE, 36.0)
+	if _other:
+		var face := Color("ffa62e", 0.9) if _taking else Color("34295f", 0.85)
+		_key(_swap_center(), 17, face, Color("231b40"), Color("6d5fae"))
+		var side: Vector2 = _other.get_size() * minf(30.0 / _other.get_width(), 30.0 / _other.get_height())
+		draw_texture_rect(_other, Rect2(_swap_center() - side / 2, side), false)
 	_key(_button_center(), 18, Color("4b3f82", 0.85), Color("34295f"), Color("6d5fae"))
 	_icon(_button_center(), 9)
 	var ready := _wait <= 0 and _affordable

@@ -91,6 +91,18 @@ func fire(hero: Node2D, damage: float) -> void:
 				add_zone(hero.target.position, weapon["blast"], damage, status, chance, weapon["life"], glyph)
 
 
+## The blow of an empty weapon: short, weak and free.
+func shove(hero: Node2D, damage: float) -> void:
+	Sound.play("hit")
+	for enemy in run.enemies():
+		var offset: Vector2 = enemy.position - hero.position
+		if enemy.is_awake() and offset.length() <= 22 + enemy.radius and absf(hero.aim.angle_to(offset)) <= PI / 2:
+			strike(enemy, damage, hero.aim)
+	run.loot.swing(hero.position, hero.aim, 22, PI / 2)
+	var slash: AnimatedSprite2D = run.effect("fx-slash", hero.position + hero.aim * 12 + Vector2(0, -6))
+	slash.rotation = hero.aim.angle()
+
+
 ## A hit from the hero's side: rolls the critical chance and the weapon's status.
 func strike(enemy: Node2D, damage: float, push: Vector2, status := "", chance := 0.0) -> void:
 	if enemy.hp <= 0:

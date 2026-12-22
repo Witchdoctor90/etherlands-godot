@@ -130,6 +130,25 @@ func _draw() -> void:
 	x = _pill(Vector2(x, 47), COIN, str(int(run.coins)), GOLD)
 	if run.keys > 0:
 		_pill(Vector2(x, 47), KEY, str(run.keys))
+	# The two weapons; the one in the hands is framed in gold.
+	for i in 2:
+		var box := Rect2(10 + i * 33, 68, 28, 22)
+		_box(box, PANEL, GOLD if i == hero.slot else EDGE)
+		if hero.weapons[i] == "":
+			continue
+		var texture := SpriteLibrary.frame(hero.weapons[i])
+		var side: Vector2 = texture.get_size() * minf(22.0 / texture.get_width(), 18.0 / texture.get_height())
+		draw_texture_rect(texture, Rect2(box.get_center() - side / 2, side), false)
+	var cost: float = hero.weapon["energy"]
+	if cost > 0:
+		_words(Vector2(78, 83), "-%s" % String.num(cost, 1).trim_suffix(".0"), 9, Color("aef4ff") if hero.energy >= cost else Color("ff5c6c"))
+	var near: Array = run.loot.near_arm()
+	if not near.is_empty():
+		var row: Dictionary = Data.weapon(near[1])
+		var info := "%s · %s · %s energy" % [row["name"], String(row["rarity"]).capitalize(), String.num(hero.cost_of(near[1]), 1).trim_suffix(".0")]
+		var wide := _width(info, 10) + 14
+		_box(Rect2((size.x - wide) / 2, size.y - 62, wide, 16))
+		_words(Vector2((size.x - wide) / 2 + 7, size.y - 50), info, 10, GOLD)
 	# Pause.
 	var pause := Rect2(_pause.position, _pause.size)
 	_box(pause, Color("34295f"))

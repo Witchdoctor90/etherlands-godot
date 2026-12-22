@@ -35,7 +35,7 @@ func offers() -> Array:
 		while _offers.size() < 3:
 			var rarity: String = run.loot.roll_rarity(tier)
 			var pool: Array = Data.weapons.keys().filter(func(id: String) -> bool:
-				return Data.weapons[id]["rarity"] == rarity and id != run._hero.weapon["id"] and not _offers.has(id))
+				return Data.weapons[id]["rarity"] == rarity and not id in run._hero.weapons and not _offers.has(id))
 			_offers.append(pool[run.random.randi() % pool.size()])
 		_item = run.loot.roll_passive(tier)
 	return _offers
@@ -223,8 +223,9 @@ func _healed() -> bool:
 
 
 func _equip(weapon: String) -> void:
-	run._hero.equip(weapon)
-	run.weapon_level = 0
+	var dropped: String = run._hero.give(weapon)
+	if dropped != "":
+		run.loot.drop_weapon(dropped, run._hero.position)
 
 
 func _pay(price: int) -> bool:

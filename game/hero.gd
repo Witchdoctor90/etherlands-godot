@@ -5,6 +5,7 @@ signal died
 signal hurt_taken
 signal landed
 
+const SHOVE_TIME := 0.45
 const DODGE_TIME := 0.25
 const DODGE_COOLDOWN := 0.9
 const Talents := preload("res://game/talents.gd")
@@ -19,6 +20,10 @@ var armor: float
 var crit: float
 var lifesteal: float
 var weapon: Dictionary
+## Two slots for weapons; the second starts empty. "slot" is the one in the hands.
+var weapons: Array[String] = ["", ""]
+var levels: Array[int] = [0, 0]
+var slot := 0
 var ability: Dictionary
 var ability_wait := 0.0
 var aim := Vector2.RIGHT
@@ -83,7 +88,7 @@ func setup(hero_id: String) -> void:
 	cooldown_cut = Talents.total(id, "cooldown")
 	block_time = Talents.total(id, "block")
 	regen = Talents.total(id, "regen")
-	energy_regen = 7.5 if ability["passive"] == "overflow" else 5.0
+	energy_regen = 5.0 if ability["passive"] == "overflow" else 3.0
 	equip(row["weapon"])
 	_gun.scale = Vector2(0.75, 0.75)
 	add_child(_gun)
@@ -100,8 +105,53 @@ func setup(hero_id: String) -> void:
 
 
 func equip(weapon_id: String) -> void:
+	weapons[slot] = weapon_id
 	weapon = Data.weapon(weapon_id)
+	weapon["energy"] = cost_of(weapon_id)
 	_gun.texture = SpriteLibrary.frame(weapon_id)
+
+
+## Energy per attack. A hero's own starting weapon never runs dry in their hands.
+func cost_of(weapon_id: String) -> float:
+	return 0.0 if weapon_id == Data.heroes[id]["weapon"] else float(Data.weapon(weapon_id)["energy"])
+
+
+## Takes a new weapon into the empty slot, or instead of the one in the hands.
+## Returns the weapon that has to go to the floor, "" when there is none.
+func give(weapon_id: String) -> String:
+	var dropped := ""
+	if weapons[1 - slot] == "":
+		slot = 1 - slot
+	else:
+		dropped = weapons[slot]
+	levels[slot] = 0
+	equip(weapon_id)
+	return dropped
+
+
+## Changes hands; false while there is only one weapon.
+func switch_weapon() -> bool:
+	if weapons[1 - slot] == "" or not is_alive():
+		return false
+	slot = 1 - slot
+	equip(weapons[slot])
+	_shot_left = maxf(_shot_left, 0.15)
+	Sound.play("pickup")
+	return true
+
+
+## Pays the energy of one attack; false when there is not enough for it.
+func pay_shot() -> bool:
+	if energy < weapon["energy"]:
+		return false
+	energy -= weapon["energy"]
+	return true
+
+
+## A blow with the butt of the weapon, for when the energy is gone.
+func shove() -> void:
+	_shot_left = SHOVE_TIME
+	attack_pose(true)
 
 
 ## Puts on a passive item from data/items.csv.
