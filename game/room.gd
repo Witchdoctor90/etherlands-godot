@@ -337,19 +337,28 @@ func _draw() -> void:
 			draw_texture(pair[0] if locked else pair[1], Vector2(cell) * TILE)
 
 
-## A hole is a dark drop with the far wall of it showing; a molten one glows.
+## Holes are pieced from the pack's pit tiles, molten ones from the lava shore.
 func _draw_pits() -> void:
 	for cell: Vector2i in pits:
-		var box := Rect2(Vector2(cell) * TILE, Vector2(TILE, TILE))
+		var where := Vector2(cell) * TILE
 		if molten:
-			draw_texture(SpriteLibrary.frame("shared-liquid-lava"), box.position)
+			var mask := 0
+			for side in 4:
+				if pits.has(cell + [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT][side]):
+					mask |= 1 << side
+			draw_texture(SpriteLibrary.frame("lava-shore", mask), where)
 		else:
-			draw_rect(box, Color("0b0816"))
-			if not pits.has(cell + Vector2i.UP):
-				draw_rect(Rect2(box.position, Vector2(TILE, 5)), Color(0.25, 0.2, 0.33))
-				draw_rect(Rect2(box.position + Vector2(0, 5), Vector2(TILE, 3)), Color(0.13, 0.1, 0.2))
-		var rim := Color(1.0, 0.62, 0.2) if molten else Color(0.55, 0.5, 0.66)
-		for side: Array in [[Vector2i.LEFT, box.position, Vector2(1, TILE)], [Vector2i.RIGHT, box.position + Vector2(TILE - 1, 0), Vector2(1, TILE)],
-				[Vector2i.UP, box.position, Vector2(TILE, 1)], [Vector2i.DOWN, box.position + Vector2(0, TILE - 1), Vector2(TILE, 1)]]:
-			if not pits.has(cell + side[0]):
-				draw_rect(Rect2(side[1], side[2]), rim)
+			draw_texture(SpriteLibrary.frame(pit_tile(cell)), where)
+
+
+## The piece for a hole's cell: a corner, an edge or the dark middle.
+func pit_tile(cell: Vector2i) -> String:
+	var up := not pits.has(cell + Vector2i.UP)
+	var down := not pits.has(cell + Vector2i.DOWN)
+	var left := not pits.has(cell + Vector2i.LEFT)
+	var right := not pits.has(cell + Vector2i.RIGHT)
+	if (up or down) and (left or right):
+		return "tile-pit-c-%s%s" % ["n" if up else "s", "w" if left else "e"]
+	if up or down or left or right:
+		return "tile-pit-" + ("n" if up else "s" if down else "w" if left else "e")
+	return "tile-pit"

@@ -1194,6 +1194,7 @@ func _remove_dead() -> void:
 				_boon_asked = false
 			if enemy.elite == "blast":
 				add_tell({"kind": "circle", "position": enemy.position, "radius": 44.0, "fill": 0.8, "damage": enemy.damage * 1.5})
+				effect("fx-elite-fuse", enemy.position).scale = Vector2.ONE * 2.0
 			_enemies.erase(enemy)
 			enemy.queue_free()
 
@@ -1445,6 +1446,11 @@ func _step_medics(delta: float) -> void:
 					and other.position.distance_to(medic.position) < 80:
 				other.hp = minf(other.hp + other.full_hp * 0.12, other.full_hp)
 				effect("fx-st-regen", other.position + Vector2(0, -other.radius * 2 - 4))
+				# The thread shows who is doing the mending.
+				var span: Vector2 = other.position - medic.position
+				var thread := effect("fx-elite-heal-link", medic.position + span / 2 + Vector2(0, -8))
+				thread.rotation = span.angle()
+				thread.scale.x = span.length() / 16.0
 
 
 func _step_tells(delta: float) -> void:

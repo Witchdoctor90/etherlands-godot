@@ -30,6 +30,8 @@ const ELITE_SHIELD := 0.6
 
 ## "" for an ordinary enemy, or a key of TRAITS.
 var elite := ""
+## Speed lines behind a swift elite.
+var _trail: AnimatedSprite2D
 var shield := 0.0
 ## Seconds until a medic mends those around it again.
 var mend_wait := 2.0
@@ -120,6 +122,10 @@ func make_elite(kind: String) -> void:
 			shield = hp * ELITE_SHIELD
 		"swift":
 			speed *= 1.6
+			_trail = AnimatedSprite2D.new()
+			_trail.sprite_frames = SpriteLibrary.animations({"idle": "fx-elite-haste"})
+			_trail.play(&"idle")
+			add_child(_trail)
 			# The row is shared by all of its kind.
 			_row = _row.duplicate()
 			_row["cooldown"] *= 0.65
@@ -270,6 +276,10 @@ func step(delta: float, hero: Node2D) -> void:
 	pull = Vector2.ZERO
 	_knockback = _knockback.move_toward(Vector2.ZERO, delta * 500)
 	_sprite.flip_h = hero.position.x < position.x
+	if _trail:
+		_trail.visible = velocity.length() > 8.0
+		_trail.flip_h = velocity.x < 0
+		_trail.position = Vector2(signf(-velocity.x) * (radius + 8), -radius)
 	var thrown := _knockback
 	move_and_slide()
 	_feel_slam(thrown)

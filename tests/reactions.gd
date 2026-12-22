@@ -923,6 +923,17 @@ func _pits(hero: Node2D) -> void:
 	_check(foe.hp <= 0, "a foe that falls is gone")
 	room.pits.erase(cell)
 	_clear()
+	var library: GDScript = load("res://scripts/sprite_library.gd")
+	var drawn := true
+	for x in 3:
+		for y in 2:
+			room.pits[cell + Vector2i(x, y)] = true
+	for spot: Vector2i in room.pits:
+		drawn = drawn and library.has(room.pit_tile(spot))
+	_check(drawn and room.pit_tile(cell) == "tile-pit-c-nw" and room.pit_tile(cell + Vector2i(1, 1)) == "tile-pit-s", "a hole is pieced from the pit tiles")
+	for x in 3:
+		for y in 2:
+			room.pits.erase(cell + Vector2i(x, y))
 	_strikes()
 
 
