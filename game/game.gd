@@ -179,6 +179,7 @@ var rerolls := 0
 ## Foes already shocked by the dash that is going on.
 var _shocked: Array = []
 var _ember_at := Vector2.INF
+var _thorns_due := false
 ## The side the hero walked into this room from, and the counts at that moment.
 var _from := Vector2i.ZERO
 var _entry: Dictionary = {}
@@ -210,6 +211,7 @@ func _ready() -> void:
 	_hero.died.connect(_on_died)
 	_hero.landed.connect(func() -> void: effect("dec-fx-land", _hero.position))
 	_hero.hurt_taken.connect(func() -> void:
+		_thorns_due = boons.has("thorns")
 		screen_fx.flash("fx-flash-damage")
 		effect("fx-blood", _hero.position + Vector2(0, -8))
 		_lay("dec-fx-hit", _hero.position))
@@ -319,6 +321,7 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 		_world.queue_free()
 		_room.queue_free()
 	_boss_taken = _hero.taken
+	_hero.aegis = boons.has("aegis")
 	_enemies.clear()
 	_shots.clear()
 	_enemy_shots.clear()
@@ -886,6 +889,10 @@ func _sprite(id: String, position_in_room: Vector2) -> AnimatedSprite2D:
 const STATIC_DAMAGE := 20.0
 const EMBER_DAMAGE := 5.0
 const EMBER_STEP := 22.0
+const THORNS_DAMAGE := 20.0
+const THORNS_REACH := 56.0
+const RETURN_DAMAGE := 25.0
+const RETURN_SPEED := 240.0
 
 
 func _static_dash() -> void:
@@ -897,6 +904,18 @@ func _static_dash() -> void:
 			_shocked.append(enemy)
 			combat.strike(enemy, STATIC_DAMAGE * _hero.strength() * damage_bonus, Vector2.ZERO, "", 0.0, "storm")
 			effect("fx-emp", enemy.position + Vector2(0, -enemy.radius))
+
+## Whoever hurt the hero pays for it, and so does everyone as close. It waits for the next
+## frame, so that no foe dies in the middle of its own blow.
+func _thorns() -> void:
+	if not _thorns_due:
+		return
+	_thorns_due = false
+	effect("fx-shockwave", _hero.position)
+	for enemy: Node2D in _enemies.duplicate():
+		if enemy.is_awake() and _hero.position.distance_to(enemy.position) <= THORNS_REACH + enemy.radius:
+			combat.strike(enemy, THORNS_DAMAGE * _hero.strength() * damage_bonus, _hero.position.direction_to(enemy.position))
+
 
 ## A dash with the trail leaves small fires behind it.
 func _ember_trail() -> void:
@@ -930,6 +949,7 @@ func _physics_process(delta: float) -> void:
 		use_ability()
 	_static_dash()
 	_ember_trail()
+	_thorns()
 	combat.step(delta)
 	cover.step(delta)
 	var view := get_viewport_rect().size / ZOOM
@@ -1161,9 +1181,26 @@ func parry(at: Vector2, aim: Vector2, reach: float, half: float, limit := -1) ->
 			_enemy_shots.erase(shot)
 			effect("dec-fx-spark", shot.position)
 			Sound.play("clang")
+			if boons.has("return"):
+				_send_back(shot)
 			shot.queue_free()
 			cut += 1
 	return cut
+
+
+## A cut shot comes back as the hero's own, at the closest foe.
+func _send_back(from: Node2D) -> void:
+	var way: Vector2 = -from.velocity.normalized()
+	var best := INF
+	for enemy: Node2D in _enemies:
+		var offset: Vector2 = enemy.position + Vector2(0, -enemy.radius) - from.position
+		if enemy.is_awake() and offset.length() < best:
+			best = offset.length()
+			way = offset.normalized()
+	var shot := Projectile.new()
+	shot.setup(from.picture, way, RETURN_SPEED, RETURN_DAMAGE * _hero.strength() * damage_bonus)
+	shot.position = from.position
+	add_shot(shot)
 
 
 func marker(sprite: String, where: Vector2) -> AnimatedSprite2D:

@@ -1531,6 +1531,15 @@ func _Oracle() -> void:
 	View.on(view.first("Decline"), "@resume")
 
 
+## Sets a line of a card, centred over the card's whole width.
+func _across(line: Dictionary, card: Dictionary, value: String) -> void:
+	var across := Rect2(card["rect"].position.x + 6, line["rect"].position.y, card["rect"].size.x - 12, line["rect"].size.y)
+	line["rect"] = across
+	line["t"][0]["rect"] = Rect2(across.position.x, line["t"][0]["rect"].position.y, across.size.x, line["t"][0]["rect"].size.y)
+	line["t"][0]["align"] = 1
+	view.set_text(line, value)
+
+
 func _Boon() -> void:
 	_portrait(_images()[0], "npc-oracle-idle")
 	if not run:
@@ -1550,15 +1559,11 @@ func _Boon() -> void:
 		var rarity: String = {2: "rare", 3: "epic", 4: "legend"}[row[3]]
 		_outline(slot, SLOT_COLORS[RARITY_SLOT[rarity]])
 		var title := view.first(places[i][0])
-		_text(places[i][0], row[0])
-		_tint(title, COLOR_NAMES[rarity])
-		# The line has the whole card to itself, not only the width of the words it replaces.
 		var about := view.first(places[i][1])
-		var across := Rect2(card["rect"].position.x + 6, about["rect"].position.y, card["rect"].size.x - 12, about["rect"].size.y)
-		about["rect"] = across
-		about["t"][0]["rect"] = Rect2(across.position.x, about["t"][0]["rect"].position.y, across.size.x, about["t"][0]["rect"].size.y)
-		about["t"][0]["align"] = 1
-		view.set_text(about, row[1])
+		# A line has the whole card to itself, not only the width of the words it replaces.
+		_across(title, card, row[0])
+		_tint(title, COLOR_NAMES[rarity])
+		_across(about, card, row[1])
 	if app.services.at_altar():
 		_text("THE BOSS HAS FALLEN", "THE ALTAR")
 	if banishing:

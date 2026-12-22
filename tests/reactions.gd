@@ -499,6 +499,7 @@ func _boons(hero: Node2D) -> void:
 	_run._static_dash()
 	_check(is_equal_approx(100000 - crossed.hp, _run.STATIC_DAMAGE * hero.strength() * _run.damage_bonus), "the dash shocks once: %s" % (100000 - crossed.hp))
 	_batch_two(hero)
+	_batch_three(hero)
 	_run.boons.clear()
 	_clear()
 
@@ -550,3 +551,64 @@ func _batch_two(hero: Node2D) -> void:
 	hero.dash_strike = false
 	_run.combat.fire(hero, 1.0)
 	_check(_run.combat.melee.cuts == _run.combat.melee.CUTS + 2, "parry master cuts two more")
+
+
+func _batch_three(hero: Node2D) -> void:
+	_clear()
+	_clear_shots()
+	_run.boons.clear()
+	hero.position = Vector2(60, 140)
+	hero.hp = hero.max_hp
+	var foe := _dummy(Vector2(200, 140))
+	var beside := _dummy(Vector2(230, 140))
+	var plain := _hit(foe, "")
+	_run.boons.assign(["frostbite"])
+	foe.afflict("freeze")
+	_check(is_equal_approx(_hit(foe, ""), plain * 1.5), "frostbite on the frozen")
+	foe.status.active.erase("freeze")
+	_run.boons.assign(["laststand"])
+	hero.hp = hero.max_hp * 0.2
+	_check(is_equal_approx(_hit(foe, ""), plain * 1.4), "last stand when low")
+	hero.hp = hero.max_hp
+	_check(is_equal_approx(_hit(foe, ""), plain), "no last stand when well")
+	_run.boons.assign(["contagion"])
+	_hit(foe, "fire")
+	foe.react_wait = 0.0
+	_hit(foe, "ice")
+	_check(beside.aura == "ice", "a reaction marks the neighbour: '%s'" % beside.aura)
+	_run.boons.assign(["aegis"])
+	hero.aegis = true
+	hero._hurt_left = 0.0
+	hero._shield_left = 0.0
+	hero._dodge_left = -1.0
+	hero.hurt(5.0)
+	_check(is_equal_approx(hero.hp, hero.max_hp) and not hero.aegis, "aegis swallows a hit")
+	_run.boons.assign(["thorns"])
+	beside.position = hero.position + Vector2(30, 0)
+	var before: float = beside.hp
+	hero._hurt_left = 0.0
+	hero._block_wait = 1.0
+	hero.hurt(5.0)
+	_run._thorns()
+	_check(beside.hp < before, "thorns strike back")
+	hero.hp = hero.max_hp
+	_run.boons.assign(["return"])
+	_clear_shots()
+	var theirs: Node2D = load("res://game/projectile.gd").new()
+	theirs.setup("proj-b-void-fly", Vector2.LEFT, 100.0, 1.0)
+	theirs.position = hero.position + Vector2(15, -6)
+	_run._world.add_child(theirs)
+	_run._enemy_shots.append(theirs)
+	_run.parry(hero.position, Vector2.RIGHT, 40.0, PI)
+	_check(_run._shots.size() == 1 and _run._shots[0].velocity.x > 0, "a cut shot flies back: %d" % _run._shots.size())
+	_clear_shots()
+	_clear()
+	_run.boons.clear()
+	hero.equip("nm-01")
+	var edge := _dummy(hero.position + Vector2(hero.weapon["reach"] * 1.15 + 6.0, 0))
+	hero.aim = Vector2.RIGHT
+	_run.combat.melee._arc(_run.combat, hero, Vector2.RIGHT, hero.weapon["reach"], 0.5, 10.0, 0.0)
+	var missed: bool = edge.hp == 100000
+	_run.boons.assign(["widearc"])
+	_run.combat.melee._arc(_run.combat, hero, Vector2.RIGHT, hero.weapon["reach"], 0.5, 10.0, 0.0)
+	_check(missed and edge.hp < 100000, "wide arc reaches farther")

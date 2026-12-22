@@ -16,6 +16,8 @@ const LONG_SHOT_REACH := 160.0
 const LONG_SHOT := 0.4
 const OVERFLOW := 3.0
 const SPLINTER := 0.4
+const CONTAGION_REACH := 48.0
+const LAST_STAND_BELOW := 0.3
 ## Areas that keep hurting: [position, radius, damage, status, time left, time to next tick, node]
 var _zones: Array = []
 ## Seeds waiting to burst: [place, seconds left, damage, node].
@@ -178,6 +180,7 @@ func strike(enemy: Node2D, damage: float, push: Vector2, status := "", chance :=
 		run.effect("dec-fx-spark", enemy.position + Vector2(0, -enemy.radius))
 		return
 	var hero: Node2D = run.hero()
+	var frozen: bool = enemy.status.active.has("freeze")
 	var critical := sure or _roll_crit(hero.crit)
 	var dealt := damage * (2.0 if critical else 1.0)
 	# A heavy blow breaks what is frozen.
@@ -206,6 +209,10 @@ func strike(enemy: Node2D, damage: float, push: Vector2, status := "", chance :=
 		dealt *= 1.0 + LONG_SHOT * clampf(inverse_lerp(POINT_BLANK, LONG_SHOT_REACH, far), 0.0, 1.0)
 	if run.boons.has("ambush") and hero.ambush_left > 0:
 		dealt *= 1.3
+	if run.boons.has("frostbite") and frozen:
+		dealt *= 1.5
+	if run.boons.has("laststand") and hero.hp < hero.max_hp * LAST_STAND_BELOW:
+		dealt *= 1.4
 	match element:
 		"shadow":
 			if enemy.full_hp > 0 and enemy.hp < enemy.full_hp * Reactions.SHADOW_BELOW:
@@ -242,6 +249,8 @@ func strike(enemy: Node2D, damage: float, push: Vector2, status := "", chance :=
 		hero.heal(dealt * hero.lifesteal)
 	if reaction != "":
 		_react(reaction, enemy, damage * catalyst, poison, mark if element == "air" else element)
+		if run.boons.has("contagion"):
+			_spread(enemy, mark if element == "air" else element)
 		if run.boons.has("overflow"):
 			hero.energy = minf(hero.energy + OVERFLOW, hero.max_energy)
 	match element:
@@ -253,6 +262,15 @@ func strike(enemy: Node2D, damage: float, push: Vector2, status := "", chance :=
 			if next:
 				run.flash_line(enemy.position + Vector2(0, -enemy.radius), next.position + Vector2(0, -next.radius), "plasma")
 				strike(next, damage * Reactions.PLASMA, Vector2.ZERO)
+
+
+## The element of a reaction settles on the unmarked around it, ready for the next one.
+func _spread(from: Node2D, element: String) -> void:
+	for other: Node2D in run.enemies():
+		if other != from and other.is_awake() and other.aura == "" and from.position.distance_to(other.position) <= CONTAGION_REACH + other.radius:
+			other.touch(element)
+			if other.aura == element:
+				run.flash_line(from.position + Vector2(0, -from.radius), other.position + Vector2(0, -other.radius), element)
 
 
 func _name_reaction(reaction: String, enemy: Node2D) -> void:

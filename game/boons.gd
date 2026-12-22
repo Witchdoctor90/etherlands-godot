@@ -26,6 +26,14 @@ const ALL := {
 	"ambush": ["Ambush", "+30% damage after a dash", "it-rel-tooth", 2],
 	"parry": ["Parry master", "Swings cut two more shots", "it-eq-18", 2],
 	"finisher": ["Finisher", "Third combo hit +50% damage", "it-eq-17", 3],
+	"contagion": ["Contagion", "Reactions mark foes nearby", "it-food-mushroom", 3],
+	"frostbite": ["Frostbite", "Frozen foes take +50%", "it-scroll-2", 3],
+	"return": ["Return to sender", "Cut shots fly back at foes", "it-rel-mirror", 4],
+	"widearc": ["Wide arc", "Swings reach wider and farther", "it-rel-wing", 2],
+	"aegis": ["Aegis", "Blocks one hit in every room", "it-eq-20", 4],
+	"thorns": ["Thorns", "Hitting you bursts around", "it-rel-skullc", 2],
+	"laststand": ["Last stand", "+40% damage below 30% HP", "it-rel-heartc", 3],
+	"goldrush": ["Gold rush", "+50% coins from all you find", "it-stack-gold", 2],
 }
 
 
@@ -44,5 +52,9 @@ static func apply(run: Node, id: String) -> void:
 			hero.lifesteal += 0.04
 		"fury":
 			run.damage_bonus *= 1.25
+		"aegis":
+			hero.aegis = true
+		"goldrush":
+			hero.greed += 0.5
 		"wind":
 			hero.dash_scale = 0.7

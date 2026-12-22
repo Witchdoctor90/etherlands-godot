@@ -94,6 +94,8 @@ var _cooldown := 0.0
 var dash_scale := 1.0
 ## Time left of the stronger blows that follow a dash.
 var ambush_left := 0.0
+## One hit is waiting to be swallowed.
+var aegis := false
 var _hurt_left := 0.0
 var _shot_left := 0.0
 var _slow_left := 0.0
@@ -319,7 +321,7 @@ func _update_aura() -> void:
 	var sprite := ""
 	if not Meta.setting("glow") or int(Meta.setting("quality")) == 0:
 		sprite = ""
-	elif _shield_left > 0:
+	elif _shield_left > 0 or aegis:
 		sprite = "fx-st-shielded"
 	elif _slow_left > 0:
 		sprite = "fx-st-slow"
@@ -405,6 +407,10 @@ func hurt(amount: float) -> void:
 	_hurt_left = 0.6
 	if Meta.setting("haptics"):
 		Input.vibrate_handheld(40)
+	if aegis:
+		aegis = false
+		Sound.play("block")
+		return
 	if _block_wait <= 0 and block_time > 0:
 		_block_wait = block_time
 		Sound.play("block")

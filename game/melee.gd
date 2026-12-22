@@ -12,6 +12,8 @@ const LUNGE_STEP := 16.0
 const LUNGE_TIME := 0.14
 ## Enemy shots one swing can cut down, before the altar adds its ranks.
 const CUTS := 2
+const WIDE_REACH := 1.25
+const WIDE_ANGLE := 1.35
 const LUNGE_WIDTH := 12.0
 const SLAM_RADIUS := 42.0
 ## How near a foe has to be for a dagger to leap behind it.
@@ -55,7 +57,7 @@ func _swing(combat: RefCounted, hero: Node2D, damage: float) -> void:
 			"arcane": "fx-slash-arcane"}.get(weapon["element"], picture)
 	var slash: AnimatedSprite2D = combat.run.effect(picture, hero.position + hero.aim * weapon["reach"] * 0.6 + Vector2(0, -6))
 	slash.rotation = hero.aim.angle()
-	slash.scale = Vector2.ONE * clampf(weapon["reach"] / 42.0, 1.0, 1.6)
+	slash.scale = Vector2.ONE * clampf(weapon["reach"] / 42.0, 1.0, 1.6) * (WIDE_REACH if combat.run.boons.has("widearc") else 1.0)
 	# The second hit comes back the other way.
 	slash.flip_v = hero.combo == 1
 
@@ -134,6 +136,9 @@ func cut(run: Node, at: Vector2, aim: Vector2, reach: float, half: float) -> voi
 ## Everyone in a slice before the hero takes the hit; returns them.
 func _arc(combat: RefCounted, hero: Node2D, aim: Vector2, reach: float, half: float, damage: float, knock: float) -> Array:
 	var struck: Array = []
+	if combat.run.boons.has("widearc"):
+		reach *= WIDE_REACH
+		half = minf(half * WIDE_ANGLE, PI)
 	for enemy: Node2D in combat.run.enemies():
 		var offset: Vector2 = enemy.position - hero.position
 		if enemy.is_awake() and offset.length() <= reach + enemy.radius and (half >= PI or absf(aim.angle_to(offset)) <= half):
