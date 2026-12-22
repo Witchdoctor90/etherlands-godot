@@ -101,6 +101,8 @@ var drag := Vector2.ZERO
 var _hurt_left := 0.0
 var _shot_left := 0.0
 var _slow_left := 0.0
+var _icy := 0.0
+var _slide := Vector2.ZERO
 var _cast_left := 0.0
 var _block_wait := 0.0
 var _dodge_direction := Vector2.RIGHT
@@ -399,6 +401,11 @@ func blink(offset: Vector2) -> void:
 	_hurt_left = maxf(_hurt_left, 0.5)
 
 
+## On ice for as long as this is called.
+func skate() -> void:
+	_icy = 0.1
+
+
 ## Slowed for no longer than the hero stands in it.
 func mire() -> void:
 	_slow_left = maxf(_slow_left, 0.1)
@@ -499,6 +506,11 @@ func step(delta: float, direction: Vector2, enemies: Array, attacking := false) 
 		dodge(direction if direction != Vector2.ZERO else _buffer_direction)
 	var pace := speed * (0.55 if _slow_left > 0 else 1.0) * (1.0 + (_speed_boost if _boost_left > 0 else 0.0))
 	velocity = _dodge_direction * speed * 2.8 if _dodge_left > 0 else direction * pace
+	# On ice the feet answer late.
+	_icy -= delta
+	if _icy > 0 and _dodge_left <= 0:
+		velocity = _slide.move_toward(velocity, speed * 2.4 * delta)
+	_slide = velocity
 	velocity += _slip(velocity)
 	if _dodge_left <= 0:
 		velocity += drag

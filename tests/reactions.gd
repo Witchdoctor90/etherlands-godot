@@ -633,7 +633,7 @@ func _bosses(hero: Node2D) -> void:
 	shape.free()
 
 	var boss: Node2D = load("res://game/boss.gd").new()
-	boss.setup_boss("mech", 1000.0, 1.0)
+	boss.setup_boss("ent", 1000.0, 1.0)
 	_run._add_enemy(boss)
 	var shapes := []
 	boss.tell.connect(func(data: Dictionary) -> void: shapes.append(data["kind"]))
@@ -678,7 +678,7 @@ func _bosses(hero: Node2D) -> void:
 ## Each boss of the first floor plays its own moves and lays its own arena.
 func _signatures(hero: Node2D) -> void:
 	var data: Node = root.get_node("Data")
-	for id: String in ["bear", "ent", "slime", "knight", "lich"]:
+	for id: String in data.bosses.keys().filter(func(boss_id: String) -> bool: return data.bosses[boss_id]["kind"] == "boss"):
 		for column: String in ["moves", "moves2", "moves3"]:
 			for move: String in String(data.bosses[id][column]).split("|"):
 				_clear()
@@ -687,6 +687,9 @@ func _signatures(hero: Node2D) -> void:
 				_run._add_enemy(boss)
 				var shapes := []
 				boss.tell.connect(func(shape: Dictionary) -> void: shapes.append(shape["kind"]))
+				boss.tell.connect(_run.add_tell)
+				var shots := [0]
+				boss.shoot.connect(func(_a, _b, _c, _d, _e, _f) -> void: shots[0] += 1)
 				boss.position = Vector2(300, 140)
 				boss._spawn_left = 0
 				boss.seen = true
@@ -697,17 +700,23 @@ func _signatures(hero: Node2D) -> void:
 				var steps := 0
 				while not boss._waves.is_empty() and steps < 900:
 					boss.step(1.0 / 60, hero)
+					_run._step_tells(1.0 / 60)
 					hero.drag = Vector2.ZERO
 					steps += 1
 				_check(steps < 900, "%s %s ends" % [id, move])
-				if move in ["paws", "roots", "hops", "lunge", "chain"]:
-					_check(not shapes.is_empty(), "%s %s warns" % [id, move])
+				if not move in ["ring", "aimed", "charge", "summon"]:
+					_check(not shapes.is_empty() or shots[0] > 0, "%s %s does something" % [id, move])
 					_check(is_equal_approx(boss._sprite.position.y, -boss.radius), "%s %s ends on the ground" % [id, move])
+		_run._clear_tells()
 		var other: Node2D = load("res://game/boss.gd").new()
 		other.setup_boss(id, 1000.0, 1.0)
 		_run._add_enemy(other)
 		var arena := []
 		other.tell.connect(func(shape: Dictionary) -> void: arena.append(shape["kind"]))
+		var before: int = _run._room._blocks.size()
+		other.tell.connect(_run.add_tell)
+		other.shoot.connect(func(_a, _b, _c, _d, _e, _f) -> void: arena.append("shot"))
+		other.summon.connect(func(_a, _b) -> void: arena.append("summon"))
 		other.position = Vector2(300, 140)
 		other.hp = 500.0
 		other._change_phase(false)
@@ -716,6 +725,21 @@ func _signatures(hero: Node2D) -> void:
 		other._room_blows(0.1, hero)
 		if id != "ent":
 			_check(not arena.is_empty(), "%s changes its room: %s" % [id, arena])
+		for i in 700:
+			_run._step_tells(1.0 / 60)
+		_run._clear_tells()
+		_check(_run._room._blocks.size() == before, "%s leaves no block behind" % id)
+	for still: bool in [true, false]:
+		var curse: Node2D = load("res://game/telegraph.gd").new()
+		curse.kind = "curse"
+		curse.still = still
+		curse.fill = 0.1
+		hero._hurt_left = 0.0
+		hero.hp = hero.max_hp
+		hero.velocity = Vector2.ZERO
+		curse.step(0.2, hero)
+		_check((hero.hp < hero.max_hp) == still, "a curse judges standing still: %s" % still)
+		curse.free()
 	var pool: Node2D = load("res://game/telegraph.gd").new()
 	pool.kind = "puddle"
 	pool.position = hero.position

@@ -1,12 +1,16 @@
 extends Node2D
 ## A warning on the floor: the shape fills, and when it is full it strikes. A "wave" runs
-## outwards and bites whoever it passes; "suck" only shows that something is pulling.
+## outwards and bites whoever it passes; "suck" and "blow" only show which way the hero is dragged.
+## The rest stay a while: pools, blades, rays, cover, the dark, ice and the closing edge of a room.
 
 const TINT := Color(1.0, 0.22, 0.28)
 ## Half the thickness of the running ring.
 const WAVE_HALF := 6.0
 const DISC_REACH := 13.0
 const DISC_SPIN := 1.1
+const ROOM := Vector2(480, 288)
+const CENTRE := Vector2(240, 135)
+const FONT := preload("res://game/controls.gd").FONT
 
 var kind := "circle"
 var radius := 30.0
@@ -22,6 +26,17 @@ var damage := 10.0
 var speed := 110.0
 ## Where on its circle a "disc" starts, in radians.
 var turn := 0.0
+## Damage of the shapes that stay, taken again and again by whoever stands there.
+var harm := 0.0
+var sprite := ""
+## How fast a "puddle" spreads, and how far.
+var growth := 0.0
+var widest := 0.0
+## How fast a "beam" or "breath" turns once it is lit, and for how long.
+var spin := 0.0
+var life := 0.0
+## A "curse" that punishes standing still rather than moving.
+var still := false
 ## True once a filled shape has struck.
 var struck := false
 var _age := 0.0
@@ -32,13 +47,52 @@ func step(delta: float, hero: Node2D) -> bool:
 	_age += delta
 	queue_redraw()
 	match kind:
-		"suck":
+		"suck", "blow", "prop", "cover":
+			return _age < fill
+		"dark":
+			position = hero.position
 			return _age < fill
 		"puddle":
-			# It slows only while stood in.
+			radius = minf(radius + growth * delta, maxf(widest, radius))
+			# It slows only while stood in; a harmful one burns as well.
 			if hero.position.distance_to(position) < radius and not hero.dashing():
-				hero.mire()
+				if harm > 0:
+					hero.hurt(harm)
+				else:
+					hero.mire()
 			return _age < fill
+		"chaser":
+			position = position.move_toward(hero.position, speed * delta)
+			if hero.position.distance_to(position) < radius * 0.7:
+				hero.hurt(harm)
+			return _age < fill
+		"ice":
+			hero.skate()
+			return _age < fill
+		"shrink":
+			radius = maxf(radius - speed * delta, inner)
+			if hero.position.distance_to(position) > radius:
+				if harm > 0:
+					hero.hurt(harm)
+				else:
+					hero.mire()
+			return _age < fill
+		"curse":
+			if _age < fill:
+				# The word stays over the hero, wherever the camera is.
+				position = hero.position
+				return true
+			var moving: bool = hero.velocity.length() > 8.0
+			if moving != still:
+				hero.hurt(damage)
+			return false
+		"beam", "breath":
+			if _age < fill:
+				return true
+			direction = direction.rotated(spin * delta)
+			if contains(hero.position):
+				hero.hurt(damage)
+			return _age < fill + life
 		"disc":
 			if hero.position.distance_to(disc_at()) < DISC_REACH:
 				hero.hurt(damage)
@@ -66,9 +120,9 @@ func contains(point: Vector2) -> bool:
 	match kind:
 		"ring":
 			return offset.length() <= radius and offset.length() >= inner
-		"cone":
+		"cone", "breath":
 			return offset.length() <= radius and absf(direction.angle_to(offset)) <= half
-		"line":
+		"line", "beam":
 			var along := offset.dot(direction)
 			return along >= 0 and along <= length and absf(offset.dot(direction.orthogonal())) <= width / 2
 	return offset.length() <= radius
@@ -82,7 +136,57 @@ func _draw() -> void:
 	match kind:
 		"puddle":
 			var box := Rect2(-radius, -radius * 0.6, radius * 2, radius * 1.2)
-			draw_texture_rect(SpriteLibrary.frame("dec-pud-slime", int(_age * 5) % 4), box, false)
+			draw_texture_rect(_picture(5.0, "dec-pud-slime"), box, false)
+			if harm > 0:
+				draw_arc(Vector2.ZERO, radius, 0, TAU, 40, Color(TINT, 0.35), 1.0)
+		"prop", "cover":
+			var picture := _picture(6.0)
+			draw_texture(picture, Vector2(-picture.get_width() / 2.0, 8.0 - picture.get_height()))
+		"chaser":
+			var box := Rect2(-radius, -radius * 1.4, radius * 2, radius * 2)
+			draw_arc(Vector2.ZERO, radius * 0.7, 0, TAU, 32, Color(TINT, 0.45), 1.0)
+			draw_texture_rect(_picture(10.0), box, false, Color(1, 1, 1, 0.85))
+		"dark":
+			_annulus(radius, radius + 30, Color(0.02, 0.0, 0.05, 0.45))
+			_annulus(radius + 30, radius + 700, Color(0.02, 0.0, 0.05, 0.78))
+		"ice":
+			draw_rect(Rect2(-CENTRE, ROOM), Color(0.55, 0.85, 1.0, 0.17))
+			for i in 14:
+				var at := Vector2(30 + (i * 137) % 420, 30 + (i * 89) % 210) - CENTRE
+				draw_texture(SpriteLibrary.frame("dec-pud-ice", 0), at - Vector2(14, 6), Color(1, 1, 1, 0.7))
+		"shrink":
+			var tint := Color(0.2, 0.55, 0.95, 0.4) if sprite == "water" else Color(0.22, 0.05, 0.35, 0.65)
+			_annulus(radius, radius + 600, tint)
+			draw_arc(Vector2.ZERO, radius, 0, TAU, 96, Color(tint.lightened(0.5), 0.95), 2.0)
+		"curse":
+			var tint := Color(1.0, 0.55, 0.1) if still else Color(0.25, 0.6, 1.0)
+			draw_rect(Rect2(-position, ROOM), Color(tint, 0.1 + 0.22 * done))
+			var word := "MOVE!" if still else "STOP!"
+			draw_string_outline(FONT, Vector2(-60, -40), word, HORIZONTAL_ALIGNMENT_CENTER, 120, 24, 5, Color("0b0816"))
+			draw_string(FONT, Vector2(-60, -40), word, HORIZONTAL_ALIGNMENT_CENTER, 120, 24, tint.lightened(0.35))
+		"blow":
+			for i in 3:
+				var at := fmod(_age * 1.6 + i / 3.0, 1.0)
+				draw_arc(Vector2.ZERO, 16.0 + (radius - 16.0) * at, 0, TAU, 48, Color(1.0, 0.8, 0.6, 0.8 * (1.0 - at) + 0.1), 2.0)
+		"breath":
+			if _age < fill:
+				draw_colored_polygon(_slice(radius), faint)
+				draw_colored_polygon(_slice(maxf(radius * done, 2.0)), full)
+			else:
+				draw_colored_polygon(_slice(radius), Color(1.0, 0.5, 0.1, 0.55))
+				draw_colored_polygon(_slice(radius * (0.55 + 0.2 * sin(_age * 25.0))), Color(1.0, 0.85, 0.3, 0.6))
+		"beam":
+			if sprite != "":
+				var eye := _picture(6.0)
+				draw_texture(eye, -eye.get_size() / 2)
+			draw_set_transform(Vector2.ZERO, direction.angle())
+			if _age < fill:
+				draw_rect(Rect2(0, -width / 2, length, width), faint)
+				draw_rect(Rect2(0, -width / 2 * done, length, width * done), full)
+				draw_rect(Rect2(0, -width / 2, length, width), edge, false, 1.0)
+			else:
+				draw_rect(Rect2(0, -width / 2, length, width), Color(TINT, 0.7))
+				draw_rect(Rect2(0, -width / 6, length, width / 3), Color(1.0, 0.95, 0.85))
 		"disc":
 			var offset := disc_at() - position
 			draw_arc(Vector2.ZERO, radius, 0, TAU, 64, Color(TINT, 0.14), 2.0)
@@ -116,6 +220,19 @@ func _draw() -> void:
 			for i in 3:
 				var at := 1.0 - fmod(_age * 1.6 + i / 3.0, 1.0)
 				draw_arc(Vector2.ZERO, 16.0 + (radius - 16.0) * at, 0, TAU, 48, Color(0.75, 0.6, 1.0, 0.7 * (1.0 - at) + 0.2), 2.0)
+
+
+## A wide band drawn piece by piece: a thick arc breaks up at these sizes.
+func _annulus(near: float, far: float, color: Color) -> void:
+	for i in 48:
+		var from := Vector2.from_angle(TAU * i / 48)
+		var to := Vector2.from_angle(TAU * (i + 1) / 48)
+		draw_colored_polygon(PackedVector2Array([from * near, from * far, to * far, to * near]), color)
+
+
+func _picture(fps: float, otherwise := "") -> Texture2D:
+	var id := sprite if sprite != "" else otherwise
+	return SpriteLibrary.frame(id, int(_age * fps) % maxi(int(SpriteLibrary.entry(id)["frames"]), 1))
 
 
 func _slice(reach: float) -> PackedVector2Array:

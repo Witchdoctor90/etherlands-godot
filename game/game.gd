@@ -1293,6 +1293,20 @@ func add_tell(shape: Dictionary) -> void:
 	for key: String in shape:
 		warning.set(key, shape[key])
 	warning.z_index = -1
+	if warning.kind == "dark":
+		warning.z_index = 5
+	elif warning.kind == "prop":
+		warning.z_index = 0
+	elif warning.kind == "cover":
+		# A block never comes down on anyone.
+		var spot: Vector2 = warning.position
+		if not _room.inner().has_point(spot) or _room.blocked(spot) or spot.distance_to(_hero.position) < 30 \
+				or _enemies.any(func(enemy: Node2D) -> bool: return spot.distance_to(enemy.position) < enemy.radius + 16):
+			warning.free()
+			return
+		warning.position = (Vector2(_cell_of(spot)) + Vector2(0.5, 0.5)) * Room.TILE
+		warning.z_index = 0
+		_room.block(_cell_of(spot))
 	_world.add_child(warning)
 	_tells.append(warning)
 
@@ -1306,14 +1320,26 @@ func _step_tells(delta: float) -> void:
 			effect("fx-smoke2", warning.position)
 			feel.shake(0.1, 2.0)
 			Sound.play("rockfall")
-		_tells.erase(warning)
-		warning.queue_free()
+		_drop_tell(warning)
+		# Some cover bursts when its time is up.
+		if warning.kind == "cover" and warning.harm > 0:
+			add_tell({"kind": "circle", "position": warning.position, "radius": 36.0, "fill": 0.6, "damage": warning.harm})
 
 
 func _clear_tells() -> void:
-	for warning: Node2D in _tells:
-		warning.queue_free()
-	_tells.clear()
+	for warning: Node2D in _tells.duplicate():
+		_drop_tell(warning)
+
+
+func _drop_tell(warning: Node2D) -> void:
+	if warning.kind == "cover":
+		_room.unblock(_cell_of(warning.position))
+	_tells.erase(warning)
+	warning.queue_free()
+
+
+func _cell_of(point: Vector2) -> Vector2i:
+	return Vector2i((point / Room.TILE).floor())
 
 
 ## Between the phases of a boss the air clears, and the room turns against the hero.
@@ -1324,15 +1350,15 @@ func _on_phase(boss: Node2D, phase: int) -> void:
 	_enemy_shots.clear()
 	effect("fx-shockwave", boss.position)
 	feel.shake(0.3, 3.0)
-	if phase >= 2 and traps.is_empty() and not boss._boss["id"] in Boss.OWN_ARENA:
+	# The ent has no arena of its own: spikes grow in it.
+	if phase >= 2 and traps.is_empty() and boss._boss["id"] == "ent":
 		_raise_traps(boss)
 
 
 ## A few traps of the biome come up in the arena, clear of where the two now stand.
 func _raise_traps(boss: Node2D) -> void:
-	var pool: Array = Data.traps.keys().filter(func(id: String) -> bool: return biome["id"] in Data.traps[id]["biomes"].split("|"))
-	if boss._boss["id"] == "ent":
-		pool = ["trap-spikes"]
+	var pool: Array
+	pool = ["trap-spikes"]
 	var slots := TRAP_SLOTS.filter(func(where: Vector2) -> bool:
 		return where.distance_to(_hero.position) > 60 and where.distance_to(boss.position) > 40 and not _room.blocked(where))
 	for i in mini(4, slots.size()):
@@ -1460,6 +1486,7 @@ func _spawn_boss(type: String) -> void:
 	_boss.slam.connect(_on_slam)
 	_boss.tell.connect(add_tell)
 	_boss.phased.connect(_on_phase)
+	_boss.crowd = func() -> int: return _enemies.size() - 1
 	# Energy shaken out of the boss: it falls towards the hero, so that a fight never runs dry.
 	_boss.shed.connect(func(from: Node2D) -> void:
 		var way := Vector2.from_angle(random.randf() * TAU) * 18.0

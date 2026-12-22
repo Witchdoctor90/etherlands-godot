@@ -64,6 +64,7 @@ func _start(data: Node) -> void:
 		_run.enemies().erase(enemy)
 		enemy.queue_free()
 	_run.combat.clear()
+	_run._clear_tells()
 	hero.position = Vector2(200, 140)
 	hero.hp = hero.max_hp
 	hero.energy = hero.max_energy
@@ -78,6 +79,7 @@ func _start(data: Node) -> void:
 		_dummy.setup_boss(id, 100000, 1.0)
 		_dummy.position = hero.position + Vector2(90, 0)
 		_left = 500
+		_dummy.tell.connect(_run.add_tell)
 	elif kind == "enemy":
 		_dummy.setup(id)
 		# The hero holds fire: knockback would hide what the enemy can do.

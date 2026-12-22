@@ -30,8 +30,8 @@ const LEAP_HEIGHT := 40.0
 const HOP_TIME := 0.6
 ## The knight's lunge is longer and faster than a plain rush.
 const LUNGE_SPEED := 330.0
-## Bosses whose room changes in a way of their own; the others get the traps of the biome.
-const OWN_ARENA := ["bear", "slime", "knight", "lich"]
+const Signatures := preload("res://game/signatures.gd")
+const PUSH_SPEED := 60.0
 ## Seconds between the blows the room itself deals in a later phase.
 const AMBIENT := {"bear": 2.2, "lich": 6.0}
 const DASH_PAUSE := 0.3
@@ -49,6 +49,12 @@ var _leap_from := Vector2.ZERO
 var _leap_to := Vector2.ZERO
 var _leap_time := LEAP_TIME
 var _ambient := 0.0
+var _blows := 0
+var _pushing := 0.0
+## Shapes that are due a moment after their warning: [delay, shape, phase].
+var _later: Array = []
+## Tells how many others are fighting beside the boss; set by the run.
+var crowd := Callable()
 var _aimed_lunge := Vector2.RIGHT
 var _chain_from := Vector2.ZERO
 var _chain_step := Vector2.ZERO
@@ -211,6 +217,7 @@ func _change_phase(enraged: bool) -> bool:
 	_roar_left = 0.9
 	Sound.play("roar")
 	phased.emit(self, phase)
+	_later.clear()
 	_lay_arena()
 	return true
 
@@ -226,17 +233,21 @@ func _lay_arena() -> void:
 		"knight":
 			for i in phase:
 				tell.emit({"kind": "disc", "position": centre, "radius": 90.0, "turn": TAU * i / phase, "damage": damage * 0.6})
+	Signatures.arena(self)
 
 
 ## Falling rocks and closing darkness, on their own clock, between and during attacks.
 func _room_blows(delta: float, hero: Node2D) -> void:
-	if phase < 2 or not AMBIENT.has(_boss["id"]) or not hero.is_alive():
+	var every: float = AMBIENT.get(_boss["id"], Signatures.AMBIENT.get(_boss["id"], 0.0))
+	if phase < 2 or every == 0 or not hero.is_alive():
 		return
 	_ambient -= delta
 	if _ambient > 0:
 		return
-	_ambient = AMBIENT[_boss["id"]]
-	if _boss["id"] == "bear":
+	_ambient = every
+	if Signatures.AMBIENT.has(_boss["id"]):
+		Signatures.ambient(self, hero)
+	elif _boss["id"] == "bear":
 		var at: Vector2 = hero.position + Vector2.from_angle(randf() * TAU) * randf_range(0.0, 50.0)
 		tell.emit({"kind": "circle", "position": at, "radius": 22.0, "fill": 1.0, "damage": damage * 0.6})
 	else:
@@ -249,6 +260,15 @@ func _drag_and_leap(delta: float, hero: Node2D) -> void:
 		_pulling -= delta
 		if hero.is_alive():
 			hero.drag = hero.position.direction_to(position) * PULL_SPEED
+	if _pushing > 0:
+		_pushing -= delta
+		if hero.is_alive():
+			hero.drag = position.direction_to(hero.position) * PUSH_SPEED
+	for item: Array in _later.duplicate():
+		item[0] -= delta
+		if item[0] <= 0:
+			_later.erase(item)
+			tell.emit(item[1])
 	if _leaping > 0:
 		_leaping -= delta
 		var done := clampf(1.0 - _leaping / _leap_time, 0.0, 1.0)
@@ -268,12 +288,13 @@ func _act(hero: Node2D, enraged: bool) -> void:
 	var move := _moves[_attack % _moves.size()]
 	_attack += 1
 	_enraged_attack = enraged
-	_pose = "move" if move == "hops" else "shoot" if move in ["ring", "aimed", "rain", "wave", "roots", "chain"] else "attack"
+	_pose = "move" if move == "hops" else "shoot" if move in ["ring", "aimed", "rain", "wave", "roots", "chain"] or move in Signatures.CASTING else "attack"
 	# The lich raises a spike under the hero, and slams the ground when enraged.
 	if _boss["id"] == "lich":
 		slam.emit("boss-lich-spike", position if enraged else hero.position, radius + 30.0 if enraged else 12.0)
 		if enraged:
 			_slam_left = 0.8
+	Signatures.queue(self, move, enraged)
 	match move:
 		"ring":
 			for i in (4 if enraged else 3):
@@ -434,5 +455,7 @@ func _step_waves(delta: float, hero: Node2D) -> void:
 			Sound.play("summon")
 			for side in [-40.0, 40.0]:
 				summon.emit(_boss["helper"], position + Vector2(side, 0))
+		_:
+			Signatures.play(self, hero, wave[1], index)
 	if _waves.is_empty():
 		_timer = (RAGE_REST + RAGE_WARNING) if enraged else (REST + WARNING)
