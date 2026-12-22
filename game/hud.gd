@@ -216,6 +216,13 @@ func _draw() -> void:
 		var element := String(Data.weapon(hero.weapons[i])["element"])
 		if element != "":
 			draw_rect(Rect2(box.end - Vector2(6, 6), Vector2(5, 5)), Reactions.ELEMENT_COLORS[element])
+		# A slow weapon shows how long it still rests.
+		var rate: float = float(Data.weapon(hero.weapons[i])["rate"]) * (1.0 + hero.rate_bonus)
+		var wait: float = hero.wait_of(i)
+		if rate < 0.6 and wait > 0.2:
+			draw_rect(Rect2(box.position, Vector2(box.size.x, box.size.y * clampf(wait * rate, 0.0, 1.0))), Color(0, 0, 0, 0.65))
+			var seconds := str(ceili(wait))
+			_words(Vector2(box.get_center().x - _width(seconds, 10) / 2, box.get_center().y + 4), seconds, 10)
 		var cost: float = hero.cost_of(hero.weapons[i]) * hero.energy_scale
 		var text := String.num(cost, 1).trim_suffix(".0")
 		_words(Vector2(box.get_center().x - _width(text, 9) / 2, box.end.y + 11), text, 9, Color("aef4ff") if hero.energy >= cost else Color("ff5c6c"))

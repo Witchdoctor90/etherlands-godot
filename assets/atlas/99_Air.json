@@ -1,0 +1,47 @@
+{
+ "category": "Air",
+ "folder": "09_Effects/air",
+ "pixel_art": true,
+ "sprites": [
+  {
+   "id": "fx-air-proj",
+   "name": "Air: proj",
+   "width": 8,
+   "height": 8,
+   "frames": 4,
+   "fps": 12,
+   "strip": "01_Sprites_1x/09_Effects/air/fx-air-proj.png",
+   "group": "air"
+  },
+  {
+   "id": "fx-air-hit",
+   "name": "Air: hit",
+   "width": 16,
+   "height": 16,
+   "frames": 6,
+   "fps": 12,
+   "strip": "01_Sprites_1x/09_Effects/air/fx-air-hit.png",
+   "group": "air"
+  },
+  {
+   "id": "fx-air-nova",
+   "name": "Air: nova",
+   "width": 24,
+   "height": 24,
+   "frames": 6,
+   "fps": 12,
+   "strip": "01_Sprites_1x/09_Effects/air/fx-air-nova.png",
+   "group": "air"
+  },
+  {
+   "id": "fx-air-glyph",
+   "name": "Air: glyph",
+   "width": 24,
+   "height": 24,
+   "frames": 6,
+   "fps": 10,
+   "strip": "01_Sprites_1x/09_Effects/air/fx-air-glyph.png",
+   "group": "air"
+  }
+ ]
+}

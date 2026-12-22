@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://cwbq1ft3ejepo"
+
+[deps]
+
+files=["res://data/casts.kind.translation", "res://data/casts.damage.translation", "res://data/casts.rate.translation", "res://data/casts.pellets.translation", "res://data/casts.spread.translation", "res://data/casts.speed.translation", "res://data/casts.projectile.translation", "res://data/casts.life.translation", "res://data/casts.pierce.translation", "res://data/casts.homing.translation", "res://data/casts.blast.translation", "res://data/casts.reach.translation", "res://data/casts.proc.translation", "res://data/casts.chance.translation", "res://data/casts.sound.translation", "res://data/casts.energy.translation", "res://data/casts.knock.translation", "res://data/casts.title.translation", "res://data/casts.does.translation"]
+
+source_file="res://data/casts.csv"
+dest_files=["res://data/casts.kind.translation", "res://data/casts.damage.translation", "res://data/casts.rate.translation", "res://data/casts.pellets.translation", "res://data/casts.spread.translation", "res://data/casts.speed.translation", "res://data/casts.projectile.translation", "res://data/casts.life.translation", "res://data/casts.pierce.translation", "res://data/casts.homing.translation", "res://data/casts.blast.translation", "res://data/casts.reach.translation", "res://data/casts.proc.translation", "res://data/casts.chance.translation", "res://data/casts.sound.translation", "res://data/casts.energy.translation", "res://data/casts.knock.translation", "res://data/casts.title.translation", "res://data/casts.does.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

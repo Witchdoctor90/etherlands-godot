@@ -12,3 +12,4 @@ shadow,,fx-shadow-hit,fx-shadow-proj,fx-shadow-nova,fx-shadow-glyph
 earth,stun,fx-earth-hit,fx-earth-proj,fx-earth-nova,fx-earth-glyph
 plasma,,fx-plasma-hit,fx-plasma-proj,fx-plasma-nova,fx-plasma-glyph
 water,wet,fx-water-hit,fx-water-proj,fx-water-nova,fx-water-glyph
+air,,fx-air-hit,fx-air-proj,fx-air-nova,fx-air-glyph

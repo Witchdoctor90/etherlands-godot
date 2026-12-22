@@ -31,6 +31,8 @@ var weapon: Dictionary
 ## Two slots for weapons; the second starts empty. "slot" is the one in the hands.
 var weapons: Array[String] = ["", ""]
 var levels: Array[int] = [0, 0]
+## The attack wait left on the weapon that is not in the hands, by slot.
+var waits: Array = [0.0, 0.0]
 var slot := 0
 ## Share of an attack's energy the hero pays.
 var energy_scale := 1.0
@@ -122,10 +124,19 @@ func setup(hero_id: String) -> void:
 
 
 func equip(weapon_id: String) -> void:
+	# A new weapon in the slot starts ready; changing hands keeps each one's own wait.
+	if weapons[slot] != weapon_id:
+		waits[slot] = 0.0
+		_shot_left = minf(_shot_left, 0.15)
 	weapons[slot] = weapon_id
 	weapon = Data.weapon(weapon_id)
 	weapon["energy"] = cost_of(weapon_id)
 	_gun.texture = SpriteLibrary.frame(weapon_id)
+
+
+## Seconds before the weapon of a slot can attack again.
+func wait_of(which: int) -> float:
+	return maxf(_shot_left if which == slot else float(waits[which]), 0.0)
 
 
 ## Energy per attack. A hero's own starting weapon never runs dry in their hands.
@@ -138,6 +149,7 @@ func cost_of(weapon_id: String) -> float:
 func give(weapon_id: String) -> String:
 	var dropped := ""
 	if weapons[1 - slot] == "":
+		waits[slot] = maxf(_shot_left, 0.0)
 		slot = 1 - slot
 	else:
 		dropped = weapons[slot]
@@ -159,9 +171,11 @@ func fuse(weapon_id: String) -> void:
 func switch_weapon() -> bool:
 	if weapons[1 - slot] == "" or not is_alive():
 		return false
+	waits[slot] = maxf(_shot_left, 0.0)
 	slot = 1 - slot
+	var wait := maxf(waits[slot], 0.15)
 	equip(weapons[slot])
-	_shot_left = maxf(_shot_left, 0.15)
+	_shot_left = wait
 	Sound.play("pickup")
 	return true
 
@@ -376,6 +390,7 @@ func step(delta: float, direction: Vector2, enemies: Array, attacking := false) 
 	_cooldown -= delta
 	_hurt_left -= delta
 	_shot_left -= delta
+	waits[1 - slot] = maxf(waits[1 - slot] - delta, 0.0)
 	_dodge_left -= delta
 	_slow_left -= delta
 	_cast_left -= delta
@@ -442,6 +457,9 @@ func step(delta: float, direction: Vector2, enemies: Array, attacking := false) 
 	_gun.rotation = aim.angle()
 	_gun.flip_v = aim.x < 0
 	if not attacking or _dodge_left > 0 or _shot_left > 0:
+		return false
+	# A long-resting cast is not thrown at empty air.
+	if weapon.get("cast", "") == "tornado" and not target:
 		return false
 	_shot_left = 1.0 / (weapon["rate"] * (1.0 + rate_bonus))
 	return true

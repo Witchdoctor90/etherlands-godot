@@ -218,7 +218,7 @@ func _ready() -> void:
 		_new_stage()
 		# A test build on a phone lays one weapon of each element at the start, to try the reactions.
 		if OS.is_debug_build() and OS.has_feature("mobile") and mode == "":
-			for id: String in ["wd-03", "tm-14", "wd-01", "st-15", "st-10", "nm-05", "tm-02"]:
+			for id: String in ["st-14", "st-04", "wd-03", "tm-14", "wd-01", "ob-02", "st-16"]:
 				loot.drop_weapon(id, _hero.position + Vector2(randf_range(-40, 40), randf_range(-30, 30)))
 	else:
 		_restore(resume_data)

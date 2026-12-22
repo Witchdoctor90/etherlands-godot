@@ -20,6 +20,14 @@ func _init() -> void:
 		_check(templates.has(weapons[id]["template"]), "weapon %s: unknown template" % id)
 		_check(rarities.has(weapons[id]["rarity"]), "weapon %s: unknown rarity" % id)
 	var statuses: Dictionary = data.load_table("statuses")
+	var casts: Dictionary = data.load_table("casts")
+	for id: String in weapons:
+		_check(weapons[id]["cast"] == "" or casts.has(weapons[id]["cast"]), "weapon %s: unknown cast" % id)
+		_check((weapons[id]["cast"] == "tornado") == false or weapons[id]["element"] == "air", "weapon %s: only air weapons call a tornado" % id)
+	for id: String in casts:
+		_sprite(casts[id]["projectile"])
+		_check(casts[id]["title"] != "" and casts[id]["does"] != "", "cast %s: no words" % id)
+		_check(casts[id]["kind"] in ["shot", "bounce", "beam", "chain", "zone", "meteor", "strike", "spikes", "wave", "rain", "ring", "burst", "pulsar", "satellites", "tornado"], "cast %s: unknown kind" % id)
 	for id: String in templates:
 		_sprite(templates[id]["projectile"])
 		_check(templates[id]["kind"] in ["shot", "boomerang", "melee", "beam", "chain", "zone"], "template %s: unknown kind" % id)

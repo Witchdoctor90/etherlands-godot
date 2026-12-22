@@ -50,6 +50,8 @@ var _row: Dictionary = {}
 var _spawn_left := SPAWN_TIME
 var _flash := 0.0
 var _knockback := Vector2.ZERO
+## The drag of a tornado for the next step; bosses stand their ground.
+var pull := Vector2.ZERO
 var _timer := 1.0
 var _charge := Vector2.ZERO
 var _charge_left := 0.0
@@ -198,7 +200,9 @@ func step(delta: float, hero: Node2D) -> void:
 		wanted = room.way(position, hero.position) * wanted.length()
 	if _sprite.sprite_frames.has_animation(&"cast"):
 		_sprite.play(&"cast" if _timer < 0.45 else &"idle")
-	velocity = wanted + _knockback
+	# Whoever the wind holds cannot walk away from it.
+	velocity = (Vector2.ZERO if pull != Vector2.ZERO else wanted) + _knockback + pull
+	pull = Vector2.ZERO
 	_knockback = _knockback.move_toward(Vector2.ZERO, delta * 500)
 	_sprite.flip_h = hero.position.x < position.x
 	move_and_slide()

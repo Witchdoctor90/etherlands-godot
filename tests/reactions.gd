@@ -38,6 +38,12 @@ func _clear() -> void:
 	_run.combat.clear()
 
 
+func _clear_shots() -> void:
+	for shot: Node2D in _run._shots:
+		shot.queue_free()
+	_run._shots.clear()
+
+
 func _hit(enemy: Node2D, element: String) -> float:
 	var before: float = enemy.hp
 	_run.combat.strike(enemy, 100.0, Vector2.ZERO, "", 0.0, element)
@@ -91,6 +97,74 @@ func _process(_delta: float) -> bool:
 					_check(before - one.hp >= 190, "the seed bursts: %s" % (before - one.hp))
 				"crystal":
 					_check(hero._shield_left > 0 or _run.combat._crystal_wait > 0, "the crystal shields")
+
+	# Air carries the other element to the ones around, whichever came first.
+	for order: Array in [["fire", "air"], ["air", "fire"], ["water", "air"], ["air", "earth"]]:
+		_clear()
+		var middle := _dummy(Vector2(240, 140))
+		var close := _dummy(Vector2(270, 140))
+		var away := _dummy(Vector2(400, 140))
+		_hit(middle, order[0])
+		var close_hp: float = close.hp
+		_hit(middle, order[1])
+		var carried: String = order[1] if order[0] == "air" else order[0]
+		_check(absf(close_hp - close.hp - 60.0) < 0.5 and close.aura == carried and away.hp == 100000 and middle.aura == "", "swirl of %s: %s, %s" % [order, close_hp - close.hp, close.aura])
+
+	# Every magic weapon with a cast attacks and reaches an enemy.
+	var tried := {}
+	for id: String in data.weapons:
+		var cast: String = data.weapons[id]["cast"]
+		if cast == "" or tried.has(cast):
+			continue
+		tried[cast] = true
+		_clear()
+		_clear_shots()
+		hero.equip(id)
+		hero.position = Vector2(100, 140)
+		hero.aim = Vector2.RIGHT
+		var near_by := cast == "ring" or cast == "satellites"
+		var foe := _dummy(Vector2(128, 140) if near_by else Vector2(155, 140))
+		_run._room.water.clear()
+		hero.target = foe
+		_run.combat.fire(hero, 20.0)
+		for i in 240:
+			_run.combat.step(1.0 / 60.0)
+			for shot: Node2D in _run._shots.duplicate():
+				if not shot.step(1.0 / 60.0, _run.enemies(), _run._room.inner().grow(10), _run.combat.on_hit):
+					_run._shots.erase(shot)
+					shot.queue_free()
+		_check(foe.hp < 100000, "cast %s reaches: %s" % [cast, foe.hp])
+	_check(tried.size() == data.casts.size(), "every cast has a weapon: %d of %d" % [tried.size(), data.casts.size()])
+
+	# The tornado drags enemies in; a meteor with the other hand then spreads fire over them.
+	_clear()
+	hero.position = Vector2(100, 140)
+	hero.weapons[0] = ""
+	hero.weapons[1] = ""
+	hero.slot = 0
+	hero.equip("st-14")
+	hero.give("st-04")
+	hero.switch_weapon()
+	var centre := _dummy(Vector2(220, 140))
+	var side := _dummy(Vector2(265, 140))
+	hero.target = centre
+	_run.combat.fire(hero, 4.0)
+	hero._shot_left = 5.0
+	for i in 40:
+		_run.combat.step(1.0 / 60.0)
+		for enemy: Node2D in _run.enemies():
+			enemy.step(1.0 / 60.0, hero)
+	_check(side.position.distance_to(centre.position) < 30, "the tornado pulls: %s" % side.position.distance_to(centre.position))
+	hero.switch_weapon()
+	_check(hero.weapon["id"] == "st-04" and hero._shot_left < 0.2 and hero.wait_of(1 - hero.slot) > 4.0, "the other hand is ready: %s" % hero._shot_left)
+	hero.switch_weapon()
+	_check(hero._shot_left > 4.0, "the tornado still waits")
+	hero.switch_weapon()
+	var side_hp: float = side.hp
+	_run.combat.fire(hero, 48.0)
+	for i in 60:
+		_run.combat.step(1.0 / 60.0)
+	_check(side_hp - side.hp > 48.0, "the meteor swirls over the pulled ones: %s" % (side_hp - side.hp))
 
 	# The current runs on to wet enemies near by, and only to them.
 	_clear()
@@ -208,7 +282,7 @@ func _process(_delta: float) -> bool:
 		if data.weapons[id]["rarity"] == "common":
 			common[data.weapons[id]["element"]] = true
 		_check(not (data.weapons[id]["element"] == "ice" and data.weapon(id)["status"] == "freeze"), "ice alone does not freeze: " + id)
-	for element: String in ["water", "ice", "storm", "fire"]:
+	for element: String in ["water", "ice", "storm", "fire", "air"]:
 		_check(common.has(element), "a common weapon of " + element)
 	print("reactions: errors=%d" % _errors)
 	quit(_errors)

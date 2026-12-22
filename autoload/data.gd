@@ -4,6 +4,7 @@ extends Node
 var heroes: Dictionary
 var weapons: Dictionary
 var templates: Dictionary
+var casts: Dictionary
 var rarities: Dictionary
 var enemies: Dictionary
 var floors: Dictionary
@@ -22,6 +23,7 @@ func _ready() -> void:
 	heroes = load_table("heroes")
 	weapons = load_table("weapons")
 	templates = load_table("templates")
+	casts = load_table("casts")
 	rarities = load_table("rarities")
 	enemies = load_table("enemies")
 	floors = load_table("floors")
@@ -54,10 +56,16 @@ static func load_table(table: String) -> Dictionary:
 	return result
 
 
-## Weapon numbers: the template gives the attack pattern, the rarity scales damage.
+## Weapon numbers: the template or the cast gives the attack pattern, the rarity scales damage.
 func weapon(id: String) -> Dictionary:
 	var result: Dictionary = templates[weapons[id]["template"]].duplicate()
 	var row: Dictionary = weapons[id]
+	# A magic weapon brings its own cast in place of the pattern of its kind.
+	if row["cast"] != "":
+		result = casts[row["cast"]].duplicate()
+		result["cast"] = row["cast"]
+	else:
+		result["cast"] = ""
 	# An empty status in the weapon row keeps the template's own.
 	if row["status"] != "":
 		result["status"] = row["status"]

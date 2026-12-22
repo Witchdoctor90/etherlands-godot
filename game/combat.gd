@@ -4,8 +4,10 @@ extends RefCounted
 const Meta := preload("res://game/meta.gd")
 const Projectile := preload("res://game/projectile.gd")
 const Reactions := preload("res://game/reactions.gd")
+const Casts := preload("res://game/casts.gd")
 
 var run: Node
+var casts := Casts.new()
 ## Areas that keep hurting: [position, radius, damage, status, time left, time to next tick, node]
 var _zones: Array = []
 ## Seeds waiting to burst: [place, seconds left, damage, node].
@@ -23,6 +25,7 @@ var _parry: Array = []
 
 
 func clear() -> void:
+	casts.clear()
 	_zones.clear()
 	_seeds.clear()
 	_turret = null
@@ -38,6 +41,7 @@ func fire(hero: Node2D, damage: float) -> void:
 		from = hero.position + Vector2(0, -6)
 	var status: String = weapon["status"]
 	var chance: float = weapon["chance"]
+	var element: String = weapon["element"]
 	Sound.play(weapon["sound"])
 	hero.attack_pose(weapon["kind"] == "melee")
 	if weapon["kind"] != "melee":
@@ -49,7 +53,7 @@ func fire(hero: Node2D, damage: float) -> void:
 	if weapon["kind"] == "shot":
 		run.effect("fx-muzzle", from)
 	match weapon["kind"]:
-		"shot", "boomerang":
+		"shot", "boomerang", "bounce":
 			var pellets := int(weapon["pellets"])
 			var spread: float = weapon["spread"]
 			if run.boons.has("twin") and weapon["kind"] == "shot":
@@ -59,11 +63,16 @@ func fire(hero: Node2D, damage: float) -> void:
 				var angle: float = deg_to_rad(spread) * (float(i) / (pellets - 1) - 0.5) if pellets > 1 \
 					else deg_to_rad(run.random.randf_range(-0.5, 0.5) * spread)
 				var shot := Projectile.new()
-				shot.setup(weapon["projectile"], hero.aim.rotated(angle), weapon["speed"], damage)
+				var picture: String = weapon["projectile"]
+				if weapon["cast"] != "" and element != "":
+					picture = Data.elements[element]["proj"]
+				shot.setup(picture, hero.aim.rotated(angle), weapon["speed"], damage)
 				shot.position = from
 				shot.life = weapon["life"]
 				shot.pierce = int(weapon["pierce"])
 				shot.bounces = 2 if run.boons.has("ricochet") and weapon["kind"] == "shot" and weapon["blast"] <= 0 else 0
+				if weapon["kind"] == "bounce":
+					shot.bounces = 4
 				shot.homing = weapon["homing"]
 				shot.blast = weapon["blast"]
 				shot.status = status
@@ -129,6 +138,8 @@ func fire(hero: Node2D, damage: float) -> void:
 				if weapon["element"] != "":
 					glyph = Data.elements[weapon["element"]]["glyph"]
 				add_zone(hero.target.position, weapon["blast"], damage, status, chance, weapon["life"], glyph, weapon["element"])
+		_:
+			casts.cast(self, hero, weapon, damage, from)
 
 
 ## The blow of an empty weapon: short, weak and free.
@@ -165,6 +176,7 @@ func strike(enemy: Node2D, damage: float, push: Vector2, status := "", chance :=
 		run.effect("fx-ice-nova", enemy.position + Vector2(0, -enemy.radius))
 		Sound.play("hit")
 	var poison: int = enemy.status.active["poison"]["stacks"] if enemy.status.active.has("poison") else 0
+	var mark: String = enemy.aura
 	var reaction: String = enemy.touch(element)
 	match reaction:
 		"melt":
@@ -206,7 +218,7 @@ func strike(enemy: Node2D, damage: float, push: Vector2, status := "", chance :=
 	if hero.lifesteal > 0:
 		hero.heal(dealt * hero.lifesteal)
 	if reaction != "":
-		_react(reaction, enemy, damage, poison)
+		_react(reaction, enemy, damage, poison, mark if element == "air" else element)
 	match element:
 		"holy":
 			if randf() < Reactions.HOLY_CHANCE:
@@ -240,7 +252,7 @@ func _blast(at: Vector2, reach: float, damage: float, status := "", chance := 0.
 
 
 ## What two elements on one enemy do, beyond the hit that set them off.
-func _react(reaction: String, enemy: Node2D, damage: float, poison: int) -> void:
+func _react(reaction: String, enemy: Node2D, damage: float, poison: int, carried := "") -> void:
 	var centre: Vector2 = enemy.position + Vector2(0, -enemy.radius)
 	_name_reaction(reaction, enemy)
 	match reaction:
@@ -280,6 +292,18 @@ func _react(reaction: String, enemy: Node2D, damage: float, poison: int) -> void
 			run.effect("fx-poison-nova", centre)
 			run.effect("fx-explosion", centre)
 			_blast(enemy.position, Reactions.BLAST_REACH, damage * (Reactions.TOXIC + Reactions.TOXIC_STACK * poison))
+		"swirl":
+			Sound.play("teleport")
+			run.effect("fx-air-nova", centre)
+			run.effect(Data.elements[carried]["nova"], centre)
+			var status: String = Reactions.SWIRL_STATUS.get(carried, "")
+			for other: Node2D in run.enemies():
+				if other != enemy and other.is_awake() and enemy.position.distance_to(other.position) <= Reactions.SWIRL_REACH + other.radius:
+					# The wind blows its own mark off before the carried one lands.
+					if other.aura == "air":
+						other.aura = ""
+					run.flash_line(centre, other.position + Vector2(0, -other.radius), Reactions.ELEMENT_COLORS[carried])
+					strike(other, damage * Reactions.SWIRL, Vector2.ZERO, status, 1.0 if status != "" else 0.0, carried)
 		"superconduct":
 			enemy.afflict("conduct")
 			Sound.play("lightning")
@@ -382,6 +406,7 @@ func ability(hero: Node2D, scale: float) -> void:
 
 func step(delta: float) -> void:
 	_crystal_wait -= delta
+	casts.step(self, delta)
 	for seed: Array in _seeds.duplicate():
 		seed[1] -= delta
 		if seed[1] <= 0:

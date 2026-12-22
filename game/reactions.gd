@@ -12,23 +12,24 @@ const OVERLOAD := 0.75
 const OVERLOAD_REACH := 40.0
 
 ## The elements that leave a mark and can meet another.
-const REACTIVE: Array[String] = ["water", "ice", "storm", "fire", "poison", "nature", "earth"]
+const REACTIVE: Array[String] = ["water", "ice", "storm", "fire", "poison", "nature", "earth", "air"]
 ## Every element's colour, for the marks on weapons and enemies.
 const ELEMENT_COLORS := {"water": Color("5a9cff"), "ice": Color("aef4ff"), "storm": Color("c78bff"), "fire": Color("ff7a2f"),
 	"nature": Color("7ddf64"), "poison": Color("b6e04a"), "void": Color("9b6bff"), "arcane": Color("ff6fd0"), "holy": Color("ffe9a0"),
-	"blood": Color("ff4a5c"), "shadow": Color("8f86b8"), "earth": Color("d9a05b"), "plasma": Color("6ff5d0")}
+	"blood": Color("ff4a5c"), "shadow": Color("8f86b8"), "earth": Color("d9a05b"), "plasma": Color("6ff5d0"), "air": Color("d9f2ea")}
 ## What an element without reactions does to an enemy.
 const STATUS_WORDS := {"poison": "poisons", "slow": "slows", "bleed": "makes bleed", "stun": "stuns", "burn": "sets on fire", "shock": "shocks"}
 ## The same words for the elements whose effect is not a status.
-const ELEMENT_WORDS := {"water": "splashes around", "holy": "may heal you", "shadow": "finishes the weak", "arcane": "hurts the strong", "plasma": "arcs to one more"}
+const ELEMENT_WORDS := {"water": "splashes around", "holy": "may heal you", "shadow": "finishes the weak", "arcane": "hurts the strong", "plasma": "arcs to one more", "air": "spreads elements"}
 ## Both orders of a pair give the same reaction.
 const PAIRS := {"ice+water": "freeze", "storm+water": "current", "fire+storm": "overload", "fire+ice": "melt",
 	"fire+water": "steam", "fire+poison": "toxic", "ice+storm": "superconduct", "nature+water": "seed",
-	"earth+fire": "crystal", "earth+ice": "crystal", "earth+storm": "crystal", "earth+water": "crystal"}
+	"earth+fire": "crystal", "earth+ice": "crystal", "earth+storm": "crystal", "earth+water": "crystal",
+	"air+water": "swirl", "air+ice": "swirl", "air+storm": "swirl", "air+fire": "swirl", "air+poison": "swirl", "air+nature": "swirl", "air+earth": "swirl"}
 const NAMES := {"freeze": "FROZEN", "current": "CURRENT", "overload": "OVERLOAD", "melt": "MELT",
-	"steam": "STEAM", "toxic": "TOXIC BLAST", "superconduct": "CONDUCT", "seed": "SEED", "crystal": "CRYSTAL", "shatter": "SHATTER"}
+	"steam": "STEAM", "toxic": "TOXIC BLAST", "superconduct": "CONDUCT", "seed": "SEED", "crystal": "CRYSTAL", "shatter": "SHATTER", "swirl": "SWIRL"}
 const TINTS := {"freeze": Color("aef4ff"), "current": Color("c78bff"), "overload": Color("ff5c6c"), "melt": Color("ffb03a"),
-	"steam": Color("e8eef8"), "toxic": Color("b6e04a"), "superconduct": Color("8fd0ff"), "seed": Color("7ddf64"), "crystal": Color("ffd27a"), "shatter": Color("ffffff")}
+	"steam": Color("e8eef8"), "toxic": Color("b6e04a"), "superconduct": Color("8fd0ff"), "seed": Color("7ddf64"), "crystal": Color("ffd27a"), "shatter": Color("ffffff"), "swirl": Color("c9ffe5")}
 ## Frozen enemies break under a weapon with at least this knockback.
 const HEAVY_KNOCK := 5.0
 const SHATTER := 2.5
@@ -43,6 +44,11 @@ const SEED := 2.0
 ## The crystal shields the hero for a moment, and not again for a while.
 const CRYSTAL_SHIELD := 2.0
 const CRYSTAL_WAIT := 6.0
+## Swirl: air carries the other element to everyone around.
+const SWIRL := 0.6
+const SWIRL_REACH := 46.0
+## What a carried element leaves on those it reaches.
+const SWIRL_STATUS := {"fire": "burn", "poison": "poison", "water": "wet", "ice": "slow"}
 ## A hit of a water weapon splashes: everyone this close takes a share and gets wet.
 const SPLASH_RADIUS := 28.0
 const SPLASH := 0.5
