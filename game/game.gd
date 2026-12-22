@@ -21,6 +21,7 @@ const REACH := 26.0
 const Cover := preload("res://game/cover.gd")
 const Feel := preload("res://game/feel.gd")
 const Layouts := preload("res://game/layouts.gd")
+const Forge := preload("res://game/forge.gd")
 const Difficulty := preload("res://game/difficulty.gd")
 const Boss := preload("res://game/boss.gd")
 const Projectile := preload("res://game/projectile.gd")
@@ -164,7 +165,7 @@ func _ready() -> void:
 	loot.run = self
 	feel.run = self
 	_hero.setup(hero_id)
-	_hero.equip(Meta.start_weapon(hero_id))
+	_hero.equip(Data.heroes[hero_id]["weapon"] if mode == "daily" else Meta.start_weapon(hero_id))
 	_hero.max_hp *= Difficulty.max_health(difficulty)
 	_hero.hp = _hero.max_hp
 	_hero.heal_scale = Difficulty.healing(difficulty)
@@ -910,11 +911,21 @@ func _on_cleared(info: Dictionary) -> void:
 		_controls.release()
 		finished.emit(true)
 	elif info["type"] in ["mini", "boss"]:
+		_find_blueprint(info["type"])
 		_hero.heal(_hero.max_hp * 0.25)
 		screen_fx.flash("fx-flash-heal")
 		Sound.play("rockfall")
 		Sound.music(MUSIC.get(biome["id"], "chillstep_140bpm_loop"))
 		_add_portal()
+
+
+## Bosses leave plans of weapons; they are kept even if the run is lost.
+func _find_blueprint(type: String) -> void:
+	if type == "mini" and random.randf() > 0.35:
+		return
+	var id := Forge.find(Forge.blueprint_rarity(floor_number, random.randf()), random)
+	if id != "":
+		toast("Blueprint: " + String(Data.weapons[id]["name"]))
 
 
 func leave_floor() -> void:

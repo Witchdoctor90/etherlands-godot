@@ -4,6 +4,7 @@ extends RefCounted
 const Boons := preload("res://game/boons.gd")
 const Meta := preload("res://game/meta.gd")
 const Loot := preload("res://game/loot.gd")
+const Forge := preload("res://game/forge.gd")
 const Difficulty := preload("res://game/difficulty.gd")
 const HEAL_PRICE := 45
 const POTION_PRICE := 40
@@ -179,6 +180,17 @@ func _act(command: String, argument: String) -> String:
 			run.weapon_level += 1
 			run.use_feature()
 			return "SmithDone"
+		"fuse":
+			var rarity := Forge.fused_rarity(hero.weapons[0], hero.weapons[1])
+			if rarity == "":
+				return ""
+			if not _pay(cost(Forge.FUSE_PRICE[rarity])):
+				return "MerchantBroke"
+			var made := Forge.fuse(hero.weapon["id"], hero.weapons[1 - hero.slot], run.random)
+			hero.fuse(made)
+			Meta.discover("weapons", made)
+			run.use_feature()
+			run.toast("Fused: " + _name(made))
 		"elixir":
 			if not _pay(cost(55)):
 				return "MerchantBroke"

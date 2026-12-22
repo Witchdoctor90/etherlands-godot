@@ -5,6 +5,7 @@ const Screen := preload("res://ui/screen.gd")
 const View := preload("res://ui/design_view.gd")
 const Binders := preload("res://ui/binders.gd")
 const Meta := preload("res://game/meta.gd")
+const Forge := preload("res://game/forge.gd")
 const Difficulty := preload("res://game/difficulty.gd")
 const Game := preload("res://game/game.gd")
 const Services := preload("res://game/services.gd")
@@ -155,6 +156,8 @@ func _progress(command: String, argument: String, action: String) -> bool:
 				stack.append("HeroUnlocked")
 		"@difficulty":
 			Difficulty.select(argument.to_int())
+		"@forge":
+			Sound.play("buy" if Forge.forge(argument) else "error")
 		"@mode":
 			SaveGame.data["mode"] = argument
 			SaveGame.save()
@@ -323,6 +326,10 @@ func start_run() -> void:
 	run.interact.connect(_on_interact)
 	services.run = run
 	add_child(run)
+	# A gifted weapon lasts for one run; a forged one stays chosen.
+	if run.mode != "daily" and not Forge.forged(SaveGame.data.get("next_weapon", "")):
+		SaveGame.data.erase("next_weapon")
+		SaveGame.save()
 	resume()
 
 
@@ -470,10 +477,29 @@ func _placeholder(id: String) -> void:
 		for other: String in screens:
 			if other != "DevIndex":
 				data["buttons"].append([other, other])
+	if id == "Forge":
+		data = _forge_screen()
 	_view = Screen.new()
 	_view.setup(data, _values())
 	_view.chosen.connect(act)
 	_layer.add_child(_view)
+
+
+## Every blueprint found: forge it for coins, or take a forged weapon into the next run.
+func _forge_screen() -> Dictionary:
+	var buttons := [["Back", "@back"]]
+	var plans := Forge.blueprints()
+	for id: String in plans:
+		var row: Dictionary = Data.weapons[id]
+		var words := "%s (%s)" % [row["name"], row["rarity"]]
+		if not plans[id]:
+			buttons.append(["Forge %s  %d" % [words, Forge.FORGE_PRICE[row["rarity"]]], "@forge:" + id])
+		elif SaveGame.data.get("next_weapon", "") == id:
+			buttons.append(["> %s <" % words, "@back"])
+		else:
+			buttons.append(["Take %s" % words, "@weapon_pick:" + id])
+	var hint := "Bosses drop weapon blueprints." if plans.is_empty() else "A forged weapon is yours for good."
+	return {"title": "Forge", "lines": [hint, "Coins: %d" % SaveGame.data["coins"]], "sprite": "por-folk-smith", "popup": false, "buttons": buttons}
 
 
 ## The design is 844x390: it is scaled to the window and centred.

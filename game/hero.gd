@@ -145,6 +145,15 @@ func give(weapon_id: String) -> String:
 	return dropped
 
 
+## Both weapons become the one given, in the first slot.
+func fuse(weapon_id: String) -> void:
+	slot = 0
+	weapons[1] = ""
+	levels[0] = 0
+	levels[1] = 0
+	equip(weapon_id)
+
+
 ## Changes hands; false while there is only one weapon.
 func switch_weapon() -> bool:
 	if weapons[1 - slot] == "" or not is_alive():

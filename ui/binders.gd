@@ -2,6 +2,7 @@ extends RefCounted
 ## Puts the game's data and actions into the design screens.
 
 const Meta := preload("res://game/meta.gd")
+const Forge := preload("res://game/forge.gd")
 const Difficulty := preload("res://game/difficulty.gd")
 const Talents := preload("res://game/talents.gd")
 const View := preload("res://ui/design_view.gd")
@@ -306,6 +307,10 @@ func _Loadout() -> void:
 	View.on(view.first("Start"), "Loading")
 	_difficulty_panel()
 	_mode_row()
+	var plans := Meta.section("blueprints")
+	var forge := _box(Rect2(490, 80, 112, 22), "rgb(109, 95, 174)")
+	_label(forge["rect"], "FORGE  %d" % plans.size(), 12, "rgb(255, 228, 94)")
+	View.on(view.tree["kids"][-1], "Forge")
 
 
 ## A box of its own between the weapon card and Start: the level and its newest rule.
@@ -1217,6 +1222,21 @@ func _SmithRoom() -> void:
 	_text("Damage 14 → 16", "Damage %d → %d" % [roundi(damage * (1.0 + 0.15 * run.weapon_level)), roundi(damage * (1.15 + 0.15 * run.weapon_level))])
 	_text("110", str(app.services._smith_price()))
 	View.on(view.first("Upgrade"), "@do:upgrade")
+	_fuse_panel()
+
+
+## Offered while the hero holds two weapons that make something better.
+func _fuse_panel() -> void:
+	var held: Array = run.hero().weapons
+	var rarity := Forge.fused_rarity(held[0], held[1])
+	if rarity == "":
+		return
+	var price: int = app.services.cost(Forge.FUSE_PRICE[rarity])
+	_box(Rect2(604, 220, 222, 62), "rgb(36, 26, 66)")
+	_label(Rect2(604, 224, 222, 16), "FUSE BOTH WEAPONS", 12, "rgb(154, 140, 214)")
+	var button := _box(Rect2(616, 244, 198, 30), "rgb(255, 166, 46)")
+	_label(button["rect"], "One %s weapon · %d" % [rarity.to_upper(), price], 14, "rgb(11, 8, 22)")
+	View.on(view.tree["kids"][-1], "@do:fuse")
 
 
 func _SmithDone() -> void:

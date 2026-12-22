@@ -325,16 +325,17 @@ static func unlock(hero: String) -> bool:
 	return true
 
 
-## The hero's own weapon and the best discovered ones.
+## The hero's own weapon, the one gifted for the next run and the best forged ones.
 static func start_weapons(hero: String) -> Array:
 	var order := ["legend", "epic", "rare", "common"]
-	var found: Array = seen("weapons").keys().filter(func(id: String) -> bool: return Data.weapons.has(id) and id != Data.heroes[hero]["weapon"])
-	found.sort_custom(func(a: String, b: String) -> bool: return order.find(Data.weapons[a]["rarity"]) < order.find(Data.weapons[b]["rarity"]))
+	var forged: Array = section("blueprints").keys().filter(func(id: String) -> bool:
+		return Data.weapons.has(id) and section("blueprints")[id])
+	forged.sort_custom(func(a: String, b: String) -> bool: return order.find(Data.weapons[a]["rarity"]) < order.find(Data.weapons[b]["rarity"]))
 	var list := [Data.heroes[hero]["weapon"]]
 	var chosen: String = data().get("next_weapon", "")
 	if Data.weapons.has(chosen) and chosen != list[0]:
 		list.append(chosen)
-	for id: String in found:
+	for id: String in forged:
 		if list.size() < 4 and not list.has(id):
 			list.append(id)
 	return list
