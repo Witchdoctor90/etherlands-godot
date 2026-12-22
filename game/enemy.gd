@@ -6,6 +6,25 @@ signal summon(id: String, at: Vector2)
 
 const Status := preload("res://game/status.gd")
 const SPAWN_TIME := 0.7
+## How long before an attack its warning shows.
+const WIND_UP := 0.45
+const CHARGE_SPEED := 170.0
+const CHARGE_TIME := 0.45
+## How far the first shot of a shooter goes wide, in radians.
+const WARNING_SHOT := 0.3
+## Below this share of health an ordinary enemy dies at once.
+const FINISH := 0.04
+
+## Asks the room whether another attack may start now.
+var may_attack := Callable()
+## False while the enemy is off the screen: it does not attack from there.
+var seen := true
+## The first shot misses on purpose; true once it has been fired.
+var warned := false
+var full_hp := 0.0
+var _committed := false
+var _aimed := Vector2.ZERO
+var _fuse := -1.0
 
 ## The room it fights in, for walking around walls.
 var room: Node2D
@@ -37,6 +56,7 @@ func setup(enemy_id: String, health_scale := 1.0, damage_scale := 1.0) -> void:
 	id = enemy_id
 	_row = Data.enemies[id]
 	hp = _row["hp"] * health_scale
+	full_hp = hp
 	damage = _row["damage"] * damage_scale
 	speed = _row["speed"]
 	cost = int(_row["cost"])
@@ -83,6 +103,8 @@ func hit(amount: float, push: Vector2) -> bool:
 	_flash = 0.08
 	if not is_boss:
 		_knockback = push * 90
+		if hp > 0 and hp < full_hp * FINISH:
+			hp = 0
 	return hp <= 0
 
 
@@ -142,16 +164,29 @@ func step(delta: float, hero: Node2D) -> void:
 		hero.hurt(damage)
 
 
+## Which of the two kinds of attack this enemy queues for, "" for none.
+func group() -> String:
+	return {"shoot": "shots", "turret": "shots", "slam": "shots", "charge": "rush"}.get(_row.get("behaviour", ""), "")
+
+
+## True from the warning of an attack until it is over.
+func busy() -> bool:
+	return is_awake() and (_committed or _charge_left > 0)
+
+
 ## Returns the velocity this enemy wants and performs its attack when the timer is up.
 func _think(delta: float, hero: Node2D) -> Vector2:
 	var to_hero := position.direction_to(hero.position)
 	var distance := position.distance_to(hero.position)
 	var ready := false
 	_timer -= delta
+	_queue(to_hero, distance)
 	if _timer <= 0 and _row["cooldown"] > 0:
 		_timer = _row["cooldown"]
 		ready = true
-	var warning: bool = _row["cooldown"] > 0 and _timer < 0.45
+	var warning: bool = _row["cooldown"] > 0 and _timer < WIND_UP
+	if ready:
+		_committed = false
 	match _row["behaviour"]:
 		"orbit":
 			# Circles the hero and dives in at the end of every cycle.
@@ -161,11 +196,16 @@ func _think(delta: float, hero: Node2D) -> Vector2:
 		"shoot":
 			if ready:
 				# From the muzzle to the chest, or the small hitbox is never met.
-				_fire((position + Vector2(0, -radius)).direction_to(hero.position + Vector2(0, -6)), 110.0)
+				var line := (position + Vector2(0, -radius)).direction_to(hero.position + Vector2(0, -6))
+				if not warned:
+					warned = true
+					line = line.rotated(WARNING_SHOT * _turn)
+				_fire(line, 110.0)
 			if warning:
 				_sprite.modulate = Color(1.8, 1.2, 0.6)
 				return Vector2.ZERO
-			if distance > 110:
+			# Off the screen it comes closer before anything else.
+			if distance > 110 or not seen:
 				return to_hero * speed
 			return -to_hero * speed if distance < 70 else to_hero.orthogonal() * _turn * speed * 0.6
 		"turret":
@@ -177,8 +217,11 @@ func _think(delta: float, hero: Node2D) -> Vector2:
 			return Vector2.ZERO
 		"charge":
 			if ready:
-				_charge = to_hero * 170
-				_charge_left = 0.45
+				# It runs where the line showed, not where the hero is now.
+				_charge = (_aimed if _aimed != Vector2.ZERO else to_hero) * CHARGE_SPEED
+				_charge_left = CHARGE_TIME
+				_aimed = Vector2.ZERO
+			queue_redraw()
 			if _charge_left > 0:
 				_charge_left -= delta
 				return _charge
@@ -193,16 +236,45 @@ func _think(delta: float, hero: Node2D) -> Vector2:
 				_sprite.modulate = Color(1.8, 1.2, 0.6)
 				return Vector2.ZERO
 		"explode":
-			if distance < radius + 12:
-				for i in 8:
-					_fire(Vector2.from_angle(TAU * i / 8), 90.0)
-				hero.hurt(damage)
-				hp = 0
+			if _fuse < 0 and distance < radius + 12:
+				_fuse = WIND_UP
+				Sound.play("click")
+			if _fuse >= 0:
+				_fuse -= delta
+				_sprite.modulate = Color(3, 2, 1) if fmod(_fuse + 1.0, 0.12) > 0.06 else Color.WHITE
+				if _fuse <= 0:
+					for i in 8:
+						_fire(Vector2.from_angle(TAU * i / 8), 90.0)
+					if distance < radius + 24:
+						hero.hurt(damage)
+					hp = 0
+				return Vector2.ZERO
 		"summon":
 			if ready:
 				summon.emit(_row["extra"], position)
 			return -to_hero * speed if distance < 90 else Vector2.ZERO
 	return to_hero * speed
+
+
+## An attack starts its warning only from the screen and when few others are attacking.
+func _queue(to_hero: Vector2, distance: float) -> void:
+	if _committed or _row["cooldown"] <= 0 or _timer >= WIND_UP or group() == "":
+		return
+	if _row["behaviour"] == "slam" and distance >= 80:
+		return
+	if not seen or may_attack.is_valid() and not may_attack.call(self):
+		_timer = WIND_UP + 0.2
+		return
+	_committed = true
+	if _row["behaviour"] == "charge":
+		_aimed = to_hero
+
+
+## The path of a rush that is about to happen.
+func _draw() -> void:
+	if _aimed != Vector2.ZERO:
+		var from := Vector2(0, -radius * 0.5)
+		draw_line(from, from + _aimed * CHARGE_SPEED * CHARGE_TIME, Color(1.0, 0.75, 0.2, 0.35), radius)
 
 
 func _fire(direction: Vector2, shot_speed: float) -> void:

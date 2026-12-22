@@ -85,6 +85,8 @@ func _start(data: Node) -> void:
 		_dummy.position = hero.position + Vector2(70, 0)
 		# Keeps the hero's weapon from killing the enemy before it acts.
 		_dummy.hp = 100000
+		# The deliberate miss of the first shot would eat half of the time given.
+		_dummy.warned = true
 		_left = 400
 	else:
 		_dummy.setup("slime")
@@ -217,6 +219,23 @@ func _finish(data: Node) -> void:
 	for i in 6:
 		hero.step(1.0 / 60, Vector2.ZERO, [])
 	_check(hero._dodge_left > 0, "dodge pressed early is remembered")
+	# Two shooters attack at a time; the third waits; a sliver of health is finished off.
+	for enemy in _app.run.enemies().duplicate():
+		_app.run.enemies().erase(enemy)
+		enemy.free()
+	var archers: Array = []
+	for i in 3:
+		var archer: Node2D = Enemy.new()
+		archer.setup("skel-archer")
+		archer.position = hero.position + Vector2(60 + i * 10, 0)
+		_app.run._add_enemy(archer)
+		archer._spawn_left = 0.0
+		archer._timer = 0.4
+		archer._think(0.01, hero)
+		archers.append(archer)
+	_check(archers[0].busy() and archers[1].busy() and not archers[2].busy(), "only two shooters attack at once")
+	archers[0].hit(archers[0].full_hp * 0.98, Vector2.ZERO)
+	_check(archers[0].hp == 0.0, "a sliver of health is finished off")
 	save.data["talents"] = {}
 	save.data["xp"] = 0
 	save.save()

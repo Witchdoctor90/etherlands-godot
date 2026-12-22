@@ -78,6 +78,9 @@ func step(delta: float, hero: Node2D) -> void:
 	if not _sprite.sprite_frames.has_animation(wanted):
 		wanted = "idle"
 	_sprite.play(wanted)
+	# No attack comes from off the screen.
+	if _timer <= 0 and not seen:
+		_timer = WARNING + 0.2
 	if pace > 0 and position.distance_to(hero.position) < radius + 6:
 		hero.hurt(damage)
 	if _timer <= 0 and hero.is_alive():

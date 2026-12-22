@@ -14,6 +14,8 @@ const Enemy := preload("res://game/enemy.gd")
 const ZOOM := 1.5
 ## Damage of a blow with the butt of an empty weapon.
 const SHOVE_DAMAGE := 8.0
+## How many enemies may shoot, and how many may rush, at the same moment.
+const ATTACKERS := 2
 const Cover := preload("res://game/cover.gd")
 const Feel := preload("res://game/feel.gd")
 const Layouts := preload("res://game/layouts.gd")
@@ -626,7 +628,10 @@ func _physics_process(delta: float) -> void:
 		use_ability()
 	combat.step(delta)
 	cover.step(delta)
+	var view := get_viewport_rect().size / ZOOM
+	var screen := Rect2(_camera.get_screen_center_position() - view / 2, view).grow(-4)
 	for enemy in _enemies.duplicate():
+		enemy.seen = screen.has_point(enemy.position + Vector2(0, -enemy.radius))
 		enemy.step(delta, _hero)
 	# Shots leave from chest height: against the top wall they start above the floor.
 	for shot in _shots.duplicate():
@@ -874,10 +879,20 @@ func _add_enemy_shot(sprite: String, from: Vector2, direction: Vector2, speed: f
 
 func _add_enemy(enemy: CharacterBody2D) -> void:
 	enemy.room = _room
+	enemy.may_attack = may_attack
 	enemy.shoot.connect(_add_enemy_shot)
 	enemy.summon.connect(_summon)
 	_enemies.append(enemy)
 	_world.add_child(enemy)
+
+
+## The others wait their turn: the fight stays readable.
+func may_attack(enemy: Node2D) -> bool:
+	var count := 0
+	for other: Node2D in _enemies:
+		if other != enemy and other.group() == enemy.group() and other.busy():
+			count += 1
+	return count < ATTACKERS
 
 
 ## A boss attack that rises from the ground: it shows first and bites a moment later.
