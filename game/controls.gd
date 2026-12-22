@@ -1,6 +1,6 @@
 extends Control
-## Touch controls: a floating stick on the left half, a dodge button bottom right.
-## Desktop: WASD or arrows to move, Space to dodge, E for the ability.
+## Touch controls: a floating stick on the left half; attack, ability and dodge buttons
+## bottom right. Desktop: WASD or arrows to move, J to attack, Space to dodge, E for the ability.
 
 signal dodge_pressed
 signal ability_pressed
@@ -10,8 +10,15 @@ const Meta := preload("res://game/meta.gd")
 const ICONS := preload("res://assets/design/fd8bcbfd.png")
 const FONT := preload("res://assets/fonts/pixelify-sans-latin-700-normal.woff2")
 const BUTTON_RADIUS := 24.0
+const ATTACK_RADIUS := 34.0
+## A quick tap still counts if the weapon gets ready within this time.
+const TAP_TIME := 0.2
 
 var direction := Vector2.ZERO
+## Holds the attack down from code (tests).
+var held := false
+var _fire_finger := -1
+var _tap_left := 0.0
 var _finger := -1
 var _origin := Vector2.ZERO
 var _knob := Vector2.ZERO
@@ -42,6 +49,12 @@ func move_vector() -> Vector2:
 	return keys.limit_length() if keys != Vector2.ZERO else direction
 
 
+## True while the attack button (or J) is down.
+func attacking(delta: float) -> bool:
+	_tap_left -= delta
+	return held or _fire_finger != -1 or _tap_left > 0 or Input.is_physical_key_pressed(KEY_J)
+
+
 func set_ability(title: String, wait: float, affordable: bool) -> void:
 	_left = Meta.setting("left_handed")
 	_ability = title
@@ -52,6 +65,8 @@ func set_ability(title: String, wait: float, affordable: bool) -> void:
 
 func release() -> void:
 	_finger = -1
+	_fire_finger = -1
+	_tap_left = 0.0
 	direction = Vector2.ZERO
 	queue_redraw()
 
@@ -61,9 +76,16 @@ func _input(event: InputEvent) -> void:
 	if not is_visible_in_tree():
 		return
 	if event is InputEventScreenTouch:
-		if event.pressed and event.position.distance_to(_button_center()) <= BUTTON_RADIUS * 1.4:
+		if event.pressed and event.position.distance_to(_attack_center()) <= ATTACK_RADIUS:
+			_fire_finger = event.index
+			_tap_left = TAP_TIME
+			queue_redraw()
+		elif not event.pressed and event.index == _fire_finger:
+			_fire_finger = -1
+			queue_redraw()
+		elif event.pressed and event.position.distance_to(_button_center()) <= BUTTON_RADIUS:
 			dodge_pressed.emit()
-		elif event.pressed and event.position.distance_to(_ability_center()) <= BUTTON_RADIUS * 1.2:
+		elif event.pressed and event.position.distance_to(_ability_center()) <= BUTTON_RADIUS:
 			ability_pressed.emit()
 		elif event.pressed and _finger == -1 and (event.position.x > size.x * 0.5) == _left:
 			_finger = event.index
@@ -71,7 +93,9 @@ func _input(event: InputEvent) -> void:
 			_knob = _origin
 			queue_redraw()
 		elif not event.pressed and event.index == _finger:
-			release()
+			_finger = -1
+			direction = Vector2.ZERO
+			queue_redraw()
 	elif event is InputEventScreenDrag and event.index == _finger:
 		var offset: Vector2 = (event.position - _origin).limit_length(_radius())
 		_knob = _origin + offset
@@ -83,12 +107,16 @@ func _input(event: InputEvent) -> void:
 		ability_pressed.emit()
 
 
+func _attack_center() -> Vector2:
+	return Vector2(42 if _left else size.x - 42, size.y - 40)
+
+
 func _ability_center() -> Vector2:
-	return Vector2(102 if _left else size.x - 102, size.y - 32)
+	return Vector2(40 if _left else size.x - 40, size.y - 102)
 
 
 func _button_center() -> Vector2:
-	return Vector2(44 if _left else size.x - 44, size.y - 40)
+	return Vector2(104 if _left else size.x - 104, size.y - 32)
 
 
 ## A square pixel button as the HUD sheet of the design draws it.
@@ -103,18 +131,21 @@ func _key(center: Vector2, half: float, face: Color, dark: Color, light: Color) 
 
 
 ## An icon of the design's small sheet.
-func _icon(center: Vector2, index: int, tint := Color.WHITE) -> void:
-	draw_texture_rect_region(ICONS, Rect2(center - Vector2(12, 12), Vector2(24, 24)), Rect2(index % 10 * 24, index / 10 * 24, 24, 24), tint)
+func _icon(center: Vector2, index: int, tint := Color.WHITE, side := 24.0) -> void:
+	draw_texture_rect_region(ICONS, Rect2(center - Vector2(side, side) / 2, Vector2(side, side)), Rect2(index % 10 * 24, index / 10 * 24, 24, 24), tint)
 
 
 func _draw() -> void:
-	_key(_button_center(), 20, Color("4b3f82", 0.85), Color("34295f"), Color("6d5fae"))
+	var pressed := _fire_finger != -1
+	_key(_attack_center(), 26, Color("c23a4c") if pressed else Color("ff5c6c", 0.9), Color("a8293f"), Color("ffa3ac"))
+	_icon(_attack_center(), 0, Color.WHITE, 36.0)
+	_key(_button_center(), 18, Color("4b3f82", 0.85), Color("34295f"), Color("6d5fae"))
 	_icon(_button_center(), 9)
 	var ready := _wait <= 0 and _affordable
 	if ready:
-		_key(_ability_center(), 20, Color("ff4fc0", 0.9), Color("c4208f"), Color("ffb8ec"))
+		_key(_ability_center(), 18, Color("ff4fc0", 0.9), Color("c4208f"), Color("ffb8ec"))
 	else:
-		_key(_ability_center(), 20, Color("34295f", 0.85), Color("231b40"), Color("4b3f82"))
+		_key(_ability_center(), 18, Color("34295f", 0.85), Color("231b40"), Color("4b3f82"))
 	_icon(_ability_center(), 19, Color.WHITE if ready else Color(1, 1, 1, 0.45))
 	if _wait > 0:
 		draw_string(FONT, _ability_center() + Vector2(-24, -26), str(ceili(_wait)), HORIZONTAL_ALIGNMENT_CENTER, 48, 12)

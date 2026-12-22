@@ -10,6 +10,8 @@ const Meta := preload("res://game/meta.gd")
 const Room := preload("res://game/room.gd")
 const Hero := preload("res://game/hero.gd")
 const Enemy := preload("res://game/enemy.gd")
+## How close the camera sits: 1.5 art pixels of screen for one of the room.
+const ZOOM := 1.5
 const Boss := preload("res://game/boss.gd")
 const Projectile := preload("res://game/projectile.gd")
 const Combat := preload("res://game/combat.gd")
@@ -110,6 +112,9 @@ var _next_wave := 0.0
 var _feature: Node2D
 var _near := false
 var _portal: Node2D
+## The portal opens after a moment, and only for a hero who walks into it.
+var _portal_wait := 0.0
+var _portal_armed := false
 var _ally: Node2D
 var _ally_cooldown := 0.0
 var _layer := CanvasLayer.new()
@@ -135,6 +140,7 @@ func _ready() -> void:
 		screen_fx.flash("fx-flash-damage")
 		effect("fx-blood", _hero.position + Vector2(0, -8))
 		_lay("dec-fx-hit", _hero.position))
+	_camera.zoom = Vector2(ZOOM, ZOOM)
 	_hero.add_child(_camera)
 	_build_hud()
 	_new_stage()
@@ -226,6 +232,8 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 		if type in ["mystic", "oracle"]:
 			picture = _sanctuary(info)
 		_add_feature(picture)
+		if type == "chest" and info["used"]:
+			_opened(_feature, false)
 		if type in ["merchant", "smith", "alchemist", "captive"]:
 			_npc = _feature
 			_npc.sprite_frames = SpriteLibrary.animations({"idle": picture, "act": picture.replace("-idle", "-act")}, ["act"])
@@ -520,11 +528,23 @@ func _add_feature(sprite: String) -> void:
 
 
 func _add_portal() -> void:
+	_portal_wait = 1.2
+	_portal_armed = false
 	var sprite := "portal" if biome["id"] == "dungeon" else "pr-portal-%d" % (1 + floor_number % 4)
 	if stage == 2:
 		var step_id: String = biome["id"] + "-stairs"
 		_sprite("shared-stairs" if biome["id"] == "dungeon" else step_id, Room.SIZE / 2 + Vector2(0, -26)).z_index = -1
 	_portal = _sprite("room-exit-%d" % (1 + floor_number % 3) if stage == 2 else sprite, Room.SIZE / 2 + Vector2(0, -48))
+
+
+## An opening chest plays once and stays open.
+func _opened(node: AnimatedSprite2D, now: bool) -> void:
+	node.sprite_frames.set_animation_loop(&"idle", false)
+	node.stop()
+	if now:
+		node.play(&"idle")
+	else:
+		node.frame = node.sprite_frames.get_frame_count(&"idle") - 1
 
 
 func _sprite(id: String, position_in_room: Vector2) -> AnimatedSprite2D:
@@ -544,7 +564,7 @@ func _physics_process(delta: float) -> void:
 		_time += delta
 		_watch(delta)
 	_fit_camera()
-	if _hero.step(delta, _controls.move_vector(), _enemies):
+	if _hero.step(delta, _controls.move_vector(), _enemies, _controls.attacking(delta)):
 		combat.fire(_hero, _hero.strength() * damage_bonus * (1.0 + 0.15 * weapon_level) * _hero.weapon["damage"])
 	combat.step(delta)
 	for enemy in _enemies.duplicate():
@@ -592,9 +612,13 @@ func _step_room(delta: float) -> void:
 			interact.emit(SCREENS[info["type"]])
 			return
 		_near = _near and distance < 34
-	if _portal and _hero.position.distance_to(_portal.position) < 12:
-		_next_stage()
-		return
+	if _portal:
+		_portal_wait -= delta
+		var gap := _hero.position.distance_to(_portal.position)
+		_portal_armed = _portal_armed or (_portal_wait <= 0 and gap > 20)
+		if _portal_armed and gap < 12:
+			_next_stage()
+			return
 	if _ally:
 		_step_ally(delta)
 	if not _room.locked:
@@ -616,8 +640,9 @@ func _on_cleared(info: Dictionary) -> void:
 	_enemy_shots.clear()
 	_map.keys = keys
 	_map.show_map(cells, at)
-	loot.pull_all()
+	# The spoils of a boss stay on the floor for the hero to walk over.
 	if info["type"] == "fight":
+		loot.pull_all()
 		Sound.play("quest")
 		var roll := random.randf()
 		if roll < 0.24:
@@ -688,9 +713,6 @@ func _remove_dead() -> void:
 			effect("fx-wisp", enemy.position + Vector2(0, -enemy.radius - 8))
 			effect("fx-smoke", enemy.position)
 			if enemy.is_boss:
-				var spoils := ["dec-coin-gold", "dec-coin-silver", "dec-coin-copper", "dec-coin-big", "dec-gem-ruby", "dec-gem-sapphire", "dec-gem-emerald", "dec-gem-amethyst"]
-				for i in 12:
-					_lay(spoils[i % spoils.size()], enemy.position + Vector2.from_angle(TAU * i / 12) * random.randf_range(12, 30))
 				effect("fx-sparks", enemy.position)
 			Sound.play({"dec-body-slime": "slime", "dec-body-bones": "skeleton", "dec-body-ghost": "ghost", "dec-body-humanoid": "zombie",
 				"dec-body-beast": "bat"}.get(enemy.remains, "kill"))
@@ -803,7 +825,7 @@ func _drop_remains(enemy: Node2D) -> void:
 			_lay("dec-st-rune", enemy.position)
 		elif random.randf() < 0.3:
 			_lay("dec-st-foot", enemy.position + Vector2(8, 0))
-		_lay(["dec-xp-s", "dec-xp-m", "dec-xp-l"][0 if enemy.cost <= 2 else 1 if enemy.cost <= 4 else 2], enemy.position + Vector2(6, -2))
+		loot.mote(["dec-xp-s", "dec-xp-m", "dec-xp-l"][0 if enemy.cost <= 2 else 1 if enemy.cost <= 4 else 2], enemy.position + Vector2(6, -2))
 		if enemy.status.active.has("freeze"):
 			_lay("dec-st-frost", enemy.position)
 		elif enemy.status.active.has("burn"):
@@ -965,7 +987,7 @@ func _update_buffs() -> void:
 
 ## Centres the room on screens wider than it.
 func _fit_camera() -> void:
-	var view := get_viewport_rect().size
+	var view := get_viewport_rect().size / ZOOM
 	var spare := Vector2(maxf(view.x - Room.SIZE.x, 0), maxf(view.y - Room.SIZE.y, 0)) / 2
 	_camera.limit_left = int(-spare.x)
 	_camera.limit_top = int(-spare.y)
@@ -1071,6 +1093,7 @@ func use_feature() -> void:
 		var position_in_room := _feature.position
 		_feature.queue_free()
 		_feature = _sprite(chest_sprite(true), position_in_room)
+		_opened(_feature, true)
 
 
 func skip_stage() -> void:

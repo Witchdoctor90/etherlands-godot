@@ -98,6 +98,8 @@ func _start(data: Node) -> void:
 			hero.equip("nm-01")
 			_dummy.position = hero.position + Vector2(48, 0)
 	_run._add_enemy(_dummy)
+	# Weapons only attack while the button is down.
+	_run._controls.held = kind == "weapon"
 	if kind == "ability":
 		_left = 90
 		_dummy._spawn_left = 0.001

@@ -84,8 +84,11 @@ func _bot() -> void:
 			nearest = enemy
 	if nearest:
 		goal = nearest.position + nearest.position.direction_to(hero).rotated(0.5) * close
+	run._controls.held = not run.enemies().is_empty()
 	if run._portal:
 		goal = run._portal.position
+		if not run._portal_armed and hero.distance_to(goal) < 30:
+			goal += Vector2(0, 60)
 	elif not run._room.locked:
 		var info: Dictionary = run.cells[run.at]
 		if run._feature and not info["used"]:

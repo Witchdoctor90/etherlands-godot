@@ -258,8 +258,9 @@ func heal(amount: float) -> void:
 	hp = minf(hp + amount, max_hp)
 
 
-## Moves, aims at the closest enemy and returns true when the weapon should attack.
-func step(delta: float, direction: Vector2, enemies: Array) -> bool:
+## Moves, aims at the closest enemy and returns true when the weapon should attack:
+## the attack button is held and the weapon is ready.
+func step(delta: float, direction: Vector2, enemies: Array, attacking := false) -> bool:
 	if not is_alive():
 		return false
 	_cooldown -= delta
@@ -305,8 +306,7 @@ func step(delta: float, direction: Vector2, enemies: Array) -> bool:
 	_gun.position = Vector2(0, -6) + aim * 8
 	_gun.rotation = aim.angle()
 	_gun.flip_v = aim.x < 0
-	# Short weapons wait until the enemy is within their reach.
-	if target == null or best > weapon["reach"] + target.radius or _dodge_left > 0 or _shot_left > 0:
+	if not attacking or _dodge_left > 0 or _shot_left > 0:
 		return false
 	_shot_left = 1.0 / (weapon["rate"] * (1.0 + rate_bonus))
 	return true

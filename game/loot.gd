@@ -4,6 +4,8 @@ extends RefCounted
 const Meta := preload("res://game/meta.gd")
 const DROP_CHANCE := 0.1
 const BOOST_TIME := 10.0
+## Fresh loot lies for a moment, so that it is seen before it is taken.
+const SETTLE := 0.45
 const RARITY_COLUMNS: Array[String] = ["common", "rare", "epic", "legend"]
 
 var run: Node
@@ -11,12 +13,15 @@ var run: Node
 var pickups: Array = []
 ## Breakable furniture: [node, key inside the room]
 var breakables: Array = []
+## Experience crumbs flying to the hero: picture only, the XP is already counted.
+var _motes: Array = []
 var _pull := false
 
 
 func clear() -> void:
 	pickups.clear()
 	breakables.clear()
+	_motes.clear()
 	_pull = false
 
 
@@ -53,13 +58,21 @@ func drop(id: String, where: Vector2, coins := -1.0) -> void:
 	var inner: Rect2 = run._room.inner().grow(-8)
 	var spot: Vector2 = where + Vector2(run.random.randf_range(-10, 10), run.random.randf_range(-8, 8))
 	var node: AnimatedSprite2D = run._sprite(id, spot.clamp(inner.position, inner.end))
+	node.set_meta(&"wait", SETTLE)
 	pickups.append([node, id, coins])
+
+
+func mote(sprite: String, where: Vector2) -> void:
+	var node: AnimatedSprite2D = run._sprite(sprite, where)
+	node.set_meta(&"wait", SETTLE)
+	_motes.append(node)
 
 
 func drop_from_enemy(enemy: Node2D) -> void:
 	var value: float = enemy.cost * 1.5
 	if enemy.is_boss:
-		drop("it-stack-gold", enemy.position, value)
+		for i in 8:
+			drop("it-coin-gold", enemy.position + Vector2.from_angle(TAU * i / 8) * 20, value / 8)
 		for i in 2:
 			drop(pick(["gem"]), enemy.position)
 		drop(pick(["key"]), enemy.position)
@@ -96,12 +109,22 @@ func step(delta: float) -> void:
 	for entry: Array in pickups.duplicate():
 		var node: Node2D = entry[0]
 		var distance := node.position.distance_to(hero.position)
-		if _waits(entry[1]):
+		var wait: float = node.get_meta(&"wait") - delta
+		node.set_meta(&"wait", wait)
+		if _waits(entry[1]) or wait > 0:
 			continue
 		if distance < 11:
 			_collect(entry)
 		elif _pull or distance < 28 + hero.magnet:
 			node.position = node.position.move_toward(hero.position, (260 if _pull else 160) * delta)
+	for node: Node2D in _motes.duplicate():
+		var wait: float = node.get_meta(&"wait") - delta
+		node.set_meta(&"wait", wait)
+		if wait <= 0:
+			node.position = node.position.move_toward(hero.position, 240 * delta)
+			if node.position.distance_to(hero.position) < 8:
+				_motes.erase(node)
+				node.queue_free()
 	for entry: Array in breakables.duplicate():
 		var node: Node2D = entry[0]
 		var centre := node.position + Vector2(0, -4)
@@ -109,6 +132,14 @@ func step(delta: float) -> void:
 		for shot: Node2D in run._shots:
 			broken = broken or shot.position.distance_to(centre) < 10
 		if broken:
+			_smash(entry)
+
+
+## A melee swing breaks the furniture it passes through.
+func swing(from: Vector2, aim: Vector2, reach: float, half: float) -> void:
+	for entry: Array in breakables.duplicate():
+		var offset: Vector2 = entry[0].position - from
+		if offset.length() <= reach + 6 and absf(aim.angle_to(offset)) <= half:
 			_smash(entry)
 
 

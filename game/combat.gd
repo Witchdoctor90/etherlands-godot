@@ -56,6 +56,7 @@ func fire(hero: Node2D, damage: float) -> void:
 				if enemy.is_awake() and offset.length() <= weapon["reach"] + enemy.radius and absf(hero.aim.angle_to(offset)) <= half:
 					strike(enemy, damage, hero.aim, status, chance * weapon["proc"])
 					_hit_effect(enemy, weapon["element"])
+			run.loot.swing(hero.position, hero.aim, weapon["reach"], half)
 			var picture: String = weapon["projectile"]
 			if picture == "fx-slash":
 				picture = {"fire": "fx-slash-fire", "ice": "fx-slash-ice", "shadow": "fx-slash-shadow", "poison": "fx-slash-shadow",
