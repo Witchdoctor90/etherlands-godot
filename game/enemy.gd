@@ -134,7 +134,7 @@ func make_elite(kind: String) -> void:
 
 func build(animations: Dictionary, height: float) -> void:
 	_sprite.sprite_frames = SpriteLibrary.animations(animations)
-	Rim.dress(_sprite, Rim.FOE)
+	Rim.dress(_sprite)
 	_sprite.position.y = height
 	_sprite.play(&"idle")
 	_sprite.visible = false
