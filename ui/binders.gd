@@ -553,7 +553,7 @@ func _Forge() -> void:
 	var plans := Forge.blueprints()
 	var all: Array = plans.keys().filter(func(id: String) -> bool: return Data.weapons.has(id))
 	all.sort_custom(func(a: String, b: String) -> bool: return int(plans[a]) > int(plans[b]))
-	var page := _page("Forge", all.size(), cards.size(), Vector2(292, 10))
+	var page := _page("Forge", all.size(), cards.size(), Vector2(292, 17))
 	_text("ACHIEVEMENTS", "FORGE")
 	View.hide_node(view.first("Profile"))
 	# The wallet on the right says the rest.
@@ -614,7 +614,7 @@ func _Forge() -> void:
 func _Altar() -> void:
 	var cards := _cards(["First blood", "Monster hunter", "Explorer", "Treasure seeker", "Combo master", "Untouchable"])
 	var all: Array = Altar.NODES.keys()
-	var page := _page("Altar", all.size(), cards.size(), Vector2(292, 10))
+	var page := _page("Altar", all.size(), cards.size(), Vector2(292, 17))
 	_text("ACHIEVEMENTS", "ALTAR")
 	View.hide_node(view.first("Profile"))
 	View.hide_node(view.first("7 / 48"))
@@ -676,7 +676,7 @@ func _Achievements() -> void:
 			return 0.0
 		return 2.0 - Meta.value_of(Meta.achievements[id]["stat"]) / float(Meta.achievements[id]["goal"])
 	all.sort_custom(func(a: String, b: String) -> bool: return rank.call(a) < rank.call(b))
-	var page := _page("Achievements", all.size(), cards.size(), Vector2(292, 10))
+	var page := _page("Achievements", all.size(), cards.size(), Vector2(292, 17))
 	_text("7 / 48", "%d / %d" % [all.filter(func(id: String) -> bool: return Meta.done(id)).size(), all.size()])
 	var claim_model: Dictionary = view.first("Claim").duplicate()
 	claim_model.erase("up")
@@ -695,9 +695,13 @@ func _Achievements() -> void:
 		view.set_text(texts[0], row["name"])
 		_tint(texts[0], row["color"])
 		view.set_text(texts[1], row["text"])
+		# Tracks of one length, and the count beside it however long it is.
 		var bar: Dictionary = _bars(card)[0]
+		bar["rect"] = Rect2(bar["rect"].position, Vector2(128, bar["rect"].size.y))
 		view.set_bar(bar, value / float(goal))
 		view.set_text(texts[2], "%d-%d" % [value / 10, value % 10] if row["stat"] == "best_floor" else "%d/%d" % [value, goal])
+		var count: Dictionary = texts[2]["t"][0]
+		count["rect"] = Rect2(Vector2(bar["rect"].position.x + 136, count["rect"].position.y), Vector2(70, count["rect"].size.y))
 		var slot: Dictionary = view.by_class("slot", card)[0]
 		slot.erase("op")
 		_picture(slot, row["badge"])
@@ -747,9 +751,13 @@ func _page(key: String, count: int, per_page: int, app_arrow := Vector2(326, 8))
 		arrow.erase("label")
 		arrow.erase("href")
 		arrow["cls"] = "arrow"
-		View.move(arrow, app_arrow + Vector2(i * 44, 0) - arrow["rect"].position)
-		arrow["rect"] = Rect2(arrow["rect"].position, Vector2(36, 36))
-		_icon_in(arrow, "left" if i == 0 else "right")
+		View.move(arrow, app_arrow + Vector2(i * 48, 0) - arrow["rect"].position)
+		arrow["rect"] = Rect2(arrow["rect"].position, Vector2(38, 38))
+		# The icon shrinks with the box and stays in its middle.
+		var icon: Dictionary = view.by_class("ic", arrow)[0]
+		icon["cls"] = "ic s"
+		icon["rect"] = Rect2(arrow["rect"].position + Vector2(7, 7), Vector2(24, 24))
+		_set_icon(icon, "left" if i == 0 else "right")
 		View.on(arrow, "@page:%s:%d" % [key, posmod(page + (1 if i == 1 else -1), pages)])
 	return page
 

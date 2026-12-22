@@ -487,6 +487,8 @@ static func _font(kind: String, spacing: int) -> Font:
 		var font := FontVariation.new()
 		font.base_font = load("res://assets/fonts/%s-normal.woff2" % path)
 		font.spacing_glyph = spacing
+		# The pixel fonts' "fi" ligature loses the dot and reads as a typo.
+		font.opentype_features = {TextServerManager.get_primary_interface().name_to_tag("liga"): 0}
 		_fonts[key] = font
 	return _fonts[key]
 
