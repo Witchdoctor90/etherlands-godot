@@ -7,6 +7,7 @@ signal interact(kind: String)
 
 const Hud := preload("res://game/hud.gd")
 const Meta := preload("res://game/meta.gd")
+const RunSave := preload("res://game/run_save.gd")
 const Room := preload("res://game/room.gd")
 const Hero := preload("res://game/hero.gd")
 const Enemy := preload("res://game/enemy.gd")
@@ -154,6 +155,25 @@ var _floor_layer: Node2D
 var _map := Minimap.new()
 var _time := 0.0
 var _done := false
+## Set before the run enters the tree to take it up where it stood; empty starts anew.
+var resume_data: Dictionary = {}
+var run_id := ""
+var revived := false
+## The day whose dungeon a daily run walks.
+var day := ""
+## The powers offered after a boss, so that a restart does not roll them again.
+var boon_offer: Dictionary = {}
+## The side the hero walked into this room from, and the counts at that moment.
+var _from := Vector2i.ZERO
+var _entry: Dictionary = {}
+
+## Plain numbers and lists of the run and of the hero that go into the file as they are.
+const KEPT: Array[String] = ["hero_id", "mode", "difficulty", "floor_number", "stage", "at", "coins", "xp", "kills", "dealt",
+	"bosses_slain", "best_combo", "_time", "keys", "damage_bonus", "has_ally", "second_life", "_boon_floor", "carried",
+	"run_id", "revived", "day", "boon_offer", "_from"]
+const HERO_KEPT: Array[String] = ["max_hp", "hp", "max_energy", "energy", "speed", "armor", "crit", "lifesteal", "power",
+	"greed", "rate_bonus", "cooldown_cut", "block_time", "regen", "energy_regen", "magnet", "energy_scale", "heal_scale",
+	"slot", "taken"]
 
 
 func _ready() -> void:
@@ -180,17 +200,72 @@ func _ready() -> void:
 	_camera.zoom = Vector2(ZOOM, ZOOM)
 	_hero.add_child(_camera)
 	_build_hud()
-	_reseed([0])
-	# These two start with a better second weapon.
-	if mode != "":
-		_hero.give(loot.roll_weapon(1, _hero.weapons, "rare"))
-	_new_stage()
+	if resume_data.is_empty():
+		run_id = "%d-%d" % [int(Time.get_unix_time_from_system()), randi()]
+		day = Meta.day()
+		_reseed([0])
+		# These two start with a better second weapon.
+		if mode != "":
+			_hero.give(loot.roll_weapon(1, _hero.weapons, "rare"))
+		_new_stage()
+	else:
+		_restore(resume_data)
+
+
+## Everything needed to stand in this room again. A fight starts over on return, so its
+## kills are not counted; health, energy and what was spent stay as they are now.
+func snapshot() -> Dictionary:
+	var data := {}
+	for key: String in KEPT:
+		data[key] = get(key)
+	if fighting():
+		data.merge(_entry, true)
+	var hero := {"weapons": Array(_hero.weapons), "levels": Array(_hero.levels), "items": Array(_hero.items)}
+	for key: String in HERO_KEPT:
+		hero[key] = _hero.get(key)
+	data["hero"] = hero
+	data["boons"] = Array(boons)
+	data["biome"] = biome["id"]
+	data["seed"] = random.seed
+	data["state"] = random.state
+	var rooms: Dictionary = cells.duplicate(true)
+	rooms[at]["arms"] = loot.arms_left()
+	data["cells"] = rooms
+	data["floor_items"] = [] if fighting() else loot.pickups.map(func(entry: Array) -> Array: return [entry[1], entry[0].position, entry[2]])
+	return data
+
+
+## Writes the run to disk; a dead or finished hero is written by the app instead.
+func checkpoint() -> void:
+	if not _done and _hero.hp > 0:
+		RunSave.write(snapshot())
+
+
+func _restore(data: Dictionary) -> void:
+	for key: String in KEPT:
+		set(key, data[key])
+	boons.assign(data["boons"])
+	random.seed = data["seed"]
+	random.state = data["state"]
+	biome = Data.biomes.values().filter(func(row: Dictionary) -> bool: return row["id"] == data["biome"])[0]
+	_weather.sprite = biome["weather"]
+	cells = data["cells"]
+	var hero: Dictionary = data["hero"]
+	_hero.weapons.assign(hero["weapons"])
+	_hero.levels.assign(hero["levels"])
+	_hero.items.assign(hero["items"])
+	for key: String in HERO_KEPT:
+		_hero.set(key, hero[key])
+	_hero.equip(_hero.weapons[_hero.slot])
+	_enter(at, _from)
+	for item: Array in data["floor_items"]:
+		loot.drop(item[0], item[1], item[2])
 
 
 ## In the daily run everything that shapes a room follows from the date.
 func _reseed(place: Array) -> void:
 	if mode == "daily":
-		random.seed = hash([Meta.day()] + place)
+		random.seed = hash([day] + place)
 
 
 # --- stages and rooms ---
@@ -214,6 +289,8 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 		loot.collect_all()
 		cells[at]["arms"] = loot.arms_left()
 	at = cell
+	_from = from
+	_entry = {"xp": xp, "kills": kills, "dealt": dealt, "bosses_slain": bosses_slain}
 	var info: Dictionary = cells[cell]
 	info["visited"] = true
 	if _world:
@@ -337,6 +414,7 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 		_ally = _sprite("npc-captive-idle", _hero.position + Vector2(-16, 0))
 	_map.keys = keys
 	_map.show_map(cells, at)
+	checkpoint()
 
 
 ## Chests grow richer floor by floor.
@@ -904,6 +982,8 @@ func _on_cleared(info: Dictionary) -> void:
 			info["shrine"] = "heal" if roll < 0.12 else "curse" if roll < 0.18 else "gamble"
 			_add_shrine(info["shrine"])
 		Sound.music(MUSIC.get(biome["id"], "chillstep_140bpm_loop"))
+	if not last:
+		checkpoint()
 	if last:
 		coins += spoils["coins"]
 		loot.collect_all()
@@ -1398,7 +1478,7 @@ func boss() -> Node:
 
 
 func stats() -> Dictionary:
-	return {"seconds": int(_time), "dealt": int(dealt), "taken": int(_hero.taken), "bosses": bosses_slain,
+	return {"run_id": run_id, "seconds": int(_time), "dealt": int(dealt), "taken": int(_hero.taken), "bosses": bosses_slain,
 		"best_combo": best_combo, "floor": "%d-%d" % [floor_number, stage], "depth": 0 if mode == "rush" else floor_number * 10 + stage, "mode": mode, "kills": kills,
 		"run_coins": int(coins), "xp": xp, "time": "%02d:%02d" % [int(_time) / 60, int(_time) % 60]}
 
@@ -1431,6 +1511,11 @@ func skip_stage() -> void:
 func _on_died() -> void:
 	_done = true
 	_controls.release()
+	# Written at once: closing the app during the animation must not undo a death.
+	if not second_life:
+		var result := stats()
+		result["won"] = false
+		RunSave.write({"result": result, "difficulty": difficulty})
 	# Lets the death animation play before the screen changes.
 	await get_tree().create_timer(1.0, false).timeout
 	if second_life:

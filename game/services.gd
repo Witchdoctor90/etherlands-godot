@@ -18,45 +18,41 @@ const WEAPON_PRICE := {"common": 90, "rare": 120, "epic": 150, "legend": 180}
 const ITEM_PRICE := {"common": 70, "rare": 100, "epic": 140, "legend": 200}
 
 var run: Node
-var _offers: Array = []
-var _offers_key := ""
 var _selected := ""
 var _item := ""
 
 
 ## Three weapons and one passive item per special room, the same while the hero stays there.
 func offers() -> Array:
-	var key := "%d-%d-%s" % [run.floor_number, run.stage, run.at]
-	if key != _offers_key:
-		_offers_key = key
+	var cell: Dictionary = run.cells[run.at]
+	# Kept in the room, so that a restart of the app does not roll new goods.
+	if not cell.has("offers"):
 		var tier: int = run.floor_number
 		# A key opens the richer lock of a chest.
-		if run.cells[run.at]["type"] == "chest" and run.keys > 0:
+		if cell["type"] == "chest" and run.keys > 0:
 			run.keys -= 1
 			tier += 1
-		_offers.clear()
-		while _offers.size() < 3:
+		var list := []
+		while list.size() < 3:
 			var rarity: String = run.loot.roll_rarity(tier)
 			var pool: Array = Data.weapons.keys().filter(func(id: String) -> bool:
-				return Data.weapons[id]["rarity"] == rarity and not id in run._hero.weapons and not _offers.has(id))
-			_offers.append(pool[run.random.randi() % pool.size()])
-		_item = run.loot.roll_passive(tier)
-	return _offers
-
-
-var _boons: Array = []
-var _boons_stage := ""
+				return Data.weapons[id]["rarity"] == rarity and not id in run._hero.weapons and not list.has(id))
+			list.append(pool[run.random.randi() % pool.size()])
+		cell["offers"] = list
+		cell["item"] = run.loot.roll_passive(tier)
+		run.checkpoint()
+	_item = cell["item"]
+	return cell["offers"]
 
 
 ## Three powers the run does not have yet; the same three until one is taken.
 func boons() -> Array:
-	var key := "%d/%d" % [run.get_instance_id(), run.floor_number]
-	if _boons_stage != key:
-		_boons_stage = key
+	if run.boon_offer.get("floor", 0) != run.floor_number:
 		var pool: Array = Boons.ALL.keys().filter(func(id: String) -> bool: return not run.boons.has(id))
 		pool.shuffle()
-		_boons = pool.slice(0, 3)
-	return _boons
+		run.boon_offer = {"floor": run.floor_number, "picks": pool.slice(0, 3)}
+		run.checkpoint()
+	return run.boon_offer["picks"]
 
 
 func item_offer() -> String:

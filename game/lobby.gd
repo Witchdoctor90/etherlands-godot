@@ -6,6 +6,7 @@ extends Node2D
 signal chosen(action: String)
 
 const Hud := preload("res://game/lobby_hud.gd")
+const RunSave := preload("res://game/run_save.gd")
 const Room := preload("res://game/room.gd")
 const Hero := preload("res://game/hero.gd")
 const Controls := preload("res://game/controls.gd")
@@ -59,7 +60,13 @@ func _ready() -> void:
 func _build() -> void:
 	var middle := Room.SIZE.x / 2
 	var level := Difficulty.selected()
-	_station("portal", Vector2(middle, 156), "ENTER THE DUNGEON", "PLAY", "Loadout", "Difficulty %d" % level if level > 0 else "")
+	var saved := RunSave.read()
+	if saved.is_empty() or saved.has("result"):
+		_station("portal", Vector2(middle, 156), "ENTER THE DUNGEON", "PLAY", "Loadout", "Difficulty %d" % level if level > 0 else "")
+	else:
+		_station("portal", Vector2(middle, 156), "CONTINUE THE RUN", "PLAY", "@continue",
+			"%s  %d-%d" % [Data.heroes[saved["hero_id"]]["name"], saved["floor_number"], saved["stage"]])
+		_station("pr-altar-4", Vector2(middle + 78, 168), "GIVE IT UP", "END", "@abandon", "")
 	# The other heroes wait on both sides of the hall.
 	var others: Array = Data.heroes.keys().filter(func(id: String) -> bool: return id != SaveGame.data["hero"])
 	for i in others.size():

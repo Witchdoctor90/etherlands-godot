@@ -5,17 +5,23 @@ signal log_message(text: String)
 signal gems_changed(total: int)
 
 const PRODUCTS := {"gems_80": 80, "gems_500": 500, "gems_1200": 1200, "gems_2600": 2600}
-const SAVE_PATH := "user://wallet.cfg"
+const SaveFile := preload("res://scripts/save_file.gd")
+const PATH := "user://account.json"
+## The wallet of earlier builds, read once.
+const OLD_PATH := "user://wallet.cfg"
+## How many finished purchases are remembered against being granted twice.
+const KEPT_TOKENS := 200
 
 var gems := 0
 var _client: BillingClient
-var _pending: Dictionary = {}  # purchase_token -> gems
+## The season pass bought with gems.
+var pro := false
+## Keys of everything already paid out: purchase tokens and finished runs.
+var _granted: Array = []
 
 
 func _ready() -> void:
-	var file := ConfigFile.new()
-	if file.load(SAVE_PATH) == OK:
-		gems = file.get_value("wallet", "gems", 0)
+	load_account()
 	if not Engine.has_singleton("GodotGooglePlayBilling"):
 		return
 	_client = BillingClient.new()
@@ -28,6 +34,19 @@ func _ready() -> void:
 	_client.on_purchase_updated.connect(_on_purchases)
 	_client.consume_purchase_response.connect(_on_consumed)
 	_client.start_connection()
+
+
+func load_account() -> void:
+	var data := SaveFile.read(PATH)
+	if data.is_empty():
+		var old := ConfigFile.new()
+		if old.load(OLD_PATH) == OK:
+			gems = int(old.get_value("wallet", "gems", 0))
+			_write()
+		return
+	gems = int(data.get("gems", 0))
+	pro = data.get("pro", false)
+	_granted = data.get("granted", [])
 
 
 func is_available() -> bool:
@@ -65,18 +84,40 @@ func _on_purchases(response: Dictionary) -> void:
 		for product_id: String in purchase["product_ids"]:
 			amount += PRODUCTS.get(product_id, 0)
 		if amount > 0:
-			_pending[purchase["purchase_token"]] = amount
-			_client.consume_purchase(purchase["purchase_token"])
+			# Paid out and remembered in one write, only then consumed: a kill in between
+			# brings the purchase back, and the key stops a second payment.
+			if grant(purchase["purchase_token"], amount):
+				_client.consume_purchase(purchase["purchase_token"])
 
 
 func _on_consumed(response: Dictionary) -> void:
-	var token: String = response.get("token", response.get("purchase_token", ""))
-	if response.get("response_code", -1) != BillingClient.BillingResponseCode.OK or not _pending.has(token):
-		_say("consume failed: %s" % response)
-		return
-	var amount: int = _pending[token]
-	_pending.erase(token)
-	_set_gems(gems + amount)
+	if response.get("response_code", -1) != BillingClient.BillingResponseCode.OK:
+		_say("consume failed, Play will offer it again: %s" % response)
+
+
+## Adds gems once for a key. True when the key is safely on disk, now or from before.
+func grant(key: String, amount: int) -> bool:
+	if _granted.has(key):
+		return true
+	_granted.append(key)
+	while _granted.size() > KEPT_TOKENS:
+		_granted.pop_front()
+	gems += amount
+	if not _write():
+		_granted.erase(key)
+		gems -= amount
+		return false
+	gems_changed.emit(gems)
+	return true
+
+
+func set_pro() -> void:
+	pro = true
+	_write()
+
+
+func _write() -> bool:
+	return SaveFile.write(PATH, {"version": 1, "gems": gems, "pro": pro, "granted": _granted})
 
 
 ## Gems earned in the game.
@@ -100,9 +141,7 @@ func spend(amount: int) -> bool:
 
 func _set_gems(total: int) -> void:
 	gems = total
-	var file := ConfigFile.new()
-	file.set_value("wallet", "gems", gems)
-	file.save(SAVE_PATH)
+	_write()
 	gems_changed.emit(gems)
 
 

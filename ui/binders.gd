@@ -911,6 +911,8 @@ func _GemStore() -> void:
 
 
 func _ConfirmQuit() -> void:
+	view.set_text(view.first("Your progress on this floor will be lost."), "Your progress is saved in this room.")
+	view.set_text(view.first("You keep the coins and gems you already collected."), "You can continue it from the hall.")
 	View.on(view.first("Stay"), "@back")
 	View.on(view.first("Leave"), "@menu")
 

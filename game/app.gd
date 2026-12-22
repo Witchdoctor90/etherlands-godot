@@ -1,6 +1,7 @@
 extends Node
 ## Root of the game: shows menu screens and keeps the run alive underneath them.
 
+const RunSave := preload("res://game/run_save.gd")
 const Screen := preload("res://ui/screen.gd")
 const View := preload("res://ui/design_view.gd")
 const Binders := preload("res://ui/binders.gd")
@@ -50,6 +51,9 @@ func _ready() -> void:
 	get_tree().set_quit_on_go_back(false)
 	Ads.rewarded.connect(_on_rewarded)
 	Meta.today_stats()
+	# A run that ended just before the app died is counted now.
+	if RunSave.read().has("result"):
+		abandon_saved()
 	Store.gems_changed.connect(func(_total: int) -> void: _show())
 	open_menu()
 
@@ -78,6 +82,11 @@ func act(action: String) -> void:
 	match command:
 		"@run":
 			start_run()
+		"@continue":
+			continue_run()
+		"@abandon":
+			abandon_saved()
+			open_lobby()
 		"@menu":
 			open_menu()
 		"@lobby":
@@ -260,28 +269,8 @@ func _watch_ad(kind: String) -> void:
 func _bank() -> void:
 	_result["level_before"] = SaveGame.level_for(SaveGame.data["xp"])
 	_result["best_before"] = SaveGame.data["best_floor"]
-	var gems: int = _result.get("bosses", 0)
-	_result["gems"] = gems
-	Store.add(gems)
-	Meta.count("runs")
-	Meta.count("playtime", _result.get("seconds", 0))
-	Meta.season_xp(100 + 40 * _result.get("bosses", 0) + _result.get("kills", 0))
-	SaveGame.finish_run(_result, _result["won"])
-	if _result["won"] and run:
-		match run.mode:
-			"":
-				Difficulty.won(run.difficulty)
-			"rush":
-				var best: int = SaveGame.data.get("rush_time", 0)
-				if best == 0 or _result.get("seconds", 0) < best:
-					SaveGame.data["rush_time"] = _result.get("seconds", 0)
-					SaveGame.save()
-			"daily":
-				if SaveGame.data.get("daily_won", "") != Meta.day():
-					SaveGame.data["daily_won"] = Meta.day()
-					_result["gems"] += DAILY_GEMS
-					Store.add(DAILY_GEMS)
-					SaveGame.save()
+	_result["gems"] = _apply(_result, run.difficulty if run else 0)
+	RunSave.clear()
 	# The three weapons of the reward chest.
 	var pool: Array = Data.weapons.keys()
 	pool.shuffle()
@@ -345,17 +334,86 @@ func _end_lobby() -> void:
 		lobby = null
 
 
+## The one place where a run becomes progress; a run already counted changes nothing.
+## Returns the gems it paid.
+func _apply(result: Dictionary, difficulty: int) -> int:
+	var id: String = result.get("run_id", "")
+	var mode: String = result.get("mode", "")
+	var won: bool = result.get("won", false)
+	var gems: int = result.get("bosses", 0)
+	var daily: bool = won and mode == "daily" and SaveGame.data.get("daily_won", "") != Meta.day()
+	if daily:
+		gems += DAILY_GEMS
+	# Gems live in the account, which remembers the run by itself.
+	if id != "":
+		Store.grant("run:" + id, gems)
+		if SaveGame.data.get("last_run", "") == id:
+			return gems
+	SaveGame.hold()
+	SaveGame.data["last_run"] = id
+	Meta.count("runs")
+	Meta.count("playtime", result.get("seconds", 0))
+	Meta.season_xp(100 + 40 * result.get("bosses", 0) + result.get("kills", 0))
+	SaveGame.finish_run(result, won)
+	if won:
+		match mode:
+			"":
+				Difficulty.won(difficulty)
+			"rush":
+				var best: int = SaveGame.data.get("rush_time", 0)
+				if best == 0 or result.get("seconds", 0) < best:
+					SaveGame.data["rush_time"] = result.get("seconds", 0)
+			"daily":
+				SaveGame.data["daily_won"] = Meta.day()
+	SaveGame.release()
+	return gems
+
+
+## A run left in the file that will not go on: it counts as it stood.
+func abandon_saved() -> void:
+	var saved := RunSave.read()
+	if saved.is_empty():
+		return
+	var result: Dictionary = saved.get("result", {})
+	if result.is_empty():
+		result = RunSave.result_of(saved)
+	_apply(result, saved.get("difficulty", 0))
+	RunSave.clear()
+
+
+func continue_run() -> void:
+	var saved := RunSave.read()
+	if saved.is_empty() or saved.has("result"):
+		abandon_saved()
+		open_lobby()
+		return
+	_start(saved)
+
+
 func start_run() -> void:
+	abandon_saved()
+	_start({})
+
+
+## A fresh run, or the saved one from where it stood.
+func _start(saved: Dictionary) -> void:
 	_end_run()
 	_end_lobby()
 	run = Game.new()
-	run.hero_id = SaveGame.data["hero"]
-	run.mode = SaveGame.data.get("mode", "")
+	run.resume_data = saved
+	run.hero_id = saved.get("hero_id", SaveGame.data["hero"])
+	run.mode = saved.get("mode", SaveGame.data.get("mode", ""))
+	_revived = saved.get("revived", false)
+	run.revived = _revived
 	run.finished.connect(_on_finished)
 	run.pause_requested.connect(pause)
 	run.interact.connect(_on_interact)
 	services.run = run
 	add_child(run)
+	if not saved.is_empty():
+		resume()
+		return
+	run.checkpoint()
 	# A gifted weapon lasts for one run; a forged one stays chosen.
 	if run.mode != "daily" and not Forge.forged(SaveGame.data.get("next_weapon", "")):
 		SaveGame.data.erase("next_weapon")
@@ -375,6 +433,7 @@ func _on_interact(id: String) -> void:
 
 func _do(command: String, argument: String) -> void:
 	var next: String = services.act(command, argument)
+	run.checkpoint()
 	if next.is_empty():
 		resume()
 	elif next in ["MerchantBought", "SmithDone"]:
@@ -385,6 +444,7 @@ func _do(command: String, argument: String) -> void:
 
 
 func pause() -> void:
+	run.checkpoint()
 	run.set_active(false)
 	stack.clear()
 	open("Pause")
@@ -408,6 +468,8 @@ func _on_finished(won: bool) -> void:
 	_result = run.stats()
 	_result["won"] = won
 	run.set_active(false)
+	# Kept until it is counted: a kill on these screens loses nothing.
+	RunSave.write({"result": _result, "difficulty": run.difficulty})
 	stack.clear()
 	open("RunVictory" if won else "RunDefeat")
 
@@ -437,7 +499,9 @@ func _revive() -> void:
 		return
 	_revived = true
 	_result = {}
+	run.revived = true
 	run.revive()
+	run.checkpoint()
 	resume()
 
 
@@ -536,8 +600,10 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		_go_back()
 	# A phone call or a switch to another app pauses the run.
-	elif what == NOTIFICATION_APPLICATION_PAUSED and run and stack.is_empty():
-		pause()
+	elif what == NOTIFICATION_APPLICATION_PAUSED and run:
+		run.checkpoint()
+		if stack.is_empty():
+			pause()
 
 
 func _unhandled_key_input(event: InputEvent) -> void:

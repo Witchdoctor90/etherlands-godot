@@ -107,6 +107,56 @@ func _picture(sprite: String, at: Vector2, times := 1.0, frame := 0) -> void:
 	draw_texture_rect(texture, Rect2(at, texture.get_size() * times), false)
 
 
+const KINDS := {"shot": "Ranged", "melee": "Melee", "beam": "Beam", "zone": "Zone", "chain": "Chain", "boomerang": "Thrown"}
+const RARITY := {"common": Color("d8d0f5"), "rare": Color("27d3f5"), "epic": Color("ff4fc0"), "legend": Color("ffe45e")}
+const BETTER := Color("5cf07f")
+const WORSE := Color("ff5c6c")
+
+
+## Damage, rate, damage a second, energy a shot and reach of a weapon in this hero's hands.
+func _numbers(hero: Node, id: String, level: int) -> Array:
+	var row: Dictionary = Data.weapon(id)
+	# Each smith upgrade adds 15% damage.
+	var damage: float = row["damage"] * (1.0 + 0.15 * level)
+	return [damage, float(row["rate"]), damage * row["pellets"] * row["rate"], hero.cost_of(id) * hero.energy_scale, float(row["reach"])]
+
+
+func _short(value: float) -> String:
+	return str(roundi(value)) if value >= 10 else String.num(value, 1).trim_suffix(".0")
+
+
+## The weapon on the floor, set against the one in the hands.
+func _compare(hero: Node, id: String) -> void:
+	var row: Dictionary = Data.weapon(id)
+	var held: String = hero.weapons[hero.slot]
+	var mine: Dictionary = Data.weapon(held)
+	var new := _numbers(hero, id, 0)
+	var old := _numbers(hero, held, hero.levels[hero.slot])
+	var area := Rect2((size.x - 236) / 2, size.y - 70, 236, 62)
+	_box(area)
+	_words(area.position + Vector2(7, 12), String(row["name"]), 10, RARITY[row["rarity"]])
+	var kind := "%s %s · %s" % [KINDS.get(row["kind"], "Ranged"), String(row["template"]), String(row["rarity"]).capitalize()]
+	if row["status"] != "":
+		kind += " · " + String(row["status"])
+	_words(Vector2(area.end.x - 7 - _width(kind, 8), area.position.y + 12), kind, 8, Color("aef4ff"))
+	var labels := ["DMG", "RATE", "DPS", "ENERGY", "RANGE"]
+	for i in 5:
+		var x := area.position.x + 7 + i * 46
+		# For energy the smaller number wins.
+		var gain: float = (old[i] - new[i]) if i == 3 else (new[i] - old[i])
+		var color := Color.WHITE if absf(gain) < 0.05 else BETTER if gain > 0 else WORSE
+		var value := _short(new[i])
+		if i == 0 and row["pellets"] > 1:
+			value += "x%d" % row["pellets"]
+		_words(Vector2(x, area.position.y + 25), labels[i], 7, Color("9a8cd6"))
+		_words(Vector2(x, area.position.y + 38), value, 11, color)
+		var before := _short(old[i])
+		if i == 0 and mine["pellets"] > 1:
+			before += "x%d" % mine["pellets"]
+		_words(Vector2(x, area.position.y + 49), before, 8, Color("8a80b8"))
+	_words(area.position + Vector2(7, 59), "vs %s" % mine["name"], 7, Color("8a80b8"))
+
+
 func _draw() -> void:
 	if not run:
 		return
@@ -141,11 +191,7 @@ func _draw() -> void:
 		_words(Vector2(box.get_center().x - _width(text, 9) / 2, box.end.y + 11), text, 9, Color("aef4ff") if hero.energy >= cost else Color("ff5c6c"))
 	var near: Array = run.loot.near_arm()
 	if not near.is_empty():
-		var row: Dictionary = Data.weapon(near[1])
-		var info := "%s · %s · %s energy" % [row["name"], String(row["rarity"]).capitalize(), String.num(hero.cost_of(near[1]), 1).trim_suffix(".0")]
-		var wide := _width(info, 10) + 14
-		_box(Rect2((size.x - wide) / 2, size.y - 62, wide, 16))
-		_words(Vector2((size.x - wide) / 2 + 7, size.y - 50), info, 10, GOLD)
+		_compare(hero, near[1])
 	# Pause.
 	var pause := Rect2(_pause.position, _pause.size)
 	_box(pause, Color("34295f"))
@@ -165,7 +211,7 @@ func _draw() -> void:
 	if _toast_left > 0:
 		var fade := minf(1.0, _toast_left * 2.5)
 		var wide := _width(_toast, 11) + 18
-		var area := Rect2((size.x - wide) / 2, size.y - 40, wide, 18)
+		var area := Rect2((size.x - wide) / 2, size.y - (40 if run.loot.near_arm().is_empty() else 92), wide, 18)
 		draw_rect(area.grow(2), Color(LINE, fade))
 		draw_rect(area, Color(PANEL, fade))
 		draw_rect(Rect2(area.position, Vector2(3, area.size.y)), Color(GOLD, fade))

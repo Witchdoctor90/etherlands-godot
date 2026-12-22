@@ -262,7 +262,8 @@ static func season_level() -> int:
 
 
 static func season_pro() -> bool:
-	return section("season").get("pro", false)
+	# The old place is still honoured.
+	return Store.pro or section("season").get("pro", false)
 
 
 static func season_taken(key: String) -> bool:
@@ -292,8 +293,7 @@ static func season_waiting() -> bool:
 static func buy_pro() -> bool:
 	if season_pro() or not Store.spend(PRO_PRICE):
 		return false
-	section("season")["pro"] = true
-	save()
+	Store.set_pro()
 	return true
 
 
