@@ -81,7 +81,7 @@ func arms_left() -> Array:
 
 ## The weapon the hero stands next to, empty when there is none.
 func near_arm() -> Array:
-	var best := 20.0
+	var best := 26.0
 	var found: Array = []
 	for entry: Array in arms:
 		var distance: float = entry[0].position.distance_to(run.hero().position)

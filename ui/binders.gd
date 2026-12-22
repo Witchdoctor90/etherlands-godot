@@ -1317,7 +1317,13 @@ func _Captive() -> void:
 func _Mystic() -> void:
 	var spirit: String = run.cells[run.at].get("spirit", "orb") if run else "orb"
 	var offer: Array = Services.SPIRIT_OFFERS[spirit]
-	_dialog("npc-%s-idle" % ("orb" if spirit == "orb" else spirit), "por-myst-" + spirit, offer[0], offer[1], "Accept", "@do:mystic")
+	# The seraph is no man: its bust reads as one, so it shows its true shape.
+	var shape := "npc-oph-idle" if spirit == "seraph" else "npc-%s-idle" % spirit
+	_dialog(shape, shape if spirit == "seraph" else "por-myst-" + spirit, offer[0], offer[1], "Accept", "@do:mystic")
+	if spirit == "seraph":
+		var frame: Dictionary = _images()[1]
+		frame["grad"] = "radial-gradient(circle, rgb(122, 74, 24) 0%, rgb(11, 8, 22) 90%)"
+		frame["sh"] = "rgb(255, 166, 46) 0px 0px 0px 3px inset"
 
 
 func _Secret() -> void:

@@ -78,7 +78,7 @@ func set_weapon(picture: Texture2D, cost: float, melee: bool, paid: bool) -> voi
 	queue_redraw()
 
 
-## "" for attack; a word turns the attack button into an action button.
+## "" for attack; a word turns the attack button into the "!" button.
 func set_action(word: String) -> void:
 	if word != _action:
 		_action = word
@@ -252,10 +252,13 @@ func _draw() -> void:
 	_stick()
 
 
+## The attack key turned gold with a "!": there is something to do here.
 func _action_key() -> void:
-	_key(_attack_center(), 26, Color("ffa62e"), Color("c4701f"), Color("ffe45e"))
-	draw_string_outline(FONT, _attack_center() + Vector2(-26, 5), _action, HORIZONTAL_ALIGNMENT_CENTER, 52, 13, 4, Color("0b0816"))
-	draw_string(FONT, _attack_center() + Vector2(-26, 5), _action, HORIZONTAL_ALIGNMENT_CENTER, 52, 13)
+	var at := _attack_center()
+	_key(at, 26, Color("ffa62e"), Color("c4701f"), Color("ffe45e"))
+	var from := at + Vector2(-26, 14)
+	draw_string_outline(FONT, from, "!", HORIZONTAL_ALIGNMENT_CENTER, 52, 44, 8, Color("0b0816"))
+	draw_string(FONT, from, "!", HORIZONTAL_ALIGNMENT_CENTER, 52, 44)
 
 
 func _stick() -> void:

@@ -1,5 +1,6 @@
 extends Node2D
-## The hall between runs: heroes to pick, traders, the forge and the portal to the dungeon.
+## The hall between runs: heroes to pick, things to use and the portal to the dungeon.
+## No people but the heroes: the strange ones of the dungeon stay a rare sight.
 ## Walk up to something and press the button.
 
 signal chosen(action: String)
@@ -34,10 +35,9 @@ func _ready() -> void:
 	add_child(_room)
 	_world.y_sort_enabled = true
 	add_child(_world)
-	for item: Array in _room.decor:
-		# Nothing stands where a station or the hero does.
-		if item[1].y < 48 or item[1].y > Room.SIZE.y - 30:
-			_picture(item[0], item[1])
+	# Only banners by the portal: stray furniture would look like something to use.
+	for side in [-1, 1]:
+		_picture("pr-banner-2", Vector2(Room.SIZE.x / 2 + side * 56, 126))
 	_build()
 	_hero = Hero.new()
 	_hero.setup(SaveGame.data["hero"])
@@ -58,7 +58,7 @@ func _ready() -> void:
 func _build() -> void:
 	var middle := Room.SIZE.x / 2
 	var level := Difficulty.selected()
-	_station("portal", Vector2(middle, 116), "ENTER THE DUNGEON", "PLAY", "Loadout", "Difficulty %d" % level if level > 0 else "")
+	_station("portal", Vector2(middle, 130), "ENTER THE DUNGEON", "PLAY", "Loadout", "Difficulty %d" % level if level > 0 else "")
 	# The other heroes wait on both sides of the hall.
 	var others: Array = Data.heroes.keys().filter(func(id: String) -> bool: return id != SaveGame.data["hero"])
 	for i in others.size():
@@ -70,22 +70,25 @@ func _build() -> void:
 		if not open:
 			node.modulate = Color(0.25, 0.22, 0.4)
 	var plans := Meta.section("blueprints").size()
-	_station("npc-smith-idle", Vector2(72, 196), "FORGE", "FORGE", "Forge", "%d plans" % plans)
-	_station("npc-merchant-idle", Vector2(148, 250), "SHOP", "TRADE", "GemStore", "")
-	_station("npc-alch-idle", Vector2(Room.SIZE.x - 148, 250), "DAILY DEAL", "LOOK", "DailyDeal", "")
+	_station("pr-anvil", Vector2(72, 196), "FORGE", "FORGE", "Forge", "%d plans" % plans)
+	_station("it-chest-magic", Vector2(148, 250), "SHOP", "TRADE", "GemStore", "")
+	_station("uni-prop-sack", Vector2(Room.SIZE.x - 148, 250), "DAILY DEAL", "LOOK", "DailyDeal", "")
 	var quests := Meta.todays_quests().filter(func(id: String) -> bool: return Meta.quest_claimable(id)).size() + int(Meta.login_ready())
-	_station("npc-oracle-idle", Vector2(Room.SIZE.x - 72, 196), "QUESTS", "ASK", "DailyQuests", "%d ready" % quests if quests > 0 else "")
-	_station("npc-orb-idle", Vector2(middle - 76, 184), "TALENTS", "LEARN", "Talents", "")
+	_station("pr-sign", Vector2(Room.SIZE.x - 72, 196), "QUESTS", "ASK", "DailyQuests", "%d ready" % quests if quests > 0 else "")
+	_station("pr-bookshelf", Vector2(middle - 76, 184), "TALENTS", "LEARN", "Talents", "")
 	var total := Meta.achievements.size()
 	var done := Meta.achievements.keys().filter(func(id: String) -> bool: return Meta.done(id)).size()
-	_station("room-chest-gold-idle", Vector2(middle + 76, 184), "TROPHIES", "SEE", "Achievements", "%d / %d" % [done, total])
+	_station("ic2-trophy", Vector2(middle + 76, 184), "TROPHIES", "SEE", "Achievements", "%d / %d" % [done, total])
 
 
 ## A thing with its name over it; "note" is the progress shown under the name.
 func _station(sprite: String, at: Vector2, title: String, word: String, action: String, note: String) -> AnimatedSprite2D:
 	var node := _picture(sprite, at)
+	# Things are drawn small; doubled, they stand as tall as the heroes beside them.
+	var grown := 1.0 if sprite.begins_with("hero-") or sprite.begins_with("room-portal") else 2.0
+	node.scale = Vector2.ONE * grown
 	# The name over it, the progress under its feet.
-	_caption(title, at + Vector2(0, -SpriteLibrary.frame(sprite).get_height() - 13), Color("ffe45e"))
+	_caption(title, at + Vector2(0, -SpriteLibrary.frame(sprite).get_height() * grown - 13), Color("ffe45e"))
 	if note != "":
 		_caption(note, at + Vector2(0, 2), Color("aef4ff"))
 	_stations.append({"at": at, "word": word, "action": action})
