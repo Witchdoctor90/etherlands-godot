@@ -1214,6 +1214,8 @@ func _drop_remains(enemy: Node2D) -> void:
 			"dec-body-shell": "water"}.get(enemy.remains, "")
 		if spill != "" and random.randf() < 0.5:
 			_lay("dec-pud-" + spill, enemy.position + Vector2(2, 3))
+			if spill == "water":
+				_room.water.append(Rect2(enemy.position - Vector2(4, 2), Vector2(12, 10)))
 		var debris: String = {"dec-body-bones": "bone", "dec-body-crystal": "crystal", "dec-body-robot": "metal", "dec-body-shell": "stone"}.get(enemy.remains, "")
 		if debris != "":
 			_lay("dec-deb-" + debris, enemy.position + Vector2(-5, 2))

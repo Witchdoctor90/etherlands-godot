@@ -129,12 +129,32 @@ func _process(_delta: float) -> bool:
 		var broke: bool = knock >= 5
 		_check((from - iced.hp >= 240) == broke and iced.status.active.has("freeze") != broke, "shatter at knockback %s: %s" % [knock, from - iced.hp])
 
-	# A puddle wets whoever stands in it.
+	# Water in the room wets whoever stands by it.
 	_clear()
 	var wader := _dummy(Vector2(240, 140))
-	_run.combat.add_puddle(wader.position)
+	_run._room.water.assign([Rect2(246, 130, 16, 16)])
 	_run.combat.step(0.1)
-	_check(wader.aura == "water" and wader.status.active.has("wet"), "the puddle wets")
+	_check(wader.aura == "water" and wader.status.active.has("wet"), "the water wets")
+	_clear()
+	var dry_one := _dummy(Vector2(120, 140))
+	_run.combat.step(0.1)
+	_check(dry_one.aura == "", "dry away from the water")
+	_run._room.water.clear()
+	var pools := 0
+	for seed in 40:
+		var room: Node2D = load("res://game/room.gd").new()
+		room.setup([], seed, data.biomes["cave"], false, {}, [] as Array[Vector2i])
+		pools += 1 if not room.water.is_empty() else 0
+		room.free()
+	_check(pools > 10, "rooms of the caves hold water: %d of 40" % pools)
+
+	# A water shot splashes the ones around.
+	_clear()
+	var hit_one := _dummy(Vector2(240, 140))
+	var beside := _dummy(Vector2(262, 140))
+	var apart := _dummy(Vector2(330, 140))
+	_run.combat._splash(hit_one, "water", 100.0)
+	_check(beside.aura == "water" and beside.hp < 100000 and apart.hp == 100000 and apart.aura == "", "water splashes around")
 
 	# The elements without a partner act alone.
 	_clear()

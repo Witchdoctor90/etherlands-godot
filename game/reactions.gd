@@ -20,7 +20,7 @@ const ELEMENT_COLORS := {"water": Color("5a9cff"), "ice": Color("aef4ff"), "stor
 ## What an element without reactions does to an enemy.
 const STATUS_WORDS := {"poison": "poisons", "slow": "slows", "bleed": "makes bleed", "stun": "stuns", "burn": "sets on fire", "shock": "shocks"}
 ## The same words for the elements whose effect is not a status.
-const ELEMENT_WORDS := {"holy": "may heal you", "shadow": "finishes the weak", "arcane": "hurts the strong", "plasma": "arcs to one more"}
+const ELEMENT_WORDS := {"water": "splashes around", "holy": "may heal you", "shadow": "finishes the weak", "arcane": "hurts the strong", "plasma": "arcs to one more"}
 ## Both orders of a pair give the same reaction.
 const PAIRS := {"ice+water": "freeze", "storm+water": "current", "fire+storm": "overload", "fire+ice": "melt",
 	"fire+water": "steam", "fire+poison": "toxic", "ice+storm": "superconduct", "nature+water": "seed",
@@ -43,11 +43,9 @@ const SEED := 2.0
 ## The crystal shields the hero for a moment, and not again for a while.
 const CRYSTAL_SHIELD := 2.0
 const CRYSTAL_WAIT := 6.0
-## Water can stay on the floor and wets whoever walks in.
-const PUDDLE_CHANCE := 0.25
-const PUDDLE_TIME := 6.0
-const PUDDLE_RADIUS := 18.0
-const PUDDLES := 5
+## A hit of a water weapon splashes: everyone this close takes a share and gets wet.
+const SPLASH_RADIUS := 28.0
+const SPLASH := 0.5
 ## The elements without a partner act alone.
 const HOLY_CHANCE := 0.15
 const SHADOW_BELOW := 0.3

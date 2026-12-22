@@ -2,6 +2,10 @@ extends Node2D
 ## One walled room in the look of its biome, with doors to its neighbours.
 
 const TILE := 16
+## The shores that hold water; the others are lava, bog and neon.
+const WATER_SHORES: Array[String] = ["cave-shore", "desert-shore", "garden-shore", "sunken-shore", "mines-shore", "ice-shore"]
+## How far from the water an enemy still gets wet.
+const WADE := 10.0
 const COLUMNS := 30
 const ROWS := 18
 const SIZE := Vector2(COLUMNS * TILE, ROWS * TILE)
@@ -22,6 +26,8 @@ var locked := false
 var decor: Array = []
 ## Areas covered by ponds; nothing spawns there.
 var ponds: Array[Rect2] = []
+## Tiles of real water, not lava or bog: standing by one gets an enemy wet.
+var water: Array[Rect2] = []
 var _cells: Array[Texture2D] = []
 ## Inner walls and cover by cell: the body of a wall, null for cover pieces.
 var _blocks: Dictionary = {}
@@ -116,6 +122,11 @@ func setup(door_directions: Array, seed_value: int, biome: Dictionary, boss_room
 	for y in range(1, ROWS - 1):
 		_solid(Vector2i(0, y))
 		_solid(Vector2i(COLUMNS - 1, y))
+
+
+## True at the edge of water or on a bridge over it.
+func wets(point: Vector2) -> bool:
+	return water.any(func(tile: Rect2) -> bool: return tile.grow(WADE).has_point(point))
 
 
 ## Makes a tile solid: an inner wall, or a piece of cover standing on it.
@@ -222,6 +233,8 @@ func _shared_pool(random: RandomNumberGenerator, at: Vector2i) -> void:
 	for y in 3:
 		for x in 4:
 			var cell := at + Vector2i(x, y)
+			if liquid == "water":
+				water.append(Rect2(Vector2(cell) * TILE, Vector2(TILE, TILE)))
 			if x == 2:
 				_marks.append([SpriteLibrary.frame("shared-bridge"), Vector2(cell) * TILE])
 				continue
@@ -246,6 +259,8 @@ func _pool(random: RandomNumberGenerator, at: Vector2i, shore: String) -> void:
 			if wet.has(cell + [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT][i]):
 				mask |= 1 << i
 		_marks.append([SpriteLibrary.frame(shore, mask), Vector2(cell) * TILE])
+		if shore in WATER_SHORES:
+			water.append(Rect2(Vector2(cell) * TILE, Vector2(TILE, TILE)))
 		# A bridge crosses the pond; it can be walked on.
 		if cell.x == at.x + 2:
 			_marks.append([SpriteLibrary.frame(shore.replace("-shore", "-bridge")), Vector2(cell) * TILE])

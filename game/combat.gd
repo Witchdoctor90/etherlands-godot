@@ -10,8 +10,6 @@ var run: Node
 var _zones: Array = []
 ## Seeds waiting to burst: [place, seconds left, damage, node].
 var _seeds: Array = []
-## Water on the floor: [place, seconds left, node].
-var _puddles: Array = []
 var _crystal_wait := 0.0
 var _turret: Node2D
 var _turret_left := 0.0
@@ -27,7 +25,6 @@ var _parry: Array = []
 func clear() -> void:
 	_zones.clear()
 	_seeds.clear()
-	_puddles.clear()
 	_turret = null
 	_parry_left = 0.0
 
@@ -87,6 +84,7 @@ func fire(hero: Node2D, damage: float) -> void:
 				var offset: Vector2 = enemy.position - hero.position
 				if enemy.is_awake() and offset.length() <= weapon["reach"] + enemy.radius and absf(hero.aim.angle_to(offset)) <= half:
 					strike(enemy, damage, hero.aim * Reactions.force(weapon["knock"]), status, chance * weapon["proc"], weapon["element"])
+					_splash(enemy, weapon["element"], damage)
 					_hit_effect(enemy, weapon["element"])
 			run.loot.swing(hero.position, hero.aim, weapon["reach"], half)
 			run.cover.swing(hero.position, hero.aim, weapon["reach"], half, damage)
@@ -109,6 +107,7 @@ func fire(hero: Node2D, damage: float) -> void:
 				var centre: Vector2 = enemy.position + Vector2(0, -enemy.radius)
 				if enemy.is_awake() and Geometry2D.get_closest_point_to_segment(centre, from, to).distance_to(centre) < enemy.radius + 3:
 					strike(enemy, damage, Vector2.ZERO, status, chance * weapon["proc"], weapon["element"])
+					_splash(enemy, weapon["element"], damage)
 					_hit_effect(enemy, weapon["element"])
 			run.flash_line(from, to, Reactions.ELEMENT_COLORS.get(weapon["element"], Color(0.4, 1.0, 1.0)))
 		"chain":
@@ -120,6 +119,7 @@ func fire(hero: Node2D, damage: float) -> void:
 				run.flash_line(at, centre, Reactions.ELEMENT_COLORS.get(weapon["element"], Color(0.75, 0.6, 1.0)))
 				run.effect(weapon["projectile"], centre)
 				strike(target, damage * pow(0.7, struck.size()), Vector2.ZERO, status, chance * weapon["proc"], weapon["element"])
+				_splash(target, weapon["element"], damage)
 				struck.append(target)
 				at = centre
 				target = _nearest(at, 70, struck)
@@ -211,9 +211,6 @@ func strike(enemy: Node2D, damage: float, push: Vector2, status := "", chance :=
 		"holy":
 			if randf() < Reactions.HOLY_CHANCE:
 				hero.heal(1.0)
-		"water":
-			if randf() < Reactions.PUDDLE_CHANCE:
-				add_puddle(enemy.position)
 		"plasma":
 			var next := _nearest(enemy.position, Reactions.PLASMA_REACH, [enemy])
 			if next:
@@ -225,36 +222,14 @@ func _name_reaction(reaction: String, enemy: Node2D) -> void:
 	run.word(enemy.position + Vector2(0, -enemy.radius * 2 - 8), Reactions.NAMES[reaction], Reactions.TINTS[reaction])
 
 
-func add_puddle(at: Vector2) -> void:
-	for puddle: Array in _puddles:
-		if puddle[0].distance_to(at) < Reactions.PUDDLE_RADIUS:
-			puddle[1] = Reactions.PUDDLE_TIME
-			return
-	if _puddles.size() >= Reactions.PUDDLES:
-		_puddles.pop_front()[2].queue_free()
-	var node := _puddle_shape()
-	node.position = at
-	# Under everyone who stands on it.
-	run._floor_layer.add_child(node)
-	_puddles.append([at, Reactions.PUDDLE_TIME, node])
-
-
-## A flat pool with a lighter middle and a glint, in blocks like the rest of the art.
-func _puddle_shape() -> Node2D:
-	var node := Node2D.new()
-	var radius := Reactions.PUDDLE_RADIUS
-	for layer: Array in [[1.0, Color(0.05, 0.12, 0.34, 0.8), Vector2.ZERO], [0.82, Color(0.17, 0.43, 0.9, 0.75), Vector2.ZERO],
-			[0.45, Color(0.35, 0.62, 1.0, 0.7), Vector2(-2, -1)], [0.12, Color(0.85, 0.93, 1.0, 0.9), Vector2(-7, -3)]]:
-		var shape := Polygon2D.new()
-		var points := PackedVector2Array()
-		for i in 12:
-			var angle := TAU * i / 12.0
-			points.append((Vector2(cos(angle), sin(angle) * 0.55) * radius * layer[0]).round())
-		shape.polygon = points
-		shape.color = layer[1]
-		shape.position = layer[2]
-		node.add_child(shape)
-	return node
+## The splash of a water weapon around the one it struck.
+func _splash(centre: Node2D, element: String, damage: float) -> void:
+	if element != "water":
+		return
+	run.effect("fx-water-nova", centre.position + Vector2(0, -centre.radius))
+	for other: Node2D in run.enemies():
+		if other != centre and other.is_awake() and centre.position.distance_to(other.position) <= Reactions.SPLASH_RADIUS + other.radius:
+			strike(other, damage * Reactions.SPLASH, centre.position.direction_to(other.position) * 0.3, "wet", 1.0, element)
 
 
 ## Everyone within reach of a spot takes a share of a hit.
@@ -336,6 +311,7 @@ func on_hit(shot: Node2D, enemy: Node2D) -> void:
 		strike(enemy, shot.damage, shot.velocity.normalized() * shot.force, shot.status, shot.chance * shot.proc, shot.element)
 		Sound.play("arrow")
 		_hit_effect(enemy, shot.element)
+		_splash(enemy, shot.element, shot.damage)
 		if shot.impact_sprite() != "":
 			run.effect(shot.impact_sprite(), shot.position)
 		var extra: String = {"plasma": "fx-plasmabolt", "beam": "fx-railshot", "sniper": "fx-railshot"}.get(run.hero().weapon["template"], "")
@@ -414,16 +390,10 @@ func step(delta: float) -> void:
 			Sound.play("explosion")
 			run.effect("fx-nature-nova", seed[0])
 			_blast(seed[0], Reactions.BLAST_REACH, seed[2])
-	for puddle: Array in _puddles.duplicate():
-		puddle[1] -= delta
-		if puddle[1] <= 0:
-			_puddles.erase(puddle)
-			puddle[2].queue_free()
-			continue
-		# Only the unmarked get wet: a puddle never sets a reaction off by itself.
-		for enemy: Node2D in run.enemies():
-			if enemy.aura == "" and enemy.is_awake() and enemy.position.distance_to(puddle[0]) <= Reactions.PUDDLE_RADIUS:
-				enemy.touch("water")
+	# Water in the room wets whoever comes to it unmarked; it never sets a reaction off by itself.
+	for enemy: Node2D in run.enemies():
+		if enemy.aura == "" and enemy.is_awake() and run._room.wets(enemy.position):
+			enemy.touch("water")
 	if _parry_left > 0:
 		_parry_left -= delta
 		run.parry(_parry[0].position, _parry[1], _parry[2], _parry[3])
