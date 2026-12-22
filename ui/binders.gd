@@ -637,7 +637,10 @@ func _Altar() -> void:
 		card["kids"] = keep
 		view.set_text(texts[0], row[0])
 		view.set_text(texts[1], row[1])
-		view.set_bar(_bars(card)[0], Altar.rank(id) / float(Altar.MAX_RANK))
+		# The achievement cards are drawn with tracks of different lengths.
+		var track: Dictionary = _bars(card)[0]
+		track["rect"] = Rect2(track["rect"].position, Vector2(_bars(cards[0])[0]["rect"].size.x, track["rect"].size.y))
+		view.set_bar(track, Altar.rank(id) / float(Altar.MAX_RANK))
 		view.set_text(texts[2], "%d/%d" % [Altar.rank(id), Altar.MAX_RANK])
 		var slot: Dictionary = view.by_class("slot", card)[0]
 		slot.erase("op")
