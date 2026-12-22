@@ -216,6 +216,10 @@ func _ready() -> void:
 		if mode != "":
 			_hero.give(loot.roll_weapon(1, _hero.weapons, "rare"))
 		_new_stage()
+		# A test build on a phone lays one weapon of each element at the start, to try the reactions.
+		if OS.is_debug_build() and OS.has_feature("mobile") and mode == "":
+			for id: String in ["wd-03", "tm-14", "wd-01", "st-15"]:
+				loot.drop_weapon(id, _hero.position + Vector2(randf_range(-40, 40), randf_range(-30, 30)))
 	else:
 		_restore(resume_data)
 
@@ -1496,6 +1500,16 @@ func number(where: Vector2, amount: float, critical: bool) -> void:
 	var tween := label.create_tween()
 	tween.tween_property(label, "position:y", label.position.y - 14, 0.5)
 	tween.tween_callback(label.queue_free)
+
+
+## A short word rising over an enemy: the name of a reaction.
+func word(where: Vector2, text: String, color: Color) -> void:
+	number(where, 1, true)
+	var label: Label = _world.get_child(-1)
+	label.text = text
+	label.add_theme_font_size_override("font_size", 8)
+	label.add_theme_color_override("font_color", color)
+	label.position.x = where.x - text.length() * 2.5
 
 
 ## The coins just taken, rising in gold.

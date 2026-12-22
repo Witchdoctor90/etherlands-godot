@@ -15,6 +15,8 @@ var status := ""
 var chance := 0.0
 var proc := 1.0
 var element := ""
+## How hard it shoves, as a length for the push given to the enemy.
+var force := 1.0
 var picture := ""
 ## Set for boomerangs: the node they fly back to.
 var back_to: Node2D

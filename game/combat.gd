@@ -3,6 +3,7 @@ extends RefCounted
 
 const Meta := preload("res://game/meta.gd")
 const Projectile := preload("res://game/projectile.gd")
+const Reactions := preload("res://game/reactions.gd")
 
 var run: Node
 ## Areas that keep hurting: [position, radius, damage, status, time left, time to next tick, node]
@@ -65,6 +66,7 @@ func fire(hero: Node2D, damage: float) -> void:
 				shot.chance = chance
 				shot.proc = weapon["proc"]
 				shot.element = weapon["element"]
+				shot.force = Reactions.force(weapon["knock"])
 				if weapon["kind"] == "boomerang":
 					shot.back_to = hero
 				run.add_shot(shot)
@@ -77,7 +79,7 @@ func fire(hero: Node2D, damage: float) -> void:
 			for enemy in run.enemies():
 				var offset: Vector2 = enemy.position - hero.position
 				if enemy.is_awake() and offset.length() <= weapon["reach"] + enemy.radius and absf(hero.aim.angle_to(offset)) <= half:
-					strike(enemy, damage, hero.aim, status, chance * weapon["proc"])
+					strike(enemy, damage, hero.aim * Reactions.force(weapon["knock"]), status, chance * weapon["proc"], weapon["element"])
 					_hit_effect(enemy, weapon["element"])
 			run.loot.swing(hero.position, hero.aim, weapon["reach"], half)
 			run.cover.swing(hero.position, hero.aim, weapon["reach"], half, damage)
@@ -99,18 +101,18 @@ func fire(hero: Node2D, damage: float) -> void:
 			for enemy in run.enemies():
 				var centre: Vector2 = enemy.position + Vector2(0, -enemy.radius)
 				if enemy.is_awake() and Geometry2D.get_closest_point_to_segment(centre, from, to).distance_to(centre) < enemy.radius + 3:
-					strike(enemy, damage, Vector2.ZERO, status, chance * weapon["proc"])
+					strike(enemy, damage, Vector2.ZERO, status, chance * weapon["proc"], weapon["element"])
 					_hit_effect(enemy, weapon["element"])
-			run.flash_line(from, to, Color(0.4, 1.0, 1.0))
+			run.flash_line(from, to, Reactions.COLORS.get(weapon["element"], Color(0.4, 1.0, 1.0)))
 		"chain":
 			var struck: Array = []
 			var at := from
 			var target: Node2D = hero.target
 			while target and struck.size() <= int(weapon["pierce"]):
 				var centre: Vector2 = target.position + Vector2(0, -target.radius)
-				run.flash_line(at, centre, Color(0.75, 0.6, 1.0))
+				run.flash_line(at, centre, Reactions.COLORS.get(weapon["element"], Color(0.75, 0.6, 1.0)))
 				run.effect(weapon["projectile"], centre)
-				strike(target, damage * pow(0.7, struck.size()), Vector2.ZERO, status, chance * weapon["proc"])
+				strike(target, damage * pow(0.7, struck.size()), Vector2.ZERO, status, chance * weapon["proc"], weapon["element"])
 				struck.append(target)
 				at = centre
 				target = _nearest(at, 70, struck)
@@ -119,7 +121,7 @@ func fire(hero: Node2D, damage: float) -> void:
 				var glyph: String = weapon["projectile"]
 				if weapon["element"] != "":
 					glyph = Data.elements[weapon["element"]]["glyph"]
-				add_zone(hero.target.position, weapon["blast"], damage, status, chance, weapon["life"], glyph)
+				add_zone(hero.target.position, weapon["blast"], damage, status, chance, weapon["life"], glyph, weapon["element"])
 
 
 ## The blow of an empty weapon: short, weak and free.
@@ -136,7 +138,7 @@ func shove(hero: Node2D, damage: float) -> void:
 
 
 ## A hit from the hero's side: rolls the critical chance and the weapon's status.
-func strike(enemy: Node2D, damage: float, push: Vector2, status := "", chance := 0.0) -> void:
+func strike(enemy: Node2D, damage: float, push: Vector2, status := "", chance := 0.0, element := "") -> void:
 	if enemy.hp <= 0:
 		return
 	# A shielded boss only rings: no numbers, no stop, nothing to leech.
@@ -147,6 +149,9 @@ func strike(enemy: Node2D, damage: float, push: Vector2, status := "", chance :=
 	var hero: Node2D = run.hero()
 	var critical := _roll_crit(hero.crit)
 	var dealt := damage * (2.0 if critical else 1.0)
+	var reaction: String = enemy.touch(element)
+	if reaction == "melt":
+		dealt *= Reactions.MELT
 	var before: float = enemy.hp
 	enemy.hit(dealt, push)
 	dealt = minf(before - enemy.hp, before)
@@ -174,12 +179,51 @@ func strike(enemy: Node2D, damage: float, push: Vector2, status := "", chance :=
 		enemy.afflict("burn")
 	if hero.lifesteal > 0:
 		hero.heal(dealt * hero.lifesteal)
+	if reaction != "":
+		_react(reaction, enemy, damage)
+
+
+## What two elements on one enemy do, beyond the hit that set them off.
+func _react(reaction: String, enemy: Node2D, damage: float) -> void:
+	var centre: Vector2 = enemy.position + Vector2(0, -enemy.radius)
+	run.word(enemy.position + Vector2(0, -enemy.radius * 2 - 8), Reactions.NAMES[reaction], Reactions.TINTS[reaction])
+	match reaction:
+		"freeze":
+			enemy.afflict("freeze")
+			run.effect("fx-ice-nova", centre)
+			Sound.play("shield")
+		"melt":
+			run.effect("fx-fire-nova", centre)
+			run.effect("fx-smoke2", centre)
+			Sound.play("fireball")
+		"current":
+			Sound.play("lightning")
+			# The one struck and every wet enemy near it.
+			for other: Node2D in run.enemies():
+				if other != enemy and not (other.is_awake() and other.aura == "water" and other.position.distance_to(enemy.position) <= Reactions.CURRENT_REACH):
+					continue
+				var at: Vector2 = other.position + Vector2(0, -other.radius)
+				if other != enemy:
+					run.flash_line(centre, at, Reactions.COLORS["storm"])
+				other.aura = ""
+				other.status.active.erase("wet")
+				other.queue_redraw()
+				run.effect("fx-lightning", at)
+				strike(other, damage * Reactions.CURRENT, Vector2.ZERO, "shock", 1.0)
+		"overload":
+			Sound.play("explosion")
+			run.feel.shake(0.12, 2.0)
+			run.effect("fx-explosion", centre)
+			for other: Node2D in run.enemies():
+				if other.is_awake() and enemy.position.distance_to(other.position) <= Reactions.OVERLOAD_REACH + other.radius:
+					var away: Vector2 = enemy.position.direction_to(other.position) if other != enemy else run.hero().position.direction_to(enemy.position)
+					strike(other, damage * Reactions.OVERLOAD, away * Reactions.force(9))
 
 
 ## What happens when a projectile meets an enemy, or runs out ("enemy" is null).
 func on_hit(shot: Node2D, enemy: Node2D) -> void:
 	if shot.blast <= 0:
-		strike(enemy, shot.damage, shot.velocity.normalized(), shot.status, shot.chance * shot.proc)
+		strike(enemy, shot.damage, shot.velocity.normalized() * shot.force, shot.status, shot.chance * shot.proc, shot.element)
 		Sound.play("arrow")
 		_hit_effect(enemy, shot.element)
 		if shot.impact_sprite() != "":
@@ -203,7 +247,7 @@ func on_hit(shot: Node2D, enemy: Node2D) -> void:
 	run.cover.hit_area(shot.position, shot.blast, shot.damage)
 	for other in run.enemies():
 		if other.is_awake() and shot.position.distance_to(other.position + Vector2(0, -other.radius)) <= shot.blast + other.radius:
-			strike(other, shot.damage, shot.position.direction_to(other.position), shot.status, shot.chance)
+			strike(other, shot.damage, shot.position.direction_to(other.position) * shot.force, shot.status, shot.chance, shot.element)
 	shot.blast = 0
 
 
@@ -212,10 +256,10 @@ func _hit_effect(enemy: Node2D, element: String) -> void:
 	run.effect(sprite, enemy.position + Vector2(0, -enemy.radius))
 
 
-func add_zone(at: Vector2, radius: float, damage: float, status: String, chance: float, time: float, sprite: String) -> void:
+func add_zone(at: Vector2, radius: float, damage: float, status: String, chance: float, time: float, sprite: String, element := "") -> void:
 	var node: AnimatedSprite2D = run.marker(sprite, at)
 	node.scale = Vector2.ONE * radius * 2 / SpriteLibrary.entry(sprite)["width"]
-	_zones.append([at, radius, damage, status, chance, time, 0.0, node])
+	_zones.append([at, radius, damage, status, chance, time, 0.0, node, element])
 
 
 func ability(hero: Node2D, scale: float) -> void:
@@ -259,7 +303,7 @@ func step(delta: float) -> void:
 		zone[6] -= delta
 		if zone[6] <= 0:
 			zone[6] = 0.5
-			_burst(zone[0], zone[1], zone[2], zone[3], zone[4])
+			_burst(zone[0], zone[1], zone[2], zone[3], zone[4], zone[8])
 		if zone[5] <= 0:
 			_zones.erase(zone)
 			zone[7].queue_free()
@@ -280,10 +324,12 @@ func step(delta: float) -> void:
 			_turret = null
 
 
-func _burst(at: Vector2, radius: float, damage: float, status: String, chance := 1.0) -> void:
+func _burst(at: Vector2, radius: float, damage: float, status: String, chance := 1.0, element := "") -> void:
+	if element == "":
+		element = Reactions.OF_STATUS.get(status, "")
 	for enemy in run.enemies():
 		if enemy.is_awake() and at.distance_to(enemy.position) <= radius + enemy.radius:
-			strike(enemy, damage, at.direction_to(enemy.position), status, chance)
+			strike(enemy, damage, at.direction_to(enemy.position), status, chance, element)
 
 
 func _nearest(at: Vector2, reach: float, skip: Array) -> Node2D:

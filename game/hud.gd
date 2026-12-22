@@ -119,7 +119,7 @@ func _numbers(hero: Node, id: String, level: int) -> Array:
 	var row: Dictionary = Data.weapon(id)
 	# Each smith upgrade adds 15% damage.
 	var damage: float = row["damage"] * (1.0 + 0.15 * level)
-	return [damage, float(row["rate"]), damage * row["pellets"] * row["rate"], hero.cost_of(id) * hero.energy_scale, float(row["reach"])]
+	return [damage, float(row["rate"]), damage * row["pellets"] * row["rate"], hero.cost_of(id) * hero.energy_scale, float(row["reach"]), float(row["knock"])]
 
 
 func _short(value: float) -> String:
@@ -137,12 +137,14 @@ func _compare(hero: Node, id: String) -> void:
 	_box(area)
 	_words(area.position + Vector2(7, 12), String(row["name"]), 10, RARITY[row["rarity"]])
 	var kind := "%s %s · %s" % [KINDS.get(row["kind"], "Ranged"), String(row["template"]), String(row["rarity"]).capitalize()]
-	if row["status"] != "":
+	if row["element"] != "":
+		kind += " · " + String(row["element"]).capitalize()
+	elif row["status"] != "":
 		kind += " · " + String(row["status"])
 	_words(Vector2(area.end.x - 7 - _width(kind, 8), area.position.y + 12), kind, 8, Color("aef4ff"))
-	var labels := ["DMG", "RATE", "DPS", "ENERGY", "RANGE"]
-	for i in 5:
-		var x := area.position.x + 7 + i * 46
+	var labels := ["DMG", "RATE", "DPS", "ENERGY", "RANGE", "PUSH"]
+	for i in 6:
+		var x := area.position.x + 7 + i * 38
 		# For energy the smaller number wins.
 		var gain: float = (old[i] - new[i]) if i == 3 else (new[i] - old[i])
 		var color := Color.WHITE if absf(gain) < 0.05 else BETTER if gain > 0 else WORSE

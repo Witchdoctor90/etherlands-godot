@@ -1,6 +1,7 @@
 extends CharacterBody2D
 ## One enemy; how it moves and attacks is the "behaviour" column of data/enemies.csv.
 
+const Reactions := preload("res://game/reactions.gd")
 signal shoot(sprite: String, from: Vector2, direction: Vector2, speed: float, damage: float, status: String)
 signal summon(id: String, at: Vector2)
 
@@ -15,6 +16,10 @@ const WARNING_SHOT := 0.3
 ## Below this share of health an ordinary enemy dies at once.
 const FINISH := 0.04
 
+## The element on it, waiting for a second one.
+var aura := ""
+var aura_left := 0.0
+var react_wait := 0.0
 ## Asks the room whether another attack may start now.
 var may_attack := Callable()
 ## False while the enemy is off the screen: it does not attack from there.
@@ -102,10 +107,35 @@ func hit(amount: float, push: Vector2) -> bool:
 	hp -= amount * (1.0 + status.total("vulnerable"))
 	_flash = 0.08
 	if not is_boss:
-		_knockback = push * 90
+		# A lighter hit does not cancel the shove of a heavy one.
+		if push.length() * 90 >= _knockback.length():
+			_knockback = push * 90
 		if hp > 0 and hp < full_hp * FINISH:
 			hp = 0
 	return hp <= 0
+
+
+## Marks the enemy with an element; returns the reaction it sets off, "" for none.
+func touch(element: String) -> String:
+	if not Reactions.reacts(element):
+		return ""
+	var reaction := Reactions.pair(aura, element)
+	if reaction != "":
+		if react_wait > 0:
+			return ""
+		aura = ""
+		status.active.erase("wet")
+		react_wait = Reactions.COOLDOWN
+		queue_redraw()
+		return reaction
+	aura = element
+	aura_left = Reactions.AURA_TIME
+	if element == "water":
+		status.add("wet")
+	else:
+		status.active.erase("wet")
+	queue_redraw()
+	return ""
 
 
 ## Bosses cannot be locked in place; a stun only slows them.
@@ -130,6 +160,12 @@ func _wake(delta: float) -> bool:
 
 ## Damage over time and the status picture; returns how fast time runs for this enemy.
 func _step_status(delta: float) -> float:
+	react_wait -= delta
+	if aura != "":
+		aura_left -= delta
+		if aura_left <= 0:
+			aura = ""
+			queue_redraw()
 	var burnt := status.step(delta)
 	if burnt > 0:
 		hp -= burnt
@@ -270,8 +306,12 @@ func _queue(to_hero: Vector2, distance: float) -> void:
 		_aimed = to_hero
 
 
-## The path of a rush that is about to happen.
+## The element it carries, and the path of a rush that is about to happen.
 func _draw() -> void:
+	if aura != "":
+		var at := Vector2(-radius - 4, -radius * 2 - 3)
+		draw_rect(Rect2(at - Vector2.ONE, Vector2(6, 6)), Color("0b0816"))
+		draw_rect(Rect2(at, Vector2(4, 4)), Reactions.COLORS[aura])
 	if _aimed != Vector2.ZERO:
 		var from := Vector2(0, -radius * 0.5)
 		draw_line(from, from + _aimed * CHARGE_SPEED * CHARGE_TIME, Color(1.0, 0.75, 0.2, 0.35), radius)

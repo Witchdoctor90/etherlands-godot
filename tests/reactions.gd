@@ -1,0 +1,137 @@
+extends SceneTree
+## Every pair of elements does what it says, and knockback differs by weapon.
+
+var _frame := 0
+var _errors := 0
+var _app: Node
+var _run: Node
+var Enemy: GDScript
+var Reactions: GDScript
+
+
+func _initialize() -> void:
+	_app = load("res://scenes/app.tscn").instantiate()
+	root.add_child(_app)
+
+
+func _check(ok: bool, what: String) -> void:
+	if not ok:
+		_errors += 1
+		print("FAIL ", what)
+
+
+func _dummy(at: Vector2, id := "slime") -> Node2D:
+	var enemy: Node2D = Enemy.new()
+	enemy.setup(id)
+	_run._add_enemy(enemy)
+	enemy.position = at
+	enemy.hp = 100000
+	enemy.speed = 0
+	enemy._spawn_left = 0
+	return enemy
+
+
+func _clear() -> void:
+	for enemy in _run.enemies().duplicate():
+		_run.enemies().erase(enemy)
+		enemy.queue_free()
+	_run.combat.clear()
+
+
+func _hit(enemy: Node2D, element: String) -> float:
+	var before: float = enemy.hp
+	_run.combat.strike(enemy, 100.0, Vector2.ZERO, "", 0.0, element)
+	return before - enemy.hp
+
+
+func _process(_delta: float) -> bool:
+	_frame += 1
+	if _frame == 5:
+		Enemy = load("res://game/enemy.gd")
+		Reactions = load("res://game/reactions.gd")
+		_app.act("@run")
+		_run = _app.run
+	if _frame < 10:
+		return false
+	var data: Node = root.get_node("Data")
+	var hero: Node2D = _run.hero()
+	hero.crit = -1.0
+	hero.position = Vector2(100, 140)
+
+	for pair: Array in [["water", "ice", "freeze"], ["water", "storm", "current"], ["fire", "storm", "overload"], ["fire", "ice", "melt"]]:
+		for order: Array in [[pair[0], pair[1]], [pair[1], pair[0]]]:
+			_check(Reactions.pair(order[0], order[1]) == pair[2], "%s + %s is %s" % [order[0], order[1], pair[2]])
+			_clear()
+			var one := _dummy(Vector2(240, 140))
+			var plain := _hit(one, order[0])
+			_check(one.aura == order[0], "the mark stays: " + order[0])
+			var second := _hit(one, order[1])
+			_check(one.aura == "" and not one.status.active.has("wet"), "%s spends the mark" % pair[2])
+			match pair[2]:
+				"freeze":
+					_check(one.status.active.has("freeze"), "water and ice freeze")
+				"melt":
+					_check(second > plain * 1.5, "melt hits harder: %s %s" % [second, plain])
+				"overload":
+					_check(second > plain * 1.5, "overload adds a blast: %s %s" % [second, plain])
+				"current":
+					_check(one.status.active.has("shock") and second > plain * 1.2, "current shocks: %s %s" % [second, plain])
+
+	# The current runs on to wet enemies near by, and only to them.
+	_clear()
+	var first := _dummy(Vector2(240, 140))
+	var near := _dummy(Vector2(290, 140))
+	var dry := _dummy(Vector2(240, 180))
+	var far := _dummy(Vector2(400, 140))
+	for enemy: Node2D in [first, near, far]:
+		_hit(enemy, "water")
+	var near_hp: float = near.hp
+	var dry_hp: float = dry.hp
+	var far_hp: float = far.hp
+	_hit(first, "storm")
+	_check(near.hp < near_hp and near.aura == "" and dry.hp == dry_hp and far.hp == far_hp and far.aura == "water", "the current takes the wet ones near")
+
+	# One enemy reacts once a second.
+	_clear()
+	var busy := _dummy(Vector2(240, 140))
+	_hit(busy, "water")
+	_hit(busy, "ice")
+	_hit(busy, "water")
+	_hit(busy, "ice")
+	_check(busy.aura == "water", "no second reaction at once")
+
+	# A boss is slowed rather than frozen.
+	_clear()
+	var boss: Node2D = load("res://game/boss.gd").new()
+	boss.setup_boss(data.bosses.keys()[0], 100000, 1.0)
+	_run._add_enemy(boss)
+	boss.position = Vector2(260, 140)
+	boss._spawn_left = 0
+	_hit(boss, "water")
+	_hit(boss, "ice")
+	_check(boss.status.active.has("slow") and not boss.status.active.has("freeze"), "a boss only slows")
+
+	# Knockback: a submachine gun barely moves an enemy, a shotgun throws it.
+	_clear()
+	var pushed := _dummy(Vector2(240, 140))
+	var shoves := {}
+	for id: String in ["gun-smg", "gun-pistol", "gun-shotgun"]:
+		var knock: float = data.weapon(id)["knock"]
+		pushed._knockback = Vector2.ZERO
+		_run.combat.strike(pushed, 1.0, Vector2.RIGHT * Reactions.force(knock))
+		shoves[id] = pushed._knockback.length()
+	_check(shoves["gun-smg"] < 50 and shoves["gun-pistol"] > shoves["gun-smg"] * 1.8 and shoves["gun-shotgun"] > 200, "knockback by weapon: %s" % shoves)
+	_run.combat.strike(pushed, 1.0, Vector2.RIGHT * Reactions.force(1))
+	_check(pushed._knockback.length() > 200, "a light hit keeps the heavy shove")
+
+	# Weapons: each of the four elements can be found on an early weapon.
+	var common := {}
+	for id: String in data.weapons:
+		if data.weapons[id]["rarity"] == "common":
+			common[data.weapons[id]["element"]] = true
+		_check(not (data.weapons[id]["element"] == "ice" and data.weapon(id)["status"] == "freeze"), "ice alone does not freeze: " + id)
+	for element: String in ["water", "ice", "storm", "fire"]:
+		_check(common.has(element), "a common weapon of " + element)
+	print("reactions: errors=%d" % _errors)
+	quit(_errors)
+	return true
