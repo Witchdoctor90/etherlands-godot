@@ -34,13 +34,13 @@ func clear() -> void:
 
 
 func attack(combat: RefCounted, hero: Node2D, damage: float) -> void:
-	cuts = CUTS + int(Altar.total("guard"))
+	cuts = CUTS + int(Altar.total("guard")) + (2 if combat.run.boons.has("parry") else 0)
 	if hero.dash_strike:
 		_dash(combat, hero, damage)
 	elif hero.combo < 2:
 		_swing(combat, hero, damage)
 	else:
-		_finish(combat, hero, damage)
+		_finish(combat, hero, damage * (1.5 if combat.run.boons.has("finisher") else 1.0))
 		if hero.weapon["slash"] != "" and hero.pay_slash():
 			_project(combat, hero, damage)
 

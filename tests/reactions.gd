@@ -498,5 +498,55 @@ func _boons(hero: Node2D) -> void:
 	_run._static_dash()
 	_run._static_dash()
 	_check(is_equal_approx(100000 - crossed.hp, _run.STATIC_DAMAGE * hero.strength() * _run.damage_bonus), "the dash shocks once: %s" % (100000 - crossed.hp))
+	_batch_two(hero)
 	_run.boons.clear()
 	_clear()
+
+
+func _batch_two(hero: Node2D) -> void:
+	_clear()
+	_clear_shots()
+	_run.boons.clear()
+	hero.position = Vector2(60, 140)
+	hero.ambush_left = 0.0
+	var near := _dummy(Vector2(85, 140))
+	var far := _dummy(Vector2(260, 140))
+	var plain := _hit(near, "")
+	_run.boons.append("longshot")
+	_check(is_equal_approx(_hit(near, ""), plain) and is_equal_approx(_hit(far, ""), plain * 1.4), "long shot grows with distance")
+	_run.boons.assign(["ambush"])
+	hero.ambush_left = 1.0
+	_check(is_equal_approx(_hit(near, ""), plain * 1.3), "ambush after a dash")
+	hero.ambush_left = 0.0
+	_check(is_equal_approx(_hit(near, ""), plain), "ambush wears off")
+	_run.boons.assign(["overflow"])
+	hero.energy = 10.0
+	_hit(far, "fire")
+	far.react_wait = 0.0
+	_hit(far, "ice")
+	_check(is_equal_approx(hero.energy, 13.0), "a reaction gives energy back: %s" % hero.energy)
+	_run.boons.assign(["splinters"])
+	var doomed := _dummy(Vector2(130, 140))
+	doomed.hp = 1
+	var bullet: Node2D = load("res://game/projectile.gd").new()
+	bullet.setup("bullet", Vector2.RIGHT, 200.0, 10.0)
+	bullet.position = Vector2(125, 134)
+	bullet.set_meta("bullet", true)
+	_run.combat.on_hit(bullet, doomed)
+	_check(_run._shots.size() == 3, "a killing shot splits: %d" % _run._shots.size())
+	bullet.free()
+	_clear()
+	_clear_shots()
+	_run.boons.assign(["ember"])
+	hero._cooldown = 0.0
+	hero.dodge(Vector2.RIGHT)
+	_run._ember_trail()
+	hero.position += Vector2(30, 0)
+	_run._ember_trail()
+	_check(_run.combat._zones.size() == 2, "the dash leaves fire: %d" % _run.combat._zones.size())
+	_run.boons.assign(["parry"])
+	hero.equip("nm-01")
+	hero.combo = 0
+	hero.dash_strike = false
+	_run.combat.fire(hero, 1.0)
+	_check(_run.combat.melee.cuts == _run.combat.melee.CUTS + 2, "parry master cuts two more")

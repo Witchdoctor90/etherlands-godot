@@ -178,6 +178,7 @@ var banished: Array = []
 var rerolls := 0
 ## Foes already shocked by the dash that is going on.
 var _shocked: Array = []
+var _ember_at := Vector2.INF
 ## The side the hero walked into this room from, and the counts at that moment.
 var _from := Vector2i.ZERO
 var _entry: Dictionary = {}
@@ -883,6 +884,8 @@ func _sprite(id: String, position_in_room: Vector2) -> AnimatedSprite2D:
 # --- frame ---
 
 const STATIC_DAMAGE := 20.0
+const EMBER_DAMAGE := 5.0
+const EMBER_STEP := 22.0
 
 
 func _static_dash() -> void:
@@ -894,6 +897,18 @@ func _static_dash() -> void:
 			_shocked.append(enemy)
 			combat.strike(enemy, STATIC_DAMAGE * _hero.strength() * damage_bonus, Vector2.ZERO, "", 0.0, "storm")
 			effect("fx-emp", enemy.position + Vector2(0, -enemy.radius))
+
+## A dash with the trail leaves small fires behind it.
+func _ember_trail() -> void:
+	if not boons.has("ember") or not _hero.dashing():
+		_ember_at = Vector2.INF
+		return
+	if _hero.position.distance_to(_ember_at) < EMBER_STEP:
+		return
+	_ember_at = _hero.position
+	combat.add_zone(_ember_at, 12.0, EMBER_DAMAGE * _hero.strength() * damage_bonus, "burn", 1.0, 1.5,
+		"fx-st-burn", "fire")
+
 
 func _physics_process(delta: float) -> void:
 	if not _done:
@@ -914,6 +929,7 @@ func _physics_process(delta: float) -> void:
 	if _ability_buffer > 0 and _hero.ability_wait <= 0:
 		use_ability()
 	_static_dash()
+	_ember_trail()
 	combat.step(delta)
 	cover.step(delta)
 	var view := get_viewport_rect().size / ZOOM

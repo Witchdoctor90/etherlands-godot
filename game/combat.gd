@@ -11,6 +11,11 @@ var run: Node
 var casts := Casts.new()
 var melee := Melee.new()
 const POINT_BLANK := 42.0
+## Long shot grows from point blank range up to this one.
+const LONG_SHOT_REACH := 160.0
+const LONG_SHOT := 0.4
+const OVERFLOW := 3.0
+const SPLINTER := 0.4
 ## Areas that keep hurting: [position, radius, damage, status, time left, time to next tick, node]
 var _zones: Array = []
 ## Seeds waiting to burst: [place, seconds left, damage, node].
@@ -88,6 +93,8 @@ func fire(hero: Node2D, damage: float) -> void:
 				shot.force = Reactions.force(weapon["knock"])
 				if weapon["kind"] == "boomerang":
 					shot.back_to = hero
+				if weapon["kind"] == "shot" and weapon["blast"] <= 0:
+					shot.set_meta("bullet", true)
 				run.add_shot(shot)
 		"melee":
 			melee.attack(self, hero, damage)
@@ -194,6 +201,11 @@ func strike(enemy: Node2D, damage: float, push: Vector2, status := "", chance :=
 		enemy.aura_left = Reactions.AURA_TIME * 2.0
 	if run.boons.has("pointblank") and hero.position.distance_to(enemy.position) < POINT_BLANK + enemy.radius:
 		dealt *= 1.35
+	if run.boons.has("longshot"):
+		var far := hero.position.distance_to(enemy.position)
+		dealt *= 1.0 + LONG_SHOT * clampf(inverse_lerp(POINT_BLANK, LONG_SHOT_REACH, far), 0.0, 1.0)
+	if run.boons.has("ambush") and hero.ambush_left > 0:
+		dealt *= 1.3
 	match element:
 		"shadow":
 			if enemy.full_hp > 0 and enemy.hp < enemy.full_hp * Reactions.SHADOW_BELOW:
@@ -230,6 +242,8 @@ func strike(enemy: Node2D, damage: float, push: Vector2, status := "", chance :=
 		hero.heal(dealt * hero.lifesteal)
 	if reaction != "":
 		_react(reaction, enemy, damage * catalyst, poison, mark if element == "air" else element)
+		if run.boons.has("overflow"):
+			hero.energy = minf(hero.energy + OVERFLOW, hero.max_energy)
 	match element:
 		"holy":
 			if randf() < Reactions.HOLY_CHANCE:
@@ -346,6 +360,8 @@ func on_hit(shot: Node2D, enemy: Node2D) -> void:
 		Sound.play("arrow")
 		_hit_effect(enemy, shot.element)
 		_splash(enemy, shot.element, shot.damage)
+		if run.boons.has("splinters") and shot.has_meta("bullet") and enemy.hp <= 0:
+			_splinter(shot, enemy)
 		if shot.has_meta("hook"):
 			melee.reel(run, enemy)
 		if shot.impact_sprite() != "":
@@ -371,6 +387,19 @@ func on_hit(shot: Node2D, enemy: Node2D) -> void:
 		if other.is_awake() and shot.position.distance_to(other.position + Vector2(0, -other.radius)) <= shot.blast + other.radius:
 			strike(other, shot.damage, shot.position.direction_to(other.position) * shot.force, shot.status, shot.chance, shot.element)
 	shot.blast = 0
+
+
+## A bullet that killed breaks into three small ones that fly on.
+func _splinter(from: Node2D, killed: Node2D) -> void:
+	for turn: float in [-0.7, 0.0, 0.7]:
+		var shot := Projectile.new()
+		shot.setup(from.picture, from.velocity.normalized().rotated(turn), from.velocity.length(), from.damage * SPLINTER)
+		shot.position = from.position
+		shot.life = 0.35
+		shot.element = from.element
+		shot.scale = Vector2(0.7, 0.7)
+		shot._hit.append(killed)
+		run.add_shot(shot)
 
 
 func _hit_effect(enemy: Node2D, element: String) -> void:

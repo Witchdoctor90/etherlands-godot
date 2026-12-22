@@ -9,6 +9,7 @@ signal landed
 const SHOVE_TIME := 0.45
 const DODGE_TIME := 0.25
 const DODGE_COOLDOWN := 0.9
+const AMBUSH_TIME := 1.5
 ## A press this much too early is remembered and happens as soon as it can.
 const BUFFER := 0.12
 ## The dash still protects this long after it ends.
@@ -91,6 +92,8 @@ var _recoil := 0.0
 var _cooldown := 0.0
 ## Share of the usual rest between two dashes.
 var dash_scale := 1.0
+## Time left of the stronger blows that follow a dash.
+var ambush_left := 0.0
 var _hurt_left := 0.0
 var _shot_left := 0.0
 var _slow_left := 0.0
@@ -360,6 +363,7 @@ func dodge(direction: Vector2) -> void:
 	_dodge_buffer = 0.0
 	_dodge_direction = direction.normalized() if direction != Vector2.ZERO else aim
 	_dodge_left = DODGE_TIME
+	ambush_left = DODGE_TIME + AMBUSH_TIME
 	_cooldown = DODGE_COOLDOWN * dash_scale * (0.65 if ability["passive"] == "nimble" else 1.0)
 	_sprite.play(&"dodge")
 	Sound.play("roll")
@@ -464,6 +468,7 @@ func step(delta: float, direction: Vector2, enemies: Array, attacking := false) 
 	_shot_left -= delta
 	waits[1 - slot] = maxf(waits[1 - slot] - delta, 0.0)
 	_dodge_left -= delta
+	ambush_left -= delta
 	_slow_left -= delta
 	_cast_left -= delta
 	if _combo_left > 0 and _dodge_left <= 0:
