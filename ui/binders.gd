@@ -169,6 +169,11 @@ func _Main() -> void:
 	view.set_bar(_bars()[0], total / (250.0 * level))
 	_hero_art(images[3], _hero())
 	_text("v1.0.0", "v" + String(ProjectSettings.get_setting("application/config/version")))
+	# A run starts from the hall.
+	var start: Dictionary = view.first("Start run")
+	while not start.has("on") and not start["up"].is_empty():
+		start = start["up"]
+	View.on(start, "@lobby")
 	var waiting := Meta.todays_quests().filter(func(id: String) -> bool: return Meta.quest_claimable(id)).size() + int(Meta.login_ready())
 	var counts := {"Daily quests": waiting, "Mail": Meta.unread(), "Achievements": Meta.unclaimed()}
 	for label: String in ["Daily quests", "Achievements", "Mail"]:

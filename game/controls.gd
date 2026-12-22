@@ -20,6 +20,8 @@ const ATTACK_RADIUS := 34.0
 const TAP_TIME := 0.2
 
 var direction := Vector2.ZERO
+## In the hall there is only the stick and the action button.
+var hub := false
 ## Holds the attack down from code (tests).
 var held := false
 var _fire_finger := -1
@@ -226,10 +228,13 @@ func _weapon_key() -> void:
 
 func _draw() -> void:
 	var pressed := _fire_finger != -1
+	if hub:
+		if _action != "":
+			_action_key()
+		_stick()
+		return
 	if _action != "":
-		_key(_attack_center(), 26, Color("ffa62e"), Color("c4701f"), Color("ffe45e"))
-		draw_string_outline(FONT, _attack_center() + Vector2(-26, 5), _action, HORIZONTAL_ALIGNMENT_CENTER, 52, 13, 4, Color("0b0816"))
-		draw_string(FONT, _attack_center() + Vector2(-26, 5), _action, HORIZONTAL_ALIGNMENT_CENTER, 52, 13)
+		_action_key()
 	else:
 		_key(_attack_center(), 26, Color("c23a4c") if pressed else Color("ff5c6c", 0.9), Color("a8293f"), Color("ffa3ac"))
 		_attack_icon(_attack_center())
@@ -244,6 +249,16 @@ func _draw() -> void:
 	_icon(_ability_center(), 19, Color.WHITE if ready else Color(1, 1, 1, 0.45))
 	if _wait > 0:
 		draw_string(FONT, _ability_center() + Vector2(-24, -26), str(ceili(_wait)), HORIZONTAL_ALIGNMENT_CENTER, 48, 12)
+	_stick()
+
+
+func _action_key() -> void:
+	_key(_attack_center(), 26, Color("ffa62e"), Color("c4701f"), Color("ffe45e"))
+	draw_string_outline(FONT, _attack_center() + Vector2(-26, 5), _action, HORIZONTAL_ALIGNMENT_CENTER, 52, 13, 4, Color("0b0816"))
+	draw_string(FONT, _attack_center() + Vector2(-26, 5), _action, HORIZONTAL_ALIGNMENT_CENTER, 52, 13)
+
+
+func _stick() -> void:
 	var floating: bool = Meta.setting("float_stick")
 	var reach := _radius()
 	if _finger != -1 or not floating:

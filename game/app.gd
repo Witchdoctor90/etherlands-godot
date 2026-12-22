@@ -5,6 +5,7 @@ const Screen := preload("res://ui/screen.gd")
 const View := preload("res://ui/design_view.gd")
 const Binders := preload("res://ui/binders.gd")
 const Meta := preload("res://game/meta.gd")
+const Lobby := preload("res://game/lobby.gd")
 const Forge := preload("res://game/forge.gd")
 const Difficulty := preload("res://game/difficulty.gd")
 const Game := preload("res://game/game.gd")
@@ -15,6 +16,8 @@ const DAILY_GEMS := 5
 
 var screens: Dictionary
 var run: Node
+## The hall between runs, while the player is in it.
+var lobby: Node
 var services := Services.new()
 var stack: Array[String] = []
 var _result: Dictionary = {}
@@ -77,6 +80,8 @@ func act(action: String) -> void:
 			start_run()
 		"@menu":
 			open_menu()
+		"@lobby":
+			open_lobby()
 		"@resume":
 			resume()
 		"@back":
@@ -297,10 +302,13 @@ func back() -> void:
 	# The system back button leaves a room screen, never a finished run.
 	elif run and _result.is_empty():
 		resume()
+	elif lobby:
+		open_lobby()
 
 
 func open_menu() -> void:
 	_end_run()
+	_end_lobby()
 	Sound.music("chillstep_140bpm_loop")
 	stack = ["Main"]
 	_show()
@@ -316,8 +324,36 @@ func _announce() -> void:
 		open("AchievementToast")
 
 
+## Walk about the hall; it is built anew, so that it shows what has just changed.
+func open_lobby() -> void:
+	_end_run()
+	_end_lobby()
+	stack.clear()
+	if _view:
+		_view.queue_free()
+		_view = null
+	_backdrop.hide()
+	lobby = Lobby.new()
+	lobby.chosen.connect(_on_lobby)
+	add_child(lobby)
+
+
+func _on_lobby(action: String) -> void:
+	if action != "@menu":
+		lobby.set_active(false)
+		stack.clear()
+	act(action)
+
+
+func _end_lobby() -> void:
+	if lobby:
+		lobby.queue_free()
+		lobby = null
+
+
 func start_run() -> void:
 	_end_run()
+	_end_lobby()
 	run = Game.new()
 	run.hero_id = SaveGame.data["hero"]
 	run.mode = SaveGame.data.get("mode", "")
@@ -531,6 +567,8 @@ func _go_back() -> void:
 	if stack.is_empty():
 		if run:
 			pause()
+		elif lobby:
+			open_menu()
 	elif stack.size() == 1 and current() == "Main":
 		get_tree().quit()
 	elif current() == "Pause":
