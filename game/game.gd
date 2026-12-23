@@ -226,6 +226,8 @@ var _map := Minimap.new()
 ## Only in the training room: its panel and the weapons to try.
 var _training: Control
 var _tutorial: Control
+## The last words of the guided run have been read: back to the hall.
+signal tutorial_ended
 ## Reactions set off so far; the tutorial waits for one.
 var reacted := 0
 var _weapon_list: Array = []
@@ -334,10 +336,6 @@ func _ready() -> void:
 	else:
 		_restore(resume_data)
 	screen_fx.wipe("fx-tr-iris", false, WIPE_IN * 1.5)
-
-
-func tutorial_over() -> bool:
-	return _tutorial != null and _tutorial.finished()
 
 
 ## The guided run: fixed rooms of the dungeon, nothing of it kept.

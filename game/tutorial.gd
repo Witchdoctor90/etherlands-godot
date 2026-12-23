@@ -330,7 +330,7 @@ func step(delta: float) -> void:
 		_over_left -= delta
 		if _over_left <= 0:
 			_over_left = INF
-			run.pause_requested.emit()
+			run.tutorial_ended.emit()
 		_words.queue_redraw()
 		return
 	_record()

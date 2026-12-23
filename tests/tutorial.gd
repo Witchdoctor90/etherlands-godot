@@ -59,6 +59,11 @@ func _process(_d: float) -> bool:
 		_finish()
 		return true
 	var guide: Control = run._tutorial
+	if guide.finished() and guide._over_left < 3.0 and _app.current() == "":
+		# Pause never leaves, not even over the last words.
+		run.pause_requested.emit()
+		_check(_app.current() == "Pause" and _app.run == run, "pause at the end left: %s" % _app.current())
+		_app.act("@resume")
 	if _f == 10:
 		# The pause button stops the run; it does not throw the player out.
 		run.pause_requested.emit()

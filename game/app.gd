@@ -549,6 +549,8 @@ func start_training(mode := "training") -> void:
 	run.mode = mode
 	run.interact.connect(_on_interact)
 	run.pause_requested.connect(pause)
+	# Deferred: the run that says so is freed by the way out.
+	run.tutorial_ended.connect(open_lobby, CONNECT_DEFERRED)
 	services.run = run
 	add_child(run)
 	resume()
@@ -612,8 +614,8 @@ func _do(command: String, argument: String) -> void:
 
 func pause() -> void:
 	# Leaving the training room needs no menu: there is nothing to keep or to give up.
-	if run.mode == "training" or run.mode == "tutorial" and run.tutorial_over():
-		open_lobby(run.mode == "training")
+	if run.mode == "training":
+		open_lobby(true)
 		return
 	run.checkpoint()
 	run.set_active(false)
