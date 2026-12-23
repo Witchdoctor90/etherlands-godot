@@ -209,13 +209,13 @@ func cost_of(weapon_id: String) -> float:
 	return 0.0 if weapon_id == Data.heroes[id]["weapon"] else float(Data.weapon(weapon_id)["energy"])
 
 
-## What the key and the card show: the cost of a shot, or of a whole combo's projection.
+## What the key and the card show: the cost of one attack, with what it throws.
 func price(weapon_id: String) -> float:
 	var slash: float = 0.0 if weapon_id == Data.heroes[id]["weapon"] else float(Data.weapon(weapon_id)["slash_energy"])
 	return cost_of(weapon_id) + slash
 
 
-## Pays for the projection of a finisher; without the energy the blade still cuts.
+## Pays for what a blade throws; without the energy it still cuts.
 func pay_slash() -> bool:
 	var cost: float = weapon["slash_energy"] * energy_scale
 	if energy < cost:
@@ -619,7 +619,7 @@ func step(delta: float, direction: Vector2, enemies: Array, attacking := false) 
 		var turn := lerpf(SPIN_FROM, SPIN_TO, _spin) if weapon["template"] == "minigun" else 1.0
 		_shot_left = 1.0 / (weapon["rate"] * turn * (1.0 + rate_bonus))
 	dash_strike = melee and _dodge_left > 0
-	if melee and not dash_strike:
+	if melee and not dash_strike and weapon["combo"]:
 		combo = (combo + 1) % 3 if _combo_left > 0 else 0
 		_combo_left = _shot_left + COMBO_PAUSE
 		if combo == 2:
@@ -638,7 +638,7 @@ func _spin_up(delta: float, firing: bool) -> void:
 
 ## Three pips under the feet count the hits of a combo.
 func _draw() -> void:
-	if weapon.get("kind", "") != "melee" or _combo_left <= 0:
+	if not weapon.get("combo", false) or _combo_left <= 0:
 		return
 	for i in 3:
 		var colour := Color("171229") if i > combo else Color("ffe45e") if combo == 2 else Color.WHITE

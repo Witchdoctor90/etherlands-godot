@@ -336,6 +336,7 @@ func _melee(data: Node, hero: Node2D) -> void:
 			slashes[row["slash"]] = id
 	_check(classes.size() == 6 and slashes.size() == data.slashes.size(), "classes %d, projections %d" % [classes.size(), slashes.size()])
 
+	_shapes(data, hero)
 	for template: String in classes:
 		_clear()
 		_clear_shots()
@@ -386,6 +387,49 @@ func _melee(data: Node, hero: Node2D) -> void:
 	_orbs()
 	_guns(root.get_node("Data"), hero)
 	_boons(hero)
+
+
+## Areas differ by weapon, only fast blades combo, and rare ones throw with every hit.
+func _shapes(data: Node, hero: Node2D) -> void:
+	var shapes: GDScript = load("res://game/shapes.gd")
+	var kinds := {}
+	for id: String in data.weapons:
+		var weapon: Dictionary = data.weapon(id)
+		if weapon["kind"] != "melee":
+			_check(not weapon["combo"], "only blades combo: " + id)
+			continue
+		var shape: Dictionary = shapes.of(weapon)
+		kinds[shape["shape"]] = true
+		_check(shapes.hits(shape, Vector2.RIGHT, Vector2(shape["reach"] - 2, 0), 4.0), "the far edge wounds: " + id)
+		_check(not shapes.hits(shape, Vector2.RIGHT, Vector2(shape["reach"] + 8, 0), 4.0), "nothing past the edge: " + id)
+		_check(not shape["shape"] == "band" or shape["size"] < shape["reach"], "a band has an empty middle: " + id)
+		_check(weapon["combo"] == (weapon["rate"] >= 2.0), "combo goes with speed: %s %s" % [id, weapon["rate"]])
+	_check(kinds.size() == 4, "four kinds of area: %s" % [kinds.keys()])
+	var line: Dictionary = shapes.of(data.weapon("nm-03"))
+	_check(not shapes.hits(line, Vector2.RIGHT, Vector2(30, 24), 5.0), "a thrust is narrow")
+	_check(shapes.hits(shapes.of(data.weapon("nm-02")), Vector2.RIGHT, Vector2(10, 30), 5.0), "an axe is wide")
+
+	_clear()
+	hero.equip("nm-03")
+	hero.position = Vector2(100, 140)
+	var hits: Array = []
+	for i in 300:
+		if hero.step(1.0 / 60.0, Vector2.ZERO, [], true):
+			hits.append(hero.combo)
+	_check(hits.size() > 2 and hits.max() == 0, "a spear has no combo: %s" % [hits])
+	for i in 90:
+		hero.step(1.0 / 60.0, Vector2.ZERO, [], false)
+
+	hero.equip("bl-05")
+	hero.aim = Vector2.RIGHT
+	for hit in 3:
+		_clear_shots()
+		hero.combo = hit
+		hero.dash_strike = false
+		hero.energy = hero.max_energy
+		_run.combat.fire(hero, 10.0)
+		_check(_run._shots.size() > 0 and hero.energy < hero.max_energy, "a rare blade throws on hit %d" % hit)
+	_clear_shots()
 
 
 ## A swing cuts only so many enemy shots.
@@ -608,10 +652,10 @@ func _batch_three(hero: Node2D) -> void:
 	hero.equip("nm-01")
 	var edge := _dummy(hero.position + Vector2(hero.weapon["reach"] * 1.15 + 6.0, 0))
 	hero.aim = Vector2.RIGHT
-	_run.combat.melee._arc(_run.combat, hero, Vector2.RIGHT, hero.weapon["reach"], 0.5, 10.0, 0.0)
+	_run.combat.melee._strike_area(_run.combat, hero, _run.combat.melee._shape(_run.combat, hero), Vector2.RIGHT, 10.0, 0.0)
 	var missed: bool = edge.hp == 100000
 	_run.boons.assign(["widearc"])
-	_run.combat.melee._arc(_run.combat, hero, Vector2.RIGHT, hero.weapon["reach"], 0.5, 10.0, 0.0)
+	_run.combat.melee._strike_area(_run.combat, hero, _run.combat.melee._shape(_run.combat, hero), Vector2.RIGHT, 10.0, 0.0)
 	_check(missed and edge.hp < 100000, "wide arc reaches farther")
 
 
@@ -913,6 +957,8 @@ func _pits(hero: Node2D) -> void:
 	foe.position = centre + Vector2(-12, 0)
 	foe._spawn_left = 0
 	foe.footing = foe.position
+	# Its own hop, away from the pit, must not decide the outcome.
+	foe.speed = 0
 	foe.hit(1.0, Vector2.RIGHT * 2.0)
 	for i in 20:
 		foe.step(1.0 / 60, hero)

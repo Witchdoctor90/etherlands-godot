@@ -97,6 +97,11 @@ func _start(data: Node) -> void:
 		_dummy.position = hero.position + Vector2(24, 0)
 		if kind == "weapon":
 			hero.equip(id)
+			if hero.weapon["kind"] == "melee":
+				# A band is empty in the middle: the dummy stands where the blow lands.
+				var shape: Dictionary = load("res://game/shapes.gd").of(hero.weapon)
+				if shape["shape"] == "band":
+					_dummy.position = hero.position + Vector2(shape["reach"] - shape["size"] * 0.5, 0)
 		else:
 			hero.ability = data.abilities[id]
 			hero.equip("nm-01")

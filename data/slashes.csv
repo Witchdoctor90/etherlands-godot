@@ -1,12 +1,12 @@
 id,title,does,energy
-wave,BLADE WAVE,3rd hit: piercing wave,1
-twin,TWIN WAVES,3rd hit: two waves,1
-ghost,GHOST BLADES,3rd hit: three swords,1
-sky,SKY SWORDS,3rd hit: swords from above,2
-lance,LUNGE BEAM,3rd hit: long lance,1
-reaper,RETURNING SCYTHE,3rd hit: flying scythe,2
-rift,RIFT,3rd hit: splits the ground,3
-fist,FLYING FIST,3rd hit: heavy flying fist,1
-claws,CLAWS,3rd hit: rakes far ahead,1
-hook,HOOK,3rd hit: hook and leap in,1
-chain,CHAIN STORM,3rd hit: hits all around,2
+wave,BLADE WAVE,every hit: piercing wave,1
+twin,TWIN WAVES,every hit: two waves,1
+ghost,GHOST BLADES,every hit: three swords,1
+sky,SKY SWORDS,every hit: swords from above,2
+lance,LUNGE BEAM,every hit: long lance,1
+reaper,RETURNING SCYTHE,every hit: flying scythe,2
+rift,RIFT,every hit: splits the ground,3
+fist,FLYING FIST,every hit: heavy flying fist,1
+claws,CLAWS,every hit: rakes far ahead,1
+hook,HOOK,every hit: hook and leap in,1
+chain,CHAIN STORM,every hit: hits all around,2

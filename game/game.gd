@@ -57,7 +57,6 @@ const TRAP_SLOTS: Array[Vector2] = [Vector2(112, 88), Vector2(368, 88), Vector2(
 const MUSIC := {"tech": "cyberpunk_100bpm_loop", "void": "cyberpunk_100bpm_loop", "garden": "elven_chant_76bpm_loop",
 	"cave": "ethno_kobza_92bpm_loop", "dungeon": "ethno_kobza_92bpm_loop"}
 
-const Build := preload("res://game/build.gd")
 const FLOORS := 5
 const WAVES := 2
 ## Which special door leads to a room of this type.
@@ -270,10 +269,6 @@ func _ready() -> void:
 		if mode != "":
 			_hero.give(loot.roll_weapon(1, _hero.weapons, "rare"))
 		_new_stage()
-		# A trainer build on a phone lays the newest guns at the start, to try them.
-		if Build.trainer() and OS.has_feature("mobile") and mode == "":
-			for id: String in ["gun-new-01", "gun-new-02", "gun-new-05", "sf-24", "gun-new-03", "gun-new-06", "sf-12"]:
-				loot.drop_weapon(id, _hero.position + Vector2(randf_range(-40, 40), randf_range(-30, 30)))
 	else:
 		_restore(resume_data)
 	screen_fx.wipe("fx-tr-iris", false, WIPE_IN * 1.5)

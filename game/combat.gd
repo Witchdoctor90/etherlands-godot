@@ -7,6 +7,8 @@ const Reactions := preload("res://game/reactions.gd")
 const DASH_SHOT := 1.4
 const Casts := preload("res://game/casts.gd")
 const Melee := preload("res://game/melee.gd")
+const Shapes := preload("res://game/shapes.gd")
+const Swing := preload("res://game/swing.gd")
 
 var run: Node
 var casts := Casts.new()
@@ -172,8 +174,10 @@ func shove(hero: Node2D, damage: float) -> void:
 			strike(enemy, damage, hero.aim)
 	run.loot.swing(hero.position, hero.aim, 22, PI / 2)
 	run.cover.swing(hero.position, hero.aim, 22, PI / 2, damage)
-	var slash: AnimatedSprite2D = run.effect("fx-slash", hero.position + hero.aim * 12 + Vector2(0, -6))
-	slash.rotation = hero.aim.angle()
+	var swing := Swing.new()
+	swing.position = hero.position + Vector2(0, -6)
+	swing.setup(Shapes.sector(22.0, PI / 2), hero.aim, Color("cfe8ff"))
+	run._world.add_child(swing)
 
 
 ## A hit from the hero's side: rolls the critical chance and the weapon's status.
@@ -472,7 +476,7 @@ func ability(hero: Node2D, scale: float) -> void:
 func step(delta: float) -> void:
 	_crystal_wait -= delta
 	casts.step(self, delta)
-	melee.step()
+	melee.step(delta)
 	for seed: Array in _seeds.duplicate():
 		seed[1] -= delta
 		if seed[1] <= 0:

@@ -6,6 +6,7 @@ var weapons: Dictionary
 var templates: Dictionary
 var casts: Dictionary
 var slashes: Dictionary
+var melee: Dictionary
 var rarities: Dictionary
 var enemies: Dictionary
 var floors: Dictionary
@@ -26,6 +27,7 @@ func _ready() -> void:
 	templates = load_table("templates")
 	casts = load_table("casts")
 	slashes = load_table("slashes")
+	melee = load_table("melee")
 	rarities = load_table("rarities")
 	enemies = load_table("enemies")
 	floors = load_table("floors")
@@ -68,12 +70,20 @@ func weapon(id: String) -> Dictionary:
 		result["cast"] = row["cast"]
 	else:
 		result["cast"] = ""
-	# What a rare melee weapon throws on the third hit of its combo; it names the weapon's trick.
+	# What a rare melee weapon throws with every hit; it names the weapon's trick.
 	var slash: String = row.get("slash", "")
 	result["slash"] = slash
 	result["slash_energy"] = 0.0
+	result["slash_share"] = 0.0
+	result["combo"] = false
+	if result["kind"] == "melee":
+		result["combo"] = melee.get(id, melee[row["template"]])["combo"] == 1
 	if slash != "":
-		result.merge({"title": slashes[slash]["title"], "does": slashes[slash]["does"], "slash_energy": slashes[slash]["energy"]}, true)
+		# A fast blade throws weaker and cheaper ones, so that every weapon pays about alike.
+		var share := clampf(0.9 / result["rate"], 0.25, 1.0)
+		result["slash_share"] = share
+		result.merge({"title": slashes[slash]["title"], "does": slashes[slash]["does"],
+			"slash_energy": snappedf(slashes[slash]["energy"] * share, 0.1)}, true)
 	# An empty status in the weapon row keeps the template's own.
 	if row["status"] != "":
 		result["status"] = row["status"]

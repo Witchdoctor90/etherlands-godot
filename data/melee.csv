@@ -1,0 +1,17 @@
+id,shape,reach,angle,size,combo
+blade,sector,0,0,0,1
+dagger,line,44,0,8,1
+gauntlet,circle,44,0,17,1
+spear,line,0,0,7,0
+hammer,circle,62,0,30,0
+whip,band,0,100,54,0
+nm-02,sector,50,165,0,1
+nm-04,circle,52,0,21,0
+nm-10,circle,84,0,24,0
+nm-11,sector,76,55,0,0
+nm-14,circle,52,0,22,1
+rl-19,line,68,0,15,0
+bl-08,sector,84,45,0,0
+bl-10,line,82,0,5,0
+bl-13,band,72,210,42,0
+bl-14,band,96,130,62,0

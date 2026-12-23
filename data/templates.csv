@@ -16,9 +16,9 @@ tome,zone,8,0.9,1,0,0,fx-poison-glyph,1.6,0,0,32,170,0.3,,0,poison,4,1,SEAL,dama
 beam,beam,6,5,1,0,0,fx-laser,0.1,99,0,0,170,0.2,,0,lazer,1,0,MAGIC BEAM,a ray through everything
 blade,melee,11.2,2,1,120,0,fx-slash,0,99,0,0,56,1,,0,sword,0,5,SLASH,melee arc; cuts enemy shots
 gauntlet,melee,10.5,3.5,1,90,0,fx-slash-arcane,0,99,0,0,40,0.5,,0,hit,0,4,FLURRY,very fast punches up close
-spear,melee,15,1.8,1,35,0,fx-slash,0,99,0,0,76,1,,0,sword,0,5,THRUST,long narrow melee
-hammer,melee,24,0.9,1,160,0,fx-shockwave,0,99,0,0,54,1,stun,0.2,hammer,0,10,SMASH,slow; wide; knocks far
-whip,melee,13,1.8,1,70,0,fx-slash,0,99,0,0,84,0.7,,0,sword,0,4,LASH,long reach melee
+spear,melee,17,1.8,1,35,0,fx-slash,0,99,0,0,76,1,,0,sword,0,5,THRUST,long narrow melee
+hammer,melee,27,0.9,1,160,0,fx-shockwave,0,99,0,0,54,1,stun,0.2,hammer,0,10,SMASH,slow; wide; knocks far
+whip,melee,15,1.8,1,70,0,fx-slash,0,99,0,0,84,0.7,,0,sword,0,4,LASH,long reach melee
 dagger,melee,7,4,1,90,0,fx-slash,0,99,0,0,40,0.4,,0,dagger,0,1,STABS,quick and very close
 knives,shot,6,1.6,3,30,250,proj-dagger-fly,0.8,0,0,0,150,0.4,,0,dagger,2,1,THROWN KNIVES,three at a time
 sniper,shot,42,0.6,1,0,460,proj-laser-fly,1.2,3,0,0,230,1,,0,lazer,6,7,PIERCING SHOT,long range; goes through
