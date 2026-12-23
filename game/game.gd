@@ -31,6 +31,8 @@ const Feel := preload("res://game/feel.gd")
 const Layouts := preload("res://game/layouts.gd")
 const Strikes := preload("res://game/strikes.gd")
 const Forge := preload("res://game/forge.gd")
+const Dummy := preload("res://game/dummy.gd")
+const Training := preload("res://game/training.gd")
 const Difficulty := preload("res://game/difficulty.gd")
 const Boss := preload("res://game/boss.gd")
 const Telegraph := preload("res://game/telegraph.gd")
@@ -197,6 +199,9 @@ var _layer := CanvasLayer.new()
 var _weather := Weather.new()
 var _floor_layer: Node2D
 var _map := Minimap.new()
+## Only in the training room: its panel and the weapons to try.
+var _training: Control
+var _weapon_list: Array = []
 var _time := 0.0
 var _done := false
 ## Set by the trainer of debug builds only; never saved.
@@ -250,6 +255,9 @@ const HERO_KEPT: Array[String] = ["max_hp", "hp", "max_energy", "energy", "speed
 
 
 func _ready() -> void:
+	if mode == "training":
+		_open_training()
+		return
 	# The dungeon of the day is the same for everyone.
 	difficulty = 0 if mode in ["daily", "weekly"] else Difficulty.selected()
 	random.randomize()
@@ -295,6 +303,65 @@ func _ready() -> void:
 	screen_fx.wipe("fx-tr-iris", false, WIPE_IN * 1.5)
 
 
+## The training room: one empty hall, three straw foes and any weapon the player has held.
+func _open_training() -> void:
+	difficulty = 0
+	random.seed = 1
+	RenderingServer.set_default_clear_color(Color(0.07, 0.06, 0.11))
+	combat.run = self
+	loot.run = self
+	feel.run = self
+	_hero.setup(hero_id)
+	carried = ""
+	Engine.max_fps = Meta.setting("fps")
+	_camera.zoom = Vector2(ZOOM, ZOOM)
+	_hero.add_child(_camera)
+	_build_hud()
+	biome = Data.biomes.values().filter(func(row: Dictionary) -> bool: return row["id"] == "dungeon")[0]
+	cells = {Vector2i.ZERO: {"type": "start", "doors": [], "cleared": true, "visited": false, "used": false, "plan": "open"}}
+	_enter(Vector2i.ZERO, Vector2i.ZERO)
+	cover.clear()
+	_hero.position = Room.SIZE / 2 + Vector2(0, 48)
+	for spot: Vector2 in [Vector2(0, 8), Vector2(-36, -2), Vector2(36, -2)]:
+		var dummy := Dummy.new()
+		_add_enemy(dummy)
+		dummy.stand(Room.SIZE / 2 + spot)
+	_map.hide()
+	_weapon_list = [String(Data.heroes[hero_id]["weapon"])]
+	for id: String in Meta.seen("weapons"):
+		if Data.weapons.has(id) and not _weapon_list.has(id):
+			_weapon_list.append(id)
+	_weapon_list.sort_custom(func(a: String, b: String) -> bool: return Forge.RANKS.find(Data.weapons[a]["rarity"]) < Forge.RANKS.find(Data.weapons[b]["rarity"]))
+	_training = Training.new()
+	_training.changed.connect(_next_weapon)
+	_training.left.connect(func() -> void: pause_requested.emit())
+	_layer.add_child(_training)
+	_take_weapon(Meta.start_weapon(hero_id))
+	screen_fx.wipe("fx-tr-iris", false, WIPE_IN)
+
+
+func _next_weapon(step: int) -> void:
+	_take_weapon(_weapon_list[posmod(_weapon_list.find(_hero.weapon["id"]) + step, _weapon_list.size())])
+
+
+func _take_weapon(id: String) -> void:
+	_hero.equip(id)
+	_last_weapon = id
+	_training.show_weapon(_hero.weapon["name"], Hud.RARITY.get(_hero.weapon["rarity"], Color.WHITE))
+
+
+## Keeps the hero fresh and hands the panel what the straw foes have taken.
+func _step_training(delta: float) -> void:
+	_hero.hp = _hero.max_hp
+	_hero.energy = _hero.max_energy
+	var taken := 0.0
+	for enemy in _enemies:
+		if enemy is Dummy:
+			taken += enemy.taken
+			enemy.taken = 0.0
+	_training.add(taken, delta)
+
+
 ## Everything needed to stand in this room again. A fight starts over on return, so its
 ## kills are not counted; health, energy and what was spent stay as they are now.
 func snapshot() -> Dictionary:
@@ -320,7 +387,7 @@ func snapshot() -> Dictionary:
 
 ## Writes the run to disk; a dead or finished hero is written by the app instead.
 func checkpoint() -> void:
-	if not _done and _hero.hp > 0:
+	if mode != "training" and not _done and _hero.hp > 0:
 		RunSave.write(snapshot())
 
 
@@ -1116,6 +1183,8 @@ func _physics_process(delta: float) -> void:
 	feel.camera(delta, _camera, _hero, _controls.move_vector() != Vector2.ZERO)
 	if still:
 		return
+	if _training:
+		_step_training(delta)
 	if _hero.step(delta, _controls.move_vector(), _enemies, _controls.attacking(delta)):
 		if _hero.pay_shot():
 			combat.fire(_hero, _hero.strength() * damage_bonus * (1.0 + 0.15 * weapon_level) * _hero.weapon["damage"])

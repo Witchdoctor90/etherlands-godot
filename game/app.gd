@@ -109,6 +109,8 @@ func act(action: String) -> void:
 	match command:
 		"@run":
 			start_run()
+		"@train":
+			start_training()
 		"@continue":
 			continue_run()
 		"@abandon":
@@ -473,6 +475,19 @@ func start_run() -> void:
 	_start({})
 
 
+## The training room: nothing of it is kept, and a saved run stays as it was.
+func start_training() -> void:
+	_end_run()
+	_end_lobby()
+	run = Game.new()
+	run.hero_id = SaveGame.data["hero"]
+	run.mode = "training"
+	run.pause_requested.connect(pause)
+	services.run = run
+	add_child(run)
+	resume()
+
+
 ## A fresh run, or the saved one from where it stood.
 func _start(saved: Dictionary) -> void:
 	_end_run()
@@ -526,6 +541,10 @@ func _do(command: String, argument: String) -> void:
 
 
 func pause() -> void:
+	# Leaving the training room needs no menu: there is nothing to keep or to give up.
+	if run.mode == "training":
+		open_lobby()
+		return
 	run.checkpoint()
 	run.set_active(false)
 	stack.clear()

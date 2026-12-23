@@ -231,11 +231,15 @@ func _draw() -> void:
 		_picture("fb-heartbeat", Vector2(158, 8), 1.0, int(_banner_time * 8) % 8)
 	# Floor, coins and keys.
 	var x := 10.0
-	x = _pill(Vector2(x, 47), FLAG, "%d-%d" % [run.floor_number, run.stage])
-	x = _pill(Vector2(x, 47), COIN, str(int(run.coins)), GOLD)
-	x = _pill(Vector2(x, 47), ESSENCE, str(run.essence), Color("d9b8ff"))
-	if run.keys > 0:
-		_pill(Vector2(x, 47), KEY, str(run.keys))
+	# The training room has no floor, purse or way to pause: its own cross leads out.
+	var training: bool = run.mode == "training"
+	_pause.visible = not training
+	if not training:
+		x = _pill(Vector2(x, 47), FLAG, "%d-%d" % [run.floor_number, run.stage])
+		x = _pill(Vector2(x, 47), COIN, str(int(run.coins)), GOLD)
+		x = _pill(Vector2(x, 47), ESSENCE, str(run.essence), Color("d9b8ff"))
+		if run.keys > 0:
+			_pill(Vector2(x, 47), KEY, str(run.keys))
 	# The two weapons with what an attack costs; the one in the hands is framed in gold.
 	for i in 2:
 		var box := Rect2(10 + i * 33, 68, 28, 22)
@@ -263,6 +267,8 @@ func _draw() -> void:
 		_compare(hero, near[1])
 	_stragglers()
 	# Pause.
+	if not _pause.visible:
+		return
 	var pause := Rect2(_pause.position, _pause.size)
 	_box(pause, Color("34295f"))
 	_icon(pause.position + Vector2(5, 5), 39, 16)

@@ -99,6 +99,7 @@ func _build() -> void:
 	_station("uni-prop-armor", Vector2(108, 272), "WARDROBE", "DRESS", "@skin",
 		"%d / %d colours" % [Skins.count(), Skins.ALL.size()])
 	_station("uni-wall-painting", Vector2(Room.SIZE.x - 108, 272), "RECORDS", "READ", "Leaderboard", "")
+	_station("pr-dummy-idle", Vector2(190, 252), "TRAINING", "HIT", "@train", "")
 	_station("pr-bookshelf", Vector2(middle - 76, 208), "TALENTS", "LEARN", "Talents", "")
 	var total := Meta.achievements.size()
 	var done := Meta.achievements.keys().filter(func(id: String) -> bool: return Meta.done(id)).size()
@@ -109,7 +110,7 @@ func _build() -> void:
 func _station(sprite: String, at: Vector2, title: String, word: String, action: String, note: String) -> AnimatedSprite2D:
 	var node := _picture(sprite, at)
 	# Things are drawn small; doubled, they stand as tall as the heroes beside them.
-	var grown := 1.0 if sprite.begins_with("hero-") or sprite.begins_with("room-portal") else 2.0
+	var grown := 1.0 if sprite.begins_with("hero-") or sprite.begins_with("room-portal") or sprite.begins_with("pr-dummy") else 2.0
 	node.scale = Vector2.ONE * grown
 	# The name over it, the progress under its feet.
 	_caption(title, at + Vector2(0, -SpriteLibrary.frame(sprite).get_height() * grown - 13), Color("ffe45e"))
