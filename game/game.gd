@@ -727,7 +727,8 @@ func feedback(sprite: String) -> void:
 func _boss_entrance() -> void:
 	_hud.banner("ui-hud-warning")
 	Sound.play("bossroar")
-	_card_picture.texture = SpriteLibrary.frame("por-boss-" + biome["id"])
+	# The boss's own figure: the pack's portraits are one rough stand-in per place.
+	_card_picture.texture = SpriteLibrary.frame(Data.bosses[_boss.id]["idle"])
 	_card_name.text = _boss.title
 	_card.modulate.a = 1.0
 	_card.create_tween().tween_property(_card, "modulate:a", 0.0, 0.5).set_delay(1.8)
@@ -2082,7 +2083,9 @@ func _build_hud() -> void:
 	_card.position = Vector2(-60, 34)
 	_card.modulate.a = 0.0
 	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_card_picture.custom_minimum_size = Vector2(48, 48)
+	_card_picture.custom_minimum_size = Vector2(64, 64)
+	_card_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_card_picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_card_name.add_theme_font_size_override("font_size", 14)
 	_card.add_child(_card_picture)
 	_card.add_child(_card_name)
