@@ -108,7 +108,7 @@ func _build() -> void:
 	_station("it-chest-magic", Vector2(148, 270), "SHOP", "TRADE", "GemStore", "")
 	_station("uni-prop-sack", Vector2(Room.SIZE.x - 148, 270), "DAILY DEAL", "LOOK", "DailyDeal", "")
 	var quests := Meta.todays_quests().filter(func(id: String) -> bool: return Meta.quest_claimable(id)).size() + int(Meta.login_ready())
-	_station("pr-statue-angel", Vector2(middle - 110, 140), "TUTORIAL", "LEARN", "@tutorial", "")
+	_station("pr-statue-angel", Vector2(middle + 108, 118), "TUTORIAL", "LEARN", "@tutorial", "")
 	_station("pr-sign", Vector2(Room.SIZE.x - 72, 220), "QUESTS", "ASK", "DailyQuests", "%d ready" % quests if quests > 0 else "")
 	_station("uni-prop-armor", Vector2(108, 272), "WARDROBE", "DRESS", "Wardrobe",
 		"%d / %d colours" % [Skins.count(), Skins.ALL.size()])
