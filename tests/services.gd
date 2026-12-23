@@ -54,6 +54,24 @@ func _process(_delta: float) -> bool:
 	for id in ["MerchantGreet", "MerchantRoom", "SmithRoom", "AlchemistRoom", "Oracle", "Captive", "Mystic", "Secret", "FloorChest"]:
 		_check(not shop.screen(id).is_empty(), "screen " + id)
 
+	# Three prisoners, each freed once, each with a favour, all walking along.
+	var info: Dictionary = run.cells[run.at]
+	var dear: int = shop.trade(100)
+	var level: int = run.weapon_level
+	for who: String in ["merchant", "smith", "alchemist"]:
+		info["who"] = who
+		_check(not shop.screen("Captive").is_empty(), "prisoner " + who)
+		shop.act("free", "")
+		shop.act("free", "")
+	_check(run.freed == ["merchant", "smith", "alchemist"] and run._followers.size() == 3, "not all walk along")
+	_check(shop.trade(100) == roundi(dear * 0.7), "the merchant gives no discount")
+	_check(run.weapon_level == level + 1, "the smith does not temper")
+	hero.hp = 10
+	run._new_stage()
+	_check(hero.hp > 10 and run._followers.size() == 3, "the alchemist does not mend")
+	_check(run.cells.values().all(func(cell: Dictionary) -> bool: return cell["type"] != "captive"), "a cell with nobody in it")
+	run.freed.clear()
+
 	# Three different powers, and each one does what it says.
 	var powers: Array = shop.boons()
 	_check(powers.size() == 3 and not shop.screen("Boon").is_empty(), "three powers offered")

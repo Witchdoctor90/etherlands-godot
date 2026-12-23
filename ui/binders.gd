@@ -13,6 +13,7 @@ const Forge := preload("res://game/forge.gd")
 const Difficulty := preload("res://game/difficulty.gd")
 const Talents := preload("res://game/talents.gd")
 const View := preload("res://ui/design_view.gd")
+const Captives := preload("res://game/captives.gd")
 const Services := preload("res://game/services.gd")
 const Boons := preload("res://game/boons.gd")
 const Curses := preload("res://game/curses.gd")
@@ -1578,7 +1579,7 @@ func _wares() -> void:
 		texts[0]["rect"] = (texts[0]["rect"] as Rect2).grow_individual(20, 0, 20, 0)
 		view.set_text(texts[0], Data.items[id]["name"] if passive else Data.weapons[id]["name"])
 		_tint(texts[0], COLOR_NAMES[rarity])
-		view.set_text(texts[1], "SOLD" if passive and sold else str(app.services.cost(Services.ITEM_PRICE[rarity] if passive else Services.WEAPON_PRICE[rarity])))
+		view.set_text(texts[1], "SOLD" if passive and sold else str(app.services.trade(Services.ITEM_PRICE[rarity] if passive else Services.WEAPON_PRICE[rarity])))
 		View.on(card, "@do:buyitem" if passive else "@do:inspect:" + id)
 
 
@@ -1608,7 +1609,7 @@ func _MerchantItem() -> void:
 	view.set_text(texts[1], "%s · %s" % [String(row["rarity"]).to_upper(), String(row["template"]).to_upper()])
 	var effect: String = "" if row["status"] == "" else ", " + row["status"]
 	view.set_text(texts[2], "Damage %d, %.1f/s%s" % [int(row["damage"]), row["rate"], effect])
-	view.set_text(texts[3], str(app.services.cost(Services.WEAPON_PRICE[row["rarity"]])))
+	view.set_text(texts[3], str(app.services.trade(Services.WEAPON_PRICE[row["rarity"]])))
 	View.on(view.first("Buy"), "@do:buy")
 
 
@@ -1768,10 +1769,8 @@ func _offer_button(rect: Rect2, words: String, action: String, ready: bool) -> v
 
 
 func _Captive() -> void:
-	_portrait(_images()[0], "npc-captive-idle")
-	_portrait(_images()[1], "por-folk-captive")
-	View.on(view.first("Free him"), "@do:free")
-	View.on(view.first("Leave"), "@resume")
+	var held: Dictionary = Captives.ALL[app.services.prisoner()]
+	_dialog(held["sprite"], held["portrait"], held["title"], held["plea"], "Set free", "@do:free")
 
 
 ## The strange spirits use the captive's dialog.

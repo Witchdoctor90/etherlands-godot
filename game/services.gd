@@ -1,6 +1,7 @@
 extends RefCounted
 ## Screens and effects of the special rooms. Prices follow the balance table.
 
+const Captives := preload("res://game/captives.gd")
 const Unlocks := preload("res://game/unlocks.gd")
 const Boons := preload("res://game/boons.gd")
 const Meta := preload("res://game/meta.gd")
@@ -119,9 +120,9 @@ func screen(id: String) -> Dictionary:
 				buttons.append(["%s  %d" % [_name(weapon), _price(weapon)], "@do:inspect:" + weapon])
 			var item := item_offer()
 			if not run.cells[run.at].get("item_sold", false):
-				buttons.append(["%s (%s)  %d" % [Data.items[item]["name"], run.loot.describe(item), cost(ITEM_PRICE[Data.items[item]["rarity"]])], "@do:buyitem"])
+				buttons.append(["%s (%s)  %d" % [Data.items[item]["name"], run.loot.describe(item), trade(ITEM_PRICE[Data.items[item]["rarity"]])], "@do:buyitem"])
 			if not _healed():
-				buttons.append(["Heal 50%%  %d" % cost(HEAL_PRICE), "@do:heal"])
+				buttons.append(["Heal 50%%  %d" % trade(HEAL_PRICE), "@do:heal"])
 			buttons.append(["Leave", "@resume"])
 			return _data("MERCHANT", ["Coins: %d" % coins], buttons, "por-folk-merchant")
 		"MerchantItem":
@@ -141,7 +142,8 @@ func screen(id: String) -> Dictionary:
 			return _data("THE ORACLE SPEAKS", ["Choose one blessing for this run."],
 				[["+18 max HP", "@do:bless:hp"], ["+20% damage", "@do:bless:damage"], ["Reveal map", "@do:bless:map"], ["Decline", "@resume"]], "por-myst-oracle")
 		"Captive":
-			return _data("PRISONER", ["Please, free me! I will fight at your side."], [["Free him", "@do:free"], ["Leave", "@resume"]], "por-folk-captive")
+			var held: Dictionary = Captives.ALL[prisoner()]
+			return _data(held["title"], [held["plea"]], [["Set free", "@do:free"], ["Leave", "@resume"]], held["portrait"])
 		"Mystic":
 			var spirit: String = run.cells[run.at].get("spirit", "orb")
 			var offer: Array = SPIRIT_OFFERS[spirit]
@@ -201,14 +203,14 @@ func _act(command: String, argument: String) -> String:
 		"buyitem":
 			if run.cells[run.at].get("item_sold", false):
 				return ""
-			if not _pay(cost(ITEM_PRICE[Data.items[item_offer()]["rarity"]])):
+			if not _pay(trade(ITEM_PRICE[Data.items[item_offer()]["rarity"]])):
 				return "MerchantBroke"
 			run.loot.apply(item_offer())
 			run.cells[run.at]["item_sold"] = true
 		"heal":
 			if _healed():
 				return ""
-			if not _pay(cost(HEAL_PRICE)):
+			if not _pay(trade(HEAL_PRICE)):
 				return "MerchantBroke"
 			hero.heal(hero.max_hp * 0.5)
 			run.cells[run.at]["healed"] = true
@@ -282,9 +284,19 @@ func _act(command: String, argument: String) -> String:
 			banishing = false
 			return "Boon"
 		"free":
-			run.has_ally = true
+			var who := prisoner()
+			if who in run.freed:
+				return ""
+			run.freed.append(who)
+			if who == "smith":
+				run.weapon_level += 1
 			run.use_feature()
-			run._ally = run._sprite("npc-captive-idle", run._hero.position)
+			# They step out of the cage and fall in behind the hero.
+			var cell_at: Vector2 = run._feature.position if run._feature else run._hero.position
+			run._join(who, cell_at)
+			if run._cage:
+				run._cage.open()
+			run.toast(Captives.ALL[who]["thanks"])
 			_clear_feature()
 		"mystic":
 			match run.cells[run.at].get("spirit", "orb"):
@@ -336,6 +348,20 @@ func cost(base: int) -> int:
 	return roundi(base * Difficulty.prices(run.difficulty if run else 0))
 
 
+## A price of the merchant's, lower once one of them owes the hero.
+func trade(base: int) -> int:
+	return cost(roundi(base * (1.0 - Captives.DISCOUNT)) if run and "merchant" in run.freed else base)
+
+
+## Who is locked up in this room; the test list opens the screen with nobody there.
+func prisoner() -> String:
+	var who: String = run.cells[run.at].get("who", "") if run else ""
+	if who != "":
+		return who
+	var waiting := Captives.waiting(run.freed if run else [])
+	return waiting[0] if not waiting.is_empty() else "merchant"
+
+
 func _pay(price: int) -> bool:
 	if int(run.coins) < price:
 		return false
@@ -344,7 +370,7 @@ func _pay(price: int) -> bool:
 
 
 func _price(weapon: String) -> int:
-	return cost(WEAPON_PRICE[Data.weapons[weapon]["rarity"]])
+	return trade(WEAPON_PRICE[Data.weapons[weapon]["rarity"]])
 
 
 func _smith_price() -> int:
