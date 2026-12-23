@@ -11,12 +11,13 @@ const Talents := preload("res://game/talents.gd")
 const View := preload("res://ui/design_view.gd")
 const Services := preload("res://game/services.gd")
 const Boons := preload("res://game/boons.gd")
+const Curses := preload("res://game/curses.gd")
 
 ## Links of the design pages that are not screen ids.
 const LINKS := {"Main": "@menu", "Hub": "@resume", "Loading": "Loading", "#": "", "GemStore": "GemStore"}
 const COLOR_NAMES := {"common": "t1", "rare": "t3", "epic": "t4", "legend": "t5"}
 const RARITY_SLOT := {"common": "r1", "rare": "r3", "epic": "r4", "legend": "r5"}
-const SLOT_COLORS := {"r1": "rgb(109, 95, 174)", "r2": "rgb(92, 240, 127)", "r3": "rgb(39, 211, 245)", "r4": "rgb(255, 79, 192)", "r5": "rgb(255, 166, 46)"}
+const SLOT_COLORS := {"r1": "rgb(109, 95, 174)", "r2": "rgb(92, 240, 127)", "r3": "rgb(39, 211, 245)", "r4": "rgb(255, 79, 192)", "r5": "rgb(255, 166, 46)", "curse": "rgb(255, 93, 108)"}
 const TEXT_COLORS := {"t1": "rgb(216, 208, 245)", "t2": "rgb(92, 240, 127)", "t3": "rgb(39, 211, 245)", "t4": "rgb(255, 79, 192)", "t5": "rgb(255, 228, 94)",
 	"dm": "rgb(154, 140, 214)", "gd": "rgb(255, 228, 94)", "gn": "rgb(92, 240, 127)", "rd": "rgb(255, 93, 108)", "cy": "rgb(174, 244, 255)", "mg": "rgb(255, 184, 236)", "wh": "rgb(255, 255, 255)"}
 const ICON_NAMES := "sword axe bow staff shield dagger hammer gun bomb boots helm armor ring amulet book scroll potion flask heart bolt fire snow leaf skull star crown key lock chest coin gem map compass home bag gear volume mute play pause ff check cross info warn ask plus minus up down left right search trash trophy target clock eye hand rune dice bell mail flag unlock refresh poison shieldp speed"
@@ -1381,6 +1382,9 @@ func _build(hero: Node) -> void:
 			String(weapon["title"]).to_lower(), weapon["does"], int(weapon["damage"])]))
 	# [sprite, words, rarity slot, how many]
 	var owned: Array = []
+	# Curses come first, so that their price is not forgotten.
+	for id: String in run.curses:
+		owned.append([Curses.ALL[id][3], Curses.words(id), "curse", 1])
 	for id: String in run.boons:
 		var boon: Array = Boons.ALL[id]
 		owned.append([boon[2], "%s: %s" % [boon[0], boon[1]], "r%d" % (boon[3] + 1), 1])
@@ -1624,6 +1628,9 @@ func _Boon() -> void:
 		_across(about, card, row[1])
 	if app.services.at_altar():
 		_text("THE BOSS HAS FALLEN", "THE ALTAR")
+	elif run.elite_boon:
+		# Won from an elite or a room that promised it, not from the floor's boss.
+		_text("THE BOSS HAS FALLEN", "A POWER WON")
 	if banishing:
 		_text("Choose one power for the rest of the run.", "Tap a power to strike it from this run.")
 	_offer_button(Rect2(212, 268, 200, 40), "Reroll  %d" % app.services.reroll_price(), "@do:reroll", run.coins >= app.services.reroll_price())

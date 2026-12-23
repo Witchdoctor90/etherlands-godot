@@ -58,6 +58,8 @@ static func _promise(cells: Dictionary, stage: int, random: RandomNumberGenerato
 	if fights.size() > 1:
 		cells[fights[0]]["cache"] = true
 		cells[fights[1]]["key"] = true
+	if fights.size() > 2:
+		cells[fights[2]]["trial"] = ["survive", "clean", "swift"][random.randi() % 3]
 	var walls: Array = cells.keys().filter(func(cell: Vector2i) -> bool: return cells[cell]["type"] in ["fight", "start"])
 	# The upper wall shows its face, so a room without a door there comes first.
 	var faced: Array = walls.filter(func(cell: Vector2i) -> bool: return not Vector2i.UP in cells[cell]["doors"])
