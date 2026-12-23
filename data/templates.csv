@@ -1,6 +1,6 @@
 id,kind,damage,rate,pellets,spread,speed,projectile,life,pierce,homing,blast,reach,proc,status,chance,sound,energy,knock,title,does
 pistol,shot,14,2,1,0,260,proj-bullet-fly,1.2,0,0,0,190,1,,0,pistol,1,3,BULLETS,single shots
-smg,shot,5.6,6,1,8,280,proj-bullet-fly,1.1,0,0,0,190,0.35,,0,burst,1,1,RAPID FIRE,a stream of weak bullets
+smg,shot,5.6,6,1,8,280,proj-bullet-fly,1.1,0,0,0,190,0.35,,0,pistol,1,1,RAPID FIRE,a stream of weak bullets
 shotgun,shot,6,1,5,24,230,proj-bullet-fly,0.55,0,0,0,120,0.3,,0,shotgun,4,9,PELLET BURST,wide and close; throws back
 crossbow,shot,28,0.9,1,0,320,proj-arrow-fly,1.2,2,0,0,190,1,,0,bow,4,6,HEAVY BOLT,pierces two enemies
 bow,shot,16,1.5,1,0,300,proj-arrow-fly,1.2,0,0,0,190,1,,0,bow,2,4,ARROWS,fast single arrows
@@ -12,7 +12,7 @@ flamer,shot,3,12,1,28,150,proj-fireball-fly,0.45,3,0,0,70,0.15,burn,0.6,fireball
 spirit,shot,12,2,1,0,220,proj-sword-fly,1.2,1,0,0,190,1,,0,holy,2,3,SPIRIT BLADES,flying swords that pierce
 boomerang,boomerang,14,1.1,1,0,210,proj-boomerang-fly,1.1,99,0,0,110,1,,0,sword,3,3,BOOMERANG,flies out and comes back
 wand,chain,13,1.8,1,0,0,fx-lightning,0,2,0,0,170,0.8,shock,0.3,lightning,3,1,CHAIN SPARK,instant; jumps between enemies
-tome,zone,8,0.9,1,0,0,fx-poison-glyph,1.6,0,0,32,170,0.3,,0,poison,4,1,SEAL,damage circle under the enemy
+tome,zone,10,0.9,1,0,0,fx-poison-glyph,1.6,0,0,40,204,0.3,,0,poison,4,1,SEAL,damage circle under the enemy
 beam,beam,6,5,1,0,0,fx-laser,0.1,99,0,0,170,0.2,,0,lazer,1,0,MAGIC BEAM,a ray through everything
 blade,melee,11.2,2,1,120,0,fx-slash,0,99,0,0,56,1,,0,sword,0,5,SLASH,melee arc; cuts enemy shots
 gauntlet,melee,10.5,3.5,1,90,0,fx-slash-arcane,0,99,0,0,40,0.5,,0,hit,0,4,FLURRY,very fast punches up close
@@ -22,8 +22,8 @@ whip,melee,15,1.8,1,70,0,fx-slash,0,99,0,0,84,0.7,,0,sword,0,4,LASH,long reach m
 dagger,melee,7,4,1,90,0,fx-slash,0,99,0,0,40,0.4,,0,dagger,0,1,STABS,quick and very close
 knives,shot,6,1.6,3,30,250,proj-dagger-fly,0.8,0,0,0,150,0.4,,0,dagger,2,1,THROWN KNIVES,three at a time
 sniper,shot,42,0.6,1,0,460,proj-laser-fly,1.2,3,0,0,230,1,,0,lazer,6,7,PIERCING SHOT,long range; goes through
-minigun,shot,3,9,1,16,300,proj-bullet-fly,0.9,0,0,0,180,0.2,,0,burst,0.5,1,BULLET HOSE,spins up while held
-mine,zone,7.7,0.8,1,0,0,fx-storm-glyph,2.2,0,0,30,150,0.3,,0,electric,5,2,MINE,blast zone under the enemy
+minigun,shot,3,9,1,16,300,proj-bullet-fly,0.9,0,0,0,180,0.2,,0,pistol,0.5,1,BULLET HOSE,spins up while held
+mine,zone,9.6,0.8,1,0,0,fx-storm-glyph,2.2,0,0,38,180,0.3,,0,electric,5,2,MINE,blast zone under the enemy
 swarm,shot,7,1.2,4,70,150,proj-grenade-fly,2.2,0,4,0,200,0.3,,0,grenade,4,2,SEEKERS,four homing charges
 disc,boomerang,13,1.3,1,0,240,proj-shuriken-fly,1.1,99,0,0,130,1,,0,sword,3,2,DISCS,fly out and come back
 double,shot,7,0.7,6,27,240,proj-bullet-fly,0.55,0,0,0,120,0.3,,0,shotgun,4,10,DOUBLE BARREL,two blasts then a reload

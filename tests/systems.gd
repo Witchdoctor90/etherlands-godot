@@ -270,7 +270,12 @@ func _finish(data: Node) -> void:
 		var map: Dictionary = load("res://game/floor_gen.gd").generate(dice, 1 + seed_value % 2)
 		for cell: Vector2i in map:
 			for direction: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
-				_check(map[cell]["doors"].has(direction) == map.has(cell + direction), "a door wherever rooms touch")
+				# The mystic's room alone keeps a single way in.
+				var other: Vector2i = cell + direction
+				if map[cell]["type"] == "mystic" or (map.has(other) and map[other]["type"] == "mystic"):
+					continue
+				_check(map[cell]["doors"].has(direction) == map.has(other), "a door wherever rooms touch")
+			_check(map[cell]["type"] != "mystic" or map[cell]["doors"].size() == 1, "one way to the mystic")
 	save.data["talents"] = {}
 	save.data["xp"] = 0
 	save.data["mastery"] = {}

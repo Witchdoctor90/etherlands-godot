@@ -243,7 +243,23 @@ func _process(_delta: float) -> bool:
 	var other := _dummy(Vector2(270, 140))
 	var was: float = other.hp
 	_hit(one_of, "plasma")
-	_check(absf(was - other.hp - 30.0) < 0.5, "plasma arcs: %s" % (was - other.hp))
+	_check(absf(was - other.hp - 50.0) < 0.5, "plasma arcs: %s" % (was - other.hp))
+
+	# The other lone elements each do something of their own.
+	_clear()
+	var runed := _dummy(Vector2(240, 140))
+	var rune_side := _dummy(Vector2(270, 140))
+	was = rune_side.hp
+	for i in 3:
+		_hit(runed, "arcane")
+	_check(was - rune_side.hp > 100.0, "the third rune detonates")
+	_clear()
+	var doomed := _dummy(Vector2(240, 140))
+	var gory := _dummy(Vector2(270, 140))
+	doomed.hp = 1.0
+	was = gory.hp
+	_hit(doomed, "blood")
+	_check(was - gory.hp > 100.0 and gory.status.active.has("bleed"), "blood bursts")
 
 	# One enemy reacts once a second.
 	_clear()

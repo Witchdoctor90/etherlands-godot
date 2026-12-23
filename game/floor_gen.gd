@@ -6,34 +6,29 @@ const Layouts := preload("res://game/layouts.gd")
 const DIRS: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
 const SERVICES := ["smith", "alchemist", "oracle", "captive", "mystic", "secret"]
 const FIGHTS := 4
+const TRIES := 200
 
 
 static func generate(random: RandomNumberGenerator, stage: int) -> Dictionary:
-	var order: Array[Vector2i] = [Vector2i.ZERO]
-	var links := {Vector2i.ZERO: []}
-	while order.size() < FIGHTS + 4 + (1 if stage == 1 else 0):
-		var from: Vector2i = order[random.randi() % order.size()]
-		var to: Vector2i = from + DIRS[random.randi() % DIRS.size()]
-		if links.has(to):
-			continue
-		links[from].append(to - from)
-		links[to] = [from - to]
-		order.append(to)
-	# The boss sits at the dead end farthest from the start.
-	var boss: Vector2i = order[-1]
-	for cell in order:
-		if links[cell].size() == 1 and cell != Vector2i.ZERO and _steps(links, cell) > _steps(links, boss):
-			boss = cell
-	var rest: Array = order.slice(1).filter(func(cell: Vector2i) -> bool: return cell != boss)
-	_shuffle(rest, random)
 	var special := ["chest", "merchant" if stage == 2 else SERVICES[random.randi() % SERVICES.size()]]
 	if stage == 1:
 		special.append("altar")
-	# Wherever two rooms touch there is a door.
-	for cell in order:
-		for direction: Vector2i in DIRS:
-			if links.has(cell + direction) and not links[cell].has(direction):
-				links[cell].append(direction)
+	# Draw maps until one puts the boss alone at the far end.
+	var plan := {}
+	for attempt in TRIES:
+		plan = _draw(random, stage, "mystic" in special)
+		if plan["alone"]:
+			break
+	var order: Array[Vector2i] = plan["order"]
+	var links: Dictionary = plan["links"]
+	var boss: Vector2i = plan["boss"]
+	var rest: Array = order.slice(1).filter(func(cell: Vector2i) -> bool: return cell != boss and cell != plan["shrine"])
+	_shuffle(rest, random)
+	if "mystic" in special:
+		# The mystic has a room of its own, at the end of a single way in.
+		special.erase("mystic")
+		special.push_front("mystic")
+		rest.push_front(plan["shrine"])
 	var cells := {}
 	for cell in order:
 		cells[cell] = {"type": "fight", "doors": links[cell], "cleared": false, "visited": false, "used": false}
@@ -70,6 +65,48 @@ static func _promise(cells: Dictionary, random: RandomNumberGenerator) -> void:
 	if not faced.is_empty():
 		walls = faced
 	cells[walls[random.randi() % walls.size()]]["crack"] = true
+
+
+## Rooms on the grid and the doors between them: wherever two rooms touch there
+## is a door, save the shrine, which keeps the one it was reached by.
+static func _draw(random: RandomNumberGenerator, stage: int, with_shrine: bool) -> Dictionary:
+	var order: Array[Vector2i] = [Vector2i.ZERO]
+	var links := {Vector2i.ZERO: []}
+	while order.size() < FIGHTS + 4 + (1 if stage == 1 else 0):
+		var from: Vector2i = order[random.randi() % order.size()]
+		var to: Vector2i = from + DIRS[random.randi() % DIRS.size()]
+		if links.has(to):
+			continue
+		links[from].append(to - from)
+		links[to] = [from - to]
+		order.append(to)
+	# A dead end of the walk: shutting its other sides cuts nothing off.
+	var shrine := Vector2i.MAX
+	if with_shrine:
+		var ends := order.slice(1).filter(func(cell: Vector2i) -> bool: return links[cell].size() == 1)
+		shrine = ends[random.randi() % ends.size()]
+	for cell in order:
+		for direction: Vector2i in DIRS:
+			var other := cell + direction
+			if links.has(other) and not links[cell].has(direction) and cell != shrine and other != shrine:
+				links[cell].append(direction)
+	# The boss sits farthest from the start, by the way the hero can really walk.
+	var boss := Vector2i.MAX
+	var far := -1
+	var alone := false
+	for cell in order.slice(1):
+		if cell == shrine:
+			continue
+		var steps := _steps(links, cell)
+		if steps > far:
+			boss = cell
+			far = steps
+			alone = true
+		elif steps == far:
+			alone = false
+	if with_shrine and _steps(links, shrine) >= far:
+		alone = false
+	return {"order": order, "links": links, "boss": boss, "shrine": shrine, "alone": alone}
 
 
 ## The single room of a Boss Rush stage.

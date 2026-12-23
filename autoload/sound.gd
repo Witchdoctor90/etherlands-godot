@@ -4,6 +4,8 @@ extends Node
 ## game/meta.gd, loaded late: it needs the SaveGame autoload.
 var Meta: GDScript
 const VOICES := 10
+## Quieter than the rest: heard all the time.
+const SOFT := {"step": 0.45}
 ## The same effect is not restarted within this many milliseconds.
 const GAP := 70
 
@@ -18,6 +20,9 @@ var score := Music.new()
 var _in_menu := false
 var _hurt := false
 var _next := 0
+## The player each effect last used: it is cut off before the effect sounds again,
+## so that fast shots and steps never pile up.
+var _voice: Dictionary = {}
 
 
 func _ready() -> void:
@@ -41,9 +46,15 @@ func play(event: String) -> void:
 	if not enabled or now - int(_last.get(event, -GAP)) < GAP:
 		return
 	_last[event] = now
-	var player := _players[_next]
-	_next = (_next + 1) % VOICES
-	player.volume_db = linear_to_db(maxf(float(Meta.setting("master")) * float(Meta.setting("effects")), 0.0001))
+	var player: AudioStreamPlayer = _voice.get(event)
+	if not player:
+		player = _players[_next]
+		_next = (_next + 1) % VOICES
+		for other: String in _voice.keys():
+			if _voice[other] == player:
+				_voice.erase(other)
+		_voice[event] = player
+	player.volume_db = linear_to_db(maxf(float(Meta.setting("master")) * float(Meta.setting("effects")) * float(SOFT.get(event, 1.0)), 0.0001))
 	player.stream = load(_files[event]["file"])
 	player.play()
 

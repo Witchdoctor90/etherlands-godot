@@ -168,7 +168,8 @@ func _element_line(at: Vector2, row: Dictionary) -> void:
 	# What it does on its own; reactions belong to the handbook.
 	var status := String(row["status"])
 	var words := ""
-	if Reactions.STATUS_WORDS.has(status):
+	var own := Reactions.ELEMENT_WORDS.has(element) and not Reactions.reacts(element)
+	if Reactions.STATUS_WORDS.has(status) and not own:
 		words = "%s (%d%%)" % [Reactions.STATUS_WORDS[status], roundi(float(row["chance"]) * 100)]
 	elif Reactions.ELEMENT_WORDS.has(element):
 		words = Reactions.ELEMENT_WORDS[element]

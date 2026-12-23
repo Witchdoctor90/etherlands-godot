@@ -28,6 +28,8 @@ const COMBO_PAUSE := 0.6
 ## The breath after a finisher, as a share of the weapon's usual wait.
 const FINISH_REST := 1.35
 ## Guns that fire several shots at one press: shots and the seconds between them.
+## Casts that paint a circle, about the hero or under a foe.
+const CIRCLES := ["ring", "strike", "rain", "meteor"]
 const VOLLEYS := {"double": [2, 0.18], "burst": [3, 0.08]}
 ## A minigun starts slow and ends faster than its number says, after this long held.
 const SPIN_FROM := 0.4
@@ -90,6 +92,8 @@ var _step_wait := 0.0
 var _blind_left := 0.0
 var _pose_left := 0.0
 ## Shots already fired of the volley in the making.
+## Set on taking a circle weapon in hand: its first cast needs no button.
+var _opening := false
 var _volley := 0
 var _spin := 0.0
 var _smoke := AnimatedSprite2D.new()
@@ -275,6 +279,8 @@ func switch_weapon() -> bool:
 	slot = 1 - slot
 	var wait := maxf(waits[slot], 0.15)
 	equip(weapons[slot])
+	# A weapon that paints circles opens on its own; after that it waits for the button.
+	_opening = weapon["kind"] == "zone" or weapon.get("cast", "") in CIRCLES
 	_shot_left = wait
 	Sound.play("pickup")
 	return true
@@ -573,7 +579,7 @@ func step(delta: float, direction: Vector2, enemies: Array, attacking := false) 
 	_step_wait -= delta
 	_blind_left -= delta
 	if direction != Vector2.ZERO and _step_wait <= 0 and _dodge_left <= 0:
-		_step_wait = 0.32
+		_step_wait = 0.4
 		Sound.play("step")
 	if _dodge_left + delta > 0 and _dodge_left <= 0:
 		Sound.play("land")
@@ -628,11 +634,13 @@ func step(delta: float, direction: Vector2, enemies: Array, attacking := false) 
 	# Only a blade can strike out of a dash.
 	_spin_up(delta, attacking and _dodge_left <= 0)
 	# A volley once begun is fired to its end.
-	if not (attacking or _volley > 0) or (_dodge_left > 0 and not melee) or _shot_left > 0:
+	var opens := _opening and _opens_on(target)
+	if not (attacking or opens or _volley > 0) or (_dodge_left > 0 and not melee) or _shot_left > 0:
 		return false
 	# A long-resting cast is not thrown at empty air.
 	if weapon.get("cast", "") == "tornado" and not target:
 		return false
+	_opening = false
 	var volley: Array = VOLLEYS.get(weapon["template"], [1, 0.0])
 	_volley = (_volley + 1) % int(volley[0])
 	if _volley > 0:
@@ -648,6 +656,13 @@ func step(delta: float, direction: Vector2, enemies: Array, attacking := false) 
 			_shot_left *= FINISH_REST
 		queue_redraw()
 	return true
+
+
+## Whether a circle would catch this foe: a ring only reaches so far from the hero.
+func _opens_on(foe: Variant) -> bool:
+	if not is_instance_valid(foe):
+		return false
+	return weapon.get("cast", "") != "ring" or position.distance_to(foe.position) <= weapon["blast"] + foe.radius
 
 
 ## The barrels of a minigun gather speed while the button is held and lose it twice as fast.

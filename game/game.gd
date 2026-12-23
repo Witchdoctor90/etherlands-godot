@@ -72,6 +72,7 @@ const FIGHT_ARM := 0.04
 ## Which special door leads to a room of this type.
 const Captives := preload("res://game/captives.gd")
 const Cage := preload("res://game/cage.gd")
+const BAG_COLUMNS := 7
 const FOLLOW_GAP := 17.0
 const DOOR_KINDS := {"mini": "boss", "boss": "boss", "chest": "iron", "mystic": "magic", "secret": "magic",
 	"oracle": "magic", "altar": "magic", "merchant": "wood", "smith": "wood", "alchemist": "wood", "captive": "iron"}
@@ -144,7 +145,7 @@ var pact := Contract.new()
 var event: Node2D
 var keys := 0
 var _hud := Hud.new()
-var _bag := HBoxContainer.new()
+var _bag := GridContainer.new()
 var _bag_size := 0
 var _shrine: Node2D
 var _shrine_kind := ""
@@ -2067,10 +2068,14 @@ func _build_hud() -> void:
 	_layer.add_child(screen_fx)
 	_hud.run = self
 	_layer.add_child(_hud)
-	_bag.position = Vector2(11, 66)
-	_bag.add_theme_constant_override("separation", 0)
+	# What has been picked up stands in rows under the weapons, clear of them.
+	_bag.position = Vector2(10, 106)
+	_bag.columns = BAG_COLUMNS
+	_bag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bag.add_theme_constant_override("h_separation", 1)
+	_bag.add_theme_constant_override("v_separation", 1)
 	_layer.add_child(_bag)
-	_buffs.position = Vector2(162, 10)
+	_buffs.position = Vector2(180, 10)
 	_buffs.add_theme_constant_override("separation", 1)
 	_layer.add_child(_buffs)
 	_card.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
@@ -2122,15 +2127,35 @@ func _update_hud() -> void:
 	var cost: float = _hero.price(_hero.weapons[_hero.slot]) * _hero.energy_scale
 	_controls.set_weapon(SpriteLibrary.frame(_hero.weapon["id"]), cost, _hero.weapon["kind"] == "melee", _hero.energy >= cost)
 	_controls.set_ability(_hero.ability["name"], _hero.ability_wait, _hero.energy >= _hero.ability["cost"])
-	while _bag_size < _hero.items.size():
-		var icon := TextureRect.new()
-		icon.texture = SpriteLibrary.frame(_hero.items[_bag_size])
-		icon.custom_minimum_size = Vector2(12, 12)
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		_bag.add_child(icon)
-		_bag_size += 1
+	if _bag_size != _hero.items.size():
+		_fill_bag()
 	_update_buffs()
 
+
+
+## One icon for each kind of thing carried, with a count on those held more than once.
+func _fill_bag() -> void:
+	_bag_size = _hero.items.size()
+	for child in _bag.get_children():
+		child.queue_free()
+	var counts := {}
+	for id: String in _hero.items:
+		counts[id] = counts.get(id, 0) + 1
+	for id: String in counts:
+		var icon := TextureRect.new()
+		icon.texture = SpriteLibrary.frame(id)
+		icon.custom_minimum_size = Vector2(11, 11)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if counts[id] > 1:
+			var many := Label.new()
+			many.text = str(counts[id])
+			many.add_theme_font_size_override("font_size", 6)
+			many.add_theme_constant_override("outline_size", 3)
+			many.add_theme_color_override("font_outline_color", Color("0b0816"))
+			many.position = Vector2(6, 3)
+			icon.add_child(many)
+		_bag.add_child(icon)
 
 
 ## Icons for what currently helps or hinders the hero, and for the boss's ailments.

@@ -272,15 +272,90 @@ func strike(enemy: Node2D, damage: float, push: Vector2, status := "", chance :=
 			_spread(enemy, mark if element == "air" else element)
 		if run.boons.has("overflow"):
 			hero.energy = minf(hero.energy + OVERFLOW, hero.max_energy)
+	# Only the weapon's own blow works the trick of its element, so tricks never feed themselves.
+	if mine:
+		_trick(element, enemy, damage, dealt)
+
+
+## What an element without a partner does on top of the hit.
+func _trick(element: String, enemy: Node2D, damage: float, dealt: float) -> void:
+	var centre: Vector2 = enemy.position + Vector2(0, -enemy.radius)
 	match element:
 		"holy":
-			if randf() < Reactions.HOLY_CHANCE:
-				hero.heal(1.0)
+			if run.random.randf() < Reactions.HOLY_CHANCE:
+				run.effect("fx-strike-light", enemy.position + Vector2(0, -44))
+				run.effect("fx-holy-nova", centre)
+				run.hero().heal(Reactions.SMITE_HEAL)
+				_share(enemy.position, Reactions.SMITE_REACH, damage * Reactions.SMITE)
+		"shadow":
+			if enemy.hp > 0 and not enemy.is_boss and enemy.hp < enemy.full_hp * Reactions.REAP_BELOW:
+				run.word(centre + Vector2(0, -enemy.radius - 8), "REAPED", Reactions.ELEMENT_COLORS["shadow"])
+				run.effect("fx-shadow-nova", centre)
+				strike(enemy, enemy.hp + enemy.shield, Vector2.ZERO, "", 0.0, "", false, false)
+		"arcane":
+			var runes: int = enemy.get_meta(&"runes", 0) + 1
+			enemy.set_meta(&"runes", runes % Reactions.RUNES)
+			if runes >= Reactions.RUNES:
+				run.effect("fx-arcane-nova", centre)
+				run.feel.shake(0.08, 1.5)
+				Sound.play("magic")
+				_share(enemy.position, Reactions.RUNE_REACH, damage * Reactions.RUNE_BURST)
+			else:
+				run.effect("fx-arcane-glyph", enemy.position)
 		"plasma":
-			var next := _nearest(enemy.position, Reactions.PLASMA_REACH, [enemy])
-			if next:
-				run.flash_line(enemy.position + Vector2(0, -enemy.radius), next.position + Vector2(0, -next.radius), "plasma")
+			var struck: Array = [enemy]
+			var from: Vector2 = enemy.position
+			var at := centre
+			for i in Reactions.PLASMA_JUMPS:
+				var next := _nearest(from, Reactions.PLASMA_REACH, struck)
+				if not next:
+					break
+				struck.append(next)
+				from = next.position
+				var to: Vector2 = next.position + Vector2(0, -next.radius)
+				run.flash_line(at, to, "plasma")
+				at = to
+				run.effect("fx-plasma-hit", to)
 				strike(next, damage * Reactions.PLASMA, Vector2.ZERO, "", 0.0, "", false, false)
+		"void":
+			_rift(enemy, dealt)
+		"blood":
+			if enemy.hp <= 0:
+				run.effect("fx-blood-nova", centre)
+				run.feel.shake(0.1, 2.0)
+				run.hero().heal(Reactions.GORE_HEAL)
+				_share(enemy.position, Reactions.GORE_REACH, damage * Reactions.GORE, "bleed")
+
+
+## A rift opens under the one struck and feeds on every further hit until it bursts.
+func _rift(enemy: Node2D, dealt: float) -> void:
+	var rift: Dictionary = enemy.get_meta(&"rift", {})
+	if not rift.is_empty():
+		rift["store"] += dealt * Reactions.RIFT_SHARE
+		return
+	rift = {"at": enemy.position, "store": dealt * Reactions.RIFT_SHARE}
+	enemy.set_meta(&"rift", rift)
+	var mark: AnimatedSprite2D = casts._mark(run, "void", rift["at"], Reactions.RIFT_REACH)
+	casts._after(Reactions.RIFT_TIME, func() -> void:
+		casts._drop(mark)
+		if is_instance_valid(enemy):
+			enemy.remove_meta(&"rift")
+		run.effect("fx-void-nova", rift["at"])
+		run.feel.shake(0.12, 2.5)
+		Sound.play("dark")
+		for other: Node2D in run.enemies():
+			var away: float = rift["at"].distance_to(other.position)
+			if other.is_awake() and away <= Reactions.RIFT_REACH + other.radius:
+				# The push points inward: the rift drags them to its middle.
+				var pull: Vector2 = other.position.direction_to(rift["at"]) * minf(away / 60.0, 1.0)
+				strike(other, rift["store"], pull, "slow", 1.0, "", false, false))
+
+
+## Everyone within reach of a spot takes a share of a trick, without setting off another.
+func _share(at: Vector2, reach: float, damage: float, status := "") -> void:
+	for other: Node2D in run.enemies():
+		if other.is_awake() and at.distance_to(other.position) <= reach + other.radius:
+			strike(other, damage, Vector2.ZERO, status, 1.0, "", false, false)
 
 
 ## The element of a reaction settles on the unmarked around it, ready for the next one.

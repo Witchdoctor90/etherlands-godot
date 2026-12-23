@@ -12,7 +12,7 @@ crit,res://assets/audio/SFX/Combat/combat_10_krytychnyi_udar.ogg
 pistol,res://assets/audio/SFX/Combat/combat_11_pistolet.ogg
 shotgun,res://assets/audio/SFX/Combat/combat_12_drobovyk.ogg
 burst,res://assets/audio/SFX/Combat/combat_13_seriia_postriliv.ogg
-plasma,res://assets/audio/SFX/Combat/combat_14_plazma.ogg
+plasma,res://assets/audio/SFX/Combat/combat_14_plazma_odna.ogg
 ricochet,res://assets/audio/SFX/Combat/combat_15_rykoshet.ogg
 grenade,res://assets/audio/SFX/Combat/combat_16_hranata.ogg
 hammer,res://assets/audio/SFX/Combat/combat_17_molot.ogg
@@ -61,7 +61,7 @@ spikes,res://assets/audio/SFX/World_Traps/world_traps_02_shypy.ogg
 saw,res://assets/audio/SFX/World_Traps/world_traps_03_pyla.ogg
 lava,res://assets/audio/SFX/World_Traps/world_traps_04_lava.ogg
 water,res://assets/audio/SFX/World_Traps/world_traps_05_voda.ogg
-step,res://assets/audio/SFX/World_Traps/world_traps_06_kroky.ogg
+step,res://assets/audio/SFX/World_Traps/world_traps_06_krok.ogg
 fall,res://assets/audio/SFX/World_Traps/world_traps_07_padinnia.ogg
 rockfall,res://assets/audio/SFX/World_Traps/world_traps_08_obval.ogg
 electric,res://assets/audio/SFX/World_Traps/world_traps_09_elektryka.ogg
