@@ -26,6 +26,10 @@ var _age := 0.0
 var _turn_at := 0.0
 
 
+## Who fired a hostile shot.
+var by := ""
+
+
 func setup(sprite: String, direction: Vector2, speed: float, amount: float) -> void:
 	picture = sprite
 	sprite_frames = SpriteLibrary.animations({"idle": sprite})
@@ -100,7 +104,7 @@ func step_hostile(delta: float, hero: Node2D, bounds: Rect2) -> bool:
 	position += velocity * delta
 	life -= delta
 	if position.distance_to(hero.position + Vector2(0, -6)) < HOSTILE_REACH:
-		hero.hurt(damage)
+		hero.hurt(damage, by)
 		if status == "slow":
 			hero.slow()
 		return false

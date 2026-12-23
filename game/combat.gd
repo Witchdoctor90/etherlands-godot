@@ -239,6 +239,8 @@ func strike(enemy: Node2D, damage: float, push: Vector2, status := "", chance :=
 		run.feel.shake(0.3, 3.0)
 	else:
 		run.feel.stop(0.03 if enemy.hp <= 0 or critical else 0.015)
+		if critical:
+			run.buzz(15)
 		if enemy.hp <= 0 or critical:
 			run.feel.shake(0.08, 1.0)
 	if Meta.setting("numbers"):

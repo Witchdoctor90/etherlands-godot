@@ -1349,16 +1349,65 @@ func _Pause() -> void:
 	_text("128", str(int(run.coins)))
 	view.set_bar(_bars()[0], hero.hp / hero.max_hp)
 	view.set_bar(_bars()[1], hero.energy / hero.max_energy)
-	var slots := view.by_class("slot")
-	_picture(slots[0], hero.weapon["id"])
-	View.hide_node(slots[1])
-	for i in range(2, slots.size()):
-		View.hide_node(slots[i], i - 2 >= hero.items.size())
-		if i - 2 < hero.items.size():
-			_picture(slots[i], hero.items[i - 2])
+	_build(hero)
 	if OS.is_debug_build():
 		View.on(view.first("PAUSED"), "@skip")
 		View.on(view.first("WEAPONS"), "@weapon")
+
+
+## The build at a glance: both weapons, then every buff and item; a tap says what it does.
+func _build(hero: Node) -> void:
+	var slots := view.by_class("slot")
+	var note: Dictionary = view.clone_into(view.first("WEAPONS"), view.tree, Vector2.ZERO)
+	note["rect"] = Rect2(27, 360, 790, 24)
+	note["t"] = [note["t"][0].duplicate()]
+	note["t"][0]["rect"] = note["rect"]
+	note["t"][0]["align"] = 1
+	note["t"][0]["c"] = TEXT_COLORS["wh"]
+	var say := func(words: String) -> void:
+		note["t"][0]["s"] = words
+		view.queue_redraw()
+	say.call("Tap a weapon or a buff to see what it does")
+	for i in 2:
+		var id: String = hero.weapons[i]
+		if id == "":
+			View.hide_node(slots[i])
+			continue
+		var weapon: Dictionary = Data.weapon(id)
+		_picture(slots[i], id)
+		_outline(slots[i], SLOT_COLORS[RARITY_SLOT[weapon["rarity"]]])
+		var element := String(weapon["element"])
+		View.on(slots[i], say.bind("%s: %s%s, %s, damage %d" % [weapon["name"], element + " " if element != "" else "",
+			String(weapon["title"]).to_lower(), weapon["does"], int(weapon["damage"])]))
+	# [sprite, words, rarity slot, how many]
+	var owned: Array = []
+	for id: String in run.boons:
+		var boon: Array = Boons.ALL[id]
+		owned.append([boon[2], "%s: %s" % [boon[0], boon[1]], "r%d" % (boon[3] + 1), 1])
+	for id: String in hero.items:
+		var words := "%s: %s" % [Data.items[id]["name"], run.loot.describe(id)]
+		var same := owned.filter(func(o: Array) -> bool: return o[1] == words)
+		if same.is_empty():
+			owned.append([id, words, RARITY_SLOT[Data.items[id]["rarity"]], 1])
+		else:
+			same[0][3] += 1
+	var model: Dictionary = slots[2]
+	var parent: Dictionary = model["up"]
+	var home := Vector2(parent["rect"].position.x, parent["rect"].position.y - 4)
+	for i in range(2, slots.size()):
+		View.remove(slots[i])
+	# The panel reaches as low as the middle one, for four rows a finger can hit.
+	var panel := View.above(parent, "pn")
+	panel["rect"] = Rect2(panel["rect"].position, Vector2(panel["rect"].size.x, 354 - panel["rect"].position.y))
+	for i in mini(owned.size(), 16):
+		var slot: Dictionary = view.clone_into(model, parent, home + Vector2(i % 4 * 42, i / 4 * 36) - model["rect"].position)
+		slot["rect"] = Rect2(slot["rect"].position, Vector2(36, 33))
+		_picture(slot, owned[i][0])
+		_outline(slot, SLOT_COLORS[owned[i][2]])
+		var words: String = owned[i][1] + ("  x%d" % owned[i][3] if owned[i][3] > 1 else "")
+		if i == 15 and owned.size() > 16:
+			words = "and %d more" % (owned.size() - 15)
+		View.on(slot, say.bind(words))
 
 
 func _MerchantGreet() -> void:
@@ -1632,11 +1681,37 @@ func _RunDefeat() -> void:
 	var values: Dictionary = app.result
 	_hero_art(_images()[0], _hero())
 	_images()[0]["filter"] = "brightness(0.55)"
-	_text("Slain by Iron Knight on floor 3-2", "Fallen on floor %s" % values.get("floor", "1-1"))
+	var blame := String(values.get("blame", ""))
+	var floor_name: String = values.get("floor", "1-1")
+	var line := _text("Slain by Iron Knight on floor 3-2", "Slain by %s on floor %s" % [blame, floor_name] if blame != "" else "Fallen on floor %s" % floor_name)
+	_fallen_notes(line, values)
 	_text("+420 kept", "+%d kept" % int(values.get("essence", 0)))
 	View.on(view.first("Give up"), "RunStats")
 	var revive := view.first("20 Revive")
 	View.on(revive, "ReviveOffer")
+
+
+## What the run gathered, and how near the next thing to buy is.
+func _fallen_notes(model: Dictionary, values: Dictionary) -> void:
+	var gathered := "Foes %d   Bosses %d   Buffs %d   Time %s" % [values.get("kills", 0), values.get("bosses", 0),
+		values.get("boons", []).size(), values.get("time", "00:00")]
+	var have := int(Meta.data()["essence"]) + int(values.get("essence", 0))
+	var goal := ""
+	var cheapest := 0
+	for id: String in Altar.NODES:
+		var price := Altar.price(id)
+		if price > 0 and (cheapest == 0 or price < cheapest):
+			cheapest = price
+			var title: String = Altar.NODES[id][0]
+			goal = "You can buy %s at the Altar now" % title if have >= price else "%d more essence for %s" % [price - have, title]
+	var lines := [gathered, goal]
+	for i in lines.size():
+		if lines[i] == "":
+			continue
+		var note: Dictionary = view.clone(model, Vector2(0, 280 + i * 18 - model["rect"].position.y))
+		view.set_text(note, lines[i])
+		if i == 1:
+			note["t"][0]["c"] = TEXT_COLORS["gd"]
 
 
 func _ReviveOffer() -> void:

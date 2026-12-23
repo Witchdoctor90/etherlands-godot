@@ -18,6 +18,8 @@ const FLOOR := Rect2(16, 16, 448, 256)
 const CALM := Color(0.45, 1.0, 0.75)
 const FONT := preload("res://game/controls.gd").FONT
 
+## Whose warning it is, by name.
+var by := ""
 var kind := "circle"
 ## Whose blow it is, so that the strike looks like theirs; "" for a plain one.
 var style := ""
@@ -72,14 +74,14 @@ func step(delta: float, hero: Node2D) -> bool:
 			# It slows only while stood in; a harmful one burns as well.
 			if hero.position.distance_to(position) < radius and not hero.dashing():
 				if harm > 0:
-					hero.hurt(harm)
+					hero.hurt(harm, by)
 				else:
 					hero.mire()
 			return _age < fill
 		"chaser":
 			position = position.move_toward(hero.position, speed * delta)
 			if hero.position.distance_to(position) < radius * 0.7:
-				hero.hurt(harm)
+				hero.hurt(harm, by)
 			return _age < fill
 		"ice":
 			hero.skate()
@@ -88,7 +90,7 @@ func step(delta: float, hero: Node2D) -> bool:
 			radius = maxf(radius - speed * delta, inner)
 			if hero.position.distance_to(position) > radius:
 				if harm > 0:
-					hero.hurt(harm)
+					hero.hurt(harm, by)
 				else:
 					hero.mire()
 			return _age < fill
@@ -99,29 +101,29 @@ func step(delta: float, hero: Node2D) -> bool:
 				return true
 			var moving: bool = hero.velocity.length() > 8.0
 			if moving != still:
-				hero.hurt(damage)
+				hero.hurt(damage, by)
 			return false
 		"beam", "breath":
 			if _age < fill:
 				return true
 			direction = direction.rotated(spin * delta)
 			if contains(hero.position):
-				hero.hurt(damage)
+				hero.hurt(damage, by)
 			return _age < fill + life
 		"disc":
 			if hero.position.distance_to(disc_at()) < DISC_REACH:
-				hero.hurt(damage)
+				hero.hurt(damage, by)
 			return true
 		"wave":
 			var reach := _age * speed
 			if absf(hero.position.distance_to(position) - reach) < WAVE_HALF and not sheltered(hero.position):
-				hero.hurt(damage)
+				hero.hurt(damage, by)
 			return reach < radius
 	if _age < fill:
 		return true
 	struck = true
 	if contains(hero.position):
-		hero.hurt(damage)
+		hero.hurt(damage, by)
 	return false
 
 

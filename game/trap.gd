@@ -90,7 +90,7 @@ func shoot_at(hero: Node2D) -> void:
 
 func _bite(hero: Node2D, sound_gap: float) -> void:
 	if row["damage"] > 0:
-		hero.hurt(row["damage"])
+		hero.hurt(row["damage"], String(row["id"]).trim_prefix("trap-").replace("-", " ").capitalize())
 	if row["id"] in ["trap-spores", "trap-poison-vent"]:
 		hero.blind()
 	if row["status"] == "slow":

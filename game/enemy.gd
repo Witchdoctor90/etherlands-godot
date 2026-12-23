@@ -90,6 +90,11 @@ var _marker := AnimatedSprite2D.new()
 var _status_icon := AnimatedSprite2D.new()
 
 
+## The name a player knows this one by.
+func called() -> String:
+	return String(id).replace("-", " ").capitalize()
+
+
 func setup(enemy_id: String, health_scale := 1.0, damage_scale := 1.0) -> void:
 	id = enemy_id
 	_row = Data.enemies[id]
@@ -293,7 +298,7 @@ func step(delta: float, hero: Node2D) -> void:
 			position = footing
 			_knockback = Vector2.ZERO
 	if pace > 0 and position.distance_to(hero.position) < radius + 6:
-		hero.hurt(damage)
+		hero.hurt(damage, called())
 
 
 ## A wall, a crate or a barrel stops a hard shove; another body does not count.
@@ -391,7 +396,7 @@ func _think(delta: float, hero: Node2D) -> Vector2:
 					for i in 8:
 						_fire(Vector2.from_angle(TAU * i / 8), 90.0)
 					if distance < radius + 24:
-						hero.hurt(damage)
+						hero.hurt(damage, called())
 					hp = 0
 				return Vector2.ZERO
 		"summon":

@@ -66,6 +66,8 @@ var target: Node2D
 var power := 1.0
 ## Passive items collected this run.
 var items: Array[String] = []
+## Whose blow cost health last.
+var last_blow := ""
 var magnet := 0.0
 var greed := 0.0
 var rate_bonus := 0.0
@@ -440,7 +442,8 @@ func slow() -> void:
 	_slow_left = 1.5
 
 
-func hurt(amount: float) -> void:
+## "by" names whoever struck, for the screen that says who won.
+func hurt(amount: float, by := "") -> void:
 	if cheat_invincible:
 		return
 	if is_alive() and _dodge_left > DODGE_TIME - PERFECT_WINDOW and _perfect_wait <= 0 and _hurt_left <= 0:
@@ -468,6 +471,8 @@ func hurt(amount: float) -> void:
 		_hurt_left = LAST_CHANCE_SAFE
 	hp = maxf(hp - amount, 0)
 	taken += amount
+	if by != "":
+		last_blow = by
 	Sound.play("pain")
 	_pose(&"hit", 0.25)
 	hurt_taken.emit()

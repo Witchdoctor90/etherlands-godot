@@ -33,6 +33,7 @@ const Forge := preload("res://game/forge.gd")
 const Difficulty := preload("res://game/difficulty.gd")
 const Boss := preload("res://game/boss.gd")
 const Telegraph := preload("res://game/telegraph.gd")
+const Beam := preload("res://game/beam.gd")
 const Projectile := preload("res://game/projectile.gd")
 const Combat := preload("res://game/combat.gd")
 const Reactions := preload("res://game/reactions.gd")
@@ -160,6 +161,7 @@ var _feature: Node2D
 ## What the action button would use now, empty when nothing.
 var _focus: Dictionary = {}
 var hints := Hints.new()
+var _buzz_free := 0
 var _prompt := Label.new()
 ## What this fight has earned so far; it comes out of the chest at its end.
 var spoils: Dictionary = {}
@@ -725,6 +727,28 @@ func _furnish(info: Dictionary, seed_value: int) -> void:
 
 
 ## A short message at the bottom of the screen.
+## A short buzz for something worth it, if the player wants it; not twice on top of itself.
+func buzz(milliseconds: int) -> void:
+	var now := Time.get_ticks_msec()
+	if not Meta.setting("haptics") or now < _buzz_free:
+		return
+	_buzz_free = now + milliseconds + 90
+	Input.vibrate_handheld(milliseconds)
+
+
+## A legendary thing gets a beam, a held breath and a fanfare.
+func herald(where: Vector2) -> void:
+	var beam := Beam.new()
+	beam.position = where
+	_world.add_child(beam)
+	Sound.play("achievement")
+	Sound.play("magic")
+	feel.stop(0.35)
+	feel.shake(0.2, 2.0)
+	screen_fx.flash("fx-flash-level")
+	buzz(120)
+
+
 func toast(text: String) -> void:
 	_hud.toast(text)
 
@@ -1223,6 +1247,8 @@ func _remove_dead() -> void:
 			Meta.best("best_combo", best_combo)
 			Meta.count("kills")
 			Meta.discover("enemies", enemy.id)
+			if enemy.is_boss or enemy.elite != "":
+				buzz(90 if enemy.is_boss else 35)
 			if enemy.is_boss:
 				bosses_slain += 1
 				var kind := "bosses" if cells[at]["type"] == "boss" else "minis"
@@ -1342,13 +1368,14 @@ func use_ability() -> void:
 		_ability_buffer = Hero.BUFFER
 
 
-func _add_enemy_shot(sprite: String, from: Vector2, direction: Vector2, speed: float, damage: float, status: String) -> void:
+func _add_enemy_shot(sprite: String, from: Vector2, direction: Vector2, speed: float, damage: float, status: String, by := "") -> void:
 	speed *= Difficulty.shot_speed(difficulty)
 	var shot := Projectile.new()
 	shot.setup(sprite, direction, speed, damage)
 	shot.position = from
 	shot.life = 6.0
 	shot.status = status
+	shot.by = by
 	_enemy_shots.append(shot)
 	_world.add_child(shot)
 
@@ -1356,7 +1383,8 @@ func _add_enemy_shot(sprite: String, from: Vector2, direction: Vector2, speed: f
 func _add_enemy(enemy: CharacterBody2D) -> void:
 	enemy.room = _room
 	enemy.may_attack = may_attack
-	enemy.shoot.connect(_add_enemy_shot)
+	# A bound argument follows those of the signal.
+	enemy.shoot.connect(_add_enemy_shot.bind(enemy.called()))
 	enemy.summon.connect(_summon)
 	if cheat_foe_health != 1.0:
 		enemy.hp *= cheat_foe_health
@@ -1387,7 +1415,7 @@ func _on_slam(sprite: String, where: Vector2, reach: float) -> void:
 	Sound.play("rockfall")
 	get_tree().create_timer(0.45, false).timeout.connect(func() -> void:
 		if is_instance_valid(_hero) and _hero.position.distance_to(where) < reach:
-			_hero.hurt(20))
+			_hero.hurt(20, _boss.called() if is_instance_valid(_boss) else ""))
 
 
 func add_tell(shape: Dictionary) -> void:
@@ -1395,6 +1423,8 @@ func add_tell(shape: Dictionary) -> void:
 	for key: String in shape:
 		warning.set(key, shape[key])
 	warning.z_index = -1
+	if is_instance_valid(_boss):
+		warning.by = _boss.called()
 	if warning.kind == "dark":
 		warning.z_index = 5
 	elif warning.kind == "prop":
@@ -1948,7 +1978,7 @@ func stats() -> Dictionary:
 		"run_coins": int(coins), "essence": essence, "xp": xp, "time": "%02d:%02d" % [int(_time) / 60, int(_time) % 60],
 		# For the journal: who played and where the run stopped.
 		"hero": hero_id, "room": cells[at]["type"] if cells.has(at) else "", "boons": boons.duplicate(), "weapon": _hero.weapon["id"],
-		"boss": _boss.id if is_instance_valid(_boss) else ""}
+		"boss": _boss.id if is_instance_valid(_boss) else "", "blame": _hero.last_blow}
 
 
 func revive() -> void:

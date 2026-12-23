@@ -194,7 +194,7 @@ func step(delta: float, hero: Node2D) -> void:
 	if _timer <= 0 and not seen and not attacking:
 		_timer = WARNING + 0.2
 	if pace > 0 and _leaping <= 0 and position.distance_to(hero.position) < radius + 6:
-		hero.hurt(damage)
+		hero.hurt(damage, called())
 	if not attacking and _timer <= 0 and hero.is_alive():
 		if not _change_phase(enraged):
 			_act(hero, enraged)
@@ -282,6 +282,10 @@ func _draw_shield() -> void:
 	var size: float = SpriteLibrary.entry(_boss["idle"])["width"] * 0.55
 	var picture := SpriteLibrary.frame("fx-boss-shield", int(Time.get_ticks_msec() / 100) % 6)
 	_shield.draw_texture_rect(picture, Rect2(-Vector2(size, size), Vector2(size, size) * 2), false, Color(1, 1, 1, 0.55))
+
+
+func called() -> String:
+	return title
 
 
 ## Queues the steps of the next move.

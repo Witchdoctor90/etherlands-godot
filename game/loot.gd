@@ -74,7 +74,10 @@ func roll_weapon(floor_number: int, held: Array, at_least := "common") -> String
 
 func drop_weapon(id: String, where: Vector2) -> void:
 	var inner: Rect2 = run._room.inner().grow(-12)
-	place_weapon(id, run._room.free_near(where.clamp(inner.position, inner.end)))
+	var spot: Vector2 = run._room.free_near(where.clamp(inner.position, inner.end))
+	place_weapon(id, spot)
+	if Data.weapon(id)["rarity"] == "legend":
+		run.herald(spot)
 
 
 func place_weapon(id: String, where: Vector2) -> void:
