@@ -3,6 +3,10 @@ extends Control
 ## Nodes are dictionaries: rect, styles, text runs and children. Binders change them
 ## (text, visibility, fill, action) and call queue_redraw().
 
+const LEGIBLE := 13
+## The side of the smallest thing a finger hits without aiming, in design units.
+const FINGER := 48.0
+
 signal chosen(action: String)
 ## A slider under the finger: its action and the value 0..1, many times in one drag.
 signal slid(action: String, value: float)
@@ -565,6 +569,9 @@ func _text(text: Dictionary, tint: Color) -> void:
 	var px := int(text["px"])
 	var box: Rect2 = text["rect"]
 	var value: String = text["s"]
+	# Small print is hard to read on a phone: it grows wherever its box has the room.
+	if px < LEGIBLE and font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, LEGIBLE).x <= box.size.x + 2:
+		px = LEGIBLE
 	var width := font.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 	var x := box.position.x
 	if text["align"] == 1:
@@ -710,6 +717,41 @@ func _hit(node: Dictionary, at: Vector2) -> Dictionary:
 	return node if node.has("on") and reach.has_point(at) else {}
 
 
+## The action under a finger: what is drawn there, or else the nearest button that is
+## smaller than a finger and close by. A button that cannot be pressed now keeps its ground.
+func target(at: Vector2) -> Dictionary:
+	var found := _hit(tree, at)
+	if not found.is_empty() and not is_same(found, tree):
+		return found
+	var near := {"node": found, "gap": INF}
+	if not _dimmed(tree, at):
+		_near(tree, at, near)
+	return near["node"]
+
+
+func _near(node: Dictionary, at: Vector2, best: Dictionary) -> void:
+	if node.get("hide", false):
+		return
+	if node.has("on") and not is_same(node, tree):
+		var area: Rect2 = node["rect"]
+		var reach := area.grow_individual(maxf(FINGER - area.size.x, 0) / 2, maxf(FINGER - area.size.y, 0) / 2,
+			maxf(FINGER - area.size.x, 0) / 2, maxf(FINGER - area.size.y, 0) / 2)
+		var gap := at.distance_to(at.clamp(area.position, area.end))
+		if reach.has_point(at) and gap < best["gap"]:
+			best["node"] = node
+			best["gap"] = gap
+	for kid: Dictionary in node.get("kids", []):
+		_near(kid, at, best)
+
+
+func _dimmed(node: Dictionary, at: Vector2) -> bool:
+	if node.get("hide", false):
+		return false
+	if float(node.get("op", 1.0)) < 1.0 and node.has("t") and Rect2(node["rect"]).has_point(at):
+		return true
+	return node.get("kids", []).any(func(kid: Dictionary) -> bool: return _dimmed(kid, at))
+
+
 ## An animation of the pack on top of the screen, in design coordinates.
 func play(sprite: String, at: Vector2, times := 2.0, forever := false) -> void:
 	var node := AnimatedSprite2D.new()
@@ -733,7 +775,7 @@ func _gui_input(event: InputEvent) -> void:
 	if not _dragged.is_empty() and not event.pressed:
 		_dragged = {}
 		return
-	var node := _hit(tree, event.position)
+	var node := target(event.position)
 	if event.pressed and node.get("type", "") == "range":
 		# A slider answers at once and follows the finger until it lifts.
 		_dragged = node

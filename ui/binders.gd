@@ -970,7 +970,7 @@ func _Leaderboard() -> void:
 		var row: Dictionary = Meta.achievements[Skins.ALL[id][2]]
 		return "%s: %s" % [Skins.ALL[id][0], "yours" if Skins.earned(id) else String(row["text"]).to_lower()])
 	for i in told.size():
-		_label(Rect2(60 + (i % 3) * 232, 320 + (i / 3) * 16, 226, 14), told[i], 10, "rgb(174, 244, 255)")
+		_label(Rect2(92 + (i % 2) * 340, 316 + (i / 2) * 19, 320, 17), told[i], 13, "rgb(174, 244, 255)")
 
 
 func _DailyQuests() -> void:
