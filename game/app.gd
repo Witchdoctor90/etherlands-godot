@@ -46,7 +46,7 @@ var _backdrop := ColorRect.new()
 ## The screen on show and how deep it lay, to tell which way the next one comes in.
 var _shown := ""
 ## Screens drawn with the layout of another.
-const LAYOUTS := {"Mystic": "Captive", "Secret": "Captive", "PactOffer": "Captive", "CurseOffer": "Captive", "Forge": "Achievements", "Altar": "Achievements", "NewInPool": "HeroUnlocked", "Wardrobe": "Leaderboard", "TutorialOffer": "ConfirmQuit"}
+const LAYOUTS := {"Mystic": "Captive", "Secret": "Captive", "PactOffer": "ConfirmQuit", "CurseOffer": "ConfirmQuit", "Forge": "Achievements", "Altar": "Achievements", "NewInPool": "HeroUnlocked", "Wardrobe": "Leaderboard", "TutorialOffer": "ConfirmQuit"}
 ## Screens that are states of one place: moving between them changes only a part.
 const FAMILIES := {"MerchantRoom": "merchant", "MerchantItem": "merchant", "MerchantBought": "merchant",
 	"SmithRoom": "smith", "SmithDone": "smith", "SettingsAudio": "settings", "SettingsGraphics": "settings",
@@ -108,6 +108,9 @@ func open(id: String) -> void:
 	if SCREEN_SOUNDS.has(id):
 		Sound.play(SCREEN_SOUNDS[id])
 	assert(screens.has(id) or View.exists(LAYOUTS.get(id, id)), "Unknown screen: " + id)
+	# The first time the way down is taken, the guided run is offered.
+	if id == "Loadout" and not SaveGame.data.get("tutorial_seen", false) and int(SaveGame.data["runs"]) == 0:
+		id = "TutorialOffer"
 	# One revive per run.
 	if id == "ReviveOffer" and _revived:
 		id = "RunStats"
@@ -135,7 +138,11 @@ func act(action: String) -> void:
 		"@no_tutorial":
 			SaveGame.data["tutorial_seen"] = true
 			SaveGame.save()
-			back()
+			# On the way down it was asked, and down the hero goes.
+			stack[-1] = "Loadout"
+			_show()
+		"@leave_tutorial":
+			open_lobby()
 		"@continue":
 			continue_run()
 		"@abandon":
@@ -389,8 +396,6 @@ func open_menu() -> void:
 		SaveGame.data["rated"] = true
 		SaveGame.save()
 		open("RateGame")
-	elif not SaveGame.data.get("tutorial_seen", false) and int(SaveGame.data["runs"]) == 0:
-		open("TutorialOffer")
 	else:
 		_announce()
 
@@ -607,7 +612,7 @@ func _do(command: String, argument: String) -> void:
 
 func pause() -> void:
 	# Leaving the training room needs no menu: there is nothing to keep or to give up.
-	if run.mode in ["training", "tutorial"]:
+	if run.mode == "training" or run.mode == "tutorial" and run.tutorial_over():
 		open_lobby(run.mode == "training")
 		return
 	run.checkpoint()

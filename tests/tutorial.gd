@@ -32,9 +32,16 @@ func _process(_d: float) -> bool:
 	var save: Node = root.get_node("SaveGame")
 	var run_save: GDScript = load("res://game/run_save.gd")
 	if _f == 3:
-		# A fresh install is offered the run.
+		# Nothing is asked on a fresh install until the way down is taken.
 		_app.open_menu()
-		_check(_app.current() == "TutorialOffer", "not offered at first launch: %s" % _app.current())
+		_check(_app.current() == "Main", "asked at launch: %s" % _app.current())
+		_app.act("Loadout")
+		_check(_app.current() == "TutorialOffer", "not offered at the first way down: %s" % _app.current())
+		_app.act("@no_tutorial")
+		_check(_app.current() == "Loadout", "skip does not go on: %s" % _app.current())
+		save.data["tutorial_seen"] = false
+		_app.open_menu()
+		_app.act("Loadout")
 		_reward = int(save.data["essence"])
 		_app.act("@tutorial")
 		_check(_app.run != null and _app.run.mode == "tutorial", "no tutorial run")
@@ -47,10 +54,17 @@ func _process(_d: float) -> bool:
 		_check(run_save.read().is_empty(), "the tutorial was saved as a run")
 		_check(int(save.data["runs"]) == 0, "the tutorial counted as a run")
 		_app.open_menu()
-		_check(_app.current() == "Main", "offered twice: %s" % _app.current())
+		_app.act("Loadout")
+		_check(_app.current() == "Loadout", "offered twice: %s" % _app.current())
 		_finish()
 		return true
 	var guide: Control = run._tutorial
+	if _f == 10:
+		# The pause button stops the run; it does not throw the player out.
+		run.pause_requested.emit()
+		_check(_app.current() == "Pause" and _app.run == run, "pause left the tutorial: %s" % _app.current())
+		_app.act("@resume")
+		_check(_app.run == run and _app.current() == "", "no way back from pause")
 	if _app.current() != "" and _app.current() != "Game" and _f % 30 == 0:
 		print("screen ", _app.current())
 		_app.back()

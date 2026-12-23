@@ -336,6 +336,10 @@ func _ready() -> void:
 	screen_fx.wipe("fx-tr-iris", false, WIPE_IN * 1.5)
 
 
+func tutorial_over() -> bool:
+	return _tutorial != null and _tutorial.finished()
+
+
 ## The guided run: fixed rooms of the dungeon, nothing of it kept.
 func _open_tutorial() -> void:
 	difficulty = 0

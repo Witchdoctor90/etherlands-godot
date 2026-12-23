@@ -5,6 +5,7 @@ const Reactions := preload("res://game/reactions.gd")
 signal pause_pressed
 
 const Meta := preload("res://game/meta.gd")
+const Frame := preload("res://ui/frame.gd")
 const Hero := preload("res://game/hero.gd")
 const ICONS := preload("res://assets/design/fd8bcbfd.png")
 const FONT := preload("res://assets/fonts/pixelify-sans-latin-700-normal.woff2")
@@ -173,13 +174,14 @@ func _goals() -> void:
 	if run.trials.notice_left > 0:
 		var notice: Array = run.trials.notice
 		var fade := minf(1.0, run.trials.notice_left * 4.0)
-		draw_rect(Rect2(0, 74, size.x, 46), Color(LINE, 0.82 * fade))
-		draw_rect(Rect2(0, 74, size.x, 1), Color(notice[2], fade))
-		draw_rect(Rect2(0, 119, size.x, 1), Color(notice[2], fade))
-		var lines := [[notice[0], 14, notice[2], 90], [notice[1], 9, Color.WHITE, 103], [notice[3], 8, Color("9a8cd6"), 115]]
+		var wide := maxf(_width(notice[1], 10), _width(notice[3], 8)) + 28.0
+		wide = clampf(wide, 210.0, 330.0)
+		var area := Rect2(roundf((size.x - wide) / 2), 60, wide, 48 if notice[3] != "" else 36)
+		Frame.draw(self, area, notice[0], notice[2], fade)
+		var lines := [[notice[1], 10, Color.WHITE, 31], [notice[3], 8, Color("9a8cd6"), 43]]
 		for line: Array in lines:
 			if line[0] != "":
-				_words(Vector2((size.x - _width(line[0], line[1])) / 2, line[3]), line[0], line[1], Color(line[2], fade))
+				_words(Vector2((size.x - _width(line[0], line[1])) / 2, area.position.y + line[3]), line[0], line[1], Color(line[2], fade))
 
 
 ## The element of a weapon as a coloured badge; a weapon without one shows nothing.

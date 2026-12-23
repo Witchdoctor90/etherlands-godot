@@ -6,13 +6,14 @@ extends Control
 const Room := preload("res://game/room.gd")
 const Dummy := preload("res://game/dummy.gd")
 const Meta := preload("res://game/meta.gd")
+const Frame := preload("res://ui/frame.gd")
 const FONT := preload("res://assets/fonts/pixelify-sans-latin-700-normal.woff2")
 
 const LESSONS: Array[String] = ["move", "dash", "energy", "chest", "elements", "pact", "trial", "boss", "parts", "final"]
 const TITLES := {"move": "MOVE AND SHOOT", "dash": "DASH", "energy": "ENERGY AND WEAPONS", "chest": "CHESTS",
 	"elements": "ELEMENTS", "pact": "PACTS", "trial": "TRIALS", "boss": "BOSS ATTACKS", "parts": "BOSS PARTS", "final": "THE TEST"}
-## How far ahead of the door things stand, so that they are all in sight.
-const AHEAD := 150.0
+## The middle of a room, where the thing of its lesson stands.
+const CENTER := Room.SIZE / 2
 ## Essence for the first time through.
 const REWARD := 100
 ## Frames kept for the rewind, and how many are taken back in one.
@@ -150,7 +151,7 @@ func _say(words: String, over: Callable, lit := Callable(), hold := false) -> Di
 # --- lessons ---
 
 func _move() -> Array:
-	_marker = run._sprite("cr-circle", _start + Vector2(AHEAD - 20, 24))
+	_marker = run._sprite("cr-circle", CENTER)
 	_marker.offset = Vector2.ZERO
 	return [
 		_say("Drag on the left side of the screen to walk to the mark.",
@@ -163,7 +164,7 @@ func _move() -> Array:
 
 
 func _dash() -> Array:
-	_turret = run._sprite("pr-statue-gargoyle", _start + Vector2(AHEAD + 10, 16))
+	_turret = run._sprite("pr-statue-gargoyle", CENTER)
 	_fire_wait = 1.2
 	return [
 		_say("A statue spits at you. Dash through two bolts: nothing hurts mid-dash.",
@@ -179,12 +180,12 @@ func _energy() -> Array:
 	else:
 		hero.equip("st-32")
 	hero.energy = 0.0
-	run.loot.drop("it-orb-blue", _start + Vector2(90, 24))
-	run.loot.drop("it-orb-blue", _start + Vector2(AHEAD, 24))
+	run.loot.drop("it-orb-blue", CENTER + Vector2(-32, 0))
+	run.loot.drop("it-orb-blue", CENTER + Vector2(32, 0))
 	return [
 		_say("This staff drinks energy and yours is empty. Walk over the blue orbs.",
 			func() -> bool: return hero.energy >= 10.0,
-			func() -> Array: return [_world(_start + Vector2(90, 24), 20), _world(_start + Vector2(AHEAD, 24), 20)], true),
+			func() -> Array: return [_world(CENTER + Vector2(-32, 0), 20), _world(CENTER + Vector2(32, 0), 20)], true),
 		_say("You carry two weapons. Tap the weapon key to swap them.",
 			func() -> bool: return hero.slot != _from_slot,
 			func() -> Array: return [[run._controls._swap_center(), 30.0]], true),
@@ -213,7 +214,7 @@ func _elements() -> Array:
 	hero.weapons[1 - hero.slot] = "st-04"
 	var dummy := Dummy.new()
 	run._add_enemy(dummy)
-	dummy.stand(_start + Vector2(AHEAD - 20, 20))
+	dummy.stand(CENTER)
 	_reactions = run.reacted
 	return [
 		_say("Water and fire react. Soak the dummy, swap, then burn it.",
@@ -305,7 +306,7 @@ func _summon(id: String, type: String, health: float, moves: Array) -> void:
 	boss._cap = health
 	boss._budget = health
 	boss.damage = 6.0
-	boss.position = run._room.free_near(_start + Vector2(AHEAD + 20, 30))
+	boss.position = run._room.free_near(CENTER)
 	boss.rage_at = -1.0
 	boss._moves = PackedStringArray(moves)
 	run._boss_entrance()
@@ -366,7 +367,7 @@ func _run_lesson(delta: float) -> void:
 			if _step == 1 and _stage == 0:
 				_stage = 1
 				_marker.hide()
-				_weakling(_start + Vector2(AHEAD, 20))
+				_weakling(CENTER)
 		"dash":
 			_volleys(delta)
 		"energy":
@@ -374,7 +375,7 @@ func _run_lesson(delta: float) -> void:
 				_from_slot = hero.slot
 			if _step == 2 and _stage == 0:
 				_stage = 1
-				_weakling(_start + Vector2(AHEAD, 20))
+				_weakling(CENTER)
 			if _step == 2:
 				hero.energy = maxf(hero.energy, 30.0)
 		"elements":
@@ -386,7 +387,7 @@ func _run_lesson(delta: float) -> void:
 			if _stage == 0 and _fire_wait <= 0:
 				_stage = 1
 				for y: float in [-44.0, 44.0]:
-					_weakling(_start + Vector2(AHEAD, y + 10))
+					_weakling(CENTER + Vector2(0, y))
 		"boss", "final":
 			_count_attacks()
 			hero.energy = maxf(hero.energy, hero.max_energy * 0.5)
@@ -564,20 +565,16 @@ func _draw_words() -> void:
 			_words.draw_set_transform(at, ghost[2], Vector2(1.5, 1.5))
 			_words.draw_texture(ghost[0], -ghost[0].get_size() / 2)
 		_words.draw_set_transform(Vector2.ZERO)
-		_line(Vector2(middle, 76), "<< REWIND", 24, Color("aef4ff"))
+		_line(Vector2(middle, 62), "<< REWIND", 24, Color("aef4ff"))
 		return
 	var words: String = "Tutorial complete! +%d essence" % REWARD if _done else \
 		(_steps[_step]["say"] if _step < _steps.size() else "Well done. Go through the door on the right.")
-	var wide := 250.0
-	var height := FONT.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_CENTER, wide - 16, 10).y
-	var area := Rect2(middle - wide / 2, 40, wide, height + 24)
-	_words.draw_rect(area.grow(2), Color("0b0816", 0.95))
-	_words.draw_rect(area, Color("171229", 0.95))
-	_words.draw_rect(area.grow(-0.5), Color("ffe45e", 0.8), false, 1)
-	_line(Vector2(middle, 52), "%d/%d  %s" % [_lesson + 1, LESSONS.size(), TITLES[lesson()]], 9, Color("ffe45e"))
-	_words.draw_multiline_string(FONT, Vector2(area.position.x + 8, 66), words, HORIZONTAL_ALIGNMENT_CENTER, wide - 16, 10, -1, Color.WHITE)
-	if _lesson == 0:
-		_line(Vector2(middle, area.end.y + 12), "The pause button leaves the tutorial.", 8, Color("9a8cd6"))
+	var wide := 270.0
+	var height := FONT.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_CENTER, wide - 20, 10).y
+	var area := Rect2(middle - wide / 2, 46.0 if run._boss else 34.0, wide, height + Frame.BAR_HEIGHT + 10)
+	Frame.draw(_words, area, "%d/%d  %s" % [_lesson + 1, LESSONS.size(), TITLES[lesson()]], Color("ffe45e"))
+	_words.draw_multiline_string(FONT, Vector2(area.position.x + 10, area.position.y + Frame.BAR_HEIGHT + 13), words,
+		HORIZONTAL_ALIGNMENT_CENTER, wide - 20, 10, -1, Color.WHITE)
 
 
 func _line(at: Vector2, words: String, points: int, color: Color) -> void:

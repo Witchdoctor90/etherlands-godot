@@ -1615,7 +1615,12 @@ func _CollectionEntry() -> void:
 func _Pause() -> void:
 	View.on(view.first("Resume"), "@resume")
 	View.on(view.first("Settings"), "SettingsAudio")
-	View.on(view.first("Quit run"), "ConfirmQuit")
+	var quit := view.first("Quit run")
+	View.on(quit, "ConfirmQuit")
+	# Nothing of the guided run is kept, so leaving it asks nothing.
+	if run and run.mode == "tutorial":
+		view.set_text(quit, "Skip tutorial")
+		View.on(quit, "@leave_tutorial")
 	if not run:
 		return
 	var hero: Node = run.hero()
@@ -2018,13 +2023,23 @@ func _CurseOffer() -> void:
 		"Gift: " + curse[1], "Price: " + curse[2], "@do:curse")
 
 
+## A pop-up in the frame of the pack: the picture, what is asked, the gain and the price.
 func _offer_card(picture: String, title: String, asked: String, gain: String, price: String, action: String) -> void:
-	_dialog(picture, picture, title, asked, "Accept", action)
-	View.on(view.first("Leave"), "@resume")
-	view.set_text(view.first("Leave"), "Decline")
-	# Set flush left under the words of the offer, not centred as labels are.
-	for line: Array in [[249, gain, "rgb(92, 240, 127)"], [277, price, "rgb(255, 93, 108)"]]:
-		_label(Rect2(171, line[0], 628, 20), line[1], 18, line[2])["t"][0]["align"] = 0
+	view.set_text(view.first("LEAVE THE RUN?"), title)
+	var icons := view.by_class("ic")
+	if not icons.is_empty():
+		_picture(icons[0], picture)
+	view.set_text(view.first("Your progress on this floor will be lost."), asked)
+	var line := view.first("You keep the coins and gems you already collected.")
+	view.set_text(line, gain)
+	line["t"][0]["c"] = "rgb(92, 240, 127)"
+	_label(Rect2(233, 219, 378, 20), price, 16, "rgb(255, 93, 108)")
+	var no := view.first("Stay")
+	view.set_text(no, "Decline")
+	View.on(no, "@resume")
+	var yes := view.first("Leave")
+	view.set_text(yes, "Accept")
+	View.on(yes, action)
 
 
 func _dialog(figure: String, portrait: String, title: String, words: String, yes: String, action: String) -> void:
