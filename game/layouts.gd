@@ -5,7 +5,10 @@ extends RefCounted
 const FIGHT: Array[String] = ["scatter", "pillars", "bunkers", "lanes", "ring", "crossfire", "chambers", "zigzag", "arena", "depot"]
 ## Boss rooms stay roomy: bosses are wide and charge.
 const BOSS: Array[String] = ["open", "corners", "posts"]
-const OTHER: Array[String] = ["open", "corners", "arena"]
+const OTHER: Array[String] = ["open"]
+## Where the holes of a plan go.
+const PITS := {"ring": [Rect2i(13, 8, 4, 2)], "arena": [Rect2i(13, 8, 4, 2)],
+	"pillars": [Rect2i(9, 8, 2, 2), Rect2i(19, 8, 2, 2)], "lanes": [Rect2i(10, 8, 2, 2), Rect2i(18, 8, 2, 2)]}
 const PIT_CHANCE := 0.5
 const COLUMNS := 30
 const ROWS := 18
@@ -27,69 +30,58 @@ static func build(plan: String, seed_value: int) -> Dictionary:
 				_fill(crates, at.x, at.y, dice.randi_range(1, 2), dice.randi_range(1, 2))
 			_drop_barrels(barrels, dice, 3)
 		"pillars":
-			var rows := [4, 12]
-			for x in [6, 11, 17, 22]:
-				for y: int in rows:
-					if dice.randf() < 0.85:
-						_fill(walls, x, y + dice.randi_range(-1, 0), 2, 2)
+			for x: int in [7, 11, 17, 21]:
+				for y: int in [4, 12]:
+					_fill(walls, x, y, 2, 2)
 			_drop_barrels(barrels, dice, 2)
 		"bunkers":
 			for corner: Vector2i in [Vector2i(6, 4), Vector2i(21, 4), Vector2i(6, 12), Vector2i(21, 12)]:
 				var east := corner.x > 15
 				var south := corner.y > 8
 				_fill(walls, corner.x, corner.y + (1 if south else 0), 3, 1)
-				_fill(walls, corner.x + (0 if east else 2), corner.y, 1, 2)
-				if dice.randf() < 0.7:
-					_fill(crates, corner.x + (1 if east else 1), corner.y + (0 if south else 1), 1, 1)
+				_fill(walls, corner.x + (2 if east else 0), corner.y, 1, 2)
 			_drop_barrels(barrels, dice, 2)
 		"lanes":
-			for y in [5, 12]:
-				var gap := dice.randi_range(9, 17)
-				_fill(walls, 6, y, 18, 1)
-				for x in range(gap, gap + 3):
-					walls.erase(Vector2i(x, y))
-					if dice.randf() < 0.5:
-						crates[Vector2i(x, y)] = true
+			# Two long corridors with three ways through each.
+			for y: int in [5, 12]:
+				for segment: Vector2i in [Vector2i(5, 4), Vector2i(11, 3), Vector2i(16, 3), Vector2i(21, 4)]:
+					_fill(walls, segment.x, y, segment.y, 1)
 			_drop_barrels(barrels, dice, 3)
 		"ring":
-			_fill(walls, 12 + dice.randi_range(0, 1), 7, 5, 3)
-			for x: int in [8, 21]:
-				_fill(crates, x, 4, 2, 1)
-				_fill(crates, x, 13, 2, 1)
+			# A circle of cover round the middle, with a way in from every side.
+			for y: int in [5, 12]:
+				_fill(walls, 9, y, 4, 1)
+				_fill(walls, 17, y, 4, 1)
+			for x: int in [9, 20]:
+				_fill(walls, x, 6, 1, 2)
+				_fill(walls, x, 10, 1, 2)
 			_drop_barrels(barrels, dice, 3)
 		"crossfire":
-			var x := 14 + dice.randi_range(0, 1)
-			_fill(walls, x, 5, 1, 8)
-			_fill(walls, 9, 8, 12, 1)
-			for i in dice.randi_range(2, 4):
-				_fill(crates, dice.randi_range(5, 23), [4, 13][i % 2], 2, 1)
+			# A cross open in the middle.
+			for y: int in [8, 9]:
+				_fill(walls, 8, y, 4, 1)
+				_fill(walls, 18, y, 4, 1)
+			for x: int in [14, 15]:
+				_fill(walls, x, 5, 1, 2)
+				_fill(walls, x, 11, 1, 2)
 			_drop_barrels(barrels, dice, 2)
 		"chambers":
-			for x in [9, 20]:
-				_fill(walls, x, 3, 1, 12)
-				var door := dice.randi_range(4, 10)
-				for y in range(door, door + 3):
-					walls.erase(Vector2i(x, y))
-				for y in range(8, 10):
-					walls.erase(Vector2i(x, y))
-					if dice.randf() < 0.6:
-						crates[Vector2i(x, y)] = true
+			# Three rooms; every partition has two doorways.
+			for x: int in [9, 20]:
+				for y: int in [1, 7, 13]:
+					_fill(walls, x, y, 1, 4)
 			_drop_barrels(barrels, dice, 3)
 		"zigzag":
 			var from_top := dice.randf() < 0.5
+			var places := [6, 11, 18, 23]
 			for i in 4:
-				var x := 7 + i * 5 + (1 if i > 1 else 0)
 				var top := (i % 2 == 0) == from_top
-				_fill(walls, x, 1 if top else 9, 1, 8)
+				_fill(walls, places[i], 1 if top else 12, 1, 5)
 			_drop_barrels(barrels, dice, 3)
 		"arena":
-			var deep := dice.randi_range(2, 3)
-			var wide := dice.randi_range(4, 6)
-			for x: int in [1, 29 - wide]:
-				for y: int in [1, 17 - deep]:
-					_fill(walls, x, y, wide, deep)
-			for i in 2:
-				_fill(crates, dice.randi_range(8, 20), dice.randi_range(5, 11), 2, 2)
+			for x: int in [4, 23]:
+				for y: int in [3, 13]:
+					_fill(walls, x, y, 3, 2)
 			_drop_barrels(barrels, dice, 2)
 		"depot":
 			for x in [6, 11, 18, 23]:
@@ -98,12 +90,14 @@ static func build(plan: String, seed_value: int) -> Dictionary:
 						_fill(crates, x, y, 2, 3 if y == 4 else 2)
 			_drop_barrels(barrels, dice, 4)
 		"corners":
-			for x: int in [1, 26]:
-				for y: int in [1, 14]:
-					_fill(walls, x, y, 3, 3)
-		"posts":
-			for x: int in [7, 21]:
+			# Four bent heaps between the corners and the middle; the corners stay free.
+			for x: int in [7, 20]:
 				for y: int in [5, 11]:
+					_fill(walls, x, y + (0 if y < 8 else 1), 3, 1)
+					_fill(walls, x + (0 if x < 15 else 2), y + (1 if y < 8 else 0), 1, 1)
+		"posts":
+			for x: int in [9, 19]:
+				for y: int in [4, 12]:
 					_fill(walls, x, y, 2, 2)
 			_drop_barrels(barrels, dice, 2)
 	# Mirroring doubles the plans; the doors are symmetrical enough for it.
@@ -134,37 +128,23 @@ static func build(plan: String, seed_value: int) -> Dictionary:
 	return result
 
 
-## Nothing to hide behind lasts for ever: walls become crates, thinned out so that a
-## long one is not a chore to get through. The blocks in the corners are left out.
+## Nothing to hide behind lasts for ever: walls are built of crates.
 static func _soften(plan: Dictionary) -> void:
-	for cell: Vector2i in plan["walls"]:
-		var corner := (cell.x < 7 or cell.x > 22) and (cell.y < 4 or cell.y > 13)
-		if not corner and posmod(cell.x + cell.y, 3) != 0:
-			plan["crates"].append(cell)
+	plan["crates"].append_array(plan["walls"])
 	plan["walls"].clear()
 
 
-## Holes to knock foes into, in some fight rooms. A patch keeps a free tile all
-## round it, so it can never close a way through.
+## Holes to knock foes into, in some rooms of a few plans. They lie the same on both
+## sides of the room, clear of its cover.
 static func _dig(plan: String, dice: RandomNumberGenerator, taken: Dictionary) -> Array[Vector2i]:
 	var pits: Array[Vector2i] = []
-	if not plan in FIGHT or dice.randf() >= PIT_CHANCE:
+	if not PITS.has(plan) or dice.randf() >= PIT_CHANCE:
 		return pits
-	var used := taken.duplicate()
-	var patches := dice.randi_range(1, 2)
-	for attempt in 40:
-		if patches == 0:
-			break
-		var patch := Rect2i(dice.randi_range(3, 24), dice.randi_range(3, 12), dice.randi_range(2, 3), 2)
-		var around := patch.grow(1)
-		if CLEAR.any(func(rect: Rect2i) -> bool: return rect.intersects(around)) \
-				or used.keys().any(func(cell: Vector2i) -> bool: return around.has_point(cell)):
-			continue
+	for patch: Rect2i in PITS[plan]:
 		for x in range(patch.position.x, patch.end.x):
 			for y in range(patch.position.y, patch.end.y):
-				pits.append(Vector2i(x, y))
-				used[Vector2i(x, y)] = true
-		patches -= 1
+				if not taken.has(Vector2i(x, y)):
+					pits.append(Vector2i(x, y))
 	return pits
 
 

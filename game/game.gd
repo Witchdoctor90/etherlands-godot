@@ -77,6 +77,19 @@ const FOLLOW_GAP := 17.0
 const DOOR_KINDS := {"mini": "boss", "boss": "boss", "chest": "iron", "mystic": "magic", "secret": "magic",
 	"oracle": "magic", "altar": "magic", "merchant": "wood", "smith": "wood", "alchemist": "wood", "captive": "iron"}
 const CHEST_KINDS: Array[String] = ["wood", "iron", "gold", "magic", "cursed"]
+## Room type -> [sprite, offset from the middle]: what stands round the one the room is for.
+const COMPOSED := {
+	"merchant": [["pr-banner-1", Vector2(-34, -34)], ["pr-banner-2", Vector2(34, -34)], ["pr-chests", Vector2(-52, 4)],
+		["pr-pot-6", Vector2(50, 6)], ["pr-candles", Vector2(-84, -10)], ["pr-candles", Vector2(84, -10)]],
+	"smith": [["pr-banner-3", Vector2(0, -44)], ["pr-anvil", Vector2(36, 6)], ["pr-brazier", Vector2(-48, -6)], ["pr-rubble", Vector2(-70, 18)]],
+	"alchemist": [["pr-vending", Vector2(0, -46)], ["pr-banner-4", Vector2(-44, -34)], ["pr-banner-4", Vector2(44, -34)],
+		["pr-candles", Vector2(-68, -8)], ["pr-candles", Vector2(68, -8)]],
+	"altar": [["pr-pillar-rune", Vector2(-68, -10)], ["pr-candles", Vector2(-42, -34)], ["pr-pillar-rune", Vector2(0, -48)],
+		["pr-candles", Vector2(42, -34)], ["pr-pillar-rune", Vector2(68, -10)]],
+	"chest": [["pr-pedestal", Vector2(-48, -8)], ["pr-chests", Vector2(52, 2)], ["pr-brazier", Vector2(0, -44)]],
+	"secret": [["pr-trapdoor", Vector2(-44, 2)], ["pr-chests", Vector2(46, -6)], ["pr-candles", Vector2(0, -38)]],
+	"captive": [["pr-table", Vector2(-58, -16)], ["pr-chair", Vector2(-78, -8)], ["pr-sconce-fire", Vector2(0, -52)], ["pr-bones", Vector2(56, 12)]],
+}
 ## Sprite shown in the middle of each special room.
 const FEATURES := {"chest": "chest", "merchant": "npc-merchant-idle", "smith": "npc-smith-idle",
 	"alchemist": "npc-alch-idle", "oracle": "npc-oracle-idle", "captive": "npc-captive-idle",
@@ -699,10 +712,12 @@ func _sanctuary(info: Dictionary) -> String:
 		node.position = where
 		if behind:
 			node.z_index = -1
-	add.call("sanc-wall", Vector2(middle.x, 44))
+	# A wall with its hangings would stand in front of the wall's own door.
+	if not Vector2i.UP in info["doors"]:
+		add.call("sanc-wall", Vector2(middle.x, 44))
+		add.call("sanc-veil", Vector2(middle.x - 64, 44))
+		add.call("sanc-veil", Vector2(middle.x + 64, 44))
 	add.call("sanc-rays", Vector2(middle.x, 52))
-	add.call("sanc-veil", Vector2(middle.x - 64, 44))
-	add.call("sanc-veil", Vector2(middle.x + 64, 44))
 	add.call("sanc-floor-" + spirit, middle + Vector2(0, 16))
 	add.call("sanc-aura-" + spirit, middle + Vector2(0, -10))
 	for side: float in [-60.0, 60.0]:
@@ -935,11 +950,27 @@ func _furnish(info: Dictionary, seed_value: int) -> void:
 		_sprite(choose.call("start"), size / 2 + Vector2(-64, -40))
 		if stage == 2 or floor_number > 1:
 			_sprite(choose.call("stairs") if stage == 2 else "pr-stairs-up", size / 2 + Vector2(64, -40))
-	elif FEATURES.has(type):
-		for side: float in [-48.0, 48.0]:
-			_sprite(choose.call("oracle" if type == "altar" else type), size / 2 + Vector2(side, -4))
+	elif COMPOSED.has(type):
+		_compose(type)
+	elif type in ["mini", "boss"] and info.get("plan", "") == "open":
+		# Old remains on the bare floor of an arena.
+		for spot: Array in [["pr-rubble", Vector2(104, 84)], ["pr-bones", Vector2(376, 84)], ["pr-bones", Vector2(104, 212)], ["pr-rubble", Vector2(376, 212)]]:
+			var rest := _sprite(spot[0], spot[1])
+			rest.modulate = BACKDROP
+			rest.z_index = -1
 	if info.get("shrine", "") != "":
 		_add_shrine(info["shrine"])
+
+
+## The things of a special room, each in its own place round the middle.
+func _compose(type: String) -> void:
+	var middle := Room.SIZE / 2
+	for piece: Array in COMPOSED[type]:
+		var where: Vector2 = middle + piece[1]
+		_sprite(piece[0], where)
+		if SHINING.any(func(word: String) -> bool: return word in piece[0]):
+			lights.lamp(where, 52.0, lights.flame(), 0.34)
+	lights.lamp(middle + Vector2(0, -8), 72.0, lights.flame(), 0.22)
 
 
 ## A short message at the bottom of the screen.

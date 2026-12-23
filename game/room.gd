@@ -18,7 +18,7 @@ const DOORS := {
 ## Physics layer of the ponds: they stop the hero, enemies wade through.
 const WATER := 8
 ## Top left tile of each place a pool may take, clear of the doors and the HUD.
-const POOLS: Array[Vector2i] = [Vector2i(1, 14), Vector2i(8, 1), Vector2i(19, 1), Vector2i(8, 14), Vector2i(18, 14)]
+const POOLS: Array[Vector2i] = [Vector2i(2, 13), Vector2i(8, 2), Vector2i(18, 2), Vector2i(8, 13), Vector2i(18, 13)]
 
 var doors: Array = []
 var locked := false
@@ -116,7 +116,7 @@ func setup(door_directions: Array, seed_value: int, biome: Dictionary, boss_room
 		# Ponds only where no wall of the plan stands.
 		var corners := POOLS.filter(func(at: Vector2i) -> bool:
 			# A boss room keeps its corners dry: they are the shelter from rings.
-			if boss_room and at.x == 1:
+			if boss_room and at.x == 2:
 				return false
 			return not (plan_walls + plan_pits).any(func(cell: Vector2i) -> bool: return Rect2i(at, Vector2i(4, 3)).grow(1).has_point(cell)))
 		for i in mini(random.randi_range(0, 2), corners.size()):

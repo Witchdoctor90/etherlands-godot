@@ -978,7 +978,7 @@ func _pits(hero: Node2D) -> void:
 					reached[next] = true
 					queue.append(next)
 		sound = sound and reached.size() == 28 * 16 - solid.size()
-	_check(sound and dug > 50, "pits leave every room walkable: %d of 200 have some" % dug)
+	_check(sound and dug > 20, "pits leave every room walkable: %d of 200 have some" % dug)
 	_clear()
 	var room: Node2D = _run._room
 	var cell := Vector2i(10, 6)
