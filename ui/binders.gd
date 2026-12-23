@@ -1175,13 +1175,21 @@ func _Mailbox() -> void:
 
 func _GemStore() -> void:
 	var prices := {"80 gems": "gems_80", "500 gems": "gems_500", "1 200 gems": "gems_1200", "2 600 gems": "gems_2600"}
-	var i := 0
 	for label: String in prices:
 		var card := View.above(view.first(label), "pn")
-		View.on(card, "@buy:" + prices[label])
+		# The dollars drawn in the design are not the player's price: only Play knows that.
+		var price: String = Store.prices.get(prices[label], "")
 		for button: Dictionary in view.by_class("btn", card):
-			View.on(button, "@buy:" + prices[label])
-		i += 1
+			view.set_text(button, price if price != "" else "…")
+			button["op"] = 1.0 if price != "" else 0.55
+			if price != "":
+				View.on(button, "@buy:" + prices[label])
+			else:
+				button.erase("on")
+		if price != "":
+			View.on(card, "@buy:" + prices[label])
+		else:
+			card.erase("on")
 	# A free daily gift for watching an ad (not in the design, asked for by the plan).
 	var model: Dictionary = view.by_class("btn", View.above(view.first("80 gems"), "pn"))[0]
 	var gift: Dictionary = view.clone_into(model, view.tree, Vector2.ZERO)
@@ -1303,6 +1311,13 @@ func _SettingsGraphics() -> void:
 func _SettingsAccount() -> void:
 	_settings()
 	# The run journal leaves the phone only this way, by the player's hand.
+	# No translations yet: the row that offers them goes, and the rest move up.
+	var language := _row("Language")
+	var top: float = language["rect"].position.y
+	View.hide_node(language)
+	for row: Dictionary in view.by_class("row"):
+		if row["rect"].position.y > top:
+			View.move(row, Vector2(0, -language["rect"].size.y))
 	_text("Synced 2 min ago", "Copied, now paste it" if app.picked.get("copied", false) else "Runs recorded: %d" % Journal.runs())
 	_text("Cloud save", "Run log")
 	View.on(view.first("Sync now"), "@copy_log")

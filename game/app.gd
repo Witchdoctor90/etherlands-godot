@@ -61,6 +61,8 @@ var picked: Dictionary = {}
 var result: Dictionary:
 	get:
 		return _result
+## Victories before the game asks to be rated.
+const RATE_AFTER := 3
 ## Which rewarded ad is being watched.
 var _ad := ""
 
@@ -85,6 +87,11 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_fit)
 	get_tree().set_quit_on_go_back(false)
 	Ads.rewarded.connect(_on_rewarded)
+	Ads.offline.connect(_on_offline)
+	Store.offline.connect(_on_offline)
+	Store.prices_changed.connect(func() -> void:
+		if current() == "GemStore":
+			_show())
 	Meta.today_stats()
 	# A run that ended just before the app died is counted now.
 	if RunSave.read().has("result"):
@@ -366,7 +373,18 @@ func open_menu() -> void:
 	Sound.muffle(false)
 	stack = ["Main"]
 	_show()
-	_announce()
+	# Asked once, when the game has been won often enough to have an opinion on.
+	if int(SaveGame.data["wins"]) >= RATE_AFTER and not SaveGame.data.get("rated", false):
+		SaveGame.data["rated"] = true
+		SaveGame.save()
+		open("RateGame")
+	else:
+		_announce()
+
+
+func _on_offline() -> void:
+	if current() != "ConnectionLost":
+		open("ConnectionLost")
 
 
 ## A toast for achievements completed since the last visit to the menu.

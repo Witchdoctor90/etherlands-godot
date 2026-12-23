@@ -3,6 +3,13 @@ extends Node
 
 signal log_message(text: String)
 signal gems_changed(total: int)
+## Play has told what the products cost.
+signal prices_changed
+## Something the player asked to buy did not go through for want of a network.
+signal offline
+
+## Play's codes for a connection that is not there: disconnected, unavailable, network error.
+const NO_NETWORK := [-1, 2, 12]
 
 const PRODUCTS := {"gems_80": 80, "gems_500": 500, "gems_1200": 1200, "gems_2600": 2600}
 const SaveFile := preload("res://scripts/save_file.gd")
@@ -14,6 +21,9 @@ const KEPT_TOKENS := 200
 
 var gems := 0
 var _client: BillingClient
+## Product id -> the price as Play words it, in the player's own money.
+var prices := {}
+var _buying := false
 ## The season pass bought with gems.
 var pro := false
 ## Keys of everything already paid out: purchase tokens and finished runs.
@@ -56,9 +66,13 @@ func is_available() -> bool:
 func buy(product_id: String) -> void:
 	if not is_available():
 		_say("Billing is available only in an Android build from Google Play")
+		if _client:
+			offline.emit()
 		return
+	_buying = true
 	var result: Dictionary = _client.purchase(product_id)
 	if result.get("response_code", -1) != BillingClient.BillingResponseCode.OK:
+		_failed(result.get("response_code", -1))
 		_say("purchase failed: %s" % result.get("debug_message", "unknown"))
 
 
@@ -71,11 +85,23 @@ func _on_connected() -> void:
 
 func _on_products(response: Dictionary) -> void:
 	_say("products: %d (code %s)" % [response.get("product_details", []).size(), response.get("response_code")])
+	for product: Dictionary in response.get("product_details", []):
+		for offer: Dictionary in product.get("one_time_purchase_offer_details_list", []):
+			prices[product["product_id"]] = offer["formatted_price"]
+			break
+	prices_changed.emit()
+
+
+func _failed(code: int) -> void:
+	if _buying and code in NO_NETWORK:
+		offline.emit()
+	_buying = false
 
 
 func _on_purchases(response: Dictionary) -> void:
 	if response.get("response_code", -1) != BillingClient.BillingResponseCode.OK:
 		_say("purchases error: %s" % response.get("debug_message", "unknown"))
+		_failed(response.get("response_code", -1))
 		return
 	for purchase: Dictionary in response.get("purchases", []):
 		if purchase["purchase_state"] != BillingClient.PurchaseState.PURCHASED:
