@@ -798,15 +798,30 @@ func _shrine_curse() -> String:
 ## What the music should sound like. A fight that has turned heavy stays so to its end.
 func _score() -> void:
 	var fight := mode != "training" and (_waves_left > 0 or not _enemies.is_empty())
-	var now := "calm"
+	var now := _wonder()
 	if _boss:
-		now = "boss" if cells[at]["type"] == "boss" else "heavy"
+		if cells[at]["type"] != "boss":
+			now = "heavy"
+		elif floor_number == FLOORS:
+			now = "final"
+		else:
+			now = "rage" if _boss.phase > 1 else "boss"
 	elif fight:
 		_heavy = _heavy or _enemies.size() >= HEAVY_CROWD or _enemies.any(func(enemy: Node2D) -> bool: return enemy.elite != "")
 		now = "heavy" if _heavy else "fight"
 	if not fight:
 		_heavy = false
-	Sound.mood(now, _hero.hp < _hero.max_hp * 0.3)
+	Sound.mood(now, _hero.hp < _hero.max_hp * 0.3, biome["id"], floor_number - 1)
+
+
+## The mood of a room with nothing to fight: wondrous places have their hymns.
+func _wonder() -> String:
+	if mode == "training":
+		return "calm"
+	var type: String = cells[at]["type"]
+	if type == "start" and floor_number == FLOORS:
+		return "summit"
+	return {"mystic": "mystic", "oracle": "lost", "secret": "lost", "altar": "altar"}.get(type, "calm")
 
 
 ## Tints, small puffs under walking feet and the status icons of the HUD.

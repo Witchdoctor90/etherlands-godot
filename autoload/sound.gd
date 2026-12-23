@@ -48,9 +48,11 @@ func play(event: String) -> void:
 	player.play()
 
 
-## "calm", "fight", "heavy" or "boss"; the engine takes it on the beat.
-func mood(of: String, hurt := false) -> void:
+## A mood of game/score.gd; the engine takes it up on the next square.
+func mood(of: String, hurt := false, biome := "", turn := 0) -> void:
 	score.wanted = of
+	score.biome = biome
+	score.turn = turn
 	_hurt = hurt
 	score.muffled = _in_menu or _hurt
 

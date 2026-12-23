@@ -593,7 +593,7 @@ func resume() -> void:
 
 
 func _on_finished(won: bool) -> void:
-	Sound.mood("calm")
+	Sound.mood("victory" if won else "defeat")
 	_result = run.stats()
 	_result["won"] = won
 	run.set_active(false)

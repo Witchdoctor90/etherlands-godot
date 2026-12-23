@@ -1,19 +1,31 @@
 extends Node
-## The music engine: one mood at a time ("calm", "fight", "heavy", "boss"), each with its
-## own track, and every change made on a beat of the one that is playing. A rise in
-## danger is taken at the next beat, a fall waits for the next bar and fades longer, and
-## a track left behind is later taken up where it was.
+## The music engine. One mood at a time picks one track, and tracks only change where a
+## square (four bars) of the playing one begins. The change is a DJ's: over two beats the
+## old track closes behind a low-pass filter while the new one opens out of it.
 
 const Score := preload("res://game/score.gd")
-const RANK := {"calm": 0, "fight": 1, "heavy": 2, "boss": 3}
+const RANK := {"calm": 0, "mystic": 1, "lost": 1, "altar": 1, "summit": 1, "fight": 2,
+	"heavy": 3, "boss": 4, "rage": 5, "final": 5, "victory": 6, "defeat": 6}
+## The end of a run does not wait for the square: the next bar will do.
+const ON_BAR: Array[String] = ["victory", "defeat"]
+## These always begin from the top, as the hymns do.
+const FROM_THE_TOP: Array[String] = ["boss", "rage", "final", "victory", "defeat"]
 ## Seconds the fighting has to be over before the music settles.
 const SETTLE := 1.5
+const FADE_BEATS := 2.0
 const OPEN_CUTOFF := 20000.0
 const MUFFLED_CUTOFF := 900.0
+## The filter's ends during a change.
+const WIDE_CUTOFF := 16000.0
+const SHUT_CUTOFF := 200.0
 const BUS := "Music"
 
 var wanted := "calm"
+var biome := ""
+## Which of a mood's tracks to take where there are several: the floor of the run.
+var turn := 0
 var mood := ""
+var track := ""
 ## Linear loudness from the settings.
 var level := 1.0
 var enabled := true
@@ -21,46 +33,53 @@ var enabled := true
 var muffled := false
 
 var _players: Array[AudioStreamPlayer] = [AudioStreamPlayer.new(), AudioStreamPlayer.new()]
+var _tracks := ["", ""]
 var _at := [0.0, 0.0]
 var _now := 0
-var _fade := 0.0
+## Seconds of the change under way that have gone by, or -1.
+var _fade := -1.0
 var _fade_time := 0.0
 var _lower_for := 0.0
-var _beat := -1
-## Mood to the bar it is taken up from.
+var _bar := 0
+## Track to the square it is taken up from.
 var _resume := {}
 var _filter := AudioEffectLowPassFilter.new()
+## Each player's own filter, open and off except during a change.
+var _decks: Array[AudioEffectLowPassFilter] = []
 
 
 func _ready() -> void:
-	var bus := AudioServer.get_bus_index(BUS)
+	_filter = _bus(BUS, "Master", _filter)
+	_filter.cutoff_hz = OPEN_CUTOFF
+	for i in 2:
+		var filter := AudioEffectLowPassFilter.new()
+		filter.db = AudioEffectFilter.FILTER_24DB
+		_decks.append(_bus("Deck%d" % i, BUS, filter))
+		_players[i].bus = "Deck%d" % i
+		add_child(_players[i])
+		_open(i)
+
+
+## The bus of this name with its filter, made if this is the first engine.
+func _bus(of: String, into: String, filter: AudioEffectLowPassFilter) -> AudioEffectLowPassFilter:
+	var bus := AudioServer.get_bus_index(of)
 	if bus < 0:
 		bus = AudioServer.bus_count
 		AudioServer.add_bus(bus)
-		AudioServer.set_bus_name(bus, BUS)
-		AudioServer.add_bus_effect(bus, _filter)
-	_filter = AudioServer.get_bus_effect(bus, 0)
-	_filter.cutoff_hz = OPEN_CUTOFF
-	for player in _players:
-		player.bus = BUS
-		add_child(player)
+		AudioServer.set_bus_name(bus, of)
+		AudioServer.set_bus_send(bus, into)
+		AudioServer.add_bus_effect(bus, filter)
+	return AudioServer.get_bus_effect(bus, 0)
 
 
-static func bars(of: String) -> Array:
-	return Score.TRACKS[of]["bars"]
+func _open(deck: int) -> void:
+	_decks[deck].cutoff_hz = WIDE_CUTOFF
+	AudioServer.set_bus_effect_enabled(AudioServer.get_bus_index("Deck%d" % deck), 0, false)
 
 
-## Where the beats fall: four to a bar, between the measured bar lines.
-static func beat_of(of: String, time: float) -> int:
-	var lines := bars(of)
-	var bar := clampi(lines.bsearch(time, false) - 1, 0, lines.size() - 2)
-	var share: float = (time - lines[bar]) / (lines[bar + 1] - lines[bar])
-	return bar * 4 + clampi(int(share * 4.0), 0, 3)
-
-
-static func bar_length(of: String) -> float:
-	var lines := bars(of)
-	return (lines[lines.size() - 1] - lines[0]) / (lines.size() - 1)
+func _shut(deck: int, cutoff: float) -> void:
+	_decks[deck].cutoff_hz = cutoff
+	AudioServer.set_bus_effect_enabled(AudioServer.get_bus_index("Deck%d" % deck), 0, true)
 
 
 func playing() -> AudioStreamPlayer:
@@ -72,15 +91,17 @@ func position_of_current() -> float:
 
 
 func fading() -> bool:
-	return _fade_time > 0.0
+	return _fade >= 0.0
 
 
 func stop() -> void:
 	enabled = false
-	for player in _players:
-		player.stop()
+	for i in 2:
+		_players[i].stop()
+		_open(i)
 	mood = ""
-	_fade_time = 0.0
+	track = ""
+	_fade = -1.0
 
 
 func _process(delta: float) -> void:
@@ -93,66 +114,81 @@ func step(delta: float) -> void:
 		return
 	for i in 2:
 		if _players[i].playing:
-			_at[i] += delta
-			# The player's own clock corrects ours while the two agree.
-			var real := _players[i].get_playback_position() + AudioServer.get_time_since_last_mix()
-			if absf(real - _at[i]) < 0.2:
-				# A little at a time: a clock that stands still must not hold ours back.
-				_at[i] += (real - _at[i]) * 0.02
+			_advance(i, delta)
 	if mood == "":
-		_start(wanted, 0)
+		mood = wanted
+		_start(Score.pick(wanted, biome, turn), 0.0)
 		_apply()
 		return
+	var next := Score.pick(wanted, biome, turn)
+	_lower_for = _lower_for + delta if next != track and RANK[wanted] <= RANK[mood] else 0.0
+	var bar := _bar_at(track, _at[_now])
+	# A step forward, or round the loop: the clock's corrections may sway across a line.
+	var crossed := bar == _bar + 1 or bar < _bar - 1
+	if crossed:
+		_bar = bar
 	if fading():
 		_fade += delta
 		if _fade >= _fade_time:
 			_players[1 - _now].stop()
-			_fade_time = 0.0
-	_lower_for = _lower_for + delta if RANK[wanted] < RANK[mood] else 0.0
-	var beat := beat_of(mood, _at[_now])
-	var on_beat := beat != _beat
-	_beat = beat
-	if on_beat and not fading():
-		var on_bar := beat % 4 == 0
-		if RANK[wanted] > RANK[mood]:
-			_change(wanted, bar_length(mood))
-		elif RANK[wanted] < RANK[mood] and on_bar and _lower_for >= SETTLE:
-			_change(wanted, bar_length(mood) * 2)
-		elif on_bar and beat / 4 >= int(Score.TRACKS[mood]["to"]):
-			_resume.erase(mood)
-			_change(mood, bar_length(mood))
+			_open(0)
+			_open(1)
+			_fade = -1.0
+			_lower_for = 0.0
+	elif next == track:
+		mood = wanted
+	elif crossed and (posmod(bar, 4) == 0 or wanted in ON_BAR) and (RANK[wanted] > RANK[mood] or _lower_for >= SETTLE):
+		_change(next)
 	_apply()
 
 
-func _change(to: String, seconds: float) -> void:
-	var track: Dictionary = Score.TRACKS[mood]
-	# Taken up later from the last full phrase.
-	var bar := beat_of(mood, _at[_now]) / 4
-	if to != mood:
-		var phrase := bar - posmod(bar - int(track["from"]), 4)
-		_resume[mood] = phrase if phrase >= int(track["from"]) and phrase < int(track["to"]) - 4 else int(track["from"])
+static func _bar_at(of: String, at: float) -> int:
+	return floori((at - float(Score.TRACKS[of].get("first", 0.0))) / Score.bar_length(of))
+
+
+func _advance(i: int, delta: float) -> void:
+	var total: float = _players[i].stream.get_length()
+	_at[i] += delta
+	# The player's own clock corrects ours, a little at a time: one that stands still
+	# must not hold ours back.
+	var real := _players[i].get_playback_position() + AudioServer.get_time_since_last_mix()
+	var off := wrapf(real - _at[i], -total / 2.0, total / 2.0)
+	if absf(off) < 0.2:
+		_at[i] += off * 0.02
+	_at[i] = fposmod(_at[i], total)
+
+
+func _change(to: String) -> void:
+	if not Score.is_hymn(track):
+		_resume[track] = posmod(floori(_bar / 4.0) + 1, int(Score.TRACKS[track]["squares"]))
+	mood = wanted
 	_now = 1 - _now
 	_fade = 0.0
-	_fade_time = seconds
-	# A boss always meets the hero with the opening of its theme.
-	_start(to, int(Score.TRACKS[to]["from"]) if to == "boss" else int(_resume.get(to, Score.TRACKS[to]["from"])))
+	_fade_time = FADE_BEATS * Score.bar_length(to) / 4.0
+	var from := 0.0
+	if not Score.is_hymn(to) and not wanted in FROM_THE_TOP:
+		from = _resume.get(to, 0) * Score.square_length(to)
+	_start(to, from)
 
 
-func _start(of: String, bar: int) -> void:
-	mood = of
-	var stream: AudioStreamOggVorbis = load("res://assets/audio/Music/%s.ogg" % Score.TRACKS[of]["file"])
+func _start(of: String, from: float) -> void:
+	track = of
+	_tracks[_now] = of
+	var stream: AudioStreamOggVorbis = load("res://assets/audio/Music/%s.ogg" % of)
 	stream.loop = true
-	var from: float = bars(of)[bar] if bar > 0 else 0.0
 	var player := _players[_now]
 	player.stream = stream
 	player.volume_db = -80
 	player.play(from)
 	_at[_now] = from
-	_beat = beat_of(of, from)
+	_bar = _bar_at(of, from + 0.001)
 
 
-## Two tracks share the loudness evenly while one takes over from the other.
+## Sets the loudness and, during a change, sweeps one filter shut and the other open.
 func _apply() -> void:
 	var share := clampf(_fade / _fade_time, 0.0, 1.0) if fading() else 1.0
-	_players[_now].volume_db = linear_to_db(maxf(level * sin(share * PI / 2), 0.0001))
-	_players[1 - _now].volume_db = linear_to_db(maxf(level * cos(share * PI / 2), 0.0001))
+	if fading():
+		_shut(1 - _now, WIDE_CUTOFF * pow(SHUT_CUTOFF / WIDE_CUTOFF, share))
+		_shut(_now, SHUT_CUTOFF * pow(WIDE_CUTOFF / SHUT_CUTOFF, share))
+	_players[_now].volume_db = linear_to_db(maxf(level * pow(sin(share * PI / 2), 0.7), 0.0001))
+	_players[1 - _now].volume_db = linear_to_db(maxf(level * pow(maxf(cos(share * PI / 2), 0.0), 0.7), 0.0001))
