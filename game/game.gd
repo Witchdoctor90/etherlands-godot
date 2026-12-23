@@ -1886,7 +1886,9 @@ func _break_part(part: CharacterBody2D) -> void:
 	part.queue_free()
 	if _boss and _boss.hp > 0:
 		_boss.parts -= 1
-		loot.drop("it-orb-blue", part.position)
+		# Two orbs: a part takes a fair share of the energy bar to break.
+		for side: float in [-8.0, 8.0]:
+			loot.drop("it-orb-blue", part.position + Vector2(side, 0))
 		if _boss.parts == 0:
 			toast("The armour is broken!")
 

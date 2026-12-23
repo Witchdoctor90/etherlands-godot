@@ -69,7 +69,7 @@ func _process(_d: float) -> bool:
 		if not boss.guarded():
 			var before: float = boss.hp
 			boss.hit(10.0, Vector2.ZERO)
-			_check(is_equal_approx(before - boss.hp, 3.5), "armour takes %f of 10" % (before - boss.hp))
+			_check(is_equal_approx(before - boss.hp, 0.5), "armour lets through %f of 10" % (before - boss.hp))
 	elif step == 903:
 		var at: Node2D = run._hero.target
 		_check(at != null and "boss" in at, "the aim is on %s" % ("nothing" if not at else at.called()))

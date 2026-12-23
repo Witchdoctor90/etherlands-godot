@@ -16,13 +16,19 @@ const SPECS := {
 ## The ring of the circling ones, as a share of the floor from its middle.
 const RING := Vector2(0.4, 0.37)
 ## Health of one part, as a share of the boss's.
-const HEALTH := 0.07
+const HEALTH := 0.18
+## Damage a second that counts in full is this share of its health, so no gun
+## breaks it in one blow; only OVER_CAP of the rest gets through.
+const CAP_SHARE := 0.25
+const OVER_CAP := 0.1
 
 var boss: CharacterBody2D
 var spec: Dictionary
 var _index := 0
 var _angle := 0.0
 var _wait := 0.0
+## Full-strength damage still allowed; refills by CAP_SHARE of the health a second.
+var _budget := 0.0
 
 
 func rise(of: CharacterBody2D, index: int) -> void:
@@ -32,6 +38,7 @@ func rise(of: CharacterBody2D, index: int) -> void:
 	setup("slime")
 	hp = of.max_hp * HEALTH
 	full_hp = hp
+	_budget = full_hp * CAP_SHARE
 	damage = of.damage
 	radius = 9.0
 	remains = ""
@@ -54,6 +61,12 @@ func rise(of: CharacterBody2D, index: int) -> void:
 	_place(0.0)
 
 
+func hit(amount: float, push: Vector2) -> bool:
+	var full := minf(amount, _budget)
+	_budget -= full
+	return super(full + (amount - full) * OVER_CAP, push)
+
+
 func called() -> String:
 	return "%s %s" % [boss.called() if is_instance_valid(boss) else "Boss", spec.get("name", "part")]
 
@@ -72,6 +85,7 @@ func step(delta: float, hero: Node2D) -> void:
 	if not is_instance_valid(boss):
 		return
 	var awake := _wake(delta)
+	_budget = minf(_budget + full_hp * CAP_SHARE * delta, full_hp * CAP_SHARE)
 	_place(delta)
 	queue_redraw()
 	if not awake:
