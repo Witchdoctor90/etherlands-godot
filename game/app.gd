@@ -45,6 +45,8 @@ var _view: Control
 var _backdrop := ColorRect.new()
 ## The screen on show and how deep it lay, to tell which way the next one comes in.
 var _shown := ""
+## Screens drawn with the layout of another.
+const LAYOUTS := {"Mystic": "Captive", "Secret": "Captive", "PactOffer": "Captive", "CurseOffer": "Captive", "Forge": "Achievements", "Altar": "Achievements", "NewInPool": "HeroUnlocked"}
 ## Screens that are states of one place: moving between them changes only a part.
 const FAMILIES := {"MerchantRoom": "merchant", "MerchantItem": "merchant", "MerchantBought": "merchant",
 	"SmithRoom": "smith", "SmithDone": "smith", "SettingsAudio": "settings", "SettingsGraphics": "settings",
@@ -98,7 +100,7 @@ func current() -> String:
 func open(id: String) -> void:
 	if SCREEN_SOUNDS.has(id):
 		Sound.play(SCREEN_SOUNDS[id])
-	assert(screens.has(id) or View.exists(id), "Unknown screen: " + id)
+	assert(screens.has(id) or View.exists(LAYOUTS.get(id, id)), "Unknown screen: " + id)
 	# One revive per run.
 	if id == "ReviveOffer" and _revived:
 		id = "RunStats"
@@ -687,7 +689,7 @@ func _show() -> void:
 	_backdrop.show()
 	# The strange spirit and the coin stash talk through the captive's dialog; the
 	# floor chest looks like the reward chest.
-	var layout: String = {"Mystic": "Captive", "Secret": "Captive", "Forge": "Achievements", "Altar": "Achievements", "NewInPool": "HeroUnlocked"}.get(id, id)
+	var layout: String = LAYOUTS.get(id, id)
 	if View.exists(layout):
 		var view := View.new()
 		view.setup(layout)

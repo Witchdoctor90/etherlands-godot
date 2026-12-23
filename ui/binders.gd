@@ -1846,6 +1846,31 @@ func _Secret() -> void:
 	_dialog("it-coin-gold", "it-coin-gold", "SECRET STASH", "A pile of forgotten coins.", "Take 80 coins", "@do:secret")
 
 
+## A bargain spelled out before it is taken: what is asked, gained and paid.
+func _PactOffer() -> void:
+	var id: String = app.run.pact.offer()
+	var terms: Array = app.run.pact.TERMS[id]
+	_offer_card("it-scroll-2", "PACT", terms[0], app.run.pact.REWARD, terms[1], "@do:pact")
+
+
+func _CurseOffer() -> void:
+	var id: String = app.run._shrine_curse()
+	if id == "":
+		return
+	var curse: Array = Curses.ALL[id]
+	_offer_card(curse[3], String(curse[0]).to_upper(), "A curse stays with you for the whole run.",
+		"Gift: " + curse[1], "Price: " + curse[2], "@do:curse")
+
+
+func _offer_card(picture: String, title: String, asked: String, gain: String, price: String, action: String) -> void:
+	_dialog(picture, picture, title, asked, "Accept", action)
+	View.on(view.first("Leave"), "@resume")
+	view.set_text(view.first("Leave"), "Decline")
+	# Set flush left under the words of the offer, not centred as labels are.
+	for line: Array in [[249, gain, "rgb(92, 240, 127)"], [277, price, "rgb(255, 93, 108)"]]:
+		_label(Rect2(171, line[0], 628, 20), line[1], 18, line[2])["t"][0]["align"] = 0
+
+
 func _dialog(figure: String, portrait: String, title: String, words: String, yes: String, action: String) -> void:
 	_portrait(_images()[0], figure if SpriteLibrary.has(figure) else portrait)
 	_portrait(_images()[1], portrait)

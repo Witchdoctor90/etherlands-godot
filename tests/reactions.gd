@@ -168,6 +168,25 @@ func _process(_delta: float) -> bool:
 		_run.combat.step(1.0 / 60.0)
 	_check(side_hp - side.hp > 48.0, "the meteor swirls over the pulled ones: %s" % (side_hp - side.hp))
 
+	# A circle weapon strikes the moment it is taken up, then rests longer than usual.
+	_clear()
+	hero.weapons[0] = ""
+	hero.weapons[1] = ""
+	hero.slot = 0
+	hero.equip("st-04")
+	hero.give("bl-02")
+	hero.waits[0] = 0.0
+	hero.energy = hero.max_energy
+	var near_foe := _dummy(hero.position + Vector2(40, 0))
+	hero.target = near_foe
+	var energy_before: float = hero.energy
+	_run.swap_weapon()
+	_check(hero.weapon["id"] == "st-04" and hero.energy < energy_before and hero._shot_left > 1.2 / hero.weapon["rate"], "the circle opens at once: %s" % hero._shot_left)
+	_run.swap_weapon()
+	energy_before = hero.energy
+	_run.swap_weapon()
+	_check(hero.energy == energy_before, "no second free strike while it rests")
+
 	# The current runs on to wet enemies near by, and only to them.
 	_clear()
 	var first := _dummy(Vector2(240, 140))

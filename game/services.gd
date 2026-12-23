@@ -151,6 +151,10 @@ func screen(id: String) -> Dictionary:
 			var spirit: String = run.cells[run.at].get("spirit", "orb")
 			var offer: Array = SPIRIT_OFFERS[spirit]
 			return _data(offer[0], [offer[1]], [["Accept", "@do:mystic"], ["Leave", "@resume"]], "por-myst-" + spirit)
+		"PactOffer":
+			return _data("PACT", [run.pact.words(run.pact.offer())], [["Accept", "@do:pact"], ["Decline", "@resume"]], "it-scroll-2")
+		"CurseOffer":
+			return _data("CURSE", ["A gift with a price."], [["Accept", "@do:curse"], ["Decline", "@resume"]], "ic-curse-01")
 		"Secret":
 			return _data("SECRET STASH", ["A pile of forgotten coins."], [["Take 80 coins", "@do:secret"]], "it-coin-gold")
 		"FloorChest":
@@ -319,6 +323,11 @@ func _act(command: String, argument: String) -> String:
 				"seraph":
 					hero.block_time = 10.0 if hero.block_time <= 0 else minf(hero.block_time, 10.0)
 			run.use_feature()
+		"pact":
+			if run.pact.spot() != null:
+				run.pact.accept()
+		"curse":
+			run.accept_curse()
 		"secret":
 			run.coins += 80
 			run.use_feature()

@@ -12,9 +12,17 @@ const ALL := {
 	"careful": "under 120 damage to floor 2",
 	"bold": "75% max HP until floor 2",
 }
+## id -> [what to do, what breaking it or taking it costs], as the offer spells it out
+const TERMS := {
+	"swift": ["Beat the floor 2 boss within 12 minutes.", "Too slow: the bonus is lost."],
+	"careful": ["Take under 120 damage until the floor 2 boss falls.", "Take more: the bonus is lost."],
+	"bold": ["Beat the floor 2 boss with less health.", "Max HP -25% until that boss falls."],
+}
+const REWARD := "Reward: the essence you carry then is doubled."
 
 var run: Node
 var _sign: Node2D
+var _tag: Label
 
 
 func words(id: String) -> String:
@@ -27,6 +35,17 @@ func begin(info: Dictionary) -> void:
 	if info["type"] == "start" and run.floor_number == 1 and run.stage == 1 and run.mode != "rush" and run.contract == "":
 		_sign = run._sprite("it-scroll-2", run._room.SIZE / 2 + Vector2(0, -52))
 		_sign.scale = Vector2(1.5, 1.5)
+		_tag = Label.new()
+		_tag.text = "PACT x2"
+		_tag.add_theme_font_size_override("font_size", 8)
+		_tag.add_theme_color_override("font_color", Color("d9b8ff"))
+		_tag.add_theme_color_override("font_outline_color", Color("0b0816"))
+		_tag.add_theme_constant_override("outline_size", 3)
+		_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_tag.size = Vector2(64, 12)
+		_tag.position = _sign.position + Vector2(-32, -46)
+		_tag.z_index = 20
+		run._world.add_child(_tag)
 
 
 func offer() -> String:
@@ -49,9 +68,25 @@ func accept() -> void:
 		hero.hp = minf(hero.hp, hero.max_hp)
 		run.contract_from = cut
 	_sign.queue_free()
+	_tag.queue_free()
 	_sign = null
 	Sound.play("quest")
 	run.toast(words(id))
+
+
+## What the chip of the HUD shows: the words, how much of the limit is spent
+## (below zero when there is no limit to fill) and nothing once it is over.
+func progress() -> Array:
+	match run.contract:
+		"swift":
+			var left := int(maxf(SWIFT_TIME - run._time, 0))
+			return ["PACT  floor 2 boss  %d:%02d left" % [left / 60, left % 60], run._time / SWIFT_TIME]
+		"careful":
+			var taken: float = run.hero().taken - run.contract_from
+			return ["PACT  damage %d / %d" % [int(taken), int(DAMAGE_LIMIT)], taken / DAMAGE_LIMIT]
+		"bold":
+			return ["PACT  max HP -25% until floor 2 boss", -1.0]
+	return []
 
 
 func step() -> void:

@@ -30,6 +30,8 @@ const FINISH_REST := 1.35
 ## Guns that fire several shots at one press: shots and the seconds between them.
 ## Casts that paint a circle, about the hero or under a foe.
 const CIRCLES := ["ring", "strike", "rain", "meteor"]
+## The free first strike of a circle costs a longer rest than a called one.
+const OPENING_REST := 1.5
 const VOLLEYS := {"double": [2, 0.18], "burst": [3, 0.08]}
 ## A minigun starts slow and ends faster than its number says, after this long held.
 const SPIN_FROM := 0.4
@@ -94,6 +96,8 @@ var _pose_left := 0.0
 ## Shots already fired of the volley in the making.
 ## Set on taking a circle weapon in hand: its first cast needs no button.
 var _opening := false
+## The weapon taken up was rested, so its first strike can go this very moment.
+var _rested := false
 var _volley := 0
 var _spin := 0.0
 var _smoke := AnimatedSprite2D.new()
@@ -277,12 +281,24 @@ func switch_weapon() -> bool:
 	waits[slot] = 1.0 / weapon["rate"] if _volley > 0 else maxf(_shot_left, 0.0)
 	_volley = 0
 	slot = 1 - slot
+	_rested = float(waits[slot]) <= 0.0
 	var wait := maxf(waits[slot], 0.15)
 	equip(weapons[slot])
 	# A weapon that paints circles opens on its own; after that it waits for the button.
 	_opening = weapon["kind"] == "zone" or weapon.get("cast", "") in CIRCLES
 	_shot_left = wait
 	Sound.play("pickup")
+	return true
+
+
+## The strike a circle weapon makes by itself the moment it is taken up, so that
+## even the quickest swap there and back gets it. False when there is nothing to
+## hit, no energy for it, or the weapon is still resting.
+func take_opening() -> bool:
+	if not (_opening and _rested and _opens_on(target)) or energy < weapon["energy"] * energy_scale:
+		return false
+	_opening = false
+	_shot_left = OPENING_REST / (weapon["rate"] * (1.0 + rate_bonus))
 	return true
 
 
@@ -648,6 +664,9 @@ func step(delta: float, direction: Vector2, enemies: Array, attacking := false) 
 	else:
 		var turn := lerpf(SPIN_FROM, SPIN_TO, _spin) if weapon["template"] == "minigun" else 1.0
 		_shot_left = 1.0 / (weapon["rate"] * turn * (1.0 + rate_bonus))
+		# Nobody called for this one: it struck on its own once the foe came in reach.
+		if opens and not attacking:
+			_shot_left *= OPENING_REST
 	dash_strike = melee and _dodge_left > 0
 	if melee and not dash_strike and weapon["combo"]:
 		combo = (combo + 1) % 3 if _combo_left > 0 else 0

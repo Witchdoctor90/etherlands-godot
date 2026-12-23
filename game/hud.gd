@@ -153,6 +153,35 @@ func _stragglers() -> void:
 		draw_set_transform(Vector2.ZERO)
 
 
+## Running challenges under the top edge, and the announcement of a new one.
+func _goals() -> void:
+	var y := 32.0 if run.boss() else 8.0
+	for goal: Array in [run.trials.progress(), run.pact.progress()]:
+		if goal.is_empty():
+			continue
+		var share: float = goal[1]
+		# A pact counts up to its limit, a trial counts its time down.
+		var near: bool = share >= 0 and (share > 0.75 if goal[0].begins_with("PACT") else share < 0.3)
+		var color := WORSE if near else Color("d9b8ff") if goal[0].begins_with("PACT") else GOLD
+		var wide := _width(goal[0], 8) + 14
+		var area := Rect2((size.x - wide) / 2, y, wide, 17 if share >= 0 else 14)
+		_box(area)
+		_words(area.position + Vector2(7, 10), goal[0], 8, color)
+		if share >= 0:
+			draw_rect(Rect2(area.position + Vector2(7, 13), Vector2((wide - 14) * clampf(share, 0, 1), 2)), color)
+		y += area.size.y + 5
+	if run.trials.notice_left > 0:
+		var notice: Array = run.trials.notice
+		var fade := minf(1.0, run.trials.notice_left * 4.0)
+		draw_rect(Rect2(0, 74, size.x, 46), Color(LINE, 0.82 * fade))
+		draw_rect(Rect2(0, 74, size.x, 1), Color(notice[2], fade))
+		draw_rect(Rect2(0, 119, size.x, 1), Color(notice[2], fade))
+		var lines := [[notice[0], 14, notice[2], 90], [notice[1], 9, Color.WHITE, 103], [notice[3], 8, Color("9a8cd6"), 115]]
+		for line: Array in lines:
+			if line[0] != "":
+				_words(Vector2((size.x - _width(line[0], line[1])) / 2, line[3]), line[0], line[1], Color(line[2], fade))
+
+
 ## The element of a weapon as a coloured badge; a weapon without one shows nothing.
 func _element_line(at: Vector2, row: Dictionary) -> void:
 	var element := String(row["element"])
@@ -267,6 +296,7 @@ func _draw() -> void:
 	if not near.is_empty():
 		_compare(hero, near[1])
 	_stragglers()
+	_goals()
 	# Pause.
 	if not _pause.visible:
 		return

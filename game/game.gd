@@ -820,6 +820,16 @@ func _take_curse() -> bool:
 	return true
 
 
+## The curse of this room, taken after its terms were read.
+func accept_curse() -> void:
+	var info: Dictionary = cells[at]
+	if info["type"] == "altar" and not info["used"]:
+		_take_curse()
+		use_feature()
+	elif _shrine:
+		_use_shrine(info)
+
+
 ## Which curse the shrine or altar of this room holds.
 func _shrine_curse() -> String:
 	return Curses.pick(curses, hash([random.seed, floor_number, stage, at]))
@@ -1024,14 +1034,14 @@ func _update_focus() -> void:
 		var best := REACH
 		var options: Array = []
 		if _feature and not info["used"] and not (info["type"] == "altar" and _shrine_curse() == ""):
-			var word: String = {"chest": "OPEN", "merchant": "TRADE", "smith": "FORGE", "alchemist": "TRADE", "captive": "TALK", "altar": "ACCEPT"}.get(info["type"], "USE")
+			var word: String = {"chest": "OPEN", "merchant": "TRADE", "smith": "FORGE", "alchemist": "TRADE", "captive": "TALK", "altar": "READ"}.get(info["type"], "USE")
 			options.append({"kind": "feature", "word": word, "at": _feature.position})
 		for entry: Array in _chests:
 			options.append({"kind": "chest", "word": "UNLOCK" if entry.size() > 2 else "OPEN", "at": entry[0].position, "entry": entry})
 		if _shrine:
-			options.append({"kind": "shrine", "word": "ACCEPT" if _shrine_kind == "curse" else "USE", "at": _shrine.position})
+			options.append({"kind": "shrine", "word": "READ" if _shrine_kind == "curse" else "USE", "at": _shrine.position})
 		if pact.spot() != null:
-			options.append({"kind": "contract", "word": "ACCEPT", "at": pact.spot()})
+			options.append({"kind": "contract", "word": "READ", "at": pact.spot()})
 		var arm := loot.near_arm()
 		if not arm.is_empty():
 			options.append({"kind": "arm", "word": "TAKE", "at": arm[0].position, "entry": arm})
@@ -1045,12 +1055,6 @@ func _update_focus() -> void:
 	if not _focus.is_empty():
 		_prompt.text = _focus["word"]
 		_prompt.position = _focus["at"] + Vector2(-32, -30)
-		if _focus["kind"] == "feature" and cells[at]["type"] == "altar":
-			toast(Curses.words(_shrine_curse()))
-		if _focus["kind"] == "contract":
-			toast(pact.words(pact.offer()))
-		if _focus["kind"] == "shrine" and _shrine_kind == "curse" and _shrine_curse() != "":
-			toast(Curses.words(_shrine_curse()))
 
 
 ## The action button: opens, talks or takes whatever is in reach.
@@ -1069,17 +1073,23 @@ func use() -> void:
 				_open_room_chest()
 			elif info["type"] == "altar":
 				# The altar no longer gives for free: it offers a curse to whoever wants one.
-				_take_curse()
-				use_feature()
+				Sound.play("menu")
+				interact.emit("CurseOffer")
 			else:
 				Sound.play("menu")
 				interact.emit(SCREENS[info["type"]])
 		"chest":
 			_open_small_chest(focus["entry"])
 		"shrine":
-			_use_shrine(info)
+			if _shrine_kind == "curse":
+				if _shrine_curse() != "":
+					_controls.release()
+					interact.emit("CurseOffer")
+			else:
+				_use_shrine(info)
 		"contract":
-			pact.accept()
+			_controls.release()
+			interact.emit("PactOffer")
 		"arm":
 			loot.take_arm(focus["entry"])
 
@@ -1266,8 +1276,8 @@ func _physics_process(delta: float) -> void:
 	if _training:
 		_step_training(delta)
 	if _hero.step(delta, _controls.move_vector(), _enemies, _controls.attacking(delta)):
-		if _hero.pay_shot():
-			combat.fire(_hero, _hero.strength() * damage_bonus * (1.0 + 0.15 * weapon_level) * _hero.weapon["damage"])
+		if _hero.energy >= _hero.weapon["energy"] * _hero.energy_scale:
+			_strike()
 		else:
 			_hero.shove()
 			combat.shove(_hero, SHOVE_DAMAGE * _hero.strength() * damage_bonus)
@@ -1610,7 +1620,14 @@ func flash_line(from: Vector2, to: Vector2, element := "") -> void:
 
 
 func swap_weapon() -> void:
-	_hero.switch_weapon()
+	if _hero.switch_weapon() and not _done and _hero.take_opening():
+		_strike()
+
+
+## One paid attack of the weapon in the hands.
+func _strike() -> void:
+	_hero.pay_shot()
+	combat.fire(_hero, _hero.strength() * damage_bonus * (1.0 + 0.15 * weapon_level) * _hero.weapon["damage"])
 
 
 func use_ability() -> void:
