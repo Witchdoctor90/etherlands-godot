@@ -6,6 +6,8 @@ uniform vec4 rim : source_color;
 uniform float cell = 24.0;
 // The hero's contour is not a line but a fire: it flows upwards and breathes.
 uniform bool living = false;
+// A dye over the body; alpha is its strength, zero leaves the body as drawn.
+uniform vec4 dye : source_color = vec4(0.0);
 
 varying vec4 tint;
 
@@ -24,6 +26,11 @@ float solid(sampler2D tex, vec2 uv, vec2 p, float dx, float dy) {
 void fragment() {
 	vec4 c = texture(TEXTURE, UV);
 	vec2 p = TEXTURE_PIXEL_SIZE;
+	if (dye.a > 0.0 && c.a >= 0.5) {
+		// The outline stays dark: only what carries light takes the colour.
+		float light = dot(c.rgb, vec3(0.299, 0.587, 0.114));
+		c.rgb = mix(c.rgb, dye.rgb * (0.2 + 1.15 * light), dye.a * smoothstep(0.08, 0.3, light));
+	}
 	float near = max(max(solid(TEXTURE, UV, p, 1.0, 0.0), solid(TEXTURE, UV, p, -1.0, 0.0)),
 		max(solid(TEXTURE, UV, p, 0.0, 1.0), solid(TEXTURE, UV, p, 0.0, -1.0)));
 	if (!living) {

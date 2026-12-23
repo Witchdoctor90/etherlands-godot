@@ -3,6 +3,9 @@ extends RefCounted
 
 const Altar := preload("res://game/altar.gd")
 const Variants := preload("res://game/variants.gd")
+const Records := preload("res://game/records.gd")
+const Weekly := preload("res://game/weekly.gd")
+const Skins := preload("res://game/skins.gd")
 const Journal := preload("res://game/journal.gd")
 const Unlocks := preload("res://game/unlocks.gd")
 const Meta := preload("res://game/meta.gd")
@@ -429,20 +432,25 @@ func _difficulty_panel() -> void:
 ## Which kind of run Start begins.
 func _mode_row() -> void:
 	var chosen: String = Meta.data().get("mode", "")
-	var x := 258.0
-	for mode: Array in [["", "DUNGEON"], ["rush", "BOSS RUSH"], ["daily", "DAILY RUN"]]:
-		var button := _box(Rect2(x, 298, 112, 34), "rgb(109, 95, 174)" if mode[0] == chosen else "rgb(54, 44, 92)")
+	var x := 254.0
+	for mode: Array in [["", "DUNGEON"], ["rush", "RUSH"], ["daily", "DAILY"], ["weekly", "WEEKLY"]]:
+		var button := _box(Rect2(x, 298, 84, 34), "rgb(109, 95, 174)" if mode[0] == chosen else "rgb(54, 44, 92)")
 		_label(button["rect"], mode[1], 14, "rgb(255, 228, 94)" if mode[0] == chosen else "rgb(216, 208, 245)")
 		View.on(view.tree["kids"][-1], "@mode:" + String(mode[0]))
-		x += 122.0
+		x += 90.0
 	var best: int = Meta.data().get("rush_time", 0)
 	var note: String = {"": "Five floors, a boss at the end of each half", "rush": "Ten bosses in a row, nothing else",
-		"daily": "Today's dungeon, the same for everyone"}[chosen]
+		"daily": "Today's dungeon, the same for everyone",
+		"weekly": Weekly.told(Weekly.week())}[chosen]
 	if chosen == "rush" and best > 0:
 		note = "Ten bosses in a row · best %02d:%02d" % [best / 60, best % 60]
 	elif chosen == "daily":
 		note += " · won today" if Meta.data().get("daily_won", "") == Meta.day() else " · first win +5 gems"
-	_label(Rect2(250, 340, 366, 16), note, 12, "rgb(174, 244, 255)")
+	_label(Rect2(250, 340, 366, 16), note, 11, "rgb(174, 244, 255)")
+	if chosen == "weekly":
+		var week := Weekly.week()
+		var tail := "won · best %s" % Records.clock(Weekly.best_time(week)) if Weekly.won(week) else "first win +%d essence, +%d gems" % [Weekly.ESSENCE, Weekly.GEMS]
+		_label(Rect2(250, 356, 366, 14), "%d days left · %s" % [Weekly.days_left(), tail], 11, "rgb(255, 228, 94)")
 
 
 ## A plain panel added on top of a design screen.
@@ -898,23 +906,36 @@ func _Profile() -> void:
 			View.on(badges[i], "Achievements")
 
 
+## The best of every hero, kept on this device. Online tables wait for the server.
 func _Leaderboard() -> void:
-	# Online tables arrive with the server; the screen says so.
-	for name: String in ["ShadowByte", "Nightingale", "PixelFox", "Bogdan", "Oleksa"]:
-		View.hide_node(View.above(view.first(name), "pn"))
-	var mine := View.above(view.first("You"), "pn")
-	var best := int(Meta.data()["best_floor"])
-	var texts := view.nodes(func(n: Dictionary) -> bool: return n.has("t"), mine)
-	view.set_text(texts[0], "-")
-	view.set_text(texts[2], "%d-%d" % [best / 10, best % 10] if best > 0 else "-")
-	view.set_text(texts[3], _number(Meta.value_of("kills")))
-	_face(_images(mine)[0], _hero())
-	View.move(mine, Vector2(0, -90))
-	_face(_images()[-1], _hero())
-	_text("#5", "SOON")
-	_text("Top 3% this week", "Online ranks coming")
+	var title: Dictionary = view.first("LEADERBOARD")
+	view.set_text(title, "RECORDS")
+	# Only the head of the design stays: the back button and the title.
+	for node: Dictionary in view.tree["kids"]:
+		if node["rect"].position.y > 70:
+			View.hide_node(node)
 	for chip: String in ["Daily", "Weekly", "All time"]:
-		view.first(chip).erase("on")
+		View.hide_node(view.first(chip))
+	var heads := [["HERO", 120.0], ["BEST TIME", 250.0], ["LEVEL", 350.0], ["DEEPEST", 430.0], ["COMBO", 520.0], ["WINS", 610.0], ["RUNS", 690.0]]
+	for head: Array in heads:
+		_label(Rect2(head[1] - 45, 70, 90, 14), head[0], 11, "rgb(154, 140, 214)")
+	var y := 88.0
+	for hero: String in Data.heroes:
+		var row := Records.of(hero)
+		var mine: bool = hero == _hero()
+		_box(Rect2(60, y, 690, 34), "rgb(54, 44, 92)" if mine else "rgb(30, 24, 52)")
+		var level := int(row.get("level", -1))
+		var cells := [String(Data.heroes[hero]["name"]), Records.clock(int(row.get("time", 0))), str(level) if level >= 0 else "-",
+			Records.floor_name(int(row.get("depth", 0))), "x%d" % row["combo"] if row.get("combo", 0) else "-", str(int(row.get("wins", 0))), str(int(row.get("runs", 0)))]
+		for i in heads.size():
+			_label(Rect2(heads[i][1] - 45, y + 9, 90, 16), cells[i], 13, "rgb(255, 228, 94)" if i == 0 else "rgb(216, 208, 245)")
+		y += 38.0
+	# The wardrobe's colours and what each one asks.
+	var told: Array = Skins.ALL.keys().map(func(id: String) -> String:
+		var row: Dictionary = Meta.achievements[Skins.ALL[id][2]]
+		return "%s: %s" % [Skins.ALL[id][0], "yours" if Skins.earned(id) else String(row["text"]).to_lower()])
+	for i in told.size():
+		_label(Rect2(60 + (i % 3) * 232, 320 + (i / 3) * 16, 226, 14), told[i], 10, "rgb(174, 244, 255)")
 
 
 func _DailyQuests() -> void:

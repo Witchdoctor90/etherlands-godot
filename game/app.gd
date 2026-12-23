@@ -10,6 +10,9 @@ const Journal := preload("res://game/journal.gd")
 const Unlocks := preload("res://game/unlocks.gd")
 const Altar := preload("res://game/altar.gd")
 const Variants := preload("res://game/variants.gd")
+const Records := preload("res://game/records.gd")
+const Weekly := preload("res://game/weekly.gd")
+const Skins := preload("res://game/skins.gd")
 const Talents_ := preload("res://game/talents.gd")
 const RunSave := preload("res://game/run_save.gd")
 const Screen := preload("res://ui/screen.gd")
@@ -206,6 +209,10 @@ func _progress(command: String, argument: String, action: String) -> bool:
 			Sound.play("buy" if done else "error")
 		"@variant":
 			Sound.play("buy" if Variants.toggle(SaveGame.data["hero"]) else "error")
+		"@skin":
+			Skins.next(SaveGame.data["hero"])
+			if lobby:
+				lobby.dressed()
 		"@altar_use":
 			Sound.play("buy" if Altar.choose(argument) else "error")
 		"@mastery":
@@ -403,6 +410,10 @@ func _apply(result: Dictionary, difficulty: int) -> int:
 	var daily: bool = won and mode == "daily" and SaveGame.data.get("daily_won", "") != Meta.day()
 	if daily:
 		gems += DAILY_GEMS
+	var week := int(result.get("week", 0))
+	var weekly: bool = won and mode == "weekly" and not Weekly.won(week)
+	if weekly:
+		gems += Weekly.GEMS
 	# Gems live in the account, which remembers the run by itself.
 	if id != "":
 		Store.grant("run:" + id, gems)
@@ -416,6 +427,11 @@ func _apply(result: Dictionary, difficulty: int) -> int:
 	Meta.count("runs")
 	Meta.count("playtime", result.get("seconds", 0))
 	Meta.season_xp(100 + 40 * result.get("bosses", 0) + result.get("kills", 0))
+	if weekly:
+		result["bonus"] = Weekly.ESSENCE
+	if won and mode == "weekly":
+		Weekly.finish(week, int(result.get("seconds", 0)))
+	Records.add(result, difficulty)
 	SaveGame.finish_run(result, won)
 	if won:
 		match mode:
@@ -477,7 +493,7 @@ func _start(saved: Dictionary) -> void:
 		return
 	run.checkpoint()
 	# A gifted weapon lasts for one run; a forged one stays chosen.
-	if run.mode != "daily" and not Forge.forged(SaveGame.data.get("next_weapon", "")):
+	if not run.mode in ["daily", "weekly"] and not Forge.forged(SaveGame.data.get("next_weapon", "")):
 		SaveGame.data.erase("next_weapon")
 		SaveGame.save()
 	resume()

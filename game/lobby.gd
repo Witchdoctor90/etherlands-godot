@@ -12,6 +12,7 @@ const Hero := preload("res://game/hero.gd")
 const Controls := preload("res://game/controls.gd")
 const Lights := preload("res://game/lights.gd")
 const Meta := preload("res://game/meta.gd")
+const Skins := preload("res://game/skins.gd")
 const Difficulty := preload("res://game/difficulty.gd")
 ## Far enough out that the whole hall is in sight.
 const ZOOM := 1.2
@@ -95,6 +96,9 @@ func _build() -> void:
 	_station("uni-prop-sack", Vector2(Room.SIZE.x - 148, 270), "DAILY DEAL", "LOOK", "DailyDeal", "")
 	var quests := Meta.todays_quests().filter(func(id: String) -> bool: return Meta.quest_claimable(id)).size() + int(Meta.login_ready())
 	_station("pr-sign", Vector2(Room.SIZE.x - 72, 220), "QUESTS", "ASK", "DailyQuests", "%d ready" % quests if quests > 0 else "")
+	_station("uni-prop-armor", Vector2(108, 272), "WARDROBE", "DRESS", "@skin",
+		"%d / %d colours" % [Skins.count(), Skins.ALL.size()])
+	_station("uni-wall-painting", Vector2(Room.SIZE.x - 108, 272), "RECORDS", "READ", "Leaderboard", "")
 	_station("pr-bookshelf", Vector2(middle - 76, 208), "TALENTS", "LEARN", "Talents", "")
 	var total := Meta.achievements.size()
 	var done := Meta.achievements.keys().filter(func(id: String) -> bool: return Meta.done(id)).size()
@@ -116,7 +120,7 @@ func _station(sprite: String, at: Vector2, title: String, word: String, action: 
 
 
 ## One centred line in the hall; "at" is the middle of its top edge.
-func _caption(text: String, at: Vector2, color: Color) -> void:
+func _caption(text: String, at: Vector2, color: Color) -> Label:
 	var words := Label.new()
 	words.text = text
 	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -128,6 +132,7 @@ func _caption(text: String, at: Vector2, color: Color) -> void:
 	words.add_theme_color_override("font_color", color)
 	words.z_index = 5
 	add_child(words)
+	return words
 
 
 ## A sprite whose feet are at the point.
@@ -163,6 +168,23 @@ func _physics_process(delta: float) -> void:
 func use() -> void:
 	if not _focus.is_empty():
 		chosen.emit(_focus["action"])
+
+
+var _said: Label
+
+
+## Puts on what the wardrobe chose and says its name over the hero.
+func dressed() -> void:
+	var hero: String = SaveGame.data["hero"]
+	_hero.wear_dye(Skins.dye(hero))
+	var text := Skins.title(hero)
+	if Skins.count() == 0:
+		var row: Dictionary = Meta.achievements[Skins.ALL[Skins.closest()][2]]
+		text = "No colours yet: %s" % String(row["text"]).to_lower()
+	if is_instance_valid(_said):
+		_said.queue_free()
+	_said = _caption(text, _hero.position + Vector2(0, -40), Color("ffe45e"))
+	get_tree().create_timer(2.0).timeout.connect(_said.queue_free)
 
 
 ## Hidden and still while a screen is on top.

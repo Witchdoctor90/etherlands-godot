@@ -6,6 +6,7 @@ signal pause_requested
 signal interact(kind: String)
 
 const Altar := preload("res://game/altar.gd")
+const Weekly := preload("res://game/weekly.gd")
 const Hud := preload("res://game/hud.gd")
 const Meta := preload("res://game/meta.gd")
 const RunSave := preload("res://game/run_save.gd")
@@ -80,8 +81,10 @@ var hero_id := "knight"
 var floor_number := 1
 ## Chosen before the run, see difficulty.gd.
 var difficulty := 0
-## "" for a normal run, "rush" for bosses only, "daily" for the dungeon of the day.
+## "" for a normal run, "rush" for bosses only, "daily" for the dungeon of the day,
+## "weekly" for the challenge of the week.
 var mode := ""
+var week := 0
 var stage := 1
 var cells: Dictionary
 var at := Vector2i.ZERO
@@ -240,7 +243,7 @@ var _entry: Dictionary = {}
 const KEPT: Array[String] = ["hero_id", "mode", "difficulty", "floor_number", "stage", "at", "coins", "xp", "kills", "dealt",
 	"bosses_slain", "best_combo", "_time", "keys", "damage_bonus", "has_ally", "second_life", "_boon_floor", "carried",
 	"run_id", "revived", "day", "boon_offer", "_from", "essence", "winded", "banished", "rerolls",
-	"curses", "contract", "contract_from"]
+	"curses", "contract", "contract_from", "week"]
 const HERO_KEPT: Array[String] = ["max_hp", "hp", "max_energy", "energy", "speed", "armor", "crit", "lifesteal", "power",
 	"greed", "rate_bonus", "cooldown_cut", "block_time", "regen", "energy_regen", "magnet", "energy_scale", "heal_scale",
 	"slot", "taken", "dash_scale"]
@@ -248,14 +251,14 @@ const HERO_KEPT: Array[String] = ["max_hp", "hp", "max_energy", "energy", "speed
 
 func _ready() -> void:
 	# The dungeon of the day is the same for everyone.
-	difficulty = 0 if mode == "daily" else Difficulty.selected()
+	difficulty = 0 if mode in ["daily", "weekly"] else Difficulty.selected()
 	random.randomize()
 	RenderingServer.set_default_clear_color(Color(0.07, 0.06, 0.11))
 	combat.run = self
 	loot.run = self
 	feel.run = self
 	_hero.setup(hero_id)
-	_hero.equip(Data.heroes[hero_id]["weapon"] if mode == "daily" else Meta.start_weapon(hero_id))
+	_hero.equip(Data.heroes[hero_id]["weapon"] if mode in ["daily", "weekly"] else Meta.start_weapon(hero_id))
 	_hero.max_hp *= Difficulty.max_health(difficulty)
 	_hero.hp = _hero.max_hp
 	_hero.heal_scale = Difficulty.healing(difficulty) * (1.0 + Altar.total("healing"))
@@ -275,12 +278,18 @@ func _ready() -> void:
 	if resume_data.is_empty():
 		run_id = "%d-%d" % [int(Time.get_unix_time_from_system()), randi()]
 		day = Meta.day()
+		week = Weekly.week() if mode == "weekly" else 0
 		_reseed([0])
 		coins = Altar.total("coins")
+		_take_up_rules()
 		# These two start with a better second weapon.
 		if mode != "":
 			_hero.give(loot.roll_weapon(1, _hero.weapons, "rare"))
+		if rule("armed"):
+			_hero.give(loot.roll_weapon(1, _hero.weapons, "epic"))
 		_new_stage()
+		if mode == "weekly":
+			toast("This week: " + Weekly.named(week))
 	else:
 		_restore(resume_data)
 	screen_fx.wipe("fx-tr-iris", false, WIPE_IN * 1.5)
@@ -336,10 +345,38 @@ func _restore(data: Dictionary) -> void:
 		loot.drop(item[0], item[1], item[2])
 
 
+## A rule of the week's challenge holds in this run.
+func rule(id: String) -> bool:
+	return mode == "weekly" and id in Weekly.rules(week)
+
+
+## The rules that change the hero once, at the start; the rest are asked as the run goes.
+func _take_up_rules() -> void:
+	if rule("purse"):
+		coins += 150
+	if rule("brute"):
+		damage_bonus *= 1.4
+	if rule("glass"):
+		_hero.max_hp = roundf(_hero.max_hp * 0.6)
+		_hero.hp = _hero.max_hp
+	if rule("drought"):
+		_hero.heal_scale *= 0.5
+	if rule("thirst"):
+		_hero.max_energy = roundf(_hero.max_energy * 0.6)
+		_hero.energy = _hero.max_energy
+
+
+## Health of a foe, against its row.
+func _toughness() -> float:
+	return Difficulty.health(difficulty) * (1.5 if rule("titans") else 1.0)
+
+
 ## In the daily run everything that shapes a room follows from the date.
 func _reseed(place: Array) -> void:
 	if mode == "daily":
 		random.seed = hash([day] + place)
+	elif mode == "weekly":
+		random.seed = hash([week, "week"] + place)
 
 
 # --- stages and rooms ---
@@ -458,7 +495,7 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 		_place_reward(info["reward"]["spot"])
 	_reseed([floor_number, stage, cell])
 	var type: String = info["type"]
-	_waves_left = Difficulty.waves(difficulty) if type == "fight" and not info["cleared"] else 0
+	_waves_left = (3 if rule("onslaught") else Difficulty.waves(difficulty)) if type == "fight" and not info["cleared"] else 0
 	_next_wave = 0.4
 	if type in ["mini", "boss"]:
 		if info["cleared"]:
@@ -1433,7 +1470,7 @@ func use_ability() -> void:
 
 
 func _add_enemy_shot(sprite: String, from: Vector2, direction: Vector2, speed: float, damage: float, status: String, by := "") -> void:
-	speed *= Difficulty.shot_speed(difficulty)
+	speed *= Difficulty.shot_speed(difficulty) * (1.25 if rule("hail") else 1.0)
 	var shot := Projectile.new()
 	shot.setup(sprite, direction, speed, damage)
 	shot.position = from
@@ -1741,7 +1778,7 @@ func _summon(id: String, where: Vector2) -> void:
 		return
 	var row: Dictionary = Data.floors[str(floor_number)]
 	var enemy := Enemy.new()
-	enemy.setup(id, row["hp"] * Difficulty.health(difficulty), row["dmg"] * Difficulty.damage(difficulty))
+	enemy.setup(id, row["hp"] * _toughness(), row["dmg"] * Difficulty.damage(difficulty))
 	enemy.position = _room.free_near(where.clamp(_room.inner().position + Vector2(8, 8), _room.inner().end - Vector2(8, 8)))
 	_add_enemy(enemy)
 
@@ -1751,7 +1788,7 @@ func _spawn_wave() -> void:
 	_waves_left -= 1
 	_next_wave = 0.8
 	var row: Dictionary = Data.floors[str(floor_number)]
-	var budget := int(row["budget"] * Difficulty.budget(difficulty)) / WAVES
+	var budget := int(row["budget"] * Difficulty.budget(difficulty) * (1.35 if rule("swarm") else 1.0)) / WAVES
 	var area := _room.inner().grow(-12)
 	var elite_due: bool = random.randf() < ELITE_CHANCE[0 if floor_number == 1 else 1]
 	# A room that promised danger keeps its word in every wave.
@@ -1763,7 +1800,7 @@ func _spawn_wave() -> void:
 		if pool.is_empty():
 			break
 		var enemy := Enemy.new()
-		enemy.setup(pool[random.randi() % pool.size()], row["hp"] * Difficulty.health(difficulty), row["dmg"] * Difficulty.damage(difficulty))
+		enemy.setup(pool[random.randi() % pool.size()], row["hp"] * _toughness(), row["dmg"] * Difficulty.damage(difficulty))
 		budget -= enemy.cost
 		if elite_due:
 			elite_due = false
@@ -1789,9 +1826,9 @@ func _spawn_boss(type: String, pick := "") -> void:
 	var kind := "mini" if type == "mini" else "boss"
 	var choices: Array = Data.bosses.keys().filter(func(id: String) -> bool:
 		return Data.bosses[id]["biome"] == biome["id"] and Data.bosses[id]["kind"] == kind)
-	_boss.setup_boss(pick if pick != "" else choices[random.randi() % choices.size()], row["boss_hp" if type == "boss" else "miniboss_hp"] * Difficulty.health(difficulty),
+	_boss.setup_boss(pick if pick != "" else choices[random.randi() % choices.size()], row["boss_hp" if type == "boss" else "miniboss_hp"] * _toughness(),
 		row["dmg"] * Difficulty.damage(difficulty))
-	_boss.rage_at = Difficulty.rage_at(difficulty)
+	_boss.rage_at = 1.1 if rule("fury") else Difficulty.rage_at(difficulty)
 	_boss.roared.connect(_on_roar)
 	_boss.slam.connect(_on_slam)
 	var look := Strikes.style_of(_boss._boss["id"])
@@ -2040,7 +2077,7 @@ func boss() -> Node:
 
 func stats() -> Dictionary:
 	return {"run_id": run_id, "seconds": int(_time), "dealt": int(dealt), "taken": int(_hero.taken), "bosses": bosses_slain,
-		"best_combo": best_combo, "floor": "%d-%d" % [floor_number, stage], "depth": 0 if mode == "rush" else floor_number * 10 + stage, "mode": mode, "kills": kills,
+		"best_combo": best_combo, "floor": "%d-%d" % [floor_number, stage], "depth": 0 if mode == "rush" else floor_number * 10 + stage, "mode": mode, "week": week, "kills": kills,
 		"run_coins": int(coins), "essence": essence, "xp": xp, "time": "%02d:%02d" % [int(_time) / 60, int(_time) % 60],
 		# For the journal: who played and where the run stopped.
 		"hero": hero_id, "room": cells[at]["type"] if cells.has(at) else "", "boons": boons.duplicate(), "weapon": _hero.weapon["id"],

@@ -4,6 +4,7 @@ const Rim := preload("res://game/rim.gd")
 const Reactions := preload("res://game/reactions.gd")
 const Altar := preload("res://game/altar.gd")
 const Variants := preload("res://game/variants.gd")
+const Skins := preload("res://game/skins.gd")
 const Meta := preload("res://game/meta.gd")
 signal died
 signal perfected
@@ -156,6 +157,7 @@ func setup(hero_id: String) -> void:
 	_sprite.play(&"idle")
 	add_child(_sprite)
 	Rim.dress(_sprite, Rim.HERO, true)
+	wear_dye(Skins.dye(id))
 	cooldown_cut = Talents.total(id, "cooldown")
 	block_time = Talents.total(id, "block")
 	regen = Talents.total(id, "regen")
@@ -422,6 +424,10 @@ func cast() -> bool:
 	_cast_left = 0.4
 	_sprite.play(&"ability")
 	return true
+
+
+func wear_dye(dye: Color) -> void:
+	(_sprite.material as ShaderMaterial).set_shader_parameter("dye", dye)
 
 
 func blink(offset: Vector2) -> void:
