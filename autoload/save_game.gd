@@ -12,7 +12,7 @@ const VERSION := 2
 ## While above zero, save() waits: several changes then land in one write.
 var _held := 0
 
-var data := {"hero": "knight", "essence": 0, "altar": {}, "mastery": {}, "heroes": {}, "runs": 0, "wins": 0, "best_floor": 0, "total_kills": 0, "xp": 0, "talents": {}}
+var data := {"hero": "knight", "essence": 0, "altar": {}, "altar_on": {}, "mastery": {}, "heroes": {}, "runs": 0, "wins": 0, "best_floor": 0, "total_kills": 0, "xp": 0, "talents": {}}
 
 
 func _ready() -> void:

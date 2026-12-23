@@ -7,16 +7,18 @@ const MAX_RANK := 5
 const COSTS: Array[int] = [150, 250, 400, 650, 1000]
 ## id -> [name, what a rank adds (shown), value of a rank, icon]
 const NODES := {
-	"hp": ["Vigour", "+4% max HP", 0.04, "heart"],
 	"damage": ["Might", "+2% damage", 0.02, "sword"],
-	"energy": ["Focus", "+6% energy", 0.06, "bolt"],
-	"armor": ["Bulwark", "+2 armor", 2.0, "armor"],
-	"coins": ["Purse", "+25 start coins", 25.0, "coin"],
-	"healing": ["Mending", "+8% healing", 0.08, "potion"],
-	"luck": ["Fortune", "+4% rarer weapons", 0.04, "star"],
 	"wind": ["Second wind", "Rise once with +5% HP", 0.05, "leaf"],
+	"hp": ["Vigour", "+4% max HP", 0.04, "heart"],
+	"armor": ["Bulwark", "+2 armor", 2.0, "armor"],
+	"energy": ["Focus", "+6% energy", 0.06, "bolt"],
+	"healing": ["Mending", "+8% healing", 0.08, "potion"],
+	"coins": ["Purse", "+25 start coins", 25.0, "coin"],
+	"luck": ["Fortune", "+4% rarer weapons", 0.04, "star"],
 	"guard": ["Blade guard", "+1 shot cut per swing", 1.0, "shieldp"],
 }
+## Only one node of a pair works at a time; both can be owned, and switching is free.
+const PAIRS: Array[Array] = [["damage", "wind"], ["hp", "armor"], ["energy", "healing"], ["coins", "luck"]]
 ## Essence for a cleared room; a level of difficulty adds a tenth.
 const ROOM := {"fight": 3, "mini": 8, "boss": 20}
 const PER_LEVEL := 0.1
@@ -26,8 +28,49 @@ static func rank(id: String) -> int:
 	return int(SaveGame.data.get("altar", {}).get(id, 0))
 
 
+## What the node gives now: nothing while its pair is working instead.
 static func total(id: String) -> float:
-	return rank(id) * float(NODES[id][2])
+	return rank(id) * float(NODES[id][2]) if active(id) else 0.0
+
+
+static func pair(id: String) -> Array:
+	for both: Array in PAIRS:
+		if id in both:
+			return both
+	return []
+
+
+static func partner(id: String) -> String:
+	for other: String in pair(id):
+		if other != id:
+			return other
+	return ""
+
+
+## An unpaired node always works; of a pair, the chosen one, or else the stronger.
+static func active(id: String) -> bool:
+	var both := pair(id)
+	if both.is_empty():
+		return true
+	var chosen: String = SaveGame.data.get("altar_on", {}).get(both[0], "")
+	if chosen == "" or rank(chosen) == 0:
+		chosen = both[1] if rank(both[1]) > rank(both[0]) else both[0]
+	return chosen == id
+
+
+## Puts an owned node to work in place of its pair.
+static func choose(id: String) -> bool:
+	if pair(id).is_empty() or rank(id) == 0:
+		return false
+	_remember(id)
+	SaveGame.save()
+	return true
+
+
+static func _remember(id: String) -> void:
+	var chosen: Dictionary = SaveGame.data.get("altar_on", {})
+	chosen[pair(id)[0]] = id
+	SaveGame.data["altar_on"] = chosen
 
 
 ## The price of the next rank; 0 when the node is full.
@@ -41,6 +84,9 @@ static func buy(id: String) -> bool:
 	if cost == 0 or int(SaveGame.data["essence"]) < cost:
 		return false
 	SaveGame.data["essence"] -= cost
+	# A purchase never takes the working node of a pair away from the player.
+	if not pair(id).is_empty() and not SaveGame.data.get("altar_on", {}).has(pair(id)[0]):
+		_remember(partner(id) if rank(partner(id)) > 0 else id)
 	var ranks: Dictionary = SaveGame.data.get("altar", {})
 	ranks[id] = rank(id) + 1
 	SaveGame.data["altar"] = ranks

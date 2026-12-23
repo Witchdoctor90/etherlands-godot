@@ -2068,7 +2068,7 @@ func _on_died() -> void:
 	_done = true
 	_controls.release()
 	# Written at once: closing the app during the animation must not undo a death.
-	var wind := not winded and Altar.rank("wind") > 0
+	var wind := not winded and Altar.total("wind") > 0
 	if not second_life and not wind:
 		var result := stats()
 		result["won"] = false

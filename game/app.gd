@@ -203,6 +203,8 @@ func _progress(command: String, argument: String, action: String) -> bool:
 			if done:
 				_bought("altar", "%s %d" % [argument, Altar.rank(argument)])
 			Sound.play("buy" if done else "error")
+		"@altar_use":
+			Sound.play("buy" if Altar.choose(argument) else "error")
 		"@mastery":
 			var done := Talents_.buy_mastery(SaveGame.data["hero"])
 			if done:

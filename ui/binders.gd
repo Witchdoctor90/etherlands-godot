@@ -654,6 +654,13 @@ func _Altar() -> void:
 	var all: Array = Altar.NODES.keys()
 	var page := _page("Altar", all.size(), cards.size(), Vector2(292, 17))
 	_text("ACHIEVEMENTS", "ALTAR")
+	# Said once, above the cards: what a pair means.
+	var note: Dictionary = view.clone(view.first("ALTAR"), Vector2(0, 24))
+	note["t"][0]["px"] = 10
+	note["t"][0]["f"] = "b"
+	note["rect"].size.x = 320.0
+	note["t"][0]["rect"] = Rect2(note["t"][0]["rect"].position, Vector2(320, 12))
+	view.set_text(note, "Side by side: one works, switching is free")
 	View.hide_node(view.first("Profile"))
 	View.hide_node(view.first("7 / 48"))
 	var model: Dictionary = view.first("Claim").duplicate()
@@ -701,6 +708,26 @@ func _Altar() -> void:
 				button["op"] = 0.55
 		button["t"] = [label]
 		card["kids"].append(button)
+		if Altar.rank(id) > 0 and Altar.partner(id) != "":
+			# Two halves where one button stood: the price above, the switch below.
+			var half: float = (button["rect"].size.y - 2.0) / 2.0
+			button["rect"].size.y = half
+			label["rect"] = button["rect"]
+			var use: Dictionary = button.duplicate()
+			use["rect"] = Rect2(button["rect"].position + Vector2(0, half + 2.0), button["rect"].size)
+			var says: Dictionary = label.duplicate()
+			says["rect"] = use["rect"]
+			use.erase("on")
+			use.erase("op")
+			if Altar.active(id):
+				says["s"] = "In use"
+				use["op"] = 0.55
+			else:
+				says["s"] = "Use"
+				View.on(use, "@altar_use:" + id)
+				track["op"] = 0.35
+			use["t"] = [says]
+			card["kids"].append(use)
 
 
 func _Achievements() -> void:
