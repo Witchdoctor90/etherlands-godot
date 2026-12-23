@@ -27,8 +27,10 @@ const TRACKS := {
 	"ilya": {"bpm": 87.001, "first": 9.809},
 }
 
-## The quiet tracks: the first is the menus', and each floor of a run takes the next.
-const CALM: Array[String] = ["drone", "unresolved", "creeping"]
+## The track of the menus and the hall.
+const MENU := "drone"
+## The quiet of the dungeon: each floor of a run takes the next.
+const CALM: Array[String] = ["unresolved", "creeping"]
 ## The fighting track of a biome.
 const FIGHT := {"cave": "pulse", "dungeon": "pulse", "garden": "pulse", "fungal": "pulse",
 	"swamp": "pulse", "ice": "pulse", "sunken": "pulse", "mines": "anvil", "lava": "anvil",
@@ -47,6 +49,8 @@ static func pick(mood: String, biome := "", turn := 0) -> String:
 	if HYMNS.has(mood):
 		return HYMNS[mood]
 	match mood:
+		"menu":
+			return MENU
 		"fight":
 			return FIGHT.get(biome, "pulse")
 		"heavy":

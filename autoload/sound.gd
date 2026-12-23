@@ -48,7 +48,7 @@ func play(event: String) -> void:
 	player.play()
 
 
-## A mood of game/score.gd; the engine takes it up on the next square.
+## A mood of game/score.gd; the engine takes it up by its own rules.
 func mood(of: String, hurt := false, biome := "", turn := 0) -> void:
 	score.wanted = of
 	score.biome = biome

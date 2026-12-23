@@ -360,7 +360,7 @@ func back() -> void:
 func open_menu() -> void:
 	_end_run()
 	_end_lobby()
-	Sound.mood("calm")
+	Sound.mood("menu")
 	Sound.muffle(false)
 	stack = ["Main"]
 	_show()
@@ -386,7 +386,7 @@ func _announce() -> void:
 func open_lobby(from_training := false) -> void:
 	_end_run()
 	_end_lobby()
-	Sound.mood("calm")
+	Sound.mood("menu")
 	Sound.muffle(false)
 	stack.clear()
 	_dismiss()

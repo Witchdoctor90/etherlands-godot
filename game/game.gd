@@ -807,7 +807,9 @@ func _score() -> void:
 		else:
 			now = "rage" if _boss.phase > 1 else "boss"
 	elif fight:
-		_heavy = _heavy or _enemies.size() >= HEAVY_CROWD or _enemies.any(func(enemy: Node2D) -> bool: return enemy.elite != "")
+		# Heavier from a crowd, lighter again only once it has well thinned out.
+		_heavy = _enemies.size() >= (HEAVY_CROWD - 2 if _heavy else HEAVY_CROWD) \
+			or _enemies.any(func(enemy: Node2D) -> bool: return enemy.elite != "")
 		now = "heavy" if _heavy else "fight"
 	if not fight:
 		_heavy = false
@@ -817,7 +819,7 @@ func _score() -> void:
 ## The mood of a room with nothing to fight: wondrous places have their hymns.
 func _wonder() -> String:
 	if mode == "training":
-		return "calm"
+		return "menu"
 	var type: String = cells[at]["type"]
 	if type == "start" and floor_number == FLOORS:
 		return "summit"
