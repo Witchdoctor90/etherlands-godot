@@ -34,6 +34,7 @@ const Forge := preload("res://game/forge.gd")
 const Dummy := preload("res://game/dummy.gd")
 const Part := preload("res://game/part.gd")
 const Training := preload("res://game/training.gd")
+const Tutorial := preload("res://game/tutorial.gd")
 const Difficulty := preload("res://game/difficulty.gd")
 const Boss := preload("res://game/boss.gd")
 const Telegraph := preload("res://game/telegraph.gd")
@@ -224,6 +225,9 @@ var _floor_layer: Node2D
 var _map := Minimap.new()
 ## Only in the training room: its panel and the weapons to try.
 var _training: Control
+var _tutorial: Control
+## Reactions set off so far; the tutorial waits for one.
+var reacted := 0
 var _weapon_list: Array = []
 var _time := 0.0
 var _done := false
@@ -284,6 +288,9 @@ func _ready() -> void:
 	if mode == "training":
 		_open_training()
 		return
+	if mode == "tutorial":
+		_open_tutorial()
+		return
 	# The dungeon of the day is the same for everyone.
 	difficulty = 0 if mode in ["daily", "weekly"] else Difficulty.selected()
 	random.randomize()
@@ -327,6 +334,32 @@ func _ready() -> void:
 	else:
 		_restore(resume_data)
 	screen_fx.wipe("fx-tr-iris", false, WIPE_IN * 1.5)
+
+
+## The guided run: fixed rooms of the dungeon, nothing of it kept.
+func _open_tutorial() -> void:
+	difficulty = 0
+	random.seed = 7
+	RenderingServer.set_default_clear_color(Color(0.07, 0.06, 0.11))
+	combat.run = self
+	loot.run = self
+	feel.run = self
+	_hero.setup(hero_id)
+	_hero.equip(Data.heroes[hero_id]["weapon"])
+	carried = ""
+	Engine.max_fps = Meta.setting("fps")
+	_hero.hurt_taken.connect(func() -> void: screen_fx.flash("fx-flash-damage"))
+	_hero.perfected.connect(_on_perfect)
+	_camera.zoom = Vector2(ZOOM, ZOOM)
+	_hero.add_child(_camera)
+	_build_hud()
+	biome = Data.biomes.values().filter(func(row: Dictionary) -> bool: return row["id"] == "dungeon")[0]
+	cells = Tutorial.rooms()
+	_tutorial = Tutorial.new()
+	_tutorial.run = self
+	_layer.add_child(_tutorial)
+	_enter(Vector2i.ZERO, Vector2i.LEFT)
+	screen_fx.wipe("fx-tr-iris", false, WIPE_IN)
 
 
 ## The training room: one empty hall, three straw foes and any weapon the player has held.
@@ -414,7 +447,7 @@ func snapshot() -> Dictionary:
 
 ## Writes the run to disk; a dead or finished hero is written by the app instead.
 func checkpoint() -> void:
-	if mode != "training" and not _done and _hero.hp > 0:
+	if not mode in ["training", "tutorial"] and not _done and _hero.hp > 0:
 		RunSave.write(snapshot())
 
 
@@ -657,6 +690,9 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 		_boss_entrance()
 	for who: String in freed:
 		_join(who, _hero.position + Vector2(-16.0 * (_followers.size() + 1), 0))
+	if _tutorial:
+		_map.hide()
+		_tutorial.begin(cell.x)
 	_map.keys = keys
 	_map.show_map(cells, at)
 	checkpoint()
@@ -1119,6 +1155,8 @@ func use() -> void:
 			else:
 				_use_shrine(info)
 		"contract":
+			if _tutorial:
+				_tutorial.read_pact()
 			_controls.release()
 			interact.emit("PactOffer")
 		"arm":
@@ -1306,6 +1344,12 @@ func _physics_process(delta: float) -> void:
 		return
 	if _training:
 		_step_training(delta)
+	if _tutorial:
+		_tutorial.step(delta)
+		# Time runs backwards: nothing else moves.
+		if _tutorial.rewinding:
+			_update_hud()
+			return
 	if _hero.step(delta, _controls.move_vector(), _enemies, _controls.attacking(delta)):
 		if _hero.energy >= _hero.weapon["energy"] * _hero.energy_scale:
 			_strike()
@@ -1323,7 +1367,8 @@ func _physics_process(delta: float) -> void:
 	var view := get_viewport_rect().size / ZOOM
 	var screen := Rect2(_camera.get_screen_center_position() - view / 2, view).grow(-4)
 	# After a perfect dodge everyone but the hero is slow for a moment.
-	var foe_delta := delta * (SLOWMO_PACE if _slowmo > 0 else 1.0)
+	var lesson_pace: float = _tutorial.pace if _tutorial else 1.0
+	var foe_delta := delta * (SLOWMO_PACE if _slowmo > 0 else 1.0) * lesson_pace
 	_slowmo -= delta
 	for enemy in _enemies.duplicate():
 		enemy.seen = screen.has_point(enemy.position + Vector2(0, -enemy.radius))
@@ -1369,7 +1414,8 @@ func _physics_process(delta: float) -> void:
 	_score()
 	if _hero.is_alive() and not _done:
 		_step_room(delta)
-		_step_hints(delta)
+		if not _tutorial:
+			_step_hints(delta)
 	_update_hud()
 
 
@@ -1378,7 +1424,10 @@ func _step_room(delta: float) -> void:
 	trials.step(delta)
 	event.step(delta)
 	pact.step()
-	if _enemies.is_empty() and _waves_left > 0:
+	# The lessons say for themselves when a room is done.
+	if _tutorial:
+		pass
+	elif _enemies.is_empty() and _waves_left > 0:
 		_next_wave -= delta
 		if _next_wave <= 0:
 			_spawn_wave()

@@ -205,6 +205,8 @@ func strike(enemy: Node2D, damage: float, push: Vector2, status := "", chance :=
 	var poison: int = enemy.status.active["poison"]["stacks"] if enemy.status.active.has("poison") else 0
 	var mark: String = enemy.aura
 	var reaction: String = enemy.touch(element)
+	if reaction != "":
+		run.reacted += 1
 	var catalyst := 1.4 if run.boons.has("catalyst") else 1.0
 	match reaction:
 		"melt":

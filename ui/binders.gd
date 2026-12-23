@@ -1299,6 +1299,20 @@ func _ConfirmQuit() -> void:
 	View.on(view.first("Leave"), "@menu")
 
 
+## The first launch: the guided run or straight to the hall.
+func _TutorialOffer() -> void:
+	view.set_text(view.first("LEAVE THE RUN?"), "NEW HERE?")
+	_icon_in(view.tree, "star")
+	view.set_text(view.first("Your progress on this floor will be lost."), "A short guided run shows how to fight.")
+	view.set_text(view.first("You keep the coins and gems you already collected."), "It stays open in the hall for later.")
+	var skip := view.first("Stay")
+	view.set_text(skip, "Skip")
+	View.on(skip, "@no_tutorial")
+	var play := view.first("Leave")
+	view.set_text(play, "Show me")
+	View.on(play, "@tutorial")
+
+
 func _ConnectionLost() -> void:
 	View.on(view.first("Offline"), "@back")
 	View.on(view.first("Retry"), "@back")

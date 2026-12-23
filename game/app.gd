@@ -46,7 +46,7 @@ var _backdrop := ColorRect.new()
 ## The screen on show and how deep it lay, to tell which way the next one comes in.
 var _shown := ""
 ## Screens drawn with the layout of another.
-const LAYOUTS := {"Mystic": "Captive", "Secret": "Captive", "PactOffer": "Captive", "CurseOffer": "Captive", "Forge": "Achievements", "Altar": "Achievements", "NewInPool": "HeroUnlocked", "Wardrobe": "Leaderboard"}
+const LAYOUTS := {"Mystic": "Captive", "Secret": "Captive", "PactOffer": "Captive", "CurseOffer": "Captive", "Forge": "Achievements", "Altar": "Achievements", "NewInPool": "HeroUnlocked", "Wardrobe": "Leaderboard", "TutorialOffer": "ConfirmQuit"}
 ## Screens that are states of one place: moving between them changes only a part.
 const FAMILIES := {"MerchantRoom": "merchant", "MerchantItem": "merchant", "MerchantBought": "merchant",
 	"SmithRoom": "smith", "SmithDone": "smith", "SettingsAudio": "settings", "SettingsGraphics": "settings",
@@ -128,6 +128,14 @@ func act(action: String) -> void:
 			_open_keys()
 		"@train":
 			start_training()
+		"@tutorial":
+			SaveGame.data["tutorial_seen"] = true
+			SaveGame.save()
+			start_training("tutorial")
+		"@no_tutorial":
+			SaveGame.data["tutorial_seen"] = true
+			SaveGame.save()
+			back()
 		"@continue":
 			continue_run()
 		"@abandon":
@@ -381,6 +389,8 @@ func open_menu() -> void:
 		SaveGame.data["rated"] = true
 		SaveGame.save()
 		open("RateGame")
+	elif not SaveGame.data.get("tutorial_seen", false) and int(SaveGame.data["runs"]) == 0:
+		open("TutorialOffer")
 	else:
 		_announce()
 
@@ -523,14 +533,16 @@ func _close_keys() -> void:
 	_keys = null
 
 
-## The training room: nothing of it is kept, and a saved run stays as it was.
-func start_training() -> void:
+## The training room or the guided run: nothing of them is kept, and a saved run stays
+## as it was.
+func start_training(mode := "training") -> void:
 	_end_run()
 	_end_lobby()
 	Sound.muffle(false)
 	run = Game.new()
 	run.hero_id = SaveGame.data["hero"]
-	run.mode = "training"
+	run.mode = mode
+	run.interact.connect(_on_interact)
 	run.pause_requested.connect(pause)
 	services.run = run
 	add_child(run)
@@ -595,8 +607,8 @@ func _do(command: String, argument: String) -> void:
 
 func pause() -> void:
 	# Leaving the training room needs no menu: there is nothing to keep or to give up.
-	if run.mode == "training":
-		open_lobby(true)
+	if run.mode in ["training", "tutorial"]:
+		open_lobby(run.mode == "training")
 		return
 	run.checkpoint()
 	run.set_active(false)
