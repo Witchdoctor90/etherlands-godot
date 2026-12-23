@@ -74,7 +74,7 @@ const FEATURES := {"chest": "chest", "merchant": "npc-merchant-idle", "smith": "
 	"alchemist": "npc-alch-idle", "oracle": "npc-oracle-idle", "captive": "npc-captive-idle",
 	"mystic": "npc-orb-idle", "secret": "it-coin-gold", "altar": "pr-altar-curse"}
 const SCREENS := {"chest": "FloorChest", "merchant": "MerchantGreet", "smith": "SmithRoom",
-	"alchemist": "AlchemistRoom", "oracle": "Oracle", "captive": "Captive", "mystic": "Mystic", "secret": "Secret", "altar": "Boon"}
+	"alchemist": "AlchemistRoom", "oracle": "Oracle", "captive": "Captive", "mystic": "Mystic", "secret": "Secret"}
 
 var hero_id := "knight"
 var floor_number := 1
@@ -226,10 +226,6 @@ const PIT_SHARE := 0.35
 const COMBO_STEP := 5
 const COMBO_TIME := 3.0
 var _slowmo := 0.0
-## An elite has fallen and its power is still to be chosen; one such choice a floor.
-var elite_boon := false
-var _elite_floor := 0
-var _boon_asked := false
 ## Warnings lying on the floor.
 var _tells: Array = []
 ## The side the hero walked into this room from, and the counts at that moment.
@@ -244,7 +240,7 @@ var _entry: Dictionary = {}
 const KEPT: Array[String] = ["hero_id", "mode", "difficulty", "floor_number", "stage", "at", "coins", "xp", "kills", "dealt",
 	"bosses_slain", "best_combo", "_time", "keys", "damage_bonus", "has_ally", "second_life", "_boon_floor", "carried",
 	"run_id", "revived", "day", "boon_offer", "_from", "essence", "winded", "banished", "rerolls",
-	"elite_boon", "_elite_floor", "curses", "contract", "contract_from"]
+	"curses", "contract", "contract_from"]
 const HERO_KEPT: Array[String] = ["max_hp", "hp", "max_energy", "energy", "speed", "armor", "crit", "lifesteal", "power",
 	"greed", "rate_bonus", "cooldown_cut", "block_time", "regen", "energy_regen", "magnet", "energy_scale", "heal_scale",
 	"slot", "taken", "dash_scale"]
@@ -658,13 +654,8 @@ func _use_shrine(info: Dictionary) -> void:
 			effect("fx-heal", _hero.position + Vector2(0, -10))
 			toast("Healing shrine")
 		"curse":
-			var curse := _shrine_curse()
-			if curse == "":
+			if not _take_curse():
 				return
-			Curses.apply(self, curse)
-			Sound.play("curse")
-			screen_fx.flash("fx-crack")
-			toast(Curses.words(curse))
 		"gamble":
 			if coins < 30:
 				return
@@ -678,7 +669,18 @@ func _use_shrine(info: Dictionary) -> void:
 	info["shrine"] = ""
 
 
-## Which curse the shrine of this room holds.
+func _take_curse() -> bool:
+	var curse := _shrine_curse()
+	if curse == "":
+		return false
+	Curses.apply(self, curse)
+	Sound.play("curse")
+	screen_fx.flash("fx-crack")
+	toast(Curses.words(curse))
+	return true
+
+
+## Which curse the shrine or altar of this room holds.
 func _shrine_curse() -> String:
 	return Curses.pick(curses, hash([random.seed, floor_number, stage, at]))
 
@@ -850,8 +852,8 @@ func _update_focus() -> void:
 		var info: Dictionary = cells[at]
 		var best := REACH
 		var options: Array = []
-		if _feature and not info["used"]:
-			var word: String = {"chest": "OPEN", "merchant": "TRADE", "smith": "FORGE", "alchemist": "TRADE", "captive": "TALK", "altar": "OFFER"}.get(info["type"], "USE")
+		if _feature and not info["used"] and not (info["type"] == "altar" and _shrine_curse() == ""):
+			var word: String = {"chest": "OPEN", "merchant": "TRADE", "smith": "FORGE", "alchemist": "TRADE", "captive": "TALK", "altar": "ACCEPT"}.get(info["type"], "USE")
 			options.append({"kind": "feature", "word": word, "at": _feature.position})
 		for entry: Array in _chests:
 			options.append({"kind": "chest", "word": "UNLOCK" if entry.size() > 2 else "OPEN", "at": entry[0].position, "entry": entry})
@@ -872,6 +874,8 @@ func _update_focus() -> void:
 	if not _focus.is_empty():
 		_prompt.text = _focus["word"]
 		_prompt.position = _focus["at"] + Vector2(-32, -30)
+		if _focus["kind"] == "feature" and cells[at]["type"] == "altar":
+			toast(Curses.words(_shrine_curse()))
 		if _focus["kind"] == "contract":
 			toast(pact.words(pact.offer()))
 		if _focus["kind"] == "shrine" and _shrine_kind == "curse" and _shrine_curse() != "":
@@ -892,6 +896,10 @@ func use() -> void:
 				_npc.play(&"act")
 			if info["type"] == "chest":
 				_open_room_chest()
+			elif info["type"] == "altar":
+				# The altar no longer gives for free: it offers a curse to whoever wants one.
+				_take_curse()
+				use_feature()
 			else:
 				Sound.play("menu")
 				interact.emit(SCREENS[info["type"]])
@@ -1148,12 +1156,6 @@ func _step_room(delta: float) -> void:
 			_spawn_wave()
 	elif _enemies.is_empty() and _room.locked:
 		_on_cleared(info)
-	# The elite's power is offered once its room is quiet.
-	if elite_boon and not _boon_asked and _enemies.is_empty() and not _room.locked and not _done:
-		_boon_asked = true
-		_controls.release()
-		interact.emit("Boon")
-		return
 	_step_reward(delta)
 	_update_focus()
 	if _portal:
@@ -1330,10 +1332,6 @@ func _remove_dead() -> void:
 				_clear_tells()
 				for trap: Node2D in traps:
 					trap.off = true
-			if enemy.elite != "" and _elite_floor != floor_number:
-				_elite_floor = floor_number
-				elite_boon = true
-				_boon_asked = false
 			if enemy.elite == "blast":
 				add_tell({"kind": "circle", "position": enemy.position, "radius": 44.0, "fill": 0.8, "damage": enemy.damage * 1.5})
 				effect("fx-elite-fuse", enemy.position).scale = Vector2.ONE * 2.0

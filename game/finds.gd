@@ -7,7 +7,7 @@ const Enemy := preload("res://game/enemy.gd")
 const Difficulty := preload("res://game/difficulty.gd")
 const CACHE_SPOT := Vector2(56, -40)
 const MIMIC_CHANCE := 0.25
-const PRIZE_WORDS := {"weapon": "A weapon", "health": "Healing", "coins": "Gold", "risk": "Danger, and riches", "boon": "A power"}
+const PRIZE_WORDS := {"weapon": "A weapon", "health": "Healing", "coins": "Gold", "risk": "Danger, and riches"}
 
 var run: Node
 
@@ -45,9 +45,6 @@ func promise(info: Dictionary, reward: Dictionary) -> void:
 		"risk":
 			reward["weapon"] = loot.roll_weapon(run.floor_number, run.hero().weapons, "epic")
 			reward["items"].append_array([loot.pick(["gem"]), loot.pick(["gem"])])
-		"boon":
-			run.elite_boon = true
-			run._boon_asked = false
 	if info.get("key", false):
 		reward["items"].append("it-key-bronze")
 

@@ -1626,17 +1626,10 @@ func _Boon() -> void:
 		_across(title, card, row[0])
 		_tint(title, COLOR_NAMES[rarity])
 		_across(about, card, row[1])
-	if app.services.at_altar():
-		_text("THE BOSS HAS FALLEN", "THE ALTAR")
-	elif run.elite_boon:
-		# Won from an elite or a room that promised it, not from the floor's boss.
-		_text("THE BOSS HAS FALLEN", "A POWER WON")
 	if banishing:
 		_text("Choose one power for the rest of the run.", "Tap a power to strike it from this run.")
 	_offer_button(Rect2(212, 268, 200, 40), "Reroll  %d" % app.services.reroll_price(), "@do:reroll", run.coins >= app.services.reroll_price())
 	_offer_button(Rect2(432, 268, 200, 40), "Cancel" if banishing else "Banish  %d" % app.services.banish_price(), "@do:banishing", banishing or run.coins >= app.services.banish_price())
-	if app.services.at_altar():
-		_offer_button(Rect2(322, 320, 200, 36), "Leave", "@resume", true)
 	_label(Rect2(212, 246, 420, 16), "Coins: %d" % int(run.coins), 12, "rgb(255, 228, 94)")
 
 

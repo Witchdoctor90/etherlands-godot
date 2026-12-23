@@ -42,15 +42,15 @@ static func generate(random: RandomNumberGenerator, stage: int) -> Dictionary:
 	for i in special.size():
 		cells[rest[i]]["type"] = special[i]
 	_plan(cells, random)
-	_promise(cells, stage, random)
+	_promise(cells, random)
 	return cells
 
 
 ## Each fight room of a stage promises something else; one holds a locked
 ## chest, another the key to it, and one wall somewhere is cracked.
-static func _promise(cells: Dictionary, stage: int, random: RandomNumberGenerator) -> void:
+static func _promise(cells: Dictionary, random: RandomNumberGenerator) -> void:
 	var fights: Array = cells.keys().filter(func(cell: Vector2i) -> bool: return cells[cell]["type"] == "fight")
-	var prizes := ["weapon", "health", "risk", "boon" if stage == 1 else "coins"]
+	var prizes := ["weapon", "health", "risk", "coins"]
 	_shuffle(prizes, random)
 	for i in fights.size():
 		cells[fights[i]]["prize"] = prizes[i % prizes.size()]

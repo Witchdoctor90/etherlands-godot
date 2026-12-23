@@ -86,25 +86,9 @@ func _process(_delta: float) -> bool:
 	first = shop.boons().duplicate()
 	shop.act("reroll", "")
 	_check(shop.boons() == first and run.coins == 0, "nothing without coins")
-	# The altar makes an offer of its own and does not end the floor.
-	var was: String = run.cells[run.at]["type"]
-	var used: bool = run.cells[run.at]["used"]
-	var boss_offer: Dictionary = run.boon_offer.duplicate(true)
-	run.cells[run.at]["type"] = "altar"
-	run.cells[run.at]["used"] = false
-	var floor_before: Array = [run.floor_number, run.stage]
-	var pick: String = shop.boons()[0]
-	shop.act("boon", pick)
-	_check(run.boons.has(pick) and run.cells[run.at]["used"] and [run.floor_number, run.stage] == floor_before, "a gift of the altar")
-	run.cells[run.at]["type"] = was
-	run.cells[run.at]["used"] = used
-	# A fallen elite offers a power of its own and leaves the floor alone.
-	run.boon_offer = {}
-	run.elite_boon = true
-	var mine: String = shop.boons()[0]
-	shop.act("boon", mine)
-	_check(run.boons.has(mine) and not run.elite_boon and [run.floor_number, run.stage] == floor_before, "the elite's power")
-	run.boon_offer = boss_offer
+	# Powers come from floor bosses alone: nothing else opens the choice.
+	var screens: Dictionary = load("res://game/game.gd").SCREENS
+	_check(not "Boon" in screens.values(), "no room offers a power")
 	var floors := preload("res://game/floor_gen.gd")
 	var dice := RandomNumberGenerator.new()
 	for stage in [1, 2]:
