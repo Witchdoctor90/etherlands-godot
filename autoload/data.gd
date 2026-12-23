@@ -1,6 +1,8 @@
 extends Node
 ## Game content tables (data/*.csv), keyed by the first column.
 
+const Perks := preload("res://game/perks.gd")
+
 var heroes: Dictionary
 var weapons: Dictionary
 var templates: Dictionary
@@ -91,5 +93,6 @@ func weapon(id: String) -> Dictionary:
 	if row["projectile"] != "":
 		result["projectile"] = row["projectile"]
 	result.merge({"id": id, "template": row["template"], "name": row["name"], "rarity": row["rarity"], "element": row["element"]}, true)
+	result["perk"] = Perks.ALL.get(id, "")
 	result["damage"] = result["damage"] * rarities[result["rarity"]]["multiplier"]
 	return result

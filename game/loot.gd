@@ -305,7 +305,7 @@ func apply(id: String, coins := -1.0) -> void:
 			run.effect(blasts[run.random.randi() % blasts.size()], hero.position)
 			run.screen_fx.flash("fx-flash-white")
 			for enemy: Node2D in enemies:
-				run.combat.strike(enemy, value * hero.strength(), Vector2.ZERO)
+				run.combat.strike(enemy, value * hero.strength(), Vector2.ZERO, "", 0.0, "", false, false)
 		"freeze":
 			Sound.play("timestop")
 			run.effect("fx-gravwave", hero.position)

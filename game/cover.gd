@@ -205,7 +205,7 @@ func _blow(centre: Vector2) -> void:
 	var damage: float = 30.0 + 12.0 * run.floor_number
 	for enemy: Node2D in run.enemies():
 		if enemy.is_awake() and enemy.position.distance_to(centre) <= BLAST + enemy.radius:
-			run.combat.strike(enemy, damage, centre.direction_to(enemy.position), "burn", 0.5, "fire")
+			run.combat.strike(enemy, damage, centre.direction_to(enemy.position), "burn", 0.5, "fire", false, false)
 	if run.hero().position.distance_to(centre) <= BLAST - 8:
 		run.hero().hurt(10.0 + 3.0 * run.floor_number, "An exploding barrel")
 	hit_area(centre, BLAST, 100000.0)

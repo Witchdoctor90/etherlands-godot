@@ -1379,7 +1379,7 @@ func _build(hero: Node) -> void:
 		_outline(slots[i], SLOT_COLORS[RARITY_SLOT[weapon["rarity"]]])
 		var element := String(weapon["element"])
 		View.on(slots[i], say.bind("%s: %s%s, %s, damage %d" % [weapon["name"], element + " " if element != "" else "",
-			String(weapon["title"]).to_lower(), weapon["does"], int(weapon["damage"])]))
+			String(weapon["title"]).to_lower(), weapon["does"] if weapon["perk"] == "" else weapon["perk"], int(weapon["damage"])]))
 	# [sprite, words, rarity slot, how many]
 	var owned: Array = []
 	# Curses come first, so that their price is not forgotten.

@@ -1,6 +1,7 @@
 extends RefCounted
 ## How weapons and abilities turn into hits. Every attack pattern is a "kind" in data/templates.csv.
 
+const Perks := preload("res://game/perks.gd")
 const Meta := preload("res://game/meta.gd")
 const Projectile := preload("res://game/projectile.gd")
 const Reactions := preload("res://game/reactions.gd")
@@ -10,6 +11,7 @@ const Melee := preload("res://game/melee.gd")
 const Shapes := preload("res://game/shapes.gd")
 const Swing := preload("res://game/swing.gd")
 
+var perks := Perks.new()
 var run: Node
 var casts := Casts.new()
 var melee := Melee.new()
@@ -38,6 +40,7 @@ var _parry: Array = []
 
 
 func clear() -> void:
+	perks.clear()
 	casts.clear()
 	melee.clear()
 	_zones.clear()
@@ -181,7 +184,8 @@ func shove(hero: Node2D, damage: float) -> void:
 
 
 ## A hit from the hero's side: rolls the critical chance and the weapon's status.
-func strike(enemy: Node2D, damage: float, push: Vector2, status := "", chance := 0.0, element := "", sure := false) -> void:
+## "mine" is a blow of the weapon in the hands: only such a blow wakes its trick.
+func strike(enemy: Node2D, damage: float, push: Vector2, status := "", chance := 0.0, element := "", sure := false, mine := true) -> void:
 	if enemy.hp <= 0:
 		return
 	# A shielded boss only rings: no numbers, no stop, nothing to leech.
@@ -230,6 +234,10 @@ func strike(enemy: Node2D, damage: float, push: Vector2, status := "", chance :=
 		"arcane":
 			if enemy.is_boss or enemy.cost >= 4:
 				dealt *= Reactions.ARCANE
+	var trick: String = hero.weapons[hero.slot] if mine and Perks.ALL.has(hero.weapons[hero.slot]) else ""
+	if trick != "":
+		perks.combat = self
+		dealt *= perks.bonus(trick, enemy)
 	var before: float = enemy.hp
 	enemy.hit(dealt, push)
 	dealt = minf(before - enemy.hp, before)
@@ -253,6 +261,8 @@ func strike(enemy: Node2D, damage: float, push: Vector2, status := "", chance :=
 	if critical:
 		Sound.play("crit")
 		run.effect("fx-crit", enemy.position + Vector2(0, -enemy.radius * 2))
+	if trick != "":
+		perks.after(trick, enemy, dealt, critical)
 	if status != "" and run.random.randf() < chance:
 		enemy.afflict(status)
 	if run.boons.has("fire") and run.random.randf() < 0.3:
@@ -386,7 +396,7 @@ func _react(reaction: String, enemy: Node2D, damage: float, poison: int, carried
 ## What happens when a projectile meets an enemy, or runs out ("enemy" is null).
 func on_hit(shot: Node2D, enemy: Node2D) -> void:
 	if shot.blast <= 0:
-		strike(enemy, shot.damage, shot.velocity.normalized() * shot.force, shot.status, shot.chance * shot.proc, shot.element)
+		strike(enemy, shot.damage, shot.velocity.normalized() * shot.force, shot.status, shot.chance * shot.proc, shot.element, false, not shot.has_meta(&"echo"))
 		Sound.play("arrow")
 		_hit_effect(enemy, shot.element)
 		_splash(enemy, shot.element, shot.damage)

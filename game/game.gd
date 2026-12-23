@@ -1040,7 +1040,7 @@ func _static_dash() -> void:
 	for enemy: Node2D in _enemies.duplicate():
 		if not _shocked.has(enemy) and enemy.is_awake() and _hero.position.distance_to(enemy.position) < enemy.radius + 14:
 			_shocked.append(enemy)
-			combat.strike(enemy, STATIC_DAMAGE * _hero.strength() * damage_bonus, Vector2.ZERO, "", 0.0, "storm")
+			combat.strike(enemy, STATIC_DAMAGE * _hero.strength() * damage_bonus, Vector2.ZERO, "", 0.0, "storm", false, false)
 			effect("fx-emp", enemy.position + Vector2(0, -enemy.radius))
 
 ## Whoever hurt the hero pays for it, and so does everyone as close. It waits for the next
@@ -1052,7 +1052,7 @@ func _thorns() -> void:
 	effect("fx-shockwave", _hero.position)
 	for enemy: Node2D in _enemies.duplicate():
 		if enemy.is_awake() and _hero.position.distance_to(enemy.position) <= THORNS_REACH + enemy.radius:
-			combat.strike(enemy, THORNS_DAMAGE * _hero.strength() * damage_bonus, _hero.position.direction_to(enemy.position))
+			combat.strike(enemy, THORNS_DAMAGE * _hero.strength() * damage_bonus, _hero.position.direction_to(enemy.position), "", 0.0, "", false, false)
 
 
 ## A dash with the trail leaves small fires behind it.
@@ -1971,7 +1971,7 @@ func _watch(delta: float) -> void:
 				_use_carried("Bomb")
 				Sound.play("explosion")
 				screen_fx.flash("fx-flash-white")
-				combat.strike(_boss, _boss.hp * 0.15, Vector2.ZERO)
+				combat.strike(_boss, _boss.hp * 0.15, Vector2.ZERO, "", 0.0, "", false, false)
 		"scroll":
 			_use_carried("Map scroll")
 			loot.apply(_map_scroll())

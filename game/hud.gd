@@ -183,7 +183,10 @@ func _compare(hero: Node, id: String) -> void:
 	var mine: Dictionary = Data.weapon(held)
 	var new := _numbers(hero, id, 0)
 	var old := _numbers(hero, held, hero.levels[hero.slot])
-	var area := Rect2((size.x - 236) / 2, size.y - 96, 236, 90)
+	# A legendary weapon needs one more line, for its trick.
+	var perk: String = row["perk"]
+	var more := 12.0 if perk != "" else 0.0
+	var area := Rect2((size.x - 236) / 2, size.y - 96 - more, 236, 90 + more)
 	_box(area)
 	_words(area.position + Vector2(7, 12), String(row["name"]), 10, RARITY[row["rarity"]])
 	var rarity := String(row["rarity"]).capitalize()
@@ -208,6 +211,8 @@ func _compare(hero: Node, id: String) -> void:
 			before += "x%d" % mine["pellets"]
 		_words(Vector2(x, area.position.y + 77), before, 8, Color("8a80b8"))
 	_words(area.position + Vector2(7, 87), "vs %s" % mine["name"], 7, Color("8a80b8"))
+	if perk != "":
+		_words(area.position + Vector2(7, 99), perk, 7, GOLD)
 
 
 func _draw() -> void:
