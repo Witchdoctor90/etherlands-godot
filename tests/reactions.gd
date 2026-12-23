@@ -969,6 +969,7 @@ func _pits(hero: Node2D) -> void:
 	_check(foe.hp <= 0, "a foe that falls is gone")
 	room.pits.erase(cell)
 	_clear()
+	_havens(hero)
 	var library: GDScript = load("res://scripts/sprite_library.gd")
 	var drawn := true
 	for x in 3:
@@ -998,3 +999,28 @@ func _strikes() -> void:
 		_run._step_tells(0.05)
 		_check(_run._world.get_child_count() > before + 2, "a %s strikes with something to see" % kind)
 	_clear()
+
+
+## A wave takes the whole room but its corners, even cast from right beside one.
+func _havens(hero: Node2D) -> void:
+	var script: GDScript = load("res://game/telegraph.gd")
+	for source: Vector2 in [Vector2(240, 135), Vector2(40, 40), Vector2(430, 250)]:
+		for spot: Vector2 in [Vector2(22, 22), Vector2(458, 22), Vector2(22, 266), Vector2(458, 266), Vector2(240, 60)]:
+			var kind := "wave"
+			var shape: Node2D = script.new()
+			shape.kind = kind
+			shape.position = source
+			shape.radius = 600.0
+			shape.damage = 1.0
+			hero.position = spot
+			hero.hp = hero.max_hp
+			hero._hurt_left = 0.0
+			hero._shield_left = 0.0
+			hero.block_time = 0.0
+			for i in 700:
+				if not shape.step(1.0 / 60, hero):
+					break
+			var safe: bool = spot != Vector2(240, 60)
+			if safe or spot.distance_to(source) > 10:
+				_check((hero.hp == hero.max_hp) == safe, "%s from %s at %s: hp %s" % [kind, source, spot, hero.hp])
+			shape.free()

@@ -10,6 +10,12 @@ const DISC_REACH := 13.0
 const DISC_SPIN := 1.1
 const ROOM := Vector2(480, 288)
 const CENTRE := Vector2(240, 135)
+## A running wave never reaches this far from a corner of the room, wherever it was cast.
+const HAVEN := 64.0
+const HAVENS: Array[Vector2] = [Vector2(16, 16), Vector2(464, 16), Vector2(16, 272), Vector2(464, 272)]
+## The floor inside the walls; nothing of a wave is drawn past it.
+const FLOOR := Rect2(16, 16, 448, 256)
+const CALM := Color(0.45, 1.0, 0.75)
 const FONT := preload("res://game/controls.gd").FONT
 
 var kind := "circle"
@@ -42,6 +48,13 @@ var still := false
 ## True once a filled shape has struck.
 var struck := false
 var _age := 0.0
+
+
+static func sheltered(point: Vector2) -> bool:
+	for corner in HAVENS:
+		if point.distance_to(corner) < HAVEN:
+			return true
+	return false
 
 
 ## Returns false once it is over.
@@ -101,7 +114,7 @@ func step(delta: float, hero: Node2D) -> bool:
 			return true
 		"wave":
 			var reach := _age * speed
-			if absf(hero.position.distance_to(position) - reach) < WAVE_HALF:
+			if absf(hero.position.distance_to(position) - reach) < WAVE_HALF and not sheltered(hero.position):
 				hero.hurt(damage)
 			return reach < radius
 	if _age < fill:
@@ -223,18 +236,61 @@ func _draw() -> void:
 		"wave":
 			var reach := _age * speed
 			# A thin band for the reach of the bite, the drawn crest running along it.
-			draw_arc(Vector2.ZERO, reach, 0, TAU, 64, Color(TINT, 0.3), WAVE_HALF * 2)
+			_band(reach - WAVE_HALF, reach + WAVE_HALF, Color(TINT, 0.3))
 			var crest := SpriteLibrary.frame("fx-wave-seg", int(_age * 12.0) % 4)
 			var pieces := maxi(int(TAU * reach / 14.0), 6)
 			for i in pieces:
 				var angle := TAU * i / pieces
+				if not _open(position + Vector2.from_angle(angle) * reach):
+					continue
 				draw_set_transform(Vector2.from_angle(angle) * reach, angle)
 				draw_texture(crest, Vector2(-8, -8), Color(1.0, 0.75, 0.65))
 			draw_set_transform(Vector2.ZERO)
+			_havens()
 		"suck":
 			for i in 3:
 				var at := 1.0 - fmod(_age * 1.6 + i / 3.0, 1.0)
 				draw_arc(Vector2.ZERO, 16.0 + (radius - 16.0) * at, 0, TAU, 48, Color(0.75, 0.6, 1.0, 0.7 * (1.0 - at) + 0.2), 2.0)
+
+
+## A band around the source of a wave with the corners of the room cut out of it.
+func _band(near: float, far: float, color: Color) -> void:
+	near = maxf(near, 0.0)
+	var bites: Array[PackedVector2Array] = []
+	for corner in HAVENS:
+		var bite := PackedVector2Array()
+		for i in 24:
+			bite.append(corner - position + Vector2.from_angle(TAU * i / 24) * HAVEN)
+		bites.append(bite)
+	var floor_edge := PackedVector2Array()
+	for point in [FLOOR.position, Vector2(FLOOR.end.x, FLOOR.position.y), FLOOR.end, Vector2(FLOOR.position.x, FLOOR.end.y)]:
+		floor_edge.append(point - position)
+	for i in 64:
+		var from := Vector2.from_angle(TAU * i / 64)
+		var to := Vector2.from_angle(TAU * (i + 1) / 64)
+		var pieces: Array = Geometry2D.intersect_polygons(PackedVector2Array([from * near, from * far, to * far, to * near]), floor_edge)
+		for bite in bites:
+			var left: Array = []
+			for piece: PackedVector2Array in pieces:
+				left.append_array(Geometry2D.clip_polygons(piece, bite))
+			pieces = left
+		for piece: PackedVector2Array in pieces:
+			# Slivers have no area to triangulate.
+			if not Geometry2D.triangulate_polygon(piece).is_empty():
+				draw_colored_polygon(piece, color)
+
+
+func _open(point: Vector2) -> bool:
+	return FLOOR.has_point(point) and not sheltered(point)
+
+
+## Marks the safe corners while there is something to hide from.
+func _havens() -> void:
+	for corner in HAVENS:
+		var inward := (CENTRE - corner).sign()
+		var start := Vector2(inward.x, 0).angle()
+		var turn_by := angle_difference(start, Vector2(0, inward.y).angle())
+		draw_arc(corner - position, HAVEN - 2, start, start + turn_by, 16, Color(CALM, 0.7), 1.0)
 
 
 ## A wide band drawn piece by piece: a thick arc breaks up at these sizes.

@@ -115,6 +115,9 @@ func setup(door_directions: Array, seed_value: int, biome: Dictionary, boss_room
 	if biome["liquid"] != "":
 		# Ponds only where no wall of the plan stands.
 		var corners := POOLS.filter(func(at: Vector2i) -> bool:
+			# A boss room keeps its corners dry: they are the shelter from rings.
+			if boss_room and at.x == 1:
+				return false
 			return not (plan_walls + plan_pits).any(func(cell: Vector2i) -> bool: return Rect2i(at, Vector2i(4, 3)).grow(1).has_point(cell)))
 		for i in mini(random.randi_range(0, 2), corners.size()):
 			var at: Vector2i = corners.pop_at(random.randi() % corners.size())
