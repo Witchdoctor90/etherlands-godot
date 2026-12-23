@@ -32,6 +32,7 @@ const Layouts := preload("res://game/layouts.gd")
 const Strikes := preload("res://game/strikes.gd")
 const Forge := preload("res://game/forge.gd")
 const Dummy := preload("res://game/dummy.gd")
+const Part := preload("res://game/part.gd")
 const Training := preload("res://game/training.gd")
 const Difficulty := preload("res://game/difficulty.gd")
 const Boss := preload("res://game/boss.gd")
@@ -1406,7 +1407,12 @@ func _step_ally(delta: float) -> void:
 
 func _remove_dead() -> void:
 	for enemy in _enemies.duplicate():
-		if enemy.hp <= 0:
+		# Parts fall with their boss.
+		if enemy is Part and (enemy.hp <= 0 or not is_instance_valid(enemy.boss) or enemy.boss.hp <= 0):
+			_break_part(enemy)
+		elif enemy is Part:
+			continue
+		elif enemy.hp <= 0:
 			kills += 1
 			_combo_left = COMBO_TIME
 			combo += 1
@@ -1763,9 +1769,37 @@ func _on_phase(boss: Node2D, phase: int) -> void:
 	_enemy_shots.clear()
 	effect("fx-shockwave", boss.position)
 	feel.shake(0.3, 3.0)
+	# Its parts rise from the second phase, and once more late in the longest fights.
+	if phase in [2, 4] and boss.parts == 0 and Part.SPECS.has(boss.id):
+		_raise_parts(boss)
 	# The ent has no arena of its own: spikes grow in it.
 	if phase >= 2 and traps.is_empty() and boss._boss["id"] == "ent":
 		_raise_traps(boss)
+
+
+func _raise_parts(boss: Node2D) -> void:
+	var spec: Dictionary = Part.SPECS[boss.id]
+	for i in int(spec["count"]):
+		var part := Part.new()
+		_add_enemy(part)
+		part.tell.connect(add_tell)
+		part.rise(boss, i)
+		boss.parts += 1
+	toast("Break the %ss: they shield it" % spec["name"])
+
+
+## A broken part is no kill of its own: it frees some energy and weakens the armour.
+func _break_part(part: CharacterBody2D) -> void:
+	effect("fx-death", part.position + Vector2(0, -8))
+	effect("fx-smoke", part.position)
+	Sound.play("block")
+	_enemies.erase(part)
+	part.queue_free()
+	if _boss and _boss.hp > 0:
+		_boss.parts -= 1
+		loot.drop("it-orb-blue", part.position)
+		if _boss.parts == 0:
+			toast("The armour is broken!")
 
 
 ## A few traps of the biome come up in the arena, clear of where the two now stand.
@@ -1907,7 +1941,7 @@ func _spawn_boss(type: String, pick := "") -> void:
 	var look := Strikes.style_of(_boss._boss["id"])
 	_boss.tell.connect(func(shape: Dictionary) -> void: add_tell(shape.merged({"style": look})))
 	_boss.phased.connect(_on_phase)
-	_boss.crowd = func() -> int: return _enemies.size() - 1
+	_boss.crowd = func() -> int: return _enemies.size() - 1 - _boss.parts if _boss else 0
 	# Energy shaken out of the boss: it falls towards the hero, so that a fight never runs dry.
 	_boss.shed.connect(func(from: Node2D) -> void:
 		var way := Vector2.from_angle(random.randf() * TAU) * 18.0

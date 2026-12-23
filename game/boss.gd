@@ -43,6 +43,9 @@ var title: String
 var _boss: Dictionary
 var _moves: PackedStringArray
 var phase := 1
+## Pieces of it still standing (game/part.gd); while there are any, blows glance off.
+var parts := 0
+const PART_ARMOR := 0.35
 var _pulling := 0.0
 var _leaping := 0.0
 var _leap_from := Vector2.ZERO
@@ -119,6 +122,8 @@ func guarded() -> bool:
 func hit(amount: float, push: Vector2) -> bool:
 	if guarded():
 		return false
+	if parts > 0:
+		amount *= PART_ARMOR
 	var full := minf(amount, _budget)
 	_budget -= full
 	var before := hp

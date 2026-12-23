@@ -63,6 +63,8 @@ var sight := Callable()
 var ability: Dictionary
 var ability_wait := 0.0
 var aim := Vector2.RIGHT
+## How far off a boss's part is still aimed at.
+const PART_AIM := 300.0
 var target: Node2D
 ## Damage multiplier from level and talents.
 var power := 1.0
@@ -588,8 +590,17 @@ func step(delta: float, direction: Vector2, enemies: Array, attacking := false) 
 	var best := 190.0
 	var hidden: Node2D = null
 	var hidden_best := 190.0
+	# While a boss's parts are in reach they are aimed at, and the armoured boss is the last resort.
+	var want: float = float(weapon["reach"]) + 25.0 if weapon["kind"] == "melee" else PART_AIM
+	var part_near := enemies.any(func(e: Node2D) -> bool:
+		return "boss" in e and e.is_awake() and e.hp > 0 and position.distance_to(e.position) < want and _open(e.position))
 	for enemy: Node2D in enemies:
 		var distance := position.distance_to(enemy.position)
+		if "boss" in enemy:
+			# Spread over the room, a part is picked up from further than other foes.
+			distance *= 190.0 / PART_AIM
+		elif part_near and enemy.is_boss and enemy.parts > 0:
+			distance = 189.0
 		if not enemy.is_awake():
 			continue
 		if sight.is_valid() and not sight.call(position, enemy.position):
@@ -604,6 +615,8 @@ func step(delta: float, direction: Vector2, enemies: Array, attacking := false) 
 	# The aim holds on to its foe until another is clearly closer.
 	if target and is_instance_valid(previous) and previous != target and enemies.has(previous) and previous.is_awake() and previous.hp > 0:
 		var held := position.distance_to(previous.position)
+		if part_near and previous.is_boss:
+			held = 1000.0
 		if held < 190.0 and _open(previous.position) == _open(target.position) and position.distance_to(target.position) > held * 0.8:
 			target = previous
 	if target and Meta.setting("auto_aim"):
