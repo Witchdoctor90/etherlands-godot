@@ -484,7 +484,7 @@ func _orbs() -> void:
 	for i in 40:
 		boss._budget = 1000.0
 		boss.hit(25.0, Vector2.ZERO)
-	_check(shed[0] == 6, "a mini boss sheds six orbs before it falls: %d" % shed[0])
+	_check(shed[0] == 10, "a mini boss sheds ten orbs before it falls: %d" % shed[0])
 	boss.free()
 
 

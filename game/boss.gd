@@ -13,12 +13,12 @@ signal phased(boss: Node2D, phase: int)
 const WARNING := 0.6
 const RAGE_WARNING := 0.45
 ## Seconds between attacks, when the boss can be hurt and nothing new flies.
-const REST := 1.0
-const RAGE_REST := 0.6
+const REST := 0.65
+const RAGE_REST := 0.4
 ## Damage a second that counts in full is this share of the health: no gun melts a boss.
-const CAP_SHARE := {"boss": 1.0 / 32.0, "mini": 1.0 / 18.0}
+const CAP_SHARE := {"boss": 1.0 / 45.0, "mini": 1.0 / 25.0}
 ## What is left of the damage above the cap.
-const OVER_CAP := 0.35
+const OVER_CAP := 0.2
 ## A big boss changes under this share of health, and again when it is enraged.
 const SECOND_PHASE := 0.66
 ## The time a boss takes to change, shielded.
@@ -36,7 +36,7 @@ const PUSH_SPEED := 60.0
 const AMBIENT := {"bear": 2.2, "lich": 6.0}
 const DASH_PAUSE := 0.3
 ## Share of the health taken off for every orb of energy it sheds.
-const SHED_SHARE := {"boss": 0.07, "mini": 0.14}
+const SHED_SHARE := {"boss": 0.035, "mini": 0.09}
 
 var max_hp: float
 var title: String

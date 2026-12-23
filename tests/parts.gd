@@ -50,6 +50,11 @@ func _process(_d: float) -> bool:
 		_check(_parts().is_empty(), "parts before the second phase")
 		run._boss.hp = run._boss.max_hp * 0.55
 	elif step == 900:
+		# The hydra may have called helpers by now; they would take the aim.
+		for enemy: Node in run._enemies.duplicate():
+			if not enemy.is_boss and not "boss" in enemy:
+				run._enemies.erase(enemy)
+				enemy.queue_free()
 		var spec: Dictionary = load("res://game/part.gd").SPECS[BOSSES[_i]]
 		var boss: Node = run._boss
 		_check(_parts().size() == spec["count"] and boss.parts == spec["count"], "%d parts rose" % _parts().size())
