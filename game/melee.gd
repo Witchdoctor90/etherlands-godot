@@ -12,7 +12,9 @@ const FINISH := 1.6
 const DASH := 1.4
 const DASH_REACH := 1.25
 ## Enemy shots one swing can cut down, before the altar adds its ranks.
-const CUTS := 2
+const CUTS := 1
+## After turning shots aside the blade needs this long before it can again.
+const GUARD_COOL := 0.9
 const WIDE_REACH := 1.25
 const WIDE_ANGLE := 1.35
 ## A grappling hook pulls its owner in no more often than this.
@@ -27,11 +29,13 @@ var _chains: Array = []
 var _link: Texture2D
 ## Shots the swing in the making may still cut.
 var cuts := 0
+var _guard_wait := 0.0
 var _reel_wait := 0.0
 
 
 func clear() -> void:
 	_reel_wait = 0.0
+	_guard_wait = 0.0
 	for chain: Array in _chains:
 		if is_instance_valid(chain[1]):
 			chain[1].queue_free()
@@ -39,7 +43,7 @@ func clear() -> void:
 
 
 func attack(combat: RefCounted, hero: Node2D, damage: float) -> void:
-	cuts = CUTS + int(Altar.total("guard")) + (2 if combat.run.boons.has("parry") else 0)
+	cuts = 0 if _guard_wait > 0 else CUTS + int(Altar.total("guard")) + (2 if combat.run.boons.has("parry") else 0)
 	var finisher: bool = not hero.dash_strike and hero.weapon["combo"] and hero.combo == 2
 	if hero.dash_strike:
 		_dash(combat, hero, damage)
@@ -121,7 +125,10 @@ func _draw_area(combat: RefCounted, hero: Node2D, shape: Dictionary, aim: Vector
 ## Cuts enemy shots as long as the swing has any cuts left.
 func cut(run: Node, at: Vector2, aim: Vector2, reach: float, half: float) -> void:
 	if cuts > 0:
-		cuts -= run.parry(at, aim, reach, half, cuts)
+		var turned: int = run.parry(at, aim, reach, half, cuts)
+		cuts -= turned
+		if turned > 0:
+			_guard_wait = GUARD_COOL
 
 
 ## Everyone inside the area takes the hit; returns them. It is measured chest to body,
@@ -289,6 +296,7 @@ func reel(run: Node, enemy: Node2D) -> void:
 
 ## Draws each chain from the hero to its hook for as long as it flies.
 func step(delta: float) -> void:
+	_guard_wait -= delta
 	_reel_wait -= delta
 	for chain: Array in _chains.duplicate():
 		var hook: Variant = chain[0]

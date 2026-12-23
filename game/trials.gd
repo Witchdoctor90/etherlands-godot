@@ -87,7 +87,7 @@ func reward(into: Dictionary) -> void:
 	won = false
 	var loot: RefCounted = run.loot
 	into["items"].append_array([loot.pick(["gem"]), loot.pick(["gem"]), loot.roll_passive(run.floor_number)])
-	if into["weapon"] == "":
+	if into["weapon"] == "" and run.spare_arm():
 		into["weapon"] = loot.roll_weapon(run.floor_number, run.hero().weapons, "rare")
 
 

@@ -50,7 +50,7 @@ static func generate(random: RandomNumberGenerator, stage: int) -> Dictionary:
 ## chest, another the key to it, and one wall somewhere is cracked.
 static func _promise(cells: Dictionary, random: RandomNumberGenerator) -> void:
 	var fights: Array = cells.keys().filter(func(cell: Vector2i) -> bool: return cells[cell]["type"] == "fight")
-	var prizes := ["weapon", "health", "risk", "coins"]
+	var prizes := ["health", "risk", "coins"]
 	_shuffle(prizes, random)
 	for i in fights.size():
 		cells[fights[i]]["prize"] = prizes[i % prizes.size()]

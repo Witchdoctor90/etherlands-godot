@@ -118,7 +118,6 @@ var drag := Vector2.ZERO
 var _hurt_left := 0.0
 var _perfect_wait := 0.0
 ## The first shot after a dash hits harder, until it is spent.
-var dash_shot := false
 ## Seconds of the hurry a long combo gives.
 var rush_left := 0.0
 var _shot_left := 0.0
@@ -401,7 +400,6 @@ func dodge(direction: Vector2) -> void:
 	_dodge_direction = direction.normalized() if direction != Vector2.ZERO else aim
 	_dodge_left = DODGE_TIME
 	ambush_left = DODGE_TIME + AMBUSH_TIME
-	dash_shot = true
 	_cooldown = DODGE_COOLDOWN * dash_scale * (0.65 if ability["passive"] == "nimble" else 1.0)
 	_sprite.play(&"dodge")
 	Sound.play("roll")
@@ -534,7 +532,6 @@ func step(delta: float, direction: Vector2, enemies: Array, attacking := false) 
 	waits[1 - slot] = maxf(waits[1 - slot] - delta, 0.0)
 	_dodge_left -= delta
 	ambush_left -= delta
-	dash_shot = dash_shot and ambush_left > 0
 	_perfect_wait -= delta
 	rush_left -= delta
 	_slow_left -= delta

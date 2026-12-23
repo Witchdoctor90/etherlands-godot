@@ -869,7 +869,6 @@ func _depth(hero: Node2D) -> void:
 	hero.dodge(Vector2.RIGHT)
 	hero.hurt(10.0)
 	_check(hero.hp == hero.max_hp and hero.energy > 0 and _run._slowmo > 0, "a late dash is a perfect dodge")
-	_check(hero.dash_shot, "a dash readies the next shot")
 	var energy: float = hero.energy
 	hero.hurt(10.0)
 	_check(hero.energy == energy, "one perfect dodge at a time")
@@ -1001,14 +1000,24 @@ func _strikes() -> void:
 	_clear()
 
 
-## A wave takes the whole room but its corners, even cast from right beside one.
+## A wave takes the whole room but the circles rolled for it, wherever it was cast.
 func _havens(hero: Node2D) -> void:
 	var script: GDScript = load("res://game/telegraph.gd")
+	var dice := RandomNumberGenerator.new()
+	for seed_value in 200:
+		dice.seed = seed_value
+		var places: Array = script.roll_havens(dice)
+		var floor_rect: Rect2 = script.FLOOR
+		_check(places.size() == 4 and places.all(func(at: Vector2) -> bool: return floor_rect.has_point(at)), "havens on the floor: %d" % seed_value)
+		var inside: Array = script.roll_havens(dice, 120.0)
+		_check(inside.all(func(at: Vector2) -> bool: return at.distance_to(script.CENTRE) + script.HAVEN <= 120.0), "havens inside the closed ring: %d" % seed_value)
+	dice.seed = 7
+	var havens: Array[Vector2] = script.roll_havens(dice)
 	for source: Vector2 in [Vector2(240, 135), Vector2(40, 40), Vector2(430, 250)]:
-		for spot: Vector2 in [Vector2(22, 22), Vector2(458, 22), Vector2(22, 266), Vector2(458, 266), Vector2(240, 60)]:
-			var kind := "wave"
+		for spot: Vector2 in [havens[0], havens[1], havens[2], havens[3], Vector2(240, 135)]:
 			var shape: Node2D = script.new()
-			shape.kind = kind
+			shape.kind = "wave"
+			shape.havens = havens
 			shape.position = source
 			shape.radius = 600.0
 			shape.damage = 1.0
@@ -1020,7 +1029,7 @@ func _havens(hero: Node2D) -> void:
 			for i in 700:
 				if not shape.step(1.0 / 60, hero):
 					break
-			var safe: bool = spot != Vector2(240, 60)
+			var safe: bool = shape.sheltered(spot)
 			if safe or spot.distance_to(source) > 10:
-				_check((hero.hp == hero.max_hp) == safe, "%s from %s at %s: hp %s" % [kind, source, spot, hero.hp])
+				_check((hero.hp == hero.max_hp) == safe, "wave from %s at %s: hp %s" % [source, spot, hero.hp])
 			shape.free()

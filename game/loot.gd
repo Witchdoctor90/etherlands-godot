@@ -6,9 +6,9 @@ const Altar := preload("res://game/altar.gd")
 const Meta := preload("res://game/meta.gd")
 const Unlocks := preload("res://game/unlocks.gd")
 const DROP_CHANCE := 0.1
+## Coins picked up count for this much of their face value.
+const COIN_SHARE := 0.35
 const ENERGY_CHANCE := 0.2
-const ARM_CHANCE := 0.025
-const ELITE_ARM_CHANCE := 0.08
 const BOOST_TIME := 10.0
 ## Fresh loot lies for a moment, so that it is seen before it is taken.
 const SETTLE := 0.45
@@ -150,13 +150,11 @@ func mote(sprite: String, where: Vector2) -> void:
 
 ## In a fight only energy falls; the rest waits for the chest that closes it.
 func drop_from_enemy(enemy: Node2D) -> void:
-	run.spoils["coins"] += enemy.cost * 1.5
+	run.spoils["coins"] += enemy.cost * 0.5
 	if enemy.is_boss:
 		return
 	if run.random.randf() < ENERGY_CHANCE * (2.0 if run.boons.has("scavenger") else 1.0):
 		drop("it-orb-blue", enemy.position)
-	if run.random.randf() < (ELITE_ARM_CHANCE if enemy.cost >= 4 else ARM_CHANCE):
-		run.spoils["weapon"] = true
 	if run.random.randf() < DROP_CHANCE:
 		var roll: float = run.random.randf()
 		var kinds: Array = ["food", "potion"] if roll < 0.55 else ["orb"] if roll < 0.8 else ["loot"] if roll < 0.97 else ["scroll"]
@@ -279,7 +277,7 @@ func apply(id: String, coins := -1.0) -> void:
 		return
 	match item["effect"]:
 		"coins":
-			run.coins += (value if coins < 0 else coins) * (1.0 + hero.greed)
+			run.coins += (value if coins < 0 else coins) * COIN_SHARE * (1.0 + hero.greed)
 		"heal":
 			hero.heal(hero.max_hp * value)
 			run.feedback("fb-heal")

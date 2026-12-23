@@ -36,14 +36,12 @@ func signs() -> void:
 func promise(info: Dictionary, reward: Dictionary) -> void:
 	var loot: RefCounted = run.loot
 	match info.get("prize", ""):
-		"weapon":
-			reward["weapon"] = loot.roll_weapon(run.floor_number, run.hero().weapons, "rare")
 		"health":
 			reward["items"].append_array([loot.pick(["potion"]), loot.pick(["food"]), loot.pick(["food"])])
 		"coins":
-			reward["coins"] += 24.0 + 8.0 * run.floor_number
+			reward["coins"] += 10.0 + 4.0 * run.floor_number
 		"risk":
-			reward["weapon"] = loot.roll_weapon(run.floor_number, run.hero().weapons, "epic")
+			reward["items"].append(loot.roll_passive(run.floor_number))
 			reward["items"].append_array([loot.pick(["gem"]), loot.pick(["gem"])])
 	if info.get("key", false):
 		reward["items"].append("it-key-bronze")
@@ -94,7 +92,7 @@ func secret(at: Vector2) -> void:
 	var loot: RefCounted = run.loot
 	for id: String in [loot.pick(["gem"]), loot.pick(["gem"]), loot.pick(["coin"]), loot.pick(["potion"])]:
 		loot.drop(id, inside)
-	if run.random.randf() < 0.35:
+	if run.random.randf() < 0.35 and run.spare_arm():
 		loot.drop_weapon(loot.roll_weapon(run.floor_number, run.hero().weapons, "rare"), inside + Vector2(0, 18))
 
 
@@ -116,7 +114,8 @@ func unlock(entry: Array) -> bool:
 	chest.sprite_frames = SpriteLibrary.animations({"idle": "it-chest-magic-open"}, ["idle"])
 	chest.play(&"idle")
 	var loot: RefCounted = run.loot
-	loot.drop_weapon(loot.roll_weapon(run.floor_number + 1, run.hero().weapons, "rare"), chest.position + Vector2(-26, 14))
+	if run.spare_arm():
+		loot.drop_weapon(loot.roll_weapon(run.floor_number + 1, run.hero().weapons, "rare"), chest.position + Vector2(-26, 14))
 	loot.drop(loot.roll_passive(run.floor_number + 1), chest.position + Vector2(-20, -6))
 	for i in 2:
 		loot.drop(loot.pick(["gem"]), chest.position + Vector2(-20, 4))
@@ -146,6 +145,7 @@ func bites(info: Dictionary, chest: AnimatedSprite2D) -> bool:
 ## What a beaten mimic had swallowed.
 func spit(at: Vector2) -> void:
 	var loot: RefCounted = run.loot
-	loot.drop_weapon(loot.roll_weapon(run.floor_number + 1, run.hero().weapons, "rare"), at)
+	if run.spare_arm():
+		loot.drop_weapon(loot.roll_weapon(run.floor_number + 1, run.hero().weapons, "rare"), at)
 	for i in 3:
 		loot.drop(loot.pick(["gem"] if i < 2 else ["potion"]), at)

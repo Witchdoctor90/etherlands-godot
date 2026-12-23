@@ -123,8 +123,25 @@ static func build(plan: String, seed_value: int) -> Dictionary:
 			cells.append(turned)
 		result[pair[0]] = cells
 	_open_up(result, taken)
+	_soften(result)
+	# Thinning a solid block can leave a free tile with no way to it.
+	taken.clear()
+	for kind: String in ["crates", "barrels"]:
+		for cell: Vector2i in result[kind]:
+			taken[cell] = true
+	_open_up(result, taken)
 	result["pits"] = _dig(plan, dice, taken)
 	return result
+
+
+## Nothing to hide behind lasts for ever: walls become crates, thinned out so that a
+## long one is not a chore to get through. The blocks in the corners are left out.
+static func _soften(plan: Dictionary) -> void:
+	for cell: Vector2i in plan["walls"]:
+		var corner := (cell.x < 7 or cell.x > 22) and (cell.y < 4 or cell.y > 13)
+		if not corner and posmod(cell.x + cell.y, 3) != 0:
+			plan["crates"].append(cell)
+	plan["walls"].clear()
 
 
 ## Holes to knock foes into, in some fight rooms. A patch keeps a free tile all

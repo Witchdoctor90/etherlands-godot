@@ -109,7 +109,7 @@ func _damage(cell: Vector2i, damage: float, push := Vector2.ZERO) -> void:
 	Sound.play("kill")
 	run._lay("dec-deb-wood", where)
 	var roll: float = run.random.randf()
-	if roll < 0.18 and not run.fighting():
+	if roll < 0.06 and not run.fighting():
 		run.loot.drop("it-coin-copper", where, 1 + run.floor_number)
 	elif roll < 0.3:
 		run.loot.drop("it-orb-blue", where)

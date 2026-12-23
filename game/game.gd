@@ -67,6 +67,8 @@ const TRAP_SLOTS: Array[Vector2] = [Vector2(112, 88), Vector2(368, 88), Vector2(
 
 const FLOORS := 5
 const WAVES := 2
+## The chance that the chest after a fight holds a weapon.
+const FIGHT_ARM := 0.04
 ## Which special door leads to a room of this type.
 const DOOR_KINDS := {"mini": "boss", "boss": "boss", "chest": "iron", "mystic": "magic", "secret": "magic",
 	"oracle": "magic", "altar": "magic", "merchant": "wood", "smith": "wood", "alchemist": "wood", "captive": "iron"}
@@ -107,6 +109,8 @@ var _boss_taken := 0.0
 var _last_taken := 0.0
 ## What the hero carries in from the loadout.
 var carried := ""
+## The floor whose one weapon out of a chest has been given.
+var arm_floor := 0
 ## Multiplier from blessings, the smith and allies.
 var damage_bonus := 1.0
 ## The powers taken after floor bosses, and the floor whose power is taken.
@@ -250,7 +254,7 @@ var _entry: Dictionary = {}
 const KEPT: Array[String] = ["hero_id", "mode", "difficulty", "floor_number", "stage", "at", "coins", "xp", "kills", "dealt",
 	"bosses_slain", "best_combo", "_time", "keys", "damage_bonus", "has_ally", "second_life", "_boon_floor", "carried",
 	"run_id", "revived", "day", "boon_offer", "_from", "essence", "winded", "banished", "rerolls",
-	"curses", "contract", "contract_from", "week"]
+	"curses", "contract", "contract_from", "week", "arm_floor"]
 const HERO_KEPT: Array[String] = ["max_hp", "hp", "max_energy", "energy", "speed", "armor", "crit", "lifesteal", "power",
 	"greed", "rate_bonus", "cooldown_cut", "block_time", "regen", "energy_regen", "magnet", "energy_scale", "heal_scale",
 	"slot", "taken", "dash_scale"]
@@ -1047,9 +1051,18 @@ func _open_small_chest(entry: Array) -> void:
 	Sound.play("chest")
 	chest.sprite_frames = SpriteLibrary.animations({"idle": "it-chest-%s-open" % entry[1]}, ["idle"])
 	chest.play(&"idle")
-	loot.drop_weapon(loot.roll_weapon(floor_number, _hero.weapons), chest.position + Vector2(24, -18))
+	if random.randf() < 0.2 and spare_arm():
+		loot.drop_weapon(loot.roll_weapon(floor_number, _hero.weapons), chest.position + Vector2(24, -18))
 	for i in 3:
-		loot.drop(loot.pick(["coin"] if i == 0 else ["food", "potion", "loot"] if i == 1 else ["gem", "scroll"]), chest.position + Vector2(20, 0))
+		loot.drop(loot.pick(["coin"] if i == 0 else ["food", "potion"] if i == 1 else ["orb", "scroll"]), chest.position + Vector2(20, 0))
+
+
+## Chests give one weapon a floor at most; the floor boss's is on top of it.
+func spare_arm() -> bool:
+	if arm_floor == floor_number:
+		return false
+	arm_floor = floor_number
+	return true
 
 
 ## What the chest at the end of a fight holds.
@@ -1059,12 +1072,13 @@ func _fill_reward(type: String) -> Dictionary:
 		reward["items"].append("it-orb-blue")
 		if random.randf() < 0.45:
 			reward["items"].append(loot.pick(["food", "potion"]))
-		if spoils["weapon"] or random.randf() < 0.18:
+		if random.randf() < FIGHT_ARM and spare_arm():
 			reward["weapon"] = loot.roll_weapon(floor_number, _hero.weapons)
 	else:
 		reward["items"].append_array([loot.pick(["gem"]), loot.pick(["gem"]), loot.pick(["key"]), loot.pick(["scroll"]),
 			loot.roll_passive(floor_number), "it-orb-blue", "it-orb-blue", "it-orb-blue"])
-		reward["weapon"] = loot.roll_weapon(floor_number, _hero.weapons, "epic" if type == "boss" else "rare")
+		if type == "boss" or (random.randf() < 0.25 and spare_arm()):
+			reward["weapon"] = loot.roll_weapon(floor_number, _hero.weapons, "epic" if type == "boss" else "rare")
 	if type == "fight":
 		finds.promise(cells[at], reward)
 		trials.reward(reward)
@@ -1098,7 +1112,7 @@ func _step_reward(delta: float) -> void:
 	feedback("fb-sparkle")
 	for i in 3:
 		if reward["coins"] >= 1:
-			loot.drop("it-coin-gold", where, reward["coins"] / 3.0)
+			loot.drop("it-coin-gold", where, reward["coins"] / 3.0 / Loot.COIN_SHARE)
 	for id: String in reward["items"]:
 		loot.drop(id, where)
 	if reward["weapon"] != "":
@@ -1118,7 +1132,10 @@ func _open_room_chest() -> void:
 	Sound.play("chest")
 	feedback("fb-sparkle")
 	use_feature()
-	loot.drop_weapon(loot.roll_weapon(tier, _hero.weapons), where + Vector2(-26, 22))
+	if spare_arm():
+		loot.drop_weapon(loot.roll_weapon(tier, _hero.weapons), where + Vector2(-26, 22))
+	else:
+		loot.drop(loot.roll_passive(floor_number), where + Vector2(-26, 22))
 	loot.drop(loot.roll_passive(tier), where + Vector2(26, 22))
 
 
@@ -1611,11 +1628,24 @@ func _on_slam(sprite: String, where: Vector2, reach: float) -> void:
 			_hero.hurt(20, _boss.called() if is_instance_valid(_boss) else ""))
 
 
+## Waves that run together share their safe places.
+func _havens() -> Array[Vector2]:
+	var within := 0.0
+	for other: Node2D in _tells:
+		if other.kind == "wave":
+			return other.havens
+		if other.kind == "shrink":
+			within = other.inner
+	return Telegraph.roll_havens(random, within)
+
+
 func add_tell(shape: Dictionary) -> void:
 	var warning := Telegraph.new()
 	for key: String in shape:
 		warning.set(key, shape[key])
 	warning.z_index = -1
+	if warning.kind == "wave":
+		warning.havens = _havens()
 	if is_instance_valid(_boss):
 		warning.by = _boss.called()
 	if warning.kind == "dark":

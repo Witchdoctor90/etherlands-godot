@@ -45,6 +45,10 @@ var _moves: PackedStringArray
 var phase := 1
 ## Pieces of it still standing (game/part.gd); while there are any, blows glance off.
 var parts := 0
+## Seconds the hero may stay this close before it is thrown back with a burst.
+const HUG_TIME := 2.2
+const HUG_REACH := 34.0
+var _hugged := 0.0
 const PART_ARMOR := 0.35
 var _pulling := 0.0
 var _leaping := 0.0
@@ -195,14 +199,21 @@ func step(delta: float, hero: Node2D) -> void:
 	queue_redraw()
 	_shield.visible = guarded()
 	_shield.queue_redraw()
-	# No attack comes from off the screen.
-	if _timer <= 0 and not seen and not attacking:
-		_timer = WARNING + 0.2
+	_shake_off(delta, hero)
 	if pace > 0 and _leaping <= 0 and position.distance_to(hero.position) < radius + 6:
 		hero.hurt(damage, called())
 	if not attacking and _timer <= 0 and hero.is_alive():
 		if not _change_phase(enraged):
 			_act(hero, enraged)
+
+
+## Whoever keeps circling close gets a burst under the feet of the boss.
+func _shake_off(delta: float, hero: Node2D) -> void:
+	var near: bool = hero.is_alive() and position.distance_to(hero.position) < radius + HUG_REACH
+	_hugged = maxf(_hugged + (delta if near else -delta), 0.0)
+	if _hugged >= HUG_TIME and not guarded():
+		_hugged = 0.0
+		tell.emit({"kind": "circle", "position": position, "radius": radius + HUG_REACH, "fill": 0.7, "damage": damage})
 
 
 ## Moves on when the health has run low enough; true when it did.

@@ -10,9 +10,8 @@ const DISC_REACH := 13.0
 const DISC_SPIN := 1.1
 const ROOM := Vector2(480, 288)
 const CENTRE := Vector2(240, 135)
-## A running wave never reaches this far from a corner of the room, wherever it was cast.
-const HAVEN := 64.0
-const HAVENS: Array[Vector2] = [Vector2(16, 16), Vector2(464, 16), Vector2(16, 272), Vector2(464, 272)]
+## A running wave does not reach into these circles; they are rolled for each volley.
+const HAVEN := 34.0
 ## The floor inside the walls; nothing of a wave is drawn past it.
 const FLOOR := Rect2(16, 16, 448, 256)
 const CALM := Color(0.45, 1.0, 0.75)
@@ -20,6 +19,7 @@ const FONT := preload("res://game/controls.gd").FONT
 
 ## Whose warning it is, by name.
 var by := ""
+var havens: Array[Vector2] = []
 var kind := "circle"
 ## Whose blow it is, so that the strike looks like theirs; "" for a plain one.
 var style := ""
@@ -52,9 +52,23 @@ var struck := false
 var _age := 0.0
 
 
-static func sheltered(point: Vector2) -> bool:
-	for corner in HAVENS:
-		if point.distance_to(corner) < HAVEN:
+## One place in each quarter of the floor, or four inside "within" of its middle
+## when the room is closing in.
+static func roll_havens(dice: RandomNumberGenerator, within := 0.0) -> Array[Vector2]:
+	var result: Array[Vector2] = []
+	var turn := dice.randf() * TAU
+	for i in 4:
+		if within > 0:
+			result.append(CENTRE + Vector2.from_angle(turn + TAU * i / 4) * (within - HAVEN - dice.randf_range(4.0, 14.0)))
+		else:
+			var quarter := Vector2(128 if i % 2 == 0 else 352, 80 if i < 2 else 196)
+			result.append(quarter + Vector2(dice.randf_range(-60, 60), dice.randf_range(-28, 28)))
+	return result
+
+
+func sheltered(point: Vector2) -> bool:
+	for haven in havens:
+		if point.distance_to(haven) < HAVEN:
 			return true
 	return false
 
@@ -259,7 +273,7 @@ func _draw() -> void:
 func _band(near: float, far: float, color: Color) -> void:
 	near = maxf(near, 0.0)
 	var bites: Array[PackedVector2Array] = []
-	for corner in HAVENS:
+	for corner in havens:
 		var bite := PackedVector2Array()
 		for i in 24:
 			bite.append(corner - position + Vector2.from_angle(TAU * i / 24) * HAVEN)
@@ -286,13 +300,11 @@ func _open(point: Vector2) -> bool:
 	return FLOOR.has_point(point) and not sheltered(point)
 
 
-## Marks the safe corners while there is something to hide from.
+## Marks the safe places while there is something to hide from.
 func _havens() -> void:
-	for corner in HAVENS:
-		var inward := (CENTRE - corner).sign()
-		var start := Vector2(inward.x, 0).angle()
-		var turn_by := angle_difference(start, Vector2(0, inward.y).angle())
-		draw_arc(corner - position, HAVEN - 2, start, start + turn_by, 16, Color(CALM, 0.7), 1.0)
+	for haven in havens:
+		draw_circle(haven - position, HAVEN - 2, Color(CALM, 0.2))
+		draw_arc(haven - position, HAVEN - 2, 0, TAU, 32, Color(CALM, 0.85), 1.0)
 
 
 ## A wide band drawn piece by piece: a thick arc breaks up at these sizes.
