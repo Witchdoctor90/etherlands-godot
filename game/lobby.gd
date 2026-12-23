@@ -17,6 +17,12 @@ const Difficulty := preload("res://game/difficulty.gd")
 ## Far enough out that the whole hall is in sight.
 const ZOOM := 1.2
 const REACH := 30.0
+## The doorway to the training room: walking through it is all it takes.
+const TRAINING_DOOR := Vector2i.RIGHT
+const ScreenFx := preload("res://game/screen_fx.gd")
+
+## True when the hero comes back from the training room, so it stands by that door.
+var from_training := false
 
 var _room: Node2D
 var _world := Node2D.new()
@@ -35,7 +41,7 @@ func _ready() -> void:
 	# A dry hall: no pools between the stations.
 	var dry := biome.duplicate()
 	dry["liquid"] = ""
-	_room.setup([], 7, dry)
+	_room.setup([TRAINING_DOOR], 7, dry)
 	add_child(_room)
 	var lights := Lights.new()
 	lights.begin("dungeon")
@@ -56,6 +62,9 @@ func _ready() -> void:
 	_hero = Hero.new()
 	_hero.setup(SaveGame.data["hero"])
 	_hero.position = Room.SIZE / 2 + Vector2(0, 62)
+	if from_training:
+		_hero.position = Room.entrance(TRAINING_DOOR)
+	_caption("TRAINING", Room.entrance(TRAINING_DOOR) + Vector2(-4, -44), Color("ffe45e"))
 	_world.add_child(_hero)
 	_camera.zoom = Vector2(ZOOM, ZOOM)
 	_hero.add_child(_camera)
@@ -65,6 +74,10 @@ func _ready() -> void:
 	_controls.action_pressed.connect(use)
 	_layer.add_child(_controls)
 	_top_bar()
+	if from_training:
+		var fx := ScreenFx.new()
+		_layer.add_child(fx)
+		fx.wipe("fx-tr-iris", false, 0.3)
 	get_viewport().size_changed.connect(_fit_camera)
 	_fit_camera()
 
@@ -83,7 +96,7 @@ func _build() -> void:
 	var others: Array = Data.heroes.keys().filter(func(id: String) -> bool: return id != SaveGame.data["hero"])
 	for i in others.size():
 		var id: String = others[i]
-		var at := Vector2(56 + i * 52, 160) if i < 3 else Vector2(Room.SIZE.x - 56 - (i - 3) * 52, 160)
+		var at := Vector2(56 + i * 52, 160) if i < 3 else Vector2(Room.SIZE.x - 76 - (i - 3) * 52, 160)
 		var open := Meta.unlocked(id)
 		var node := _station("hero-%s-idle" % id, at, String(Data.heroes[id]["name"]).to_upper(), "PICK" if open else "UNLOCK",
 			"@hero:" + id if open else "@locked:" + id, "")
@@ -99,7 +112,6 @@ func _build() -> void:
 	_station("uni-prop-armor", Vector2(108, 272), "WARDROBE", "DRESS", "@skin",
 		"%d / %d colours" % [Skins.count(), Skins.ALL.size()])
 	_station("uni-wall-painting", Vector2(Room.SIZE.x - 108, 272), "RECORDS", "READ", "Leaderboard", "")
-	_station("pr-dummy-idle", Vector2(190, 252), "TRAINING", "HIT", "@train", "")
 	_station("pr-bookshelf", Vector2(middle - 76, 208), "TALENTS", "LEARN", "Talents", "")
 	var total := Meta.achievements.size()
 	var done := Meta.achievements.keys().filter(func(id: String) -> bool: return Meta.done(id)).size()
@@ -110,7 +122,7 @@ func _build() -> void:
 func _station(sprite: String, at: Vector2, title: String, word: String, action: String, note: String) -> AnimatedSprite2D:
 	var node := _picture(sprite, at)
 	# Things are drawn small; doubled, they stand as tall as the heroes beside them.
-	var grown := 1.0 if sprite.begins_with("hero-") or sprite.begins_with("room-portal") or sprite.begins_with("pr-dummy") else 2.0
+	var grown := 1.0 if sprite.begins_with("hero-") or sprite.begins_with("room-portal") else 2.0
 	node.scale = Vector2.ONE * grown
 	# The name over it, the progress under its feet.
 	_caption(title, at + Vector2(0, -SpriteLibrary.frame(sprite).get_height() * grown - 13), Color("ffe45e"))
@@ -155,6 +167,10 @@ func _top_bar() -> void:
 
 func _physics_process(delta: float) -> void:
 	_hero.step(delta, _controls.move_vector(), [])
+	var past := (_hero.position - Room.entrance(TRAINING_DOOR)).dot(Vector2(TRAINING_DOOR))
+	if past > 13 and absf(_hero.position.y - Room.SIZE.y / 2) < 18:
+		chosen.emit("@train")
+		return
 	_focus = {}
 	var best := REACH
 	for station: Dictionary in _stations:

@@ -378,13 +378,14 @@ func _announce() -> void:
 
 
 ## Walk about the hall; it is built anew, so that it shows what has just changed.
-func open_lobby() -> void:
+func open_lobby(from_training := false) -> void:
 	_end_run()
 	_end_lobby()
 	stack.clear()
 	_dismiss()
 	_backdrop.hide()
 	lobby = Lobby.new()
+	lobby.from_training = from_training
 	lobby.chosen.connect(_on_lobby)
 	add_child(lobby)
 
@@ -543,7 +544,7 @@ func _do(command: String, argument: String) -> void:
 func pause() -> void:
 	# Leaving the training room needs no menu: there is nothing to keep or to give up.
 	if run.mode == "training":
-		open_lobby()
+		open_lobby(true)
 		return
 	run.checkpoint()
 	run.set_active(false)

@@ -318,14 +318,16 @@ func _open_training() -> void:
 	_hero.add_child(_camera)
 	_build_hud()
 	biome = Data.biomes.values().filter(func(row: Dictionary) -> bool: return row["id"] == "dungeon")[0]
-	cells = {Vector2i.ZERO: {"type": "start", "doors": [], "cleared": true, "visited": false, "used": false, "plan": "open"}}
-	_enter(Vector2i.ZERO, Vector2i.ZERO)
+	# One door, back to the hall; the cell behind it only says what kind of door.
+	cells = {Vector2i.ZERO: {"type": "start", "doors": [Vector2i.LEFT], "cleared": true, "visited": false, "used": false, "plan": "open"},
+		Vector2i.LEFT: {"type": "start", "doors": [], "cleared": true, "visited": false, "used": false, "plan": "open"}}
+	_enter(Vector2i.ZERO, Vector2i.LEFT)
 	cover.clear()
-	_hero.position = Room.SIZE / 2 + Vector2(0, 48)
-	for spot: Vector2 in [Vector2(0, 8), Vector2(-36, -2), Vector2(36, -2)]:
+	var middle := Vector2(Room.SIZE.x * 0.4, Room.SIZE.y / 2)
+	for spot: Vector2 in [Vector2(0, 8), Vector2(-36, -16), Vector2(36, -16)]:
 		var dummy := Dummy.new()
 		_add_enemy(dummy)
-		dummy.stand(Room.SIZE / 2 + spot)
+		dummy.stand(middle + spot)
 	_map.hide()
 	_weapon_list = [String(Data.heroes[hero_id]["weapon"])]
 	for id: String in Meta.seen("weapons"):
@@ -334,7 +336,6 @@ func _open_training() -> void:
 	_weapon_list.sort_custom(func(a: String, b: String) -> bool: return Forge.RANKS.find(Data.weapons[a]["rarity"]) < Forge.RANKS.find(Data.weapons[b]["rarity"]))
 	_training = Training.new()
 	_training.changed.connect(_next_weapon)
-	_training.left.connect(func() -> void: pause_requested.emit())
 	_layer.add_child(_training)
 	_take_weapon(Meta.start_weapon(hero_id))
 	screen_fx.wipe("fx-tr-iris", false, WIPE_IN)
@@ -1285,7 +1286,10 @@ func _step_room(delta: float) -> void:
 		for direction: Vector2i in _room.doors:
 			var past := (_hero.position - Room.entrance(direction)).dot(Vector2(direction))
 			if past > 13 and absf((_hero.position - Room.SIZE / 2).dot(Vector2(direction.y, direction.x))) < 18:
-				_leave(_enter.bind(at + direction, -direction), "fx-tr-iris")
+				if mode == "training":
+					_leave(func() -> void: pause_requested.emit(), "fx-tr-iris")
+				else:
+					_leave(_enter.bind(at + direction, -direction), "fx-tr-iris")
 				return
 
 

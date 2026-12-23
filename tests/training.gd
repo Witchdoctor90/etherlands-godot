@@ -35,7 +35,8 @@ func _process(_d: float) -> bool:
 		save.write({"hero_id": "knight", "floor_number": 2, "stage": 1})
 		_app.open_lobby()
 		_before = _saved()
-		_app.act("@train")
+		# No button: walking through the door of the hall is enough.
+		_app.lobby._hero.position = load("res://game/room.gd").entrance(Vector2i.RIGHT) + Vector2(15, 0)
 	if _f == 60:
 		var run: Node = _app.run
 		_check(run.mode == "training" and run._enemies.size() == 3, "no training room")
@@ -51,7 +52,10 @@ func _process(_d: float) -> bool:
 		var run: Node = _app.run
 		_check(run._training._total > 0, "no damage counted")
 		_check(run._enemies.size() == 3, "a dummy fell")
-		_app.pause()
+		# And walking back through the other door returns.
+		run._controls._tap_left = 0.0
+		run._hero.position = load("res://game/room.gd").entrance(Vector2i.LEFT) - Vector2(15, 0)
+	if _f == 380:
 		_check(_app.run == null and _app.lobby != null, "pause does not leave")
 		_check(save.read().get("floor_number") == 2, "the saved run is gone")
 		_check(_saved() == _before, "training changed the save: %s -> %s" % [_before, _saved()])

@@ -2,7 +2,6 @@ extends Control
 ## The panel of the training room: which weapon is in the hands and what it deals.
 
 signal changed(step: int)
-signal left
 
 const FONT := preload("res://assets/fonts/pixelify-sans-latin-700-normal.woff2")
 const LINE := Color("0b0816")
@@ -22,22 +21,17 @@ var _total := 0.0
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for side in [-1, 1, 0]:
+	for side in [-1, 1]:
 		var key := Button.new()
 		key.flat = true
 		key.focus_mode = Control.FOCUS_NONE
 		var offset: float = WIDE / 2 - 26 if side > 0 else -WIDE / 2
 		key.set_anchors_preset(Control.PRESET_CENTER_TOP)
-		if side == 0:
-			key.offset_left = WIDE / 2 + 8
-			key.offset_right = WIDE / 2 + 38
-			key.pressed.connect(func() -> void: left.emit())
-		else:
-			key.offset_left = offset
-			key.offset_right = offset + 26
-			key.pressed.connect(func() -> void: changed.emit(side))
+		key.offset_left = offset
+		key.offset_right = offset + 26
 		key.offset_top = 4
 		key.offset_bottom = 34
+		key.pressed.connect(func() -> void: changed.emit(side))
 		add_child(key)
 
 
@@ -90,7 +84,3 @@ func _draw() -> void:
 	for side in [-1, 1]:
 		var at := Vector2(middle + side * (WIDE / 2 - 13), 19)
 		draw_colored_polygon(PackedVector2Array([at + Vector2(6 * side, 0), at + Vector2(-4 * side, -7), at + Vector2(-4 * side, 7)]), Color("ffe45e"))
-	var close := Rect2(middle + WIDE / 2 + 8, 6, 28, 26)
-	_box(close)
-	for way in [1, -1]:
-		draw_line(close.get_center() + Vector2(-6, -6 * way), close.get_center() + Vector2(6, 6 * way), Color("ff5c6c"), 3.0)
