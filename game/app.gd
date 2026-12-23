@@ -46,11 +46,11 @@ var _backdrop := ColorRect.new()
 ## The screen on show and how deep it lay, to tell which way the next one comes in.
 var _shown := ""
 ## Screens drawn with the layout of another.
-const LAYOUTS := {"Mystic": "Captive", "Secret": "Captive", "PactOffer": "Captive", "CurseOffer": "Captive", "Forge": "Achievements", "Altar": "Achievements", "NewInPool": "HeroUnlocked"}
+const LAYOUTS := {"Mystic": "Captive", "Secret": "Captive", "PactOffer": "Captive", "CurseOffer": "Captive", "Forge": "Achievements", "Altar": "Achievements", "NewInPool": "HeroUnlocked", "Wardrobe": "Leaderboard"}
 ## Screens that are states of one place: moving between them changes only a part.
 const FAMILIES := {"MerchantRoom": "merchant", "MerchantItem": "merchant", "MerchantBought": "merchant",
 	"SmithRoom": "smith", "SmithDone": "smith", "SettingsAudio": "settings", "SettingsGraphics": "settings",
-	"SettingsControls": "settings", "SettingsAccount": "settings"}
+	"SettingsControls": "settings", "SettingsAccount": "settings", "NewInPool": "pool", "Wardrobe": "wardrobe"}
 var _depth := 0
 var _had := 0
 ## Where the last tap on the screen before this one landed.
@@ -231,8 +231,9 @@ func _progress(command: String, argument: String, action: String) -> bool:
 			Sound.play("buy" if done else "error")
 		"@variant":
 			Sound.play("buy" if Variants.toggle(SaveGame.data["hero"]) else "error")
-		"@skin":
-			Skins.next(SaveGame.data["hero"])
+		"@wear":
+			Skins.wear(SaveGame.data["hero"], "" if argument == "own" else argument)
+			Sound.play("buy")
 			if lobby:
 				lobby.dressed()
 		"@altar_use":
@@ -263,6 +264,8 @@ func _progress(command: String, argument: String, action: String) -> bool:
 			SaveGame.save()
 		"@pick_talent":
 			picked["talent"] = argument
+		"@newlist":
+			picked["newlist"] = not picked.get("newlist", false)
 		"@page":
 			picked[argument] = action.get_slice(":", 2).to_int()
 		"@flip":

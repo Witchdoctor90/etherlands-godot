@@ -34,12 +34,12 @@ static func title(hero: String) -> String:
 	return ALL[id][0] if id != "" else "Own colours"
 
 
-## Puts on the next earned dye; after the last one come the hero's own colours.
-static func next(hero: String) -> void:
-	var list: Array = [""]
-	list.append_array(ALL.keys().filter(func(id: String) -> bool: return earned(id)))
+## Puts a dye on; "" for the hero's own colours. One not earned stays off.
+static func wear(hero: String, id: String) -> void:
+	if id != "" and not earned(id):
+		return
 	var chosen: Dictionary = SaveGame.data.get("skins", {})
-	chosen[hero] = list[(list.find(worn(hero)) + 1) % list.size()]
+	chosen[hero] = id
 	SaveGame.data["skins"] = chosen
 	SaveGame.save()
 

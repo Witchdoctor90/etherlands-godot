@@ -378,13 +378,27 @@ func _NewInPool() -> void:
 	var line := ", ".join(powers.map(func(n: String) -> String: return "Power: " + n))
 	if not names.is_empty():
 		line = ("%s. " % line if line != "" else "") + ", ".join(names.slice(0, 2)) + (" +%d more" % (names.size() - 2) if names.size() > 2 else "")
-	_text("Deploys auto-firing turrets.", line)
+	var said := _text("Deploys auto-firing turrets.", line)
+	var dark := {"up": view.tree, "rect": Rect2(Vector2.ZERO, View.SIZE), "bg": "rgba(11, 8, 22, 0.62)"}
+	view.tree["kids"].insert(1, dark)
 	var button: Dictionary = view.first("View hero")
 	view.set_text(button, "Great")
 	View.on(button, "@back")
 	View.hide_node(view.first("Later"))
 	View.move(button, Vector2(422 - button["rect"].get_center().x, 26))
 	_text("NEW HERO", "NEW LOOT")
+	if names.size() <= 2:
+		return
+	View.on(said, "@newlist")
+	_label(Rect2(212, said["rect"].end.y + 2, 420, 13), "Tap to see them all", 10, "rgb(154, 140, 214)")
+	if not app.picked.get("newlist", false):
+		return
+	var panel := _box(Rect2(132, 60, 580, 270), "rgb(30, 24, 52)")
+	panel["sh"] = "rgb(255, 166, 46) 0px 0px 0px 2px inset"
+	View.on(panel, "@newlist")
+	for i in mini(names.size(), 36):
+		_label(Rect2(142 + (i % 3) * 190, 76 + (i / 3) * 20, 180, 16), names[i], 12, "rgb(216, 208, 245)")
+	_label(Rect2(132, 312, 580, 14), "Tap to close", 10, "rgb(154, 140, 214)")
 
 
 func _NotEnoughCoins() -> void:
@@ -563,6 +577,11 @@ func _Talents() -> void:
 	var about := view.first("Raise your shield to negate one hit every 6 s.")
 	view.set_text(about, talent["text"])
 	var button: Dictionary = view.first("Learn 2 pts")
+	# The lower tree sits a little higher, so that the mastery button stays inside the panel.
+	var panel: Dictionary = View.above(view.first("OFFENSE"), "pn")
+	for kid: Dictionary in panel["kids"]:
+		if kid["rect"].position.y >= 214:
+			View.move(kid, Vector2(0, -10))
 	_mastery_button(hero, button)
 	if Talents.learnt(hero).has(chosen):
 		view.set_text(button, "Owned")
@@ -579,7 +598,7 @@ func _Talents() -> void:
 ## The button under the trees that buys the next rank of the hero's mastery.
 func _mastery_button(hero: String, model: Dictionary) -> void:
 	var button: Dictionary = view.clone_into(model, view.tree, Vector2.ZERO)
-	button["rect"] = Rect2(30, 350, 596, 34)
+	button["rect"] = Rect2(30, 342, 580, 27)
 	var label: Dictionary = button["t"][0]
 	label["rect"] = button["rect"]
 	label["align"] = 1
@@ -666,6 +685,7 @@ func _Forge() -> void:
 	all.sort_custom(func(a: String, b: String) -> bool: return int(plans[a]) > int(plans[b]))
 	var page := _page("Forge", all.size(), cards.size(), Vector2(292, 17))
 	_text("ACHIEVEMENTS", "FORGE")
+	_label(Rect2(18, 370, 808, 15), "Bosses drop blueprints. Forge one with essence, then take it into your next run.", 11, "rgb(174, 244, 255)")
 	View.hide_node(view.first("Profile"))
 	# The wallet on the right says the rest.
 	View.hide_node(view.first("7 / 48"))
@@ -675,10 +695,7 @@ func _Forge() -> void:
 	for i in cards.size():
 		var card: Dictionary = cards[i]
 		var index := page * cards.size() + i
-		var empty := all.is_empty() and i == 0
-		View.hide_node(card, index >= all.size() and not empty)
-		if index >= all.size() and not empty:
-			continue
+		var empty := index >= all.size()
 		var texts := view.nodes(func(n: Dictionary) -> bool: return n.has("t"), card)
 		var keep := []
 		for kid: Dictionary in card["kids"]:
@@ -690,9 +707,11 @@ func _Forge() -> void:
 		var slot: Dictionary = view.by_class("slot", card)[0]
 		slot.erase("op")
 		if empty:
-			view.set_text(texts[0], "No blueprints yet")
+			view.set_text(texts[0], "Locked blueprint")
 			view.set_text(texts[1], "Bosses drop them.")
 			_picture(slot, "pr-anvil")
+			card["op"] = 0.5
+			_tint(texts[0], "dm")
 			continue
 		var id: String = all[index]
 		var row: Dictionary = Data.weapon(id)
@@ -944,11 +963,42 @@ func _Profile() -> void:
 	View.hide_node(view.first("Edit name"))
 	var badges := view.by_class("slot")
 	var earned: Array = Meta.achievements.keys().filter(func(id: String) -> bool: return Meta.done(id))
+	var locked: Array = Meta.achievements.keys().filter(func(id: String) -> bool: return not Meta.done(id))
+	var near := func(id: String) -> float: return Meta.value_of(Meta.achievements[id]["stat"]) / float(Meta.achievements[id]["goal"])
+	locked.sort_custom(func(a: String, b: String) -> bool: return near.call(a) > near.call(b))
+	var shown: Array = earned.slice(maxi(0, earned.size() - badges.size()))
+	shown.append_array(locked)
+	var panel: Dictionary = View.above(view.first("BADGES"), "pn")
+	panel["rect"] = Rect2(panel["rect"].position, Vector2(panel["rect"].size.x, 150))
+	var step: float = (panel["rect"].size.x - 20) / badges.size()
 	for i in badges.size():
-		View.hide_node(badges[i], i >= earned.size())
-		if i < earned.size():
-			_picture(badges[i], Meta.achievements[earned[i]]["badge"])
-			View.on(badges[i], "Achievements")
+		var badge: Dictionary = badges[i]
+		View.hide_node(badge, i >= shown.size())
+		if i >= shown.size():
+			continue
+		var id: String = shown[i]
+		var middle: float = panel["rect"].position.x + 10 + step * (i + 0.5)
+		View.move(badge, Vector2(middle - badge["rect"].get_center().x, -6))
+		_picture(badge, Meta.achievements[id]["badge"])
+		if not id in earned:
+			badge["op"] = 0.4
+			_outline(badge, SLOT_COLORS["r1"])
+		View.on(badge, "Achievements")
+		var lines := _halves(Meta.achievements[id]["text"])
+		for l in lines.size():
+			_label(Rect2(middle - step / 2, badge["rect"].end.y + 8 + l * 13, step, 13), lines[l], 10,
+				"rgb(92, 240, 127)" if id in earned else "rgb(154, 140, 214)")
+
+
+## A short sentence cut into two lines of about one length.
+func _halves(words: String) -> Array:
+	var parts := words.split(" ")
+	var first := ""
+	var i := 0
+	while i < parts.size() and first.length() + parts[i].length() / 2 < words.length() / 2:
+		first += ("" if first == "" else " ") + parts[i]
+		i += 1
+	return [first, " ".join(parts.slice(i))]
 
 
 ## The best of every hero, kept on this device. Online tables wait for the server.
@@ -975,12 +1025,39 @@ func _Leaderboard() -> void:
 		for i in heads.size():
 			_label(Rect2(heads[i][1] - 45, y + 9, 90, 16), cells[i], 13, "rgb(255, 228, 94)" if i == 0 else "rgb(216, 208, 245)")
 		y += 38.0
-	# The wardrobe's colours and what each one asks.
-	var told: Array = Skins.ALL.keys().map(func(id: String) -> String:
-		var row: Dictionary = Meta.achievements[Skins.ALL[id][2]]
-		return "%s: %s" % [Skins.ALL[id][0], "yours" if Skins.earned(id) else String(row["text"]).to_lower()])
-	for i in told.size():
-		_label(Rect2(92 + (i % 2) * 340, 316 + (i / 2) * 19, 320, 17), told[i], 13, "rgb(174, 244, 255)")
+
+
+## Every colour a hero may wear, what earns it, and the one on now.
+func _Wardrobe() -> void:
+	view.set_text(view.first("LEADERBOARD"), "WARDROBE")
+	for node: Dictionary in view.tree["kids"]:
+		if node["rect"].position.y > 70:
+			View.hide_node(node)
+	for chip: String in ["Daily", "Weekly", "All time"]:
+		View.hide_node(view.first(chip))
+	var hero := _hero()
+	var on := Skins.worn(hero)
+	_portrait(_box(Rect2(52, 118, 160, 160), "rgba(0, 0, 0, 0)"), "hero-%s-idle" % hero)
+	_label(Rect2(52, 284, 160, 18), String(Data.heroes[hero]["name"]).to_upper(), 15, "rgb(174, 244, 255)")
+	var y := 76.0
+	for id: String in [""] + Skins.ALL.keys():
+		var free := id == "" or Skins.earned(id)
+		var box := _box(Rect2(240, y, 544, 38), "rgb(54, 44, 92)" if id == on else "rgb(30, 24, 52)")
+		var dye: Color = Color(0.75, 0.75, 0.82) if id == "" else Color(Skins.ALL[id][1], 1.0)
+		_box(Rect2(250, y + 8, 22, 22), "rgb(%d, %d, %d)" % [dye.r8, dye.g8, dye.b8])
+		_label(Rect2(282, y + 11, 130, 16), "Own colours" if id == "" else Skins.ALL[id][0], 13, "rgb(255, 228, 94)" if free else "rgb(154, 140, 214)")
+		var asks := "Always yours"
+		if id != "":
+			var row: Dictionary = Meta.achievements[Skins.ALL[id][2]]
+			asks = row["text"]
+			if not free:
+				asks += "  %d/%d" % [mini(Meta.value_of(row["stat"]), int(row["goal"])), int(row["goal"])]
+		_label(Rect2(420, y + 11, 250, 16), asks, 12, "rgb(216, 208, 245)")
+		_label(Rect2(682, y + 11, 90, 16), "Worn" if id == on else "Wear" if free else "Locked", 13,
+			"rgb(92, 240, 127)" if id == on else "rgb(255, 255, 255)" if free else "rgb(109, 95, 174)")
+		if free and id != on:
+			View.on(box, "@wear:" + (id if id != "" else "own"))
+		y += 43.0
 
 
 func _DailyQuests() -> void:
@@ -1021,6 +1098,9 @@ func _DailyQuests() -> void:
 		right["t"] = [label]
 		card["kids"].append(right)
 	var claimed: int = Meta.daily()["claimed"].size()
+	var bonus: Dictionary = View.above(view.first("DAILY BONUS"), "pn")
+	bonus["rect"] = Rect2(bonus["rect"].position, bonus["rect"].size + Vector2(0, 22))
+	_label(Rect2(bonus["rect"].position.x, bonus["rect"].end.y - 22, bonus["rect"].size.x, 16), "3 gems + season XP", 12, "rgb(174, 244, 255)")
 	_text("1 / 3 quests done", "%d / 3 quests done" % claimed)
 	view.set_bar(_bars()[-1], claimed / 3.0)
 	_text("Resets in 14:20:05", "Resets in " + Meta.clock())
@@ -1130,6 +1210,7 @@ func _DailyDeal() -> void:
 	else:
 		view.set_text(buy, "Buy · " + _number(price))
 		View.on(buy, "@deal")
+		_priced(buy)
 
 
 func _Mailbox() -> void:
@@ -1193,7 +1274,11 @@ func _GemStore() -> void:
 	# A free daily gift for watching an ad (not in the design, asked for by the plan).
 	var model: Dictionary = view.by_class("btn", View.above(view.first("80 gems"), "pn"))[0]
 	var gift: Dictionary = view.clone_into(model, view.tree, Vector2.ZERO)
-	View.move(gift, Vector2(302, 312) - gift["rect"].position)
+	var best: Rect2 = View.above(view.first("1 200 gems"), "pn")["rect"]
+	var tag := _label(Rect2(best.position.x + 20, best.position.y - 9, best.size.x - 40, 16), "BEST VALUE", 11, "rgb(11, 8, 22)")
+	tag["bg"] = "rgb(255, 166, 46)"
+	_label(Rect2(302, 322, 240, 14), "DAILY GIFT", 11, "rgb(154, 140, 214)")
+	View.move(gift, Vector2(302, 338) - gift["rect"].position)
 	gift["rect"] = Rect2(gift["rect"].position, Vector2(240, 48))
 	var label: Dictionary = gift["t"][0]
 	label["rect"] = gift["rect"]
@@ -1287,6 +1372,7 @@ func _SettingsControls() -> void:
 	_slider("Size", "stick_size")
 	_toggle("Left-handed", "left_handed")
 	_toggle("Auto-aim", "auto_aim")
+	_touch_preview()
 	# Across the header from "Back": where the buttons stand and how large they are is arranged on a screen of its own.
 	var back: Dictionary = view.nodes(func(n: Dictionary) -> bool: return "btn" in String(n.get("cls", "")) and view.text_of(n) == "Back")[0]
 	var wide: float = back["rect"].size.x * 1.8
@@ -1329,6 +1415,29 @@ func _SettingsAccount() -> void:
 
 
 ## Ids of a collection tab, discovered ones first.
+## The design's mock buttons wear the pictures and colours of the ones in the run.
+func _touch_preview() -> void:
+	var weapon: String = Meta.start_weapon(_hero())
+	var melee := String(Data.weapon(weapon)["template"]) == "melee"
+	# Label -> picture, face, and the old lit and shaded edges against the new ones.
+	var keys := {"Fire": ["ui-btn-sword" if melee else "ui-btn-aim", "", []],
+		"Dodge": ["ui-btn-dash", "rgb(75, 63, 130)", ["201, 255, 216", "109, 95, 174", "37, 160, 74", "52, 41, 95"]],
+		"Skill": ["", "rgb(255, 79, 192)", ["174, 244, 255", "255, 184, 236", "15, 143, 184", "196, 32, 143"]]}
+	for name: String in keys:
+		var key: Dictionary = view.nodes(func(n: Dictionary) -> bool: return n.get("label", "") == name)[0]
+		key.erase("on")
+		if keys[name][1] != "":
+			key["bg"] = keys[name][1]
+			var edges: Array = keys[name][2]
+			key["sh"] = String(key["sh"]).replace(edges[0], edges[1]).replace(edges[2], edges[3])
+		if keys[name][0] != "":
+			View.set_sprite(view.by_class("ic", key)[0], keys[name][0])
+	# The square key that changes weapons, with the one in the hands.
+	var held := _box(Rect2(368, 265, 32, 32), "rgba(23, 18, 41, 0.6)")
+	held["sh"] = "rgb(154, 140, 214) 0px 0px 0px 1px inset"
+	held["sprite"] = weapon
+
+
 func _catalogue(tab: String) -> Array:
 	var table: Dictionary = {"weapons": Data.weapons, "enemies": Data.enemies, "bosses": Data.bosses, "items": Data.items}[tab]
 	var seen := Meta.seen("enemies" if tab == "bosses" else tab)
@@ -1448,6 +1557,8 @@ func _CollectionEntry() -> void:
 			kind = table[id]["kind"]
 			about = "Guards the %s." % table[id]["biome"]
 			numbers = [str(int(table[id]["damage"])), str(int(table[id]["speed"])), str(int(table[id]["cost"]))]
+	var captions: Array = {"weapons": ["Damage", "Range", "Rate"], "enemies": ["Damage", "Health", "Speed"], "bosses": ["Damage", "Speed", "Cost"]}.get(tab, [])
+	var signs: Array = {"weapons": ["sword", "target", "speed"], "enemies": ["sword", "heart", "speed"], "bosses": ["sword", "speed", "coin"]}.get(tab, [])
 	var heading := _text("ARCANE ORB", title.to_upper())
 	_tint(heading, COLOR_NAMES[rarity])
 	var chip := view.first("EPIC")
@@ -1456,6 +1567,8 @@ func _CollectionEntry() -> void:
 	for text: Dictionary in chip.get("t", []):
 		text["rect"] = Rect2(text["rect"].position, text["rect"].size + Vector2(wider, 0))
 	View.move(view.first("MAGIC"), Vector2(wider, 0))
+	chip["bg"] = {"common": "rgb(176, 172, 196)", "rare": SLOT_COLORS["r3"], "epic": SLOT_COLORS["r4"], "legend": SLOT_COLORS["r5"]}[rarity]
+	chip["sh"] = view.first("MAGIC")["sh"]
 	_text("EPIC", rarity.to_upper() if tab in ["weapons", "items"] else tab.trim_suffix("es").trim_suffix("s").to_upper())
 	_text("MAGIC", kind.to_upper())
 	_text("Fires three homing sparks that orbit before striking.", about)
@@ -1464,8 +1577,13 @@ func _CollectionEntry() -> void:
 		View.hide_node(stats[i], numbers.is_empty())
 		if not numbers.is_empty():
 			view.set_text(stats[i], numbers[i])
+			_icon_in(stats[i], signs[i])
+			var spot: Rect2 = stats[i]["rect"]
+			_label(Rect2(spot.position.x - 8, spot.end.y + 1, spot.size.x + 16, 12), captions[i], 10, "rgb(154, 140, 214)")
 	var times := int(Meta.seen("enemies" if tab == "bosses" else tab).get(id, 0))
-	_text("Found on floors 2–4 · Dropped 6 times", "Seen %d times" % times)
+	var seen := _text("Found on floors 2–4 · Dropped 6 times", "Seen %d times" % times)
+	if not numbers.is_empty():
+		View.move(seen, Vector2(0, 8))
 	var arrows := {"Previous": -1, "Next": 1}
 	for label: String in arrows:
 		var button: Dictionary = view.nodes(func(n: Dictionary) -> bool: return n.get("label", "") == label)[0]
@@ -1828,6 +1946,10 @@ func _Boon() -> void:
 		_across(title, card, row[0])
 		_tint(title, COLOR_NAMES[rarity])
 		_across(about, card, row[1])
+		if banishing:
+			_outline(card, SLOT_COLORS["curse"])
+			var area: Rect2 = card["rect"]
+			_label(Rect2(area.position.x, area.end.y - 17, area.size.x, 14), "REMOVE FROM THIS RUN", 11, "rgb(255, 93, 108)")
 	if banishing:
 		_text("Choose one power for the rest of the run.", "Tap a power to strike it from this run.")
 	_offer_button(Rect2(212, 268, 200, 40), "Reroll  %d" % app.services.reroll_price(), "@do:reroll", run.coins >= app.services.reroll_price())

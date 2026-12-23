@@ -64,12 +64,12 @@ func _process(_delta: float) -> bool:
 		save.data["stats"] = {}
 		save.data.merge({"wins": 0, "best_floor": 0, "total_kills": 0, "runs": 0}, true)
 		save.data["skins"] = {}
-		Skins.next("knight")
+		Skins.wear("knight", "gilded")
 		_check(Skins.worn("knight") == "" and Skins.count() == 0, "nothing earned, nothing to wear")
 		save.data["wins"] = 1
-		Skins.next("knight")
+		Skins.wear("knight", "gilded")
 		_check(Skins.worn("knight") == "gilded" and Skins.worn("mage") == "", "the earned dye goes on one hero")
-		Skins.next("knight")
+		Skins.wear("knight", "")
 		_check(Skins.worn("knight") == "", "and comes off")
 		# --- a goal for every stage of the game ---
 		save.data.merge({"runs": 0, "essence": 0, "altar": {}, "weekly_won": 0, "wins": 0, "cleared": -1}, true)
