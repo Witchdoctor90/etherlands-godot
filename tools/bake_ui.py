@@ -97,7 +97,7 @@ IDS = {'MainMenu': 'Main', 'ConfirmLearnTalent': 'UpgradeConfirm', 'HeroLevelUp'
        'MerchantNotEnoughCoins': 'MerchantBroke', 'SmithWeaponUpgraded': 'SmithDone', 'OracleChooseABlessing': 'Oracle',
        'BossReward': 'Boon',
        'CaptiveRescue': 'Captive', 'RunReviveOffer': 'ReviveOffer', 'RunRewardChest': 'RunChest',
-       'RunItemsFound': 'RunLoot', 'RunNewRecord': 'NewRecord'}
+       'RunNewRecord': 'NewRecord'}
 
 
 def page_html(path):
@@ -124,8 +124,9 @@ async def main():
         page = await browser.new_page(viewport={'width': 844, 'height': 390})
         await page.route('**/*', serve)
         for path in sorted(glob.glob(f'{ROOT}/tools/design/*.html')):
-            # Component sheets of the UI kit are not screens of the game.
-            if os.path.basename(path).startswith(('Kit', 'Hud')):
+            # Component sheets of the UI kit are not screens of the game, and the
+            # "items found" page was dropped: it only repeated the reward chest.
+            if os.path.basename(path).startswith(('Kit', 'Hud', 'RunItemsFound')):
                 continue
             name = os.path.basename(path)[:-5]
             await page.goto(f'https://d.test/page/{name}.html')

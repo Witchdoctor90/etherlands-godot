@@ -289,21 +289,15 @@ func _progress(command: String, argument: String, action: String) -> bool:
 			stack.assign(["Main", "Loadout"])
 		"@chest":
 			picked["chest"] = argument.to_int()
-		"@loot":
-			picked["loot"] = argument.to_int()
 		"@take_reward":
+			# The choice made in the chest is final: nothing asks about it again.
 			var offers: Array = _result.get("chest", [])
 			if not offers.is_empty():
 				var id: String = offers[picked.get("chest", 1)]
-				_result["found"].push_front(id)
 				Meta.discover("weapons", id)
 				SaveGame.data["next_weapon"] = id
 				SaveGame.save()
-			stack.append("RunLoot")
-		"@keep":
-			SaveGame.data["next_weapon"] = argument
-			SaveGame.save()
-			_after("RunLoot")
+			_after("RunChest")
 		"@next":
 			_after(current())
 		_:
@@ -329,7 +323,7 @@ func _after(id: String) -> void:
 				_show()
 				return
 			next = "RunChest"
-		"RunLoot":
+		"RunChest":
 			next = "NewRecord" if _result.get("depth", 0) > _result.get("best_before", 0) else ""
 	if next.is_empty():
 		open_menu()
@@ -352,7 +346,6 @@ func _bank() -> void:
 	var pool: Array = Unlocks.weapons()
 	pool.shuffle()
 	_result["chest"] = pool.slice(0, 3)
-	_result["found"] = _result.get("found", [])
 
 
 func back() -> void:

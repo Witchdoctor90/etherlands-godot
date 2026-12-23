@@ -109,6 +109,15 @@ func _text(old: String, value: String) -> Dictionary:
 
 
 ## Changes the colour of a node's words.
+## A long name takes smaller letters rather than a second line over what is under it.
+func _shrink(node: Dictionary, words: String, width: float) -> void:
+	if words.length() <= 11:
+		return
+	for part: Dictionary in node.get("t", []):
+		part["px"] = maxf(10.0, part["px"] * 11.0 / words.length())
+		part["rect"] = Rect2(part["rect"].get_center().x - width / 2, part["rect"].position.y, width, part["rect"].size.y)
+
+
 func _tint(node: Dictionary, name: String) -> void:
 	for text: Dictionary in node.get("t", []):
 		text["c"] = TEXT_COLORS[name]
@@ -1627,11 +1636,7 @@ func _MerchantItem() -> void:
 	_picture(frame, id)
 	_outline(frame, SLOT_COLORS[RARITY_SLOT[row["rarity"]]])
 	var texts := view.nodes(func(n: Dictionary) -> bool: return n.has("t"), panel)
-	# A long name takes smaller letters rather than a second line over the rarity.
-	if String(row["name"]).length() > 11:
-		for part: Dictionary in texts[0]["t"]:
-			part["px"] = maxf(10.0, part["px"] * 11.0 / String(row["name"]).length())
-			part["rect"].size.x = 130
+	_shrink(texts[0], String(row["name"]), 130)
 	view.set_text(texts[0], row["name"])
 	_tint(texts[0], COLOR_NAMES[row["rarity"]])
 	var sort: String = "ITEM" if passive else String(row["template"]).to_upper()
@@ -1888,11 +1893,19 @@ func _RunDefeat() -> void:
 	_images()[0]["filter"] = "brightness(0.55)"
 	var blame := String(values.get("blame", ""))
 	var floor_name: String = values.get("floor", "1-1")
+	# Higher and smaller than drawn, so that the lines below have room to breathe.
+	var fallen: Dictionary = _images()[0]
+	fallen["rect"] = Rect2(366, 90, 112, 112)
+	var kept := view.first("+420 kept")
+	View.move(kept, Vector2(0, -20))
 	var line := _text("Slain by Iron Knight on floor 3-2", "Slain by %s on floor %s" % [blame, floor_name] if blame != "" else "Fallen on floor %s" % floor_name)
 	_fallen_notes(line, values)
 	_text("+420 kept", "+%d kept" % int(values.get("essence", 0)))
 	View.on(view.first("Give up"), "RunStats")
 	var revive := view.first("20 Revive")
+	view.set_text(revive, "Revive")
+	for icon: Dictionary in view.by_class("i-gem"):
+		View.hide_node(icon)
 	View.on(revive, "ReviveOffer")
 
 
@@ -1913,7 +1926,7 @@ func _fallen_notes(model: Dictionary, values: Dictionary) -> void:
 	for i in lines.size():
 		if lines[i] == "":
 			continue
-		var note: Dictionary = view.clone(model, Vector2(0, 280 + i * 18 - model["rect"].position.y))
+		var note: Dictionary = view.clone(model, Vector2(0, 262 + i * 22 - model["rect"].position.y))
 		view.set_text(note, lines[i])
 		if i == 1:
 			note["t"][0]["c"] = TEXT_COLORS["gd"]
@@ -1961,6 +1974,13 @@ func _RunStats() -> void:
 	for old: String in map:
 		view.set_text(nodes[old], map[old])
 	_text("Coins collected", "Essence earned")
+	for node: Dictionary in view.nodes(func(n: Dictionary) -> bool: return n.has("t") and n["rect"].position.y > 80 and n["rect"].end.y < 270):
+		var shift := -16.0 if node["rect"].get_center().x < 421 else 12.0
+		# Only the values move left; the names of the left column stay by their icons.
+		if shift > 0 or node["rect"].size.x < 80:
+			View.move(node, Vector2(shift, 0))
+	for node: Dictionary in view.nodes(func(n: Dictionary) -> bool: return n.has("rect") and n["rect"].position.x > 423 and n["rect"].position.x < 470 and n["rect"].size.x <= 30):
+		View.move(node, Vector2(12, 0))
 	View.on(view.first("Next"), "RunRewards")
 
 
@@ -1977,9 +1997,12 @@ func _RunRewards() -> void:
 	_text("+340 XP", "+%d XP" % values.get("xp", 0))
 	var picture: Dictionary = _images()[0]
 	var total := int(Meta.data()["xp"]) - 125 * level * (level - 1)
-	picture.erase("img")
-	picture["bg"] = "rgb(11, 8, 22)"
-	picture["kids"] = [{"up": picture, "rect": Rect2(picture["rect"].position + Vector2(6, 15), Vector2((picture["rect"].size.x - 12) * total / (250.0 * level), 18)), "bg": "rgb(92, 240, 127)", "cls": ""}]
+	var area: Rect2 = picture["rect"]
+	View.hide_node(picture)
+	_box(Rect2(area.position + Vector2(0, 6), Vector2(area.size.x, 16)), "rgb(109, 95, 174)")
+	_box(Rect2(area.position + Vector2(2, 8), Vector2(area.size.x - 4, 12)), "rgb(11, 8, 22)")
+	_box(Rect2(area.position + Vector2(2, 8), Vector2((area.size.x - 4) * clampf(total / (250.0 * level), 0.0, 1.0), 12)), "rgb(92, 240, 127)")
+	_label(Rect2(area.position + Vector2(0, 28), Vector2(area.size.x, 16)), "%d XP to level %d" % [250 * level - total, level + 1], 13, "rgb(154, 140, 214)")
 	View.on(view.first("Collect"), "@next")
 	if values.get("doubled", false) or earned <= 0 or int(Meta.daily().get("ads", 0)) >= 5:
 		return
@@ -2005,7 +2028,10 @@ func _RunChest() -> void:
 		var slot: Dictionary = view.by_class("slot", cards[i])[0]
 		_picture(slot, id)
 		_outline(slot, SLOT_COLORS[RARITY_SLOT[row["rarity"]]])
+		# The frame of the card shows the choice; the ring drawn on one slot stays off.
+		_select(slot, slot, false)
 		var texts := view.nodes(func(n: Dictionary) -> bool: return n.has("t"), cards[i])
+		_shrink(texts[0], String(row["name"]), 160)
 		view.set_text(texts[0], row["name"])
 		_tint(texts[0], COLOR_NAMES[row["rarity"]])
 		view.set_text(texts[1], String(row["rarity"]).capitalize())
@@ -2013,34 +2039,15 @@ func _RunChest() -> void:
 		cards[i]["filter"] = glow if i == chosen else ""
 		View.on(cards[i], "@chest:%d" % i)
 	View.on(view.first("Take"), "@take_reward")
-
-
-func _RunLoot() -> void:
-	var found: Array = app.result.get("found", [])
-	var slots := view.by_class("slot")
-	var chosen: int = clampi(app.picked.get("loot", 0), 0, maxi(0, found.size() - 1))
-	for i in slots.size():
-		View.hide_node(slots[i], i >= found.size())
-		if i >= found.size():
-			continue
-		_picture(slots[i], found[i])
-		_outline(slots[i], SLOT_COLORS[RARITY_SLOT[Data.weapons[found[i]]["rarity"]]])
-		_select(slots[i], slots[i], i == chosen)
-		View.on(slots[i], "@loot:%d" % i)
-	var title := view.first("Arcane orb")
-	var kind := view.first("EPIC · MAGIC")
-	if found.is_empty():
-		view.set_text(title, "Nothing new")
-		view.set_text(kind, "")
-		View.hide_node(view.first("Keep orb"))
-	else:
-		var row := Data.weapon(found[chosen])
-		view.set_text(title, row["name"])
-		_tint(title, COLOR_NAMES[row["rarity"]])
-		view.set_text(kind, "%s · %s" % [String(row["rarity"]).to_upper(), String(row["template"]).to_upper()])
-		view.set_text(view.first("Keep orb"), "Keep")
-		View.on(view.first("Keep"), "@keep:" + found[chosen])
-	View.on(view.first("Skip"), "@next")
+	if chosen >= offers.size():
+		return
+	# What the weapon in the gold frame does.
+	var picked: Dictionary = Data.weapon(offers[chosen])
+	var words := "%s  ·  Damage %d  ·  Attacks/s %.1f" % [String(picked["template"]).to_upper(),
+		float(picked["damage"]) * int(picked["pellets"]), float(picked["rate"])]
+	if picked["element"] != "":
+		words += "  ·  " + String(picked["element"]).to_upper()
+	_label(Rect2(122, 290, 600, 18), words, 14, "rgb(230, 224, 255)")
 
 
 func _NewRecord() -> void:

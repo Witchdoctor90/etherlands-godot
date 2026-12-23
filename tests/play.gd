@@ -167,7 +167,7 @@ func _check_links() -> void:
 		# Opened by walking up to something in a room, or after buying there.
 		"MerchantGreet", "SmithRoom", "AlchemistRoom", "Oracle", "Captive", "Boon", "MerchantBought", "MerchantBroke", "SmithDone",
 		# The chain after a run, and screens that need progress to be offered.
-		"RunChest", "RunLoot", "NewRecord", "UpgradeConfirm", "CollectionEntry"]
+		"RunChest", "NewRecord", "UpgradeConfirm", "CollectionEntry"]
 	for id: String in queue:
 		seen[id] = true
 	while not queue.is_empty():

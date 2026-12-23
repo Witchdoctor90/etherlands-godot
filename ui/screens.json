@@ -970,32 +970,14 @@
   "buttons": [
    [
     "Rust pistol",
-    "RunLoot"
-   ],
-   [
-    "Arcane orb",
-    "RunLoot"
-   ],
-   [
-    "Fire sword",
-    "RunLoot"
-   ]
-  ],
-  "sprite": "",
-  "popup": false
- },
- "RunLoot": {
-  "title": "ITEMS FOUND",
-  "lines": [
-   "Carry this item into your next run."
-  ],
-  "buttons": [
-   [
-    "Keep",
     "NewRecord"
    ],
    [
-    "Skip",
+    "Arcane orb",
+    "NewRecord"
+   ],
+   [
+    "Fire sword",
     "NewRecord"
    ]
   ],
