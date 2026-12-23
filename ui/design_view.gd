@@ -11,11 +11,31 @@ const SIZE := Vector2(844, 390)
 const DARK := Color("0b0816")
 
 static var _fonts := {}
+## Game time of the looping motion; shared, so a rebuilt screen does not start over.
+static var _clock := 0.0
 static var _images := {}
 static var _gradients := {}
 static var _colors := RegEx.create_from_string("rgba?\\(([^)]*)\\)([^,]*(?:\\([^)]*\\))?[^,]*)")
 
+## Each item of a new screen takes this long to settle, the next starting a step later.
+const SETTLE := 0.22
+const STEP := 0.04
+const LATEST := 0.4
+const COUNT := 0.7
+const FLASH := 0.45
+const MOTES: Array[Color] = [Color("5cf0ff"), Color("ff8ad8"), Color("ffe45e")]
+
 var tree: Dictionary
+var id := ""
+## Seconds since the screen came in; large while nothing is arriving.
+var _since := 100.0
+## Where the item being drawn has been pushed to on its way in.
+var _off := Vector2.ZERO
+var _flash := Rect2()
+var _flashed := 100.0
+## Numbers that run up to their value: [text, value, prefix].
+var _counting: Array = []
+var _last_tap := Rect2()
 var _pressed: Dictionary = {}
 var _dragged: Dictionary = {}
 
@@ -24,8 +44,9 @@ static func exists(id: String) -> bool:
 	return FileAccess.file_exists("res://ui/design/%s.json" % id)
 
 
-func setup(id: String) -> void:
-	tree = JSON.parse_string(FileAccess.get_file_as_string("res://ui/design/%s.json" % id))
+func setup(screen: String) -> void:
+	id = screen
+	tree = JSON.parse_string(FileAccess.get_file_as_string("res://ui/design/%s.json" % screen))
 	_index(tree, {})
 	size = SIZE
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -202,24 +223,158 @@ static func on(node: Dictionary, action: Variant) -> void:
 	node["on"] = action
 
 
+# --- Motion -----------------------------------------------------------------------
+
+## Plays the arrival of a screen: cards and rows come one after another.
+func enter() -> void:
+	_since = 0.0
+	if id == "Main":
+		var order := by_class("logo") + nodes(func(n: Dictionary) -> bool:
+			return n.has("on") and not "pill" in String(n.get("cls", "")))
+		order.append_array(nodes(func(n: Dictionary) -> bool: return String(n.get("sprite", "")).begins_with("hero-")))
+		for i in order.size():
+			order[i]["delay"] = minf(i * STEP * 1.5, LATEST)
+			# The buttons on the left come from the side, the rest rise.
+			order[i]["from"] = Vector2(-40, 0) if order[i]["rect"].position.x < 300 else Vector2(0, 18)
+	else:
+		_stagger(tree, [0])
+	if id.begins_with("Run"):
+		for node: Dictionary in nodes(func(n: Dictionary) -> bool: return n.has("t")):
+			for text: Dictionary in node["t"]:
+				var s: String = text["s"]
+				var digits := s.trim_prefix("+")
+				if digits.is_valid_int() and int(digits) > 0:
+					_counting.append([text, int(digits), "+" if s.begins_with("+") else ""])
+					text["s"] = s.left(s.length() - digits.length()) + "0"
+
+
+## Three or more siblings of one size are a list: they arrive in turn.
+func _stagger(node: Dictionary, order: Array) -> void:
+	var sizes := {}
+	for kid: Dictionary in node.get("kids", []):
+		var key := Vector2i(kid["rect"].size.round())
+		sizes[key] = sizes.get(key, 0) + 1
+	for kid: Dictionary in node.get("kids", []):
+		var size_of: Vector2 = kid["rect"].size
+		if sizes[Vector2i(size_of.round())] >= 3 and size_of.x >= 36 and size_of.y >= 30:
+			kid["delay"] = minf(order[0] * STEP, LATEST)
+			kid["from"] = Vector2(0, 16)
+			order[0] += 1
+		else:
+			_stagger(kid, order)
+
+
+## A bright burst where something was just bought.
+func flash(where: Rect2) -> void:
+	_flash = where
+	_flashed = 0.0
+
+
+func tapped() -> Rect2:
+	return _last_tap
+
+
+func _process(delta: float) -> void:
+	var moving := _since < LATEST + maxf(SETTLE, COUNT) or _flashed < FLASH
+	_since += delta
+	_clock += delta
+	_flashed += delta
+	if not _counting.is_empty():
+		var done := 1.0 - pow(1.0 - clampf((_since - 0.2) / COUNT, 0.0, 1.0), 2.0)
+		for item: Array in _counting:
+			item[0]["s"] = item[2] + str(roundi(item[1] * done))
+		if done >= 1.0:
+			_counting.clear()
+		moving = true
+	if moving or id == "Main" or _alive(tree):
+		queue_redraw()
+
+
+func _alive(node: Dictionary) -> bool:
+	if node.get("hide", false):
+		return false
+	if _breathes(node.get("sprite", "")):
+		return true
+	return node.get("kids", []).any(_alive)
+
+
+## Only standing figures loop; a chest or a burst must not start over.
+static func _breathes(sprite: String) -> bool:
+	return sprite.ends_with("-idle") and SpriteLibrary.has(sprite) and int(SpriteLibrary.entry(sprite)["frames"]) > 1
+
+
+func _now() -> float:
+	return _clock
+
+
+## Embers drifting up behind the title.
+func _motes() -> void:
+	for i in 34:
+		var seed_of := float(hash(i * 7919) % 1000) / 1000.0
+		var speed := 9.0 + 22.0 * float(hash(i * 104729) % 1000) / 1000.0
+		var up := fmod(_now() * speed + seed_of * 420.0, 420.0)
+		var at := Vector2(fmod(i * 97.0 + sin(_now() * 0.7 + i) * 14.0, SIZE.x), SIZE.y + 15.0 - up)
+		var glow := sin(PI * up / 420.0)
+		var color := MOTES[i % MOTES.size()]
+		draw_rect(Rect2((at / 3.0).floor() * 3.0 - Vector2(3, 3), Vector2(9, 9)), Color(color, 0.1 * glow))
+		draw_rect(Rect2((at / 3.0).floor() * 3.0, Vector2(3, 3)), Color(color, 0.75 * glow))
+
+
+## A stripe of light that crosses the main button now and then.
+func _shine(rect: Rect2) -> void:
+	var at := fmod(_now(), 3.2) / 0.55
+	if at > 1.0:
+		return
+	var x := rect.position.x - 60.0 + (rect.size.x + 90.0) * at
+	var stripe := PackedVector2Array([Vector2(x + 24, rect.position.y), Vector2(x + 48, rect.position.y),
+		Vector2(x + 24, rect.end.y), Vector2(x, rect.end.y)])
+	var box := PackedVector2Array([rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y)])
+	for piece: PackedVector2Array in Geometry2D.intersect_polygons(stripe, box):
+		if not Geometry2D.triangulate_polygon(piece).is_empty():
+			draw_colored_polygon(piece, Color(1, 1, 1, 0.35))
+
+
+func _burst() -> void:
+	var done := _flashed / FLASH
+	draw_rect(_flash, Color(1, 1, 1, 0.8 * maxf(1.0 - done * 2.0, 0.0)))
+	draw_rect(_flash.grow(18.0 * done), Color(1.0, 0.9, 0.4, 1.0 - done), false, 3.0)
+	for i in 14:
+		var way := Vector2.from_angle(TAU * i / 14.0 + 0.3)
+		var at := _flash.get_center() + way * (20.0 + (50.0 + 30.0 * (i % 3)) * done) + Vector2(0, 40.0 * done * done)
+		draw_rect(Rect2((at / 3.0).floor() * 3.0, Vector2(6, 6)), Color(MOTES[i % MOTES.size()], 1.0 - done))
+
+
 # --- Drawing ----------------------------------------------------------------------
 
 func _draw() -> void:
+	_off = Vector2.ZERO
 	_node(tree, Color.WHITE)
+	if _flashed < FLASH:
+		_burst()
 
 
 func _node(node: Dictionary, tint: Color) -> void:
 	if node.get("hide", false):
 		return
 	tint.a *= node.get("op", 1.0)
+	var back := _off
+	var bob := Vector2.ZERO
+	if node.has("delay"):
+		var p := clampf((_since - node["delay"]) / SETTLE, 0.0, 1.0)
+		tint.a *= p
+		bob = (node["from"] * pow(1.0 - p, 2.0)).round()
+	if "logo" in String(node.get("cls", "")).split(" "):
+		bob.y += roundf(sin(_now() * 1.6) * 1.5) * 2.0
 	var filter: String = node.get("filter", "")
 	if filter.begins_with("brightness"):
 		var light := filter.to_float() if filter.to_float() > 0 else float(filter.get_slice("(", 1))
 		tint *= Color(light, light, light, 1)
 	var rect: Rect2 = node["rect"]
-	var shift := Vector2(0, 3) if is_same(node, _pressed) else Vector2.ZERO
-	if shift != Vector2.ZERO:
-		draw_set_transform(shift)
+	if is_same(node, _pressed):
+		bob.y += 3
+	_off += bob
+	if _off != back:
+		draw_set_transform(_off)
 	var cls := String(node.get("cls", "")).split(" ")
 	if node.get("type", "") == "range":
 		_slider(node, tint)
@@ -238,10 +393,18 @@ func _node(node: Dictionary, tint: Color) -> void:
 			_tile(rect, node["tile"], tint)
 		if node.has("grad"):
 			_gradient(rect, node["grad"], tint)
+		if id == "Main" and is_same(node, tree):
+			_motes()
 		if node.has("img"):
 			_image(rect, _design(node["img"]), node.get("flip", false), tint)
 		if node.has("sprite") and SpriteLibrary.has(node["sprite"]):
-			_fit(rect, SpriteLibrary.frame(node["sprite"]), tint)
+			var picture: String = node["sprite"]
+			var index := 0
+			if _breathes(picture):
+				var data := SpriteLibrary.entry(picture)
+				# Neighbours do not breathe in step.
+				index = int(_now() * float(data.get("fps", 6)) + rect.position.x / 90.0) % int(data["frames"])
+			_fit(rect, SpriteLibrary.frame(picture, index), tint)
 		for i in range(shadows.size() - 1, -1, -1):
 			if shadows[i]["inset"]:
 				_inset(rect, shadows[i], tint)
@@ -256,10 +419,17 @@ func _node(node: Dictionary, tint: Color) -> void:
 		else:
 			for kid: Dictionary in node.get("kids", []):
 				_node(kid, tint)
+		var logo: bool = not node["up"].is_empty() and "logo" in String(node["up"].get("cls", "")).split(" ")
 		for text: Dictionary in node.get("t", []):
-			_text(text, tint)
-	if shift != Vector2.ZERO:
-		draw_set_transform(Vector2.ZERO)
+			if logo:
+				_wave(text, tint)
+			else:
+				_text(text, tint)
+		if id == "Main" and "gd" in cls and "btn" in cls:
+			_shine(rect)
+	if _off != back:
+		_off = back
+		draw_set_transform(_off)
 
 
 func _outset(rect: Rect2, shadow: Dictionary, tint: Color) -> void:
@@ -323,10 +493,10 @@ func _tile(rect: Rect2, tile: Array, tint: Color) -> void:
 
 func _image(rect: Rect2, texture: Texture2D, flip: bool, tint: Color) -> void:
 	if flip:
-		draw_set_transform(Vector2(rect.end.x + rect.position.x, 0), 0, Vector2(-1, 1))
+		draw_set_transform(_off + Vector2(rect.end.x + rect.position.x, 0), 0, Vector2(-1, 1))
 	draw_texture_rect(texture, rect, false, tint)
 	if flip:
-		draw_set_transform(Vector2.ZERO)
+		draw_set_transform(_off)
 
 
 ## A pack sprite centred in the node at the largest whole scale.
@@ -416,6 +586,26 @@ func _text(text: Dictionary, tint: Color) -> void:
 	draw_string(font, at, value, HORIZONTAL_ALIGNMENT_LEFT, -1, px, color)
 	if text.get("strike", false):
 		draw_rect(Rect2(x, box.get_center().y, width, 2), color)
+
+
+## The title: a crest of light runs through the letters, lifting each in turn.
+func _wave(text: Dictionary, tint: Color) -> void:
+	var font := _font(text["f"], int(text.get("ls", 0)))
+	var px := int(text["px"])
+	var value: String = text["s"]
+	var box: Rect2 = text["rect"]
+	var x := box.position.x
+	for i in value.length():
+		var letter := value[i]
+		var crest := maxf(1.0 - absf(fmod(_now(), 4.0) * 700.0 - x) / 45.0, 0.0)
+		var one := text.duplicate()
+		one["s"] = letter
+		one["align"] = 0
+		one["rect"] = Rect2(x, box.position.y - roundf(crest * 2.0) * 3.0, box.size.x, box.size.y)
+		if crest > 0.5:
+			one["c"] = "rgb(255, 255, 255)"
+		_text(one, tint)
+		x += font.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 
 
 func _slider(node: Dictionary, tint: Color) -> void:
@@ -555,6 +745,7 @@ func _gui_input(event: InputEvent) -> void:
 		var same := is_same(node, _pressed)
 		_pressed = {}
 		if same and not node.is_empty():
+			_last_tap = node["rect"]
 			var action: Variant = node["on"]
 			if action is Callable:
 				action.call()

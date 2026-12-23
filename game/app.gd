@@ -40,6 +40,9 @@ var _backdrop := ColorRect.new()
 ## The screen on show and how deep it lay, to tell which way the next one comes in.
 var _shown := ""
 var _depth := 0
+var _had := 0
+## Where the last tap on the screen before this one landed.
+var _tap := Rect2()
 ## What the player has selected on the open screens (page, talent, mail...).
 var picked: Dictionary = {}
 ## Numbers of the run that just ended.
@@ -593,6 +596,7 @@ func _show() -> void:
 		_result["saved"] = true
 		_bank()
 	if _view:
+		_tap = _view.tapped() if _view is View else Rect2()
 		_view.queue_free()
 		_view = null
 	var id := current()
@@ -614,8 +618,18 @@ func _show() -> void:
 	_fit()
 	if id != _shown:
 		_arrive(id)
+		if _view is View:
+			_view.enter()
+	elif _view is View and _wealth() < _had and _tap.has_area():
+		_view.flash(_tap)
+	_had = _wealth()
 	_shown = id
 	_depth = stack.size()
+
+
+## What there is to spend; less of it on the same screen means a purchase.
+func _wealth() -> int:
+	return int(Meta.data()["essence"]) + Store.gems + (run.coins if run else 0)
 
 
 ## A new screen slides in: from the right going deeper, from the left going back,

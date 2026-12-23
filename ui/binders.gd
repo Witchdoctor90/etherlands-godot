@@ -180,6 +180,10 @@ func _Main() -> void:
 		level += 1
 	view.set_bar(_bars()[0], total / (250.0 * level))
 	_hero_art(images[3], _hero())
+	# The two beside the chosen hero are alive too.
+	var others: Array = Data.heroes.keys().filter(func(h: String) -> bool: return h != _hero())
+	_hero_art(images[1], others[0])
+	_hero_art(images[2], others[1])
 	_text("v1.0.0", "v" + String(ProjectSettings.get_setting("application/config/version")))
 	# A run starts from the hall.
 	var start: Dictionary = view.first("Start run")
