@@ -9,6 +9,7 @@ const ESSENCE_ADS := 5
 const Journal := preload("res://game/journal.gd")
 const Unlocks := preload("res://game/unlocks.gd")
 const Altar := preload("res://game/altar.gd")
+const Variants := preload("res://game/variants.gd")
 const Talents_ := preload("res://game/talents.gd")
 const RunSave := preload("res://game/run_save.gd")
 const Screen := preload("res://ui/screen.gd")
@@ -203,6 +204,8 @@ func _progress(command: String, argument: String, action: String) -> bool:
 			if done:
 				_bought("altar", "%s %d" % [argument, Altar.rank(argument)])
 			Sound.play("buy" if done else "error")
+		"@variant":
+			Sound.play("buy" if Variants.toggle(SaveGame.data["hero"]) else "error")
 		"@altar_use":
 			Sound.play("buy" if Altar.choose(argument) else "error")
 		"@mastery":

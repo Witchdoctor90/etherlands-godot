@@ -2,6 +2,7 @@ extends RefCounted
 ## How weapons and abilities turn into hits. Every attack pattern is a "kind" in data/templates.csv.
 
 const Perks := preload("res://game/perks.gd")
+const Variants := preload("res://game/variants.gd")
 const Meta := preload("res://game/meta.gd")
 const Projectile := preload("res://game/projectile.gd")
 const Reactions := preload("res://game/reactions.gd")
@@ -12,6 +13,7 @@ const Shapes := preload("res://game/shapes.gd")
 const Swing := preload("res://game/swing.gd")
 
 var perks := Perks.new()
+var variants := Variants.new()
 var run: Node
 var casts := Casts.new()
 var melee := Melee.new()
@@ -41,6 +43,7 @@ var _parry: Array = []
 
 func clear() -> void:
 	perks.clear()
+	variants.clear()
 	casts.clear()
 	melee.clear()
 	_zones.clear()
@@ -147,7 +150,7 @@ func fire(hero: Node2D, damage: float) -> void:
 				var glyph: String = weapon["projectile"]
 				if weapon["element"] != "":
 					glyph = Data.elements[weapon["element"]]["glyph"]
-				add_zone(hero.target.position, weapon["blast"], damage, status, chance, weapon["life"], glyph, weapon["element"])
+				add_zone(hero.target.position, weapon["blast"], damage, status, chance, weapon["life"], glyph, weapon["element"], true)
 		_:
 			casts.cast(self, hero, weapon, damage, from)
 
@@ -283,7 +286,7 @@ func strike(enemy: Node2D, damage: float, push: Vector2, status := "", chance :=
 			var next := _nearest(enemy.position, Reactions.PLASMA_REACH, [enemy])
 			if next:
 				run.flash_line(enemy.position + Vector2(0, -enemy.radius), next.position + Vector2(0, -next.radius), "plasma")
-				strike(next, damage * Reactions.PLASMA, Vector2.ZERO)
+				strike(next, damage * Reactions.PLASMA, Vector2.ZERO, "", 0.0, "", false, false)
 
 
 ## The element of a reaction settles on the unmarked around it, ready for the next one.
@@ -306,14 +309,14 @@ func _splash(centre: Node2D, element: String, damage: float) -> void:
 	run.effect("fx-water-nova", centre.position + Vector2(0, -centre.radius))
 	for other: Node2D in run.enemies():
 		if other != centre and other.is_awake() and centre.position.distance_to(other.position) <= Reactions.SPLASH_RADIUS + other.radius:
-			strike(other, damage * Reactions.SPLASH, centre.position.direction_to(other.position) * 0.3, "wet", 1.0, element)
+			strike(other, damage * Reactions.SPLASH, centre.position.direction_to(other.position) * 0.3, "wet", 1.0, element, false, false)
 
 
 ## Everyone within reach of a spot takes a share of a hit.
 func _blast(at: Vector2, reach: float, damage: float, status := "", chance := 0.0) -> void:
 	for other: Node2D in run.enemies():
 		if other.is_awake() and at.distance_to(other.position) <= reach + other.radius:
-			strike(other, damage, at.direction_to(other.position), status, chance)
+			strike(other, damage, at.direction_to(other.position), status, chance, "", false, false)
 
 
 ## What two elements on one enemy do, beyond the hit that set them off.
@@ -342,7 +345,7 @@ func _react(reaction: String, enemy: Node2D, damage: float, poison: int, carried
 				other.status.active.erase("wet")
 				other.queue_redraw()
 				run.effect("fx-react-current", at)
-				strike(other, damage * Reactions.CURRENT, Vector2.ZERO, "shock", 1.0)
+				strike(other, damage * Reactions.CURRENT, Vector2.ZERO, "shock", 1.0, "", false, false)
 		"steam":
 			Sound.play("fireball")
 			for i in 3:
@@ -368,7 +371,7 @@ func _react(reaction: String, enemy: Node2D, damage: float, poison: int, carried
 					if other.aura == "air":
 						other.aura = ""
 					run.flash_line(centre, other.position + Vector2(0, -other.radius), carried)
-					strike(other, damage * Reactions.SWIRL, Vector2.ZERO, status, 1.0 if status != "" else 0.0, carried)
+					strike(other, damage * Reactions.SWIRL, Vector2.ZERO, status, 1.0 if status != "" else 0.0, carried, false, false)
 		"superconduct":
 			enemy.afflict("conduct")
 			Sound.play("lightning")
@@ -390,7 +393,7 @@ func _react(reaction: String, enemy: Node2D, damage: float, poison: int, carried
 			for other: Node2D in run.enemies():
 				if other.is_awake() and enemy.position.distance_to(other.position) <= Reactions.OVERLOAD_REACH + other.radius:
 					var away: Vector2 = enemy.position.direction_to(other.position) if other != enemy else run.hero().position.direction_to(enemy.position)
-					strike(other, damage * Reactions.OVERLOAD, away * Reactions.force(9))
+					strike(other, damage * Reactions.OVERLOAD, away * Reactions.force(9), "", 0.0, "", false, false)
 
 
 ## What happens when a projectile meets an enemy, or runs out ("enemy" is null).
@@ -447,10 +450,10 @@ func _hit_effect(enemy: Node2D, element: String) -> void:
 	run.effect(sprite, enemy.position + Vector2(0, -enemy.radius))
 
 
-func add_zone(at: Vector2, radius: float, damage: float, status: String, chance: float, time: float, sprite: String, element := "") -> void:
+func add_zone(at: Vector2, radius: float, damage: float, status: String, chance: float, time: float, sprite: String, element := "", mine := false) -> void:
 	var node: AnimatedSprite2D = run.marker(sprite, at)
 	node.scale = Vector2.ONE * radius * 2 / SpriteLibrary.entry(sprite)["width"]
-	_zones.append([at, radius, damage, status, chance, time, 0.0, node, element])
+	_zones.append([at, radius, damage, status, chance, time, 0.0, node, element, mine])
 
 
 func ability(hero: Node2D, scale: float) -> void:
@@ -461,6 +464,9 @@ func ability(hero: Node2D, scale: float) -> void:
 	Sound.play({"knight": "shield", "mage": "fireball", "archer": "bow", "rogue": "teleport", "priest": "holy", "engineer": "summon"}[row["id"]])
 	run.effect({"knight": "hero-impact", "mage": "hero-meteor", "archer": "hero-tornado", "rogue": "hero-portal",
 		"priest": "hero-sunstrike", "engineer": "hero-stormball"}[row["id"]], here)
+	if Variants.ALL.has(row["id"]) and row["kind"] == Variants.ALL[row["id"]]["kind"]:
+		variants.cast(self, hero, row, damage)
+		return
 	match row["kind"]:
 		"nova", "holy":
 			run.effect("fx-shockwave" if row["id"] == "knight" else "fx-arcane-nova" if row["id"] == "mage" else "hero-nova", here)
@@ -488,6 +494,7 @@ func ability(hero: Node2D, scale: float) -> void:
 func step(delta: float) -> void:
 	_crystal_wait -= delta
 	casts.step(self, delta)
+	variants.step(self, delta)
 	melee.step(delta)
 	for seed: Array in _seeds.duplicate():
 		seed[1] -= delta
@@ -509,7 +516,7 @@ func step(delta: float) -> void:
 		zone[6] -= delta
 		if zone[6] <= 0:
 			zone[6] = 0.5
-			_burst(zone[0], zone[1], zone[2], zone[3], zone[4], zone[8])
+			_burst(zone[0], zone[1], zone[2], zone[3], zone[4], zone[8], zone[9])
 		if zone[5] <= 0:
 			_zones.erase(zone)
 			zone[7].queue_free()
@@ -530,12 +537,12 @@ func step(delta: float) -> void:
 			_turret = null
 
 
-func _burst(at: Vector2, radius: float, damage: float, status: String, chance := 1.0, element := "") -> void:
+func _burst(at: Vector2, radius: float, damage: float, status: String, chance := 1.0, element := "", mine := false) -> void:
 	if element == "":
 		element = Reactions.OF_STATUS.get(status, "")
 	for enemy in run.enemies():
 		if enemy.is_awake() and at.distance_to(enemy.position) <= radius + enemy.radius:
-			strike(enemy, damage, at.direction_to(enemy.position), status, chance, element)
+			strike(enemy, damage, at.direction_to(enemy.position), status, chance, element, false, mine)
 
 
 func _nearest(at: Vector2, reach: float, skip: Array) -> Node2D:

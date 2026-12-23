@@ -1349,6 +1349,14 @@ func enemies() -> Array:
 	return _enemies
 
 
+## Enemy shots around a point vanish.
+func erase_hostile(at: Vector2, reach: float) -> void:
+	for shot: Node2D in _enemy_shots.duplicate():
+		if shot.position.distance_to(at) <= reach:
+			_enemy_shots.erase(shot)
+			shot.queue_free()
+
+
 func add_shot(shot: Node2D) -> void:
 	_shots.append(shot)
 	_world.add_child(shot)

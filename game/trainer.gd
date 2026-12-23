@@ -594,7 +594,7 @@ func _tab_account() -> void:
 func _reset() -> void:
 	RunSave.clear()
 	var settings: Dictionary = SaveGame.data.get("settings", {})
-	SaveGame.data = {"hero": "knight", "essence": 0, "altar": {}, "altar_on": {}, "mastery": {}, "heroes": {}, "runs": 0, "wins": 0, "best_floor": 0,
+	SaveGame.data = {"hero": "knight", "essence": 0, "altar": {}, "altar_on": {}, "variant": {}, "mastery": {}, "heroes": {}, "runs": 0, "wins": 0, "best_floor": 0,
 		"total_kills": 0, "xp": 0, "talents": {}, "settings": settings}
 	SaveGame.save()
 	_root.visible = false

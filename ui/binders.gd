@@ -2,6 +2,7 @@ extends RefCounted
 ## Puts the game's data and actions into the design screens.
 
 const Altar := preload("res://game/altar.gd")
+const Variants := preload("res://game/variants.gd")
 const Journal := preload("res://game/journal.gd")
 const Unlocks := preload("res://game/unlocks.gd")
 const Meta := preload("res://game/meta.gd")
@@ -247,7 +248,7 @@ func _role(hero: String) -> String:
 func _HeroDetail() -> void:
 	var hero := _hero()
 	var row: Dictionary = Data.heroes[hero]
-	var ability: Dictionary = Data.abilities[hero]
+	var ability: Dictionary = Variants.ability(hero, Data.abilities[hero])
 	_text("KNIGHT · TANK", "%s · %s" % [String(row["name"]).to_upper(), _role(hero)])
 	_hero_art(_images()[0], hero)
 	_text("LV 12", "LV %d" % _level())
@@ -260,10 +261,36 @@ func _HeroDetail() -> void:
 	_text("Passive · Iron will", "Passive · " + String(ability["passive_text"]).get_slice(":", 0))
 	_text("Take 15% less damage below half HP.", String(ability["passive_text"]).get_slice(": ", 1))
 	_text("Skill · Shield bash", "Skill · " + ability["name"])
-	_text("Cooldown 8 s · costs 30 energy.", "Cooldown %d s · costs %d energy." % [ability["cooldown"], ability["cost"]])
+	# The second form is told by what it does; the first one by its price.
+	var line := "Cooldown %d s · costs %d energy." % [ability["cooldown"], ability["cost"]]
+	var about := _text("Cooldown 8 s · costs 30 energy.", Variants.ALL[hero]["text"] if Variants.on(hero) else line)
+	_variant_button(hero, about["up"])
 	var weapon := Meta.start_weapon(hero)
 	var name := _text("Iron blade", Data.weapons[weapon]["name"])
 	_picture(view.by_class("slot", name["up"])[0], weapon)
+
+
+## Under the skill: the switch between its two forms, or when the second one opens.
+func _variant_button(hero: String, box: Dictionary) -> void:
+	var other: String = Data.abilities[hero]["name"] if Variants.on(hero) else Variants.ALL[hero]["name"]
+	var button: Dictionary = view.clone_into(view.first("Talents"), view.tree, Vector2.ZERO)
+	var area := Rect2(box["rect"].position + Vector2(0, box["rect"].size.y + 5), Vector2(220, 22))
+	button.erase("kids")
+	button.erase("on")
+	button.erase("op")
+	button["rect"] = area
+	var model: Array = view.nodes(func(n: Dictionary) -> bool: return n.has("t"), view.first("Talents"))
+	var label: Dictionary = model[0]["t"][0].duplicate()
+	label["rect"] = area
+	label["align"] = 1
+	label["px"] = 11
+	button["t"] = [label]
+	if Variants.open(hero):
+		label["s"] = "Switch to %s" % other
+		View.on(button, "@variant")
+	else:
+		label["s"] = "%s: mastery %d" % [other, Variants.OPENS_AT]
+		button["op"] = 0.55
 
 
 func _HeroLocked() -> void:

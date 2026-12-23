@@ -3,6 +3,7 @@ extends CharacterBody2D
 const Rim := preload("res://game/rim.gd")
 const Reactions := preload("res://game/reactions.gd")
 const Altar := preload("res://game/altar.gd")
+const Variants := preload("res://game/variants.gd")
 const Meta := preload("res://game/meta.gd")
 signal died
 signal perfected
@@ -135,7 +136,7 @@ var taken := 0.0
 func setup(hero_id: String) -> void:
 	id = hero_id
 	var row: Dictionary = Data.heroes[id]
-	ability = Data.abilities[id]
+	ability = Variants.ability(id, Data.abilities[id])
 	var level := Talents.level_bonus()
 	max_hp = roundf(row["hp"] * (1.0 + level + Talents.total(id, "hp") + Altar.total("hp")))
 	hp = max_hp
