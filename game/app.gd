@@ -360,7 +360,8 @@ func back() -> void:
 func open_menu() -> void:
 	_end_run()
 	_end_lobby()
-	Sound.music("chillstep_140bpm_loop")
+	Sound.mood("calm")
+	Sound.muffle(false)
 	stack = ["Main"]
 	_show()
 	_announce()
@@ -385,6 +386,8 @@ func _announce() -> void:
 func open_lobby(from_training := false) -> void:
 	_end_run()
 	_end_lobby()
+	Sound.mood("calm")
+	Sound.muffle(false)
 	stack.clear()
 	_dismiss()
 	_backdrop.hide()
@@ -501,6 +504,7 @@ func _close_keys() -> void:
 func start_training() -> void:
 	_end_run()
 	_end_lobby()
+	Sound.muffle(false)
 	run = Game.new()
 	run.hero_id = SaveGame.data["hero"]
 	run.mode = "training"
@@ -514,6 +518,7 @@ func start_training() -> void:
 func _start(saved: Dictionary) -> void:
 	_end_run()
 	_end_lobby()
+	Sound.muffle(false)
 	run = Game.new()
 	run.resume_data = saved
 	run.hero_id = saved.get("hero_id", SaveGame.data["hero"])
@@ -542,6 +547,7 @@ const SCREEN_SOUNDS := {"LevelUp": "levelup", "Achievements": "achievement", "Da
 
 func _on_interact(id: String) -> void:
 	run.set_active(false)
+	Sound.muffle(true)
 	stack.clear()
 	open(id)
 
@@ -569,6 +575,7 @@ func pause() -> void:
 		return
 	run.checkpoint()
 	run.set_active(false)
+	Sound.muffle(true)
 	stack.clear()
 	open("Pause")
 
@@ -582,13 +589,15 @@ func resume() -> void:
 	_dismiss()
 	_backdrop.hide()
 	run.set_active(true)
+	Sound.muffle(false)
 
 
 func _on_finished(won: bool) -> void:
-	Sound.music("chillstep_140bpm_loop" if not won else "elven_chant_76bpm_loop")
+	Sound.mood("calm")
 	_result = run.stats()
 	_result["won"] = won
 	run.set_active(false)
+	Sound.muffle(not won)
 	# Kept until it is counted: a kill on these screens loses nothing.
 	RunSave.write({"result": _result, "difficulty": run.difficulty})
 	stack.clear()

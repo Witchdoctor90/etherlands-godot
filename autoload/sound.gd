@@ -1,5 +1,5 @@
 extends Node
-## Plays the pack's effects by event name (data/sounds.csv) and one looping music track.
+## Plays the pack's effects by event name (data/sounds.csv) and the music (game/music.gd).
 
 ## game/meta.gd, loaded late: it needs the SaveGame autoload.
 var Meta: GDScript
@@ -11,8 +11,12 @@ var enabled := true
 var _files: Dictionary = {}
 var _players: Array[AudioStreamPlayer] = []
 var _last: Dictionary = {}
-var _music := AudioStreamPlayer.new()
-var _track := ""
+const Music := preload("res://game/music.gd")
+
+var score := Music.new()
+## The two reasons to muffle the music.
+var _in_menu := false
+var _hurt := false
 var _next := 0
 
 
@@ -25,8 +29,8 @@ func _ready() -> void:
 		player.volume_db = -6
 		add_child(player)
 		_players.append(player)
-	_music.volume_db = -12
-	add_child(_music)
+	add_child(score)
+	apply_volume()
 
 
 func play(event: String) -> void:
@@ -44,20 +48,20 @@ func play(event: String) -> void:
 	player.play()
 
 
-func music(track: String) -> void:
-	if track == _track:
-		return
-	_track = track
-	var stream: AudioStreamOggVorbis = load("res://assets/audio/Music/%s.ogg" % track)
-	stream.loop = true
-	_music.stream = stream
-	apply_volume()
-	if enabled:
-		_music.play()
+## "calm", "fight", "heavy" or "boss"; the engine takes it on the beat.
+func mood(of: String, hurt := false) -> void:
+	score.wanted = of
+	_hurt = hurt
+	score.muffled = _in_menu or _hurt
+
+
+func muffle(in_menu: bool) -> void:
+	_in_menu = in_menu
+	score.muffled = _in_menu or _hurt
 
 
 func apply_volume() -> void:
-	_music.volume_db = linear_to_db(maxf(float(Meta.setting("master")) * float(Meta.setting("music")) * 0.7, 0.0001))
+	score.level = maxf(float(Meta.setting("master")) * float(Meta.setting("music")) * 0.7, 0.0001)
 
 
 func _notification(what: int) -> void:
@@ -70,6 +74,6 @@ func _notification(what: int) -> void:
 func toggle() -> void:
 	enabled = not enabled
 	if enabled:
-		_music.play()
+		score.enabled = true
 	else:
-		_music.stop()
+		score.stop()

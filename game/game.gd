@@ -64,8 +64,6 @@ const BURSTING: Array[String] = ["explo", "-hit", "strike", "nova", "blast", "sh
 const SPIRITS: Array[String] = ["orb", "phoenix", "cat", "tree", "seraph"]
 const BOSS_DOORS: Array[String] = ["cave", "ice", "lava", "swamp", "desert"]
 const TRAP_SLOTS: Array[Vector2] = [Vector2(112, 88), Vector2(368, 88), Vector2(112, 200), Vector2(368, 200), Vector2(184, 144), Vector2(296, 144)]
-const MUSIC := {"tech": "cyberpunk_100bpm_loop", "void": "cyberpunk_100bpm_loop", "garden": "elven_chant_76bpm_loop",
-	"cave": "ethno_kobza_92bpm_loop", "dungeon": "ethno_kobza_92bpm_loop"}
 
 const FLOORS := 5
 const WAVES := 2
@@ -235,6 +233,9 @@ const PIT_SHARE := 0.35
 const COMBO_STEP := 5
 const COMBO_TIME := 3.0
 var _slowmo := 0.0
+## Foes at once that make a fight heavy.
+const HEAVY_CROWD := 6
+var _heavy := false
 ## Warnings lying on the floor.
 var _tells: Array = []
 ## The side the hero walked into this room from, and the counts at that moment.
@@ -608,7 +609,6 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 	_update_door()
 	if _boss:
 		_boss_entrance()
-	Sound.music("battle_hymn_104bpm_loop" if _boss else "drum_and_bass_174bpm_loop" if _waves_left > 0 else MUSIC.get(biome["id"], "chillstep_140bpm_loop"))
 	if has_ally:
 		_ally = _sprite("npc-captive-idle", _hero.position + Vector2(-16, 0))
 	_map.keys = keys
@@ -789,6 +789,20 @@ func _take_curse() -> bool:
 ## Which curse the shrine or altar of this room holds.
 func _shrine_curse() -> String:
 	return Curses.pick(curses, hash([random.seed, floor_number, stage, at]))
+
+
+## What the music should sound like. A fight that has turned heavy stays so to its end.
+func _score() -> void:
+	var fight := mode != "training" and (_waves_left > 0 or not _enemies.is_empty())
+	var now := "calm"
+	if _boss:
+		now = "boss" if cells[at]["type"] == "boss" else "heavy"
+	elif fight:
+		_heavy = _heavy or _enemies.size() >= HEAVY_CROWD or _enemies.any(func(enemy: Node2D) -> bool: return enemy.elite != "")
+		now = "heavy" if _heavy else "fight"
+	if not fight:
+		_heavy = false
+	Sound.mood(now, _hero.hp < _hero.max_hp * 0.3)
 
 
 ## Tints, small puffs under walking feet and the status icons of the HUD.
@@ -1247,6 +1261,7 @@ func _physics_process(delta: float) -> void:
 		_step_room_objects(delta)
 	_update_door()
 	_atmosphere(delta)
+	_score()
 	if _hero.is_alive() and not _done:
 		_step_room(delta)
 		_step_hints(delta)
@@ -1340,7 +1355,6 @@ func _on_cleared(info: Dictionary) -> void:
 		if roll < 0.26:
 			info["shrine"] = "heal" if roll < 0.1 else "curse" if roll < 0.2 else "gamble"
 			_add_shrine(info["shrine"])
-		Sound.music(MUSIC.get(biome["id"], "chillstep_140bpm_loop"))
 	if not last:
 		checkpoint()
 	if last:
@@ -1354,7 +1368,6 @@ func _on_cleared(info: Dictionary) -> void:
 		_hero.heal(_hero.max_hp * 0.25)
 		screen_fx.flash("fx-flash-heal")
 		Sound.play("rockfall")
-		Sound.music(MUSIC.get(biome["id"], "chillstep_140bpm_loop"))
 		_add_portal()
 
 
