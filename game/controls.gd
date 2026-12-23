@@ -45,12 +45,43 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
+## Where the player moved a button and how large it made it: [x, y, size], told for the
+## right hand; the left hand mirrors it.
+func _tweak(key: String) -> Array:
+	return Meta.setting("keys").get(key, [0.0, 0.0, 1.0])
+
+
+func _grow(key: String) -> float:
+	return float(_tweak(key)[2])
+
+
+## A button's place: its distance from the bottom corner of its hand, moved as the player chose.
+func _place(key: String, from_side: float, from_bottom: float) -> Vector2:
+	var tweak := _tweak(key)
+	var x := from_side - float(tweak[0])
+	var at := Vector2(x if _left else size.x - x, size.y - from_bottom + float(tweak[1]))
+	return at.clamp(Vector2(12, 12), (size - Vector2(12, 12)).max(Vector2(12, 12)))
+
+
+## What follows is drawn larger or smaller about this point; _plain() ends it.
+func _scaled(key: String, center: Vector2) -> void:
+	var times := _grow(key)
+	draw_set_transform(center * (1.0 - times), 0.0, Vector2(times, times))
+
+
+func _plain() -> void:
+	draw_set_transform(Vector2.ZERO)
+
+
 func _radius() -> float:
 	return STICK_RADIUS * (0.6 + 0.6 * float(Meta.setting("stick_size")))
 
 
 func _home() -> Vector2:
-	return Vector2(size.x - 70 if _left else 70.0, size.y - 66)
+	# The stick sits on the other side from the buttons.
+	var tweak := _tweak("stick")
+	var at := Vector2(size.x - 70 + float(tweak[0]) if _left else 70.0 + float(tweak[0]), size.y - 66 + float(tweak[1]))
+	return at.clamp(Vector2(12, 12), (size - Vector2(12, 12)).max(Vector2(12, 12)))
 
 
 func move_vector() -> Vector2:
@@ -107,7 +138,7 @@ func _input(event: InputEvent) -> void:
 	if not is_visible_in_tree():
 		return
 	if event is InputEventScreenTouch:
-		if event.pressed and event.position.distance_to(_attack_center()) <= ATTACK_RADIUS:
+		if event.pressed and event.position.distance_to(_attack_center()) <= ATTACK_RADIUS * _grow("attack"):
 			if _action != "":
 				action_pressed.emit()
 			else:
@@ -117,11 +148,11 @@ func _input(event: InputEvent) -> void:
 		elif not event.pressed and event.index == _fire_finger:
 			_fire_finger = -1
 			queue_redraw()
-		elif event.pressed and event.position.distance_to(_swap_center()) <= BUTTON_RADIUS:
+		elif event.pressed and event.position.distance_to(_swap_center()) <= BUTTON_RADIUS * _grow("swap"):
 			swap_pressed.emit()
-		elif event.pressed and event.position.distance_to(_button_center()) <= BUTTON_RADIUS:
+		elif event.pressed and event.position.distance_to(_button_center()) <= BUTTON_RADIUS * _grow("dodge"):
 			dodge_pressed.emit()
-		elif event.pressed and event.position.distance_to(_ability_center()) <= BUTTON_RADIUS:
+		elif event.pressed and event.position.distance_to(_ability_center()) <= BUTTON_RADIUS * _grow("ability"):
 			ability_pressed.emit()
 		elif event.pressed and _finger == -1 and (event.position.x > size.x * 0.5) == _left:
 			_finger = event.index
@@ -148,19 +179,19 @@ func _input(event: InputEvent) -> void:
 
 
 func _attack_center() -> Vector2:
-	return Vector2(42 if _left else size.x - 42, size.y - 40)
+	return _place("attack", 42, 40)
 
 
 func _swap_center() -> Vector2:
-	return Vector2(96 if _left else size.x - 96, size.y - 92)
+	return _place("swap", 96, 92)
 
 
 func _ability_center() -> Vector2:
-	return Vector2(40 if _left else size.x - 40, size.y - 102)
+	return _place("ability", 40, 102)
 
 
 func _button_center() -> Vector2:
-	return Vector2(104 if _left else size.x - 104, size.y - 32)
+	return _place("dodge", 104, 32)
 
 
 ## A square pixel button as the HUD sheet of the design draws it.
@@ -211,20 +242,44 @@ func _weapon_key() -> void:
 
 
 func _draw() -> void:
-	var pressed := _fire_finger != -1
 	if hub:
 		if _action != "":
 			_action_key()
 		_stick()
 		return
+	_draw_attack()
+	_draw_swap()
+	_draw_dodge()
+	_draw_ability()
+	_stick()
+
+
+func _draw_attack() -> void:
 	if _action != "":
 		_action_key()
-	else:
-		_key(_attack_center(), 26, Color("c23a4c") if pressed else Color("ff5c6c", 0.9), Color("a8293f"), Color("ffa3ac"))
-		_attack_icon(_attack_center())
+		return
+	var pressed := _fire_finger != -1
+	_scaled("attack", _attack_center())
+	_key(_attack_center(), 26, Color("c23a4c") if pressed else Color("ff5c6c", 0.9), Color("a8293f"), Color("ffa3ac"))
+	_attack_icon(_attack_center())
+	_plain()
+
+
+func _draw_swap() -> void:
+	_scaled("swap", _swap_center())
 	_weapon_key()
+	_plain()
+
+
+func _draw_dodge() -> void:
+	_scaled("dodge", _button_center())
 	_key(_button_center(), 18, Color("4b3f82", 0.85), Color("34295f"), Color("6d5fae"))
 	_dash_icon(_button_center())
+	_plain()
+
+
+func _draw_ability() -> void:
+	_scaled("ability", _ability_center())
 	var ready := _wait <= 0 and _affordable
 	if ready:
 		_key(_ability_center(), 18, Color("ff4fc0", 0.9), Color("c4208f"), Color("ffb8ec"))
@@ -233,14 +288,16 @@ func _draw() -> void:
 	_icon(_ability_center(), 19, Color.WHITE if ready else Color(1, 1, 1, 0.45))
 	if _wait > 0:
 		draw_string(FONT, _ability_center() + Vector2(-24, -26), str(ceili(_wait)), HORIZONTAL_ALIGNMENT_CENTER, 48, 12)
-	_stick()
+	_plain()
 
 
 ## The attack key turned dark with a gold "!": there is something to do here.
 func _action_key() -> void:
 	var at := _attack_center()
+	_scaled("attack", at)
 	_key(at, 26, Color("34295f"), Color("231b40"), Color("ffe45e"))
 	_picture("ui-btn-action", at, 48.0)
+	_plain()
 
 
 func _stick() -> void:

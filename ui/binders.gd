@@ -1269,6 +1269,16 @@ func _SettingsControls() -> void:
 	_slider("Size", "stick_size")
 	_toggle("Left-handed", "left_handed")
 	_toggle("Auto-aim", "auto_aim")
+	# Across the header from "Back": where the buttons stand and how large they are is arranged on a screen of its own.
+	var back: Dictionary = view.nodes(func(n: Dictionary) -> bool: return "btn" in String(n.get("cls", "")) and view.text_of(n) == "Back")[0]
+	var wide: float = back["rect"].size.x * 1.8
+	var edit: Dictionary = view.clone(back, Vector2(View.SIZE.x - back["rect"].position.x * 2 - wide, 0))
+	edit["rect"].size.x = wide
+	edit["t"][0]["rect"] = edit["rect"]
+	edit["t"][0]["align"] = 1
+	view.set_text(edit, "Edit buttons")
+	_icon_in(edit, "gear")
+	View.on(edit, "@keys")
 
 
 func _SettingsGraphics() -> void:

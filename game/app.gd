@@ -20,6 +20,7 @@ const View := preload("res://ui/design_view.gd")
 const Binders := preload("res://ui/binders.gd")
 const Meta := preload("res://game/meta.gd")
 const Lobby := preload("res://game/lobby.gd")
+const KeyEditor := preload("res://game/key_editor.gd")
 const Forge := preload("res://game/forge.gd")
 const Difficulty := preload("res://game/difficulty.gd")
 const Game := preload("res://game/game.gd")
@@ -39,6 +40,7 @@ var stack: Array[String] = []
 var _result: Dictionary = {}
 var _revived := false
 var _layer := CanvasLayer.new()
+var _keys: Control
 var _view: Control
 var _backdrop := ColorRect.new()
 ## The screen on show and how deep it lay, to tell which way the next one comes in.
@@ -109,6 +111,8 @@ func act(action: String) -> void:
 	match command:
 		"@run":
 			start_run()
+		"@keys":
+			_open_keys()
 		"@train":
 			start_training()
 		"@continue":
@@ -476,6 +480,23 @@ func start_run() -> void:
 	_start({})
 
 
+## The button editor lies over the settings it was opened from.
+func _open_keys() -> void:
+	if _keys:
+		return
+	var over := CanvasLayer.new()
+	over.layer = 20
+	_keys = KeyEditor.new()
+	_keys.closed.connect(_close_keys)
+	over.add_child(_keys)
+	add_child(over)
+
+
+func _close_keys() -> void:
+	_keys.get_parent().queue_free()
+	_keys = null
+
+
 ## The training room: nothing of it is kept, and a saved run stays as it was.
 func start_training() -> void:
 	_end_run()
@@ -761,6 +782,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func _go_back() -> void:
+	if _keys:
+		_close_keys()
+		return
 	if trainer and trainer.is_open():
 		trainer.close()
 	elif stack.is_empty():

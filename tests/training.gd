@@ -59,6 +59,27 @@ func _process(_d: float) -> bool:
 		_check(_app.run == null and _app.lobby != null, "pause does not leave")
 		_check(save.read().get("floor_number") == 2, "the saved run is gone")
 		_check(_saved() == _before, "training changed the save: %s -> %s" % [_before, _saved()])
+		_keys()
 		print("training: errors=%d" % _errors)
 		quit(1 if _errors else 0)
 	return false
+
+
+## The button editor: a moved button is where the game then listens, and reset undoes it.
+func _keys() -> void:
+	_app.act("@keys")
+	var editor: Control = _app._keys
+	var from: Vector2 = editor.center_of("dodge")
+	editor.press(from)
+	editor.move_key("dodge", from + Vector2(-40, -30))
+	editor.resize_key(1)
+	_check(editor.center_of("dodge").distance_to(from + Vector2(-40, -30)) < 1.0, "the button does not move")
+	_check(is_equal_approx(editor._grow("dodge"), 1.1), "the button does not grow")
+	var live: Control = load("res://game/controls.gd").new()
+	live.size = editor.size
+	_check(live._button_center().distance_to(editor.center_of("dodge")) < 1.0, "the game has the old place")
+	live.free()
+	editor.reset()
+	_check(editor.center_of("dodge").distance_to(from) < 1.0 and is_equal_approx(editor._grow("dodge"), 1.0), "reset does nothing")
+	editor.press(editor.bar_rect(3).get_center())
+	_check(_app._keys == null, "done does not close")
