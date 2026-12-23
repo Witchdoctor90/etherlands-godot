@@ -336,10 +336,12 @@ func _rift(enemy: Node2D, dealt: float) -> void:
 	rift = {"at": enemy.position, "store": dealt * Reactions.RIFT_SHARE}
 	enemy.set_meta(&"rift", rift)
 	var mark: AnimatedSprite2D = casts._mark(run, "void", rift["at"], Reactions.RIFT_REACH)
+	# By number: the one struck may well be gone before the rift bursts.
+	var struck := enemy.get_instance_id()
 	casts._after(Reactions.RIFT_TIME, func() -> void:
 		casts._drop(mark)
-		if is_instance_valid(enemy):
-			enemy.remove_meta(&"rift")
+		if is_instance_id_valid(struck):
+			instance_from_id(struck).remove_meta(&"rift")
 		run.effect("fx-void-nova", rift["at"])
 		run.feel.shake(0.12, 2.5)
 		Sound.play("dark")
