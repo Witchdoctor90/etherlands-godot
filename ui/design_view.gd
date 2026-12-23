@@ -268,6 +268,13 @@ func _stagger(node: Dictionary, order: Array) -> void:
 			_stagger(kid, order)
 
 
+## Brings one part of a screen that is already up into view.
+func reveal(node: Dictionary) -> void:
+	node["delay"] = 0.0
+	node["from"] = Vector2(0, 6)
+	_since = 0.0
+
+
 ## A bright burst where something was just bought.
 func flash(where: Rect2) -> void:
 	_flash = where

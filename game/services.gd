@@ -128,6 +128,9 @@ func screen(id: String) -> Dictionary:
 		"MerchantItem":
 			if _selected.is_empty():
 				return {}
+			if Data.items.has(_selected):
+				return _data(Data.items[_selected]["name"], [run.loot.describe(_selected), "Coins: %d" % coins],
+					[["Buy  %d" % trade(ITEM_PRICE[Data.items[_selected]["rarity"]]), "@do:buyitem"], ["Back", "@back"]], _selected)
 			var row := Data.weapon(_selected)
 			var effect: String = "" if row["status"] == "" else "   inflicts " + row["status"]
 			return _data(_name(_selected), ["%s %s   damage %d x %d, %.1f per second%s" % [String(row["rarity"]).capitalize(), ("%s %s" % [row["element"], row["title"]]).strip_edges().to_lower(), int(row["damage"]), int(row["pellets"]), row["rate"], effect], "Coins: %d" % coins],
@@ -177,7 +180,7 @@ func act(command: String, argument: String) -> String:
 		Sound.play("error")
 	elif command in ["buy", "buyitem", "heal", "upgrade"]:
 		Sound.play("buy")
-	elif command == "potion":
+	elif command in ["potion", "elixir"]:
 		Sound.play("potion")
 	elif command in ["mystic", "bless", "free", "boon"]:
 		Sound.play("curse" if command == "mystic" else "holy")
@@ -207,6 +210,7 @@ func _act(command: String, argument: String) -> String:
 				return "MerchantBroke"
 			run.loot.apply(item_offer())
 			run.cells[run.at]["item_sold"] = true
+			return "MerchantRoom"
 		"heal":
 			if _healed():
 				return ""
@@ -214,6 +218,7 @@ func _act(command: String, argument: String) -> String:
 				return "MerchantBroke"
 			hero.heal(hero.max_hp * 0.5)
 			run.cells[run.at]["healed"] = true
+			return "MerchantRoom"
 		"upgrade":
 			if not _pay(_smith_price()):
 				return "MerchantBroke"

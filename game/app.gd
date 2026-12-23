@@ -45,6 +45,10 @@ var _view: Control
 var _backdrop := ColorRect.new()
 ## The screen on show and how deep it lay, to tell which way the next one comes in.
 var _shown := ""
+## Screens that are states of one place: moving between them changes only a part.
+const FAMILIES := {"MerchantRoom": "merchant", "MerchantItem": "merchant", "MerchantBought": "merchant",
+	"SmithRoom": "smith", "SmithDone": "smith", "SettingsAudio": "settings", "SettingsGraphics": "settings",
+	"SettingsControls": "settings", "SettingsAccount": "settings"}
 var _depth := 0
 var _had := 0
 ## Where the last tap on the screen before this one landed.
@@ -128,6 +132,9 @@ func act(action: String) -> void:
 			resume()
 		"@back":
 			back()
+		"@brew":
+			picked["brew"] = argument.to_int()
+			_show()
 		"@tab":
 			stack[-1] = argument
 			_show()
@@ -561,9 +568,11 @@ func _do(command: String, argument: String) -> void:
 		_show()
 	elif next.is_empty():
 		resume()
-	elif next in ["MerchantBought", "SmithDone", "Boon"]:
+	elif next in ["MerchantRoom", "MerchantBought", "SmithDone", "Boon"]:
 		stack.clear()
 		open(next)
+	elif next == current():
+		_show()
 	else:
 		open(next)
 
@@ -691,7 +700,8 @@ func _show() -> void:
 	else:
 		_placeholder(id)
 	_fit()
-	if id != _shown:
+	var same: bool = id == _shown or (FAMILIES.has(id) and FAMILIES.get(_shown, "") == FAMILIES[id])
+	if not same:
 		_arrive(id)
 		if _view is View:
 			_view.enter()
