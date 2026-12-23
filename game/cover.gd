@@ -3,6 +3,7 @@ extends RefCounted
 ## has a direction sends a barrel rolling until it runs into something and
 ## blows up; anything else lights its fuse where it stands.
 
+const Crack := preload("res://game/crack.gd")
 const CRATE_HEALTH := 60.0
 const CRATE_GROWTH := 0.2
 const FUSE := 0.35
@@ -42,6 +43,15 @@ func place(cell: Vector2i, barrel: bool) -> void:
 	pieces[cell] = {"node": node, "health": full, "full": full, "barrel": barrel, "fuse": -1.0, "worn": 0}
 
 
+## A weak spot in a wall: it takes a couple of blows and hides something.
+func crack(cell: Vector2i) -> void:
+	var node := Crack.new()
+	node.position = (Vector2(cell) + Vector2(0.5, 1.0)) * 16
+	node.z_index = 1
+	run._world.add_child(node)
+	pieces[cell] = {"node": node, "health": 2.0, "full": 2.0, "barrel": false, "fuse": -1.0, "worn": 0, "crack": true}
+
+
 ## A hit on whatever stands at a point; false when nothing does.
 func hit(point: Vector2, damage: float, push := Vector2.ZERO) -> bool:
 	var cell := Vector2i((point / 16).floor())
@@ -70,6 +80,18 @@ func _damage(cell: Vector2i, damage: float, push := Vector2.ZERO) -> void:
 	if not pieces.has(cell):
 		return
 	var piece: Dictionary = pieces[cell]
+	if piece.has("crack"):
+		# Counted in blows, not in damage, so that no weapon goes straight through.
+		piece["health"] -= 1.0
+		var spot: Vector2 = (Vector2(cell) + Vector2(0.5, 0.5)) * 16
+		run.effect("dec-fx-spark", spot)
+		piece["node"].worn = true
+		Sound.play("block")
+		if piece["health"] <= 0:
+			piece["node"].queue_free()
+			pieces.erase(cell)
+			run.finds.secret(spot)
+		return
 	if piece["barrel"]:
 		if piece["fuse"] < 0 and not _roll(cell, push):
 			piece["fuse"] = FUSE

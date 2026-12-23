@@ -34,6 +34,7 @@ const Difficulty := preload("res://game/difficulty.gd")
 const Boss := preload("res://game/boss.gd")
 const Telegraph := preload("res://game/telegraph.gd")
 const Beam := preload("res://game/beam.gd")
+const Finds := preload("res://game/finds.gd")
 const Projectile := preload("res://game/projectile.gd")
 const Combat := preload("res://game/combat.gd")
 const Reactions := preload("res://game/reactions.gd")
@@ -116,6 +117,7 @@ var random := RandomNumberGenerator.new()
 var biome: Dictionary
 var combat := Combat.new()
 var loot := Loot.new()
+var finds := Finds.new()
 var keys := 0
 var _hud := Hud.new()
 var _bag := HBoxContainer.new()
@@ -370,6 +372,7 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 	feel.clear()
 	cover.clear()
 	cover.run = self
+	finds.run = self
 	_shrine = null
 	_lever = null
 	traps.clear()
@@ -437,6 +440,8 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 				cover.place(spot, barrel)
 	_camera.reset_smoothing()
 	_furnish(info, hash([floor_number, stage, cell, "furniture"]))
+	finds.furnish(info, hash([floor_number, stage, cell, "finds"]))
+	finds.signs()
 	for left: Array in info.get("arms", []):
 		loot.place_weapon(left[0], left[1])
 	if info.has("reward"):
@@ -597,7 +602,7 @@ func _add_hazards(info: Dictionary, dice: RandomNumberGenerator) -> void:
 		_lever = _sprite(kind, _room.free_near(Vector2(Room.SIZE.x - 40, Room.SIZE.y / 2 + 36)))
 		_lever.stop()
 		_lever.frame = _lever.sprite_frames.get_frame_count(&"idle") - 1 if info.get("disarmed", false) else 0
-	if dice.randf() < 0.15 and not info.get("small_chest_open", false):
+	if dice.randf() < 0.22 and not info.get("small_chest_open", false):
 		var tier: int = clampi(floor_number - 1, 0, 4)
 		var chest := _sprite("it-chest-" + CHEST_KINDS[tier], _room.free_near(Vector2(56, Room.SIZE.y / 2 + 36)))
 		_chests.append([chest, CHEST_KINDS[tier]])
@@ -821,7 +826,7 @@ func _update_focus() -> void:
 			var word: String = {"chest": "OPEN", "merchant": "TRADE", "smith": "FORGE", "alchemist": "TRADE", "captive": "TALK", "altar": "OFFER"}.get(info["type"], "USE")
 			options.append({"kind": "feature", "word": word, "at": _feature.position})
 		for entry: Array in _chests:
-			options.append({"kind": "chest", "word": "OPEN", "at": entry[0].position, "entry": entry})
+			options.append({"kind": "chest", "word": "UNLOCK" if entry.size() > 2 else "OPEN", "at": entry[0].position, "entry": entry})
 		if _shrine:
 			options.append({"kind": "shrine", "word": "USE", "at": _shrine.position})
 		var arm := loot.near_arm()
@@ -865,7 +870,12 @@ func use() -> void:
 
 
 func _open_small_chest(entry: Array) -> void:
+	if finds.unlock(entry):
+		return
 	var chest: AnimatedSprite2D = entry[0]
+	if finds.bites(cells[at], chest):
+		_chests.erase(entry)
+		return
 	Meta.count("chests")
 	feedback("fb-sparkle")
 	_chests.erase(entry)
@@ -891,6 +901,8 @@ func _fill_reward(type: String) -> Dictionary:
 		reward["items"].append_array([loot.pick(["gem"]), loot.pick(["gem"]), loot.pick(["key"]), loot.pick(["scroll"]),
 			loot.roll_passive(floor_number), "it-orb-blue", "it-orb-blue", "it-orb-blue"])
 		reward["weapon"] = loot.roll_weapon(floor_number, _hero.weapons, "epic" if type == "boss" else "rare")
+	if type == "fight":
+		finds.promise(cells[at], reward)
 	reward["spot"] = _dry(Room.SIZE / 2 + Vector2(0, 8))
 	return reward
 
@@ -1267,6 +1279,8 @@ func _remove_dead() -> void:
 				"dec-body-beast": "bat"}.get(enemy.remains, "kill"))
 			_drop_remains(enemy)
 			loot.drop_from_enemy(enemy)
+			if enemy.has_meta(&"mimic"):
+				finds.spit(enemy.position)
 			if enemy == _boss:
 				_boss = null
 				_clear_tells()
@@ -1690,6 +1704,8 @@ func _spawn_wave() -> void:
 	var budget := int(row["budget"] * Difficulty.budget(difficulty)) / WAVES
 	var area := _room.inner().grow(-12)
 	var elite_due: bool = random.randf() < ELITE_CHANCE[0 if floor_number == 1 else 1]
+	# A room that promised danger keeps its word in every wave.
+	elite_due = elite_due or cells[at].get("prize", "") == "risk"
 	while budget > 0:
 		# Only enemies of this floor that the rest of the budget can pay for.
 		var pool: Array = Data.enemies.keys().filter(func(id: String) -> bool:

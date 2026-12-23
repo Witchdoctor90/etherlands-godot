@@ -42,7 +42,28 @@ static func generate(random: RandomNumberGenerator, stage: int) -> Dictionary:
 	for i in special.size():
 		cells[rest[i]]["type"] = special[i]
 	_plan(cells, random)
+	_promise(cells, stage, random)
 	return cells
+
+
+## Each fight room of a stage promises something else; one holds a locked
+## chest, another the key to it, and one wall somewhere is cracked.
+static func _promise(cells: Dictionary, stage: int, random: RandomNumberGenerator) -> void:
+	var fights: Array = cells.keys().filter(func(cell: Vector2i) -> bool: return cells[cell]["type"] == "fight")
+	var prizes := ["weapon", "health", "risk", "boon" if stage == 1 else "coins"]
+	_shuffle(prizes, random)
+	for i in fights.size():
+		cells[fights[i]]["prize"] = prizes[i % prizes.size()]
+	_shuffle(fights, random)
+	if fights.size() > 1:
+		cells[fights[0]]["cache"] = true
+		cells[fights[1]]["key"] = true
+	var walls: Array = cells.keys().filter(func(cell: Vector2i) -> bool: return cells[cell]["type"] in ["fight", "start"])
+	# The upper wall shows its face, so a room without a door there comes first.
+	var faced: Array = walls.filter(func(cell: Vector2i) -> bool: return not Vector2i.UP in cells[cell]["doors"])
+	if not faced.is_empty():
+		walls = faced
+	cells[walls[random.randi() % walls.size()]]["crack"] = true
 
 
 ## The single room of a Boss Rush stage.
