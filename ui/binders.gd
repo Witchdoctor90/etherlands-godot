@@ -1368,7 +1368,7 @@ func _build(hero: Node) -> void:
 	var say := func(words: String) -> void:
 		note["t"][0]["s"] = words
 		view.queue_redraw()
-	say.call("Tap a weapon or a buff to see what it does")
+	say.call(run.pact.words(run.contract) if run.pact.ALL.has(run.contract) else "Tap a weapon or a buff to see what it does")
 	for i in 2:
 		var id: String = hero.weapons[i]
 		if id == "":

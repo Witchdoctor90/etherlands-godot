@@ -37,6 +37,8 @@ const Beam := preload("res://game/beam.gd")
 const Finds := preload("res://game/finds.gd")
 const Trials := preload("res://game/trials.gd")
 const Curses := preload("res://game/curses.gd")
+const HazardWeather := preload("res://game/hazard_weather.gd")
+const Contract := preload("res://game/contract.gd")
 const Projectile := preload("res://game/projectile.gd")
 const Combat := preload("res://game/combat.gd")
 const Reactions := preload("res://game/reactions.gd")
@@ -123,6 +125,11 @@ var finds := Finds.new()
 var trials := Trials.new()
 ## Curses the hero has taken on.
 var curses: Array = []
+## The run's contract: "" none yet, its id while it holds, then "done" or "failed".
+var contract := ""
+var contract_from := 0.0
+var pact := Contract.new()
+var event: Node2D
 var keys := 0
 var _hud := Hud.new()
 var _bag := HBoxContainer.new()
@@ -237,7 +244,7 @@ var _entry: Dictionary = {}
 const KEPT: Array[String] = ["hero_id", "mode", "difficulty", "floor_number", "stage", "at", "coins", "xp", "kills", "dealt",
 	"bosses_slain", "best_combo", "_time", "keys", "damage_bonus", "has_ally", "second_life", "_boon_floor", "carried",
 	"run_id", "revived", "day", "boon_offer", "_from", "essence", "winded", "banished", "rerolls",
-	"elite_boon", "_elite_floor", "curses"]
+	"elite_boon", "_elite_floor", "curses", "contract", "contract_from"]
 const HERO_KEPT: Array[String] = ["max_hp", "hp", "max_energy", "energy", "speed", "armor", "crit", "lifesteal", "power",
 	"greed", "rate_bonus", "cooldown_cut", "block_time", "regen", "energy_regen", "magnet", "energy_scale", "heal_scale",
 	"slot", "taken", "dash_scale"]
@@ -379,6 +386,7 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 	cover.run = self
 	finds.run = self
 	trials.run = self
+	pact.run = self
 	_shrine = null
 	_lever = null
 	traps.clear()
@@ -487,6 +495,12 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 	if type == "start":
 		info["cleared"] = true
 	trials.begin(info)
+	pact.begin(info)
+	event = HazardWeather.new()
+	event.run = self
+	_world.add_child(event)
+	if info.get("event", false) and info["type"] == "fight" and not info["cleared"]:
+		event.begin(biome["event"])
 	_room.set_locked(_waves_left > 0 or _boss != null)
 	_was_locked = not _room.locked
 	_update_door()
@@ -843,6 +857,8 @@ func _update_focus() -> void:
 			options.append({"kind": "chest", "word": "UNLOCK" if entry.size() > 2 else "OPEN", "at": entry[0].position, "entry": entry})
 		if _shrine:
 			options.append({"kind": "shrine", "word": "ACCEPT" if _shrine_kind == "curse" else "USE", "at": _shrine.position})
+		if pact.spot() != null:
+			options.append({"kind": "contract", "word": "ACCEPT", "at": pact.spot()})
 		var arm := loot.near_arm()
 		if not arm.is_empty():
 			options.append({"kind": "arm", "word": "TAKE", "at": arm[0].position, "entry": arm})
@@ -856,6 +872,8 @@ func _update_focus() -> void:
 	if not _focus.is_empty():
 		_prompt.text = _focus["word"]
 		_prompt.position = _focus["at"] + Vector2(-32, -30)
+		if _focus["kind"] == "contract":
+			toast(pact.words(pact.offer()))
 		if _focus["kind"] == "shrine" and _shrine_kind == "curse" and _shrine_curse() != "":
 			toast(Curses.words(_shrine_curse()))
 
@@ -881,6 +899,8 @@ func use() -> void:
 			_open_small_chest(focus["entry"])
 		"shrine":
 			_use_shrine(info)
+		"contract":
+			pact.accept()
 		"arm":
 			loot.take_arm(focus["entry"])
 
@@ -1120,6 +1140,8 @@ func _physics_process(delta: float) -> void:
 func _step_room(delta: float) -> void:
 	var info: Dictionary = cells[at]
 	trials.step(delta)
+	event.step(delta)
+	pact.step()
 	if _enemies.is_empty() and _waves_left > 0:
 		_next_wave -= delta
 		if _next_wave <= 0:
@@ -1192,6 +1214,9 @@ func _on_cleared(info: Dictionary) -> void:
 	# The spoils of a boss stay on the floor for the hero to walk over.
 	var last: bool = info["type"] == "boss" and floor_number == FLOORS
 	trials.finish()
+	event.stop()
+	if info["type"] == "boss":
+		pact.judge()
 	if not last and info["type"] in ["fight", "mini", "boss"]:
 		info["reward"] = _fill_reward(info["type"])
 		_place_reward(info["reward"]["spot"])
