@@ -1954,7 +1954,7 @@ func _update_buffs() -> void:
 		icons.append("icon-st-reflect")
 	if _boss:
 		for status: String in _boss.status.active:
-			icons.append("icon-st-" + status)
+			icons.append(SpriteLibrary.status_icon(status))
 	var key := ",".join(icons)
 	if key == _buff_key:
 		return

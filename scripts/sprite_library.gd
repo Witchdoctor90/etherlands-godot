@@ -19,6 +19,11 @@ static func ids() -> Array:
 	return _index.keys()
 
 
+## The icon of an ailment: the pack has none called "conduct", which only makes a foe weaker.
+static func status_icon(status: String) -> String:
+	return "icon-st-" + {"conduct": "marked"}.get(status, status)
+
+
 static func has(id: String) -> bool:
 	_build_index()
 	return _index.has(id)

@@ -43,9 +43,37 @@ static func apply(id: String, to: View, owner: Node) -> void:
 			binder._set_icon(icon, "rune")
 	if binder.has_method("_" + id):
 		binder.call("_" + id)
+	if owner.picked.erase("broke"):
+		binder._refusal()
 
 
 # --- helpers ----------------------------------------------------------------------
+
+## "Not enough coins", over whatever room screen asked for them; gone at the next touch.
+func _refusal() -> void:
+	var box := _box(Rect2(318, 62, 212, 40), "rgb(52, 41, 95)")
+	_box(Rect2(318, 62, 5, 40), "rgb(255, 92, 108)")
+	_label(box["rect"].grow_individual(0, -12, 0, -12), "Not enough coins", 15, "rgb(232, 226, 255)")
+
+
+## A price in essence on a button: the number alone does not say what it asks for.
+func _priced(button: Dictionary) -> void:
+	var area: Rect2 = button["rect"]
+	# A button cut in half has room for a smaller sign only.
+	var side := minf(24, area.size.y - 3)
+	var icon := {"up": button, "cls": "ic s", "rect": Rect2(area.position + Vector2(10, (area.size.y - side) / 2), Vector2(side, side))}
+	_set_icon(icon, "rune")
+	# The tile is drawn at the sheet's own size: shrinking the node alone would cut the sign.
+	var part := side / 24.0
+	var at := ICON_NAMES.split(" ").find("rune")
+	icon["tile"][1] = "-%.2fpx -%.2fpx" % [at % 10 * 24 * part, at / 10 * 24 * part]
+	icon["tile"][2] = "%.2fpx %.2fpx" % [240 * part, 168 * part]
+	if not button.has("kids"):
+		button["kids"] = []
+	button["kids"].append(icon)
+	var label: Dictionary = button["t"][0]
+	label["rect"] = Rect2(area.position + Vector2(24, 0), area.size - Vector2(24, 0))
+
 
 func _common() -> void:
 	# The design puts a pause key on room screens, where it only ever closes them: it shows a cross.
@@ -680,7 +708,10 @@ func _Forge() -> void:
 			label["s"] = "Take"
 			View.on(button, "@weapon_pick:" + id)
 		button["t"] = [label]
+		button.erase("kids")
 		card["kids"].append(button)
+		if not plans[id]:
+			_priced(button)
 
 
 ## The altar's nodes, on the cards of the achievements list; the bar is the rank.
@@ -742,6 +773,7 @@ func _Altar() -> void:
 			else:
 				button["op"] = 0.55
 		button["t"] = [label]
+		button.erase("kids")
 		card["kids"].append(button)
 		if Altar.rank(id) > 0 and Altar.partner(id) != "":
 			# Two halves where one button stood: the price above, the switch below.
@@ -762,7 +794,10 @@ func _Altar() -> void:
 				View.on(use, "@altar_use:" + id)
 				track["op"] = 0.35
 			use["t"] = [says]
+			use.erase("kids")
 			card["kids"].append(use)
+		if price != 0:
+			_priced(button)
 
 
 func _Achievements() -> void:
@@ -1526,6 +1561,11 @@ func _wares() -> void:
 		_outline(slot, SLOT_COLORS[RARITY_SLOT[rarity]])
 		_select(slot, slot, id == selected)
 		var texts := view.nodes(func(n: Dictionary) -> bool: return n.has("t"), card)
+		# The outer wares stand further apart than drawn, so that long names have room.
+		View.move(card, Vector2((i - 1) * 16, 0))
+		for entry: Dictionary in texts[0].get("t", []):
+			entry["rect"] = (entry["rect"] as Rect2).grow_individual(20, 0, 20, 0)
+		texts[0]["rect"] = (texts[0]["rect"] as Rect2).grow_individual(20, 0, 20, 0)
 		view.set_text(texts[0], Data.items[id]["name"] if passive else Data.weapons[id]["name"])
 		_tint(texts[0], COLOR_NAMES[rarity])
 		view.set_text(texts[1], "SOLD" if passive and sold else str(app.services.cost(Services.ITEM_PRICE[rarity] if passive else Services.WEAPON_PRICE[rarity])))

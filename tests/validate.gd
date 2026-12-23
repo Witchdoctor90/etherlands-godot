@@ -42,6 +42,8 @@ func _init() -> void:
 		_check(weapons[id]["status"] == "" or statuses.has(weapons[id]["status"]), "weapon %s: unknown status" % id)
 	for id: String in statuses:
 		_sprite(statuses[id]["fx"])
+		# A boss shows its ailments over the screen: every one needs a picture.
+		_sprite(SpriteLibrary.status_icon(id))
 	var biomes: Dictionary = data.load_table("biomes")
 	for id: String in data.load_table("items"):
 		_sprite(id)

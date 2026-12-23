@@ -512,7 +512,11 @@ func _on_interact(id: String) -> void:
 func _do(command: String, argument: String) -> void:
 	var next: String = services.act(command, argument)
 	run.checkpoint()
-	if next.is_empty():
+	if next == "MerchantBroke":
+		# Said over the screen the player is on: the smith's customer stays at the smith's.
+		picked["broke"] = true
+		_show()
+	elif next.is_empty():
 		resume()
 	elif next in ["MerchantBought", "SmithDone", "Boon"]:
 		stack.clear()
