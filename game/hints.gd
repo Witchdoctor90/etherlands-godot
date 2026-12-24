@@ -14,7 +14,7 @@ const TEXT := {
 	"energy": "Out of energy you only shove. Blue orbs refill it.",
 	"ability": "Your ability is ready. Use it in a crowd.",
 	"swap": "Two weapons: tap the weapon key to swap.",
-	"boss": "A boss is shielded while it attacks. Strike after.",
+	"boss": "A great attack shields a boss. Strike when the bubble is gone.",
 	"essence": "Essence is yours even if you fall. Spend it at the Altar.",
 }
 

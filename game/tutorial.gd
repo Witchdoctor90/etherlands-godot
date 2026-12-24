@@ -265,7 +265,7 @@ func _boss() -> Array:
 		_say("A boss flashes before it strikes. Get out of its charge.",
 			func() -> bool: return _attacks >= 1,
 			func() -> Array: return [_foe(), [run._controls._button_center(), 32.0]]),
-		_say("Dodged! Now strike it once. It is shielded while it attacks.",
+		_say("Dodged! Now strike it once.",
 			_struck,
 			func() -> Array: return [_foe()]),
 	]

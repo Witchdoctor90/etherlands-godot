@@ -80,6 +80,9 @@ var _health := 0.0
 var rage_at := 0.35
 ## Steps of the attack in progress: [delay after the one before, what, number].
 var _waves: Array = []
+## Only the great casts raise the shield; the rest of the time a boss can be struck.
+const SHIELDED: Array[String] = ["wave", "rain", "pull", "summon"]
+var _shielding := false
 var _wave_wait := 0.0
 var _enraged_attack := false
 var _cap := 0.0
@@ -129,9 +132,9 @@ func setup_boss(kind: String, health: float, damage_scale: float) -> void:
 	add_child(_shield)
 
 
-## True while an attack plays out: nothing hurts the boss then.
+## True while a great attack plays out: nothing hurts the boss then.
 func guarded() -> bool:
-	return hp > 0 and not _waves.is_empty()
+	return hp > 0 and _shielding and not _waves.is_empty()
 
 
 func hit(amount: float, push: Vector2) -> bool:
@@ -169,7 +172,7 @@ func step(delta: float, hero: Node2D) -> void:
 	var warning := not attacking and _timer < (RAGE_WARNING if enraged else WARNING)
 	if _flash <= 0 and warning and fmod(_timer, 0.2) > 0.1:
 		_sprite.modulate = Color(1.8, 1.2, 0.6)
-	elif attacking and _flash <= 0:
+	elif guarded() and _flash <= 0:
 		_sprite.modulate = Color(0.65, 0.8, 1.6)
 	if _charge_left > 0:
 		_charge_left -= delta
@@ -222,7 +225,7 @@ func step(delta: float, hero: Node2D) -> void:
 func _shake_off(delta: float, hero: Node2D) -> void:
 	var near: bool = hero.is_alive() and position.distance_to(hero.position) < radius + HUG_REACH
 	_hugged = maxf(_hugged + (delta if near else -delta), 0.0)
-	if _hugged >= HUG_TIME and not guarded():
+	if _hugged >= HUG_TIME and _waves.is_empty():
 		_hugged = 0.0
 		tell.emit({"kind": "circle", "position": position, "radius": radius + HUG_REACH, "fill": 0.7, "damage": damage})
 
@@ -239,6 +242,7 @@ func _change_phase(enraged: bool) -> bool:
 	if moves != "":
 		_moves = moves.split("|")
 	_attack = 0
+	_shielding = true
 	_waves = [[PHASE_PAUSE, "rest", 0]]
 	_wave_wait = PHASE_PAUSE
 	_enraged_attack = enraged
@@ -320,6 +324,7 @@ func _act(hero: Node2D, enraged: bool) -> void:
 	var move := _moves[_attack % _moves.size()]
 	_attack += 1
 	_enraged_attack = enraged
+	_shielding = move in SHIELDED
 	_pose = "move" if move == "hops" else "shoot" if move in ["ring", "aimed", "rain", "wave", "roots", "chain"] or move in Signatures.CASTING else "attack"
 	# The lich raises a spike under the hero, and slams the ground when enraged.
 	if _boss["id"] == "lich":
