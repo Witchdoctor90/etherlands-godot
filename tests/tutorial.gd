@@ -142,7 +142,8 @@ func _play(run: Node, guide: Control, age: int) -> void:
 		"trial", "boss", "parts", "final":
 			# Out of harm's way, and the foes are felled for the hero.
 			hero._shield_left = 1.0
-			var waits: bool = guide.lesson() == "boss" and guide._attacks < 2
+			var waits: bool = guide.lesson() == "boss" and guide._attacks < 1
 			if not waits and age % 40 == 0:
 				for foe: Node2D in foes:
-					foe.hp = 0
+					# The boss lesson is over at the first strike.
+					foe.hp = foe.hp - 1.0 if guide.lesson() == "boss" else 0.0

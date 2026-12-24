@@ -1,6 +1,6 @@
 extends Control
-## The guided run: ten fixed rooms, one lesson each. A prompt stays until the thing is
-## done, the dark leaves only its target lit, the door opens afterwards, and a mistake
+## The guided run: ten fixed rooms, one lesson each. A prompt comes up, is read and goes
+## away, the dark leaves only its target lit, the door opens afterwards, and a mistake
 ## winds the last moments back and starts the lesson over.
 
 const Room := preload("res://game/room.gd")
@@ -72,6 +72,8 @@ var _from_slot := 0
 var _read := false
 var _stage := 0
 var _attacks := 0
+## The boss's health before the player's strike is asked for.
+var _from_hp := 0.0
 var _dim := 0.0
 var _spot := ColorRect.new()
 var _grey := ColorRect.new()
@@ -126,7 +128,7 @@ func finished() -> bool:
 func _set_up() -> void:
 	var hero: Node2D = run.hero()
 	_step = 0
-	_shown = 0.0
+	_shown = _clock
 	_stage = 0
 	_attacks = 0
 	_read = false
@@ -241,9 +243,9 @@ func _trial() -> Array:
 	run.trials._taken = run.hero().taken
 	_fire_wait = 3.0
 	return [
-		_say("A trial: the chip under your health says what it asks. Take no hit.",
+		_say("A trial: its goal is at the top of the screen. Take no hit.",
 			func() -> bool: return _stage == 1 and run.enemies().is_empty(),
-			func() -> Array: return [[Vector2(70, 92), 62.0], _foe()]),
+			func() -> Array: return [[Vector2(size.x / 2, 16), 46.0], _foe()]),
 		_say("Trial won. A met trial fills the chest of the room with more.",
 			func() -> bool: return _clock - _shown > 4.0),
 	]
@@ -263,13 +265,20 @@ func _boss() -> Array:
 		_say("A boss flashes before it strikes. Get out of its charge.",
 			func() -> bool: return _attacks >= 1,
 			func() -> Array: return [_foe(), [run._controls._button_center(), 32.0]]),
-		_say("Now a ring of bolts. Dash through the gap.",
-			func() -> bool: return _attacks >= 2,
-			func() -> Array: return [_foe(), [run._controls._button_center(), 32.0]]),
-		_say("While it attacks it is shielded. Strike it after!",
-			func() -> bool: return run._boss == null,
+		_say("Dodged! Now strike it once. It is shielded while it attacks.",
+			_struck,
 			func() -> Array: return [_foe()]),
 	]
+
+
+## One strike that gets through ends the lesson, and the boss with it.
+func _struck() -> bool:
+	var boss: Node2D = run._boss
+	if boss != null and boss.hp >= _from_hp:
+		return false
+	if boss != null:
+		boss.hp = 0.0
+	return true
 
 
 func _parts() -> Array:
@@ -334,12 +343,16 @@ func step(delta: float) -> void:
 		_words.queue_redraw()
 		return
 	_record()
+	# The card waits, unread, while a trial's own words are up.
+	if run.trials.notice_left > 0:
+		_shown += delta
 	var hero: Node2D = run.hero()
 	# The rewind is the price of a mistake; death is not.
 	if hero.taken > _taken:
 		_taken = hero.taken
 		hero.hp = hero.max_hp
-		if lesson() in ["dash", "trial", "boss"] and _hurt_wait < 0:
+		# Once the boss's attack is dodged, a scratch no longer costs anything.
+		if (lesson() in ["dash", "trial"] or lesson() == "boss" and _step == 0) and _hurt_wait < 0:
 			_hurt_wait = 0.3
 	if _hurt_wait >= 0:
 		_hurt_wait -= delta
@@ -395,23 +408,19 @@ func _run_lesson(delta: float) -> void:
 			hero.energy = maxf(hero.energy, hero.max_energy * 0.5)
 
 
-## The boss lesson learns one attack at a time: the next one once this is over unhurt.
+## The boss lesson asks for one attack to be got through unhurt.
 func _count_attacks() -> void:
 	var boss: Node2D = run._boss
 	if boss == null or lesson() == "final":
 		return
+	if _step == 0:
+		_from_hp = boss.hp
 	var busy: bool = not boss._waves.is_empty()
 	if busy:
 		_stage = 1
 	elif _stage == 1:
 		_stage = 0
 		_attacks += 1
-		if _attacks == 1:
-			boss._moves = PackedStringArray(["ring"])
-		elif _attacks == 2:
-			# Short of breath now, so that the lesson does not drag.
-			boss.max_hp = 240.0
-			boss.hp = 240.0
 	# A warned attack is shown slowly to whoever has failed it twice.
 	if _failures >= 2 and (busy or boss._timer < 0.6):
 		pace = 0.55
@@ -569,12 +578,24 @@ func _draw_words() -> void:
 		return
 	var words: String = "Tutorial complete! +%d essence" % REWARD if _done else \
 		(_steps[_step]["say"] if _step < _steps.size() else "Well done. Go through the door on the right.")
+	var alpha := 1.0 if _done else _card_alpha(words)
+	if alpha <= 0:
+		return
 	var wide := 270.0
 	var height := FONT.get_multiline_string_size(words, HORIZONTAL_ALIGNMENT_CENTER, wide - 20, 10).y
 	var area := Rect2(middle - wide / 2, 46.0 if run._boss else 34.0, wide, height + Frame.BAR_HEIGHT + 10)
-	Frame.draw(_words, area, "%d/%d  %s" % [_lesson + 1, LESSONS.size(), TITLES[lesson()]], Color("ffe45e"))
+	Frame.draw(_words, area, "%d/%d  %s" % [_lesson + 1, LESSONS.size(), TITLES[lesson()]], Color("ffe45e"), alpha)
 	_words.draw_multiline_string(FONT, Vector2(area.position.x + 10, area.position.y + Frame.BAR_HEIGHT + 13), words,
-		HORIZONTAL_ALIGNMENT_CENTER, wide - 20, 10, -1, Color.WHITE)
+		HORIZONTAL_ALIGNMENT_CENTER, wide - 20, 10, -1, Color(1, 1, 1, alpha))
+
+
+## Long enough to be read, longer for more words; then it fades away.
+func _card_alpha(words: String) -> float:
+	if run.trials.notice_left > 0:
+		return 0.0
+	var stays := clampf(1.5 + words.length() * 0.055, 3.0, 5.5)
+	var age := _clock - _shown
+	return clampf(minf(age * 6.0, (stays - age) * 3.0), 0.0, 1.0)
 
 
 func _line(at: Vector2, words: String, points: int, color: Color) -> void:
