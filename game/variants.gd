@@ -70,6 +70,15 @@ func cast(combat: RefCounted, hero: Node2D, row: Dictionary, damage: float) -> v
 	var kind: String = row["kind"]
 	var radius: float = row["radius"]
 	var at: Vector2 = hero.target.position if hero.target else here + hero.aim * 60
+	var color: Color = combat.ABILITY_COLORS[row["id"]]
+	match kind:
+		"volley":
+			run.impact(here, 30.0, color, {}, 0.7)
+		"well", "coil", "sanctuary", "smoke":
+			run.impact(at if kind == "well" else here, radius, color, {"hold": TIME[kind]}, 0.7)
+		"rampart":
+			run.impact(here, radius, color, {"cracked": true})
+			run.impact(here, ERASE_REACH, Color("aef4ff"), {"hold": 0.1}, 0.0)
 	match kind:
 		"rampart":
 			run.effect("fx-shockwave", here)
@@ -78,6 +87,7 @@ func cast(combat: RefCounted, hero: Node2D, row: Dictionary, damage: float) -> v
 			combat._burst(here, radius, damage, row["status"])
 		"well":
 			combat.add_zone(at, radius, damage, "", 0.0, TIME[kind], "fx-storm-glyph")
+			combat.faint_zone()
 			_standing.append([kind, at, radius, TIME[kind], 0.0])
 		"volley":
 			for i in 9:
@@ -91,16 +101,19 @@ func cast(combat: RefCounted, hero: Node2D, row: Dictionary, damage: float) -> v
 		"smoke":
 			run.effect("hero-shadow", here)
 			combat.add_zone(here, radius, damage, row["status"], 1.0, TIME[kind], "fx-storm-glyph", "poison")
+			combat.faint_zone()
 			for enemy: Node2D in run.enemies():
 				if enemy.is_awake() and here.distance_to(enemy.position) <= radius + enemy.radius:
 					enemy.afflict("stun")
 			hero.blink(-hero.aim * 80)
 		"sanctuary":
 			combat.add_zone(here, radius, damage, "", 0.0, TIME[kind], "fx-storm-glyph")
+			combat.faint_zone()
 			_standing.append([kind, here, radius, TIME[kind], 0.0])
 		"coil":
 			run.effect("fx-holo", here)
 			combat.add_zone(here, radius, damage, row["status"], 0.15, TIME[kind], "fx-storm-glyph", "storm")
+			combat.faint_zone()
 
 
 func step(combat: RefCounted, delta: float) -> void:

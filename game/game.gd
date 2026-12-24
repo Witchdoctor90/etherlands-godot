@@ -35,6 +35,7 @@ const Dummy := preload("res://game/dummy.gd")
 const Part := preload("res://game/part.gd")
 const Training := preload("res://game/training.gd")
 const Tutorial := preload("res://game/tutorial.gd")
+const Impact := preload("res://game/impact.gd")
 const Difficulty := preload("res://game/difficulty.gd")
 const Boss := preload("res://game/boss.gd")
 const Telegraph := preload("res://game/telegraph.gd")
@@ -172,9 +173,6 @@ var _chests: Array = []
 var _top_door: AnimatedSprite2D
 var _top_door_kind := ""
 var _was_locked := false
-var _card := HBoxContainer.new()
-var _card_picture := TextureRect.new()
-var _card_name := Label.new()
 var _buffs := HBoxContainer.new()
 var _buff_key := ""
 var _mark := AnimatedSprite2D.new()
@@ -778,13 +776,10 @@ func feedback(sprite: String) -> void:
 
 
 func _boss_entrance() -> void:
-	_hud.banner("ui-hud-warning")
+	# The bar names the boss; the guided run has its own words up.
+	if mode != "tutorial":
+		_hud.banner("ui-hud-warning")
 	Sound.play("bossroar")
-	# The boss's own figure: the pack's portraits are one rough stand-in per place.
-	_card_picture.texture = SpriteLibrary.frame(Data.bosses[_boss.id]["idle"])
-	_card_name.text = _boss.title
-	_card.modulate.a = 1.0
-	_card.create_tween().tween_property(_card, "modulate:a", 0.0, 0.5).set_delay(1.8)
 	if _top_door:
 		effect("room-gate-raise", _top_door.position)
 
@@ -1682,6 +1677,27 @@ func _send_back(from: Node2D) -> void:
 	add_shot(shot)
 
 
+## The ground an ability strikes, shown at its true reach and felt: the fight holds for
+## a moment, the camera jolts and the hero swells into the blow.
+func impact(where: Vector2, radius: float, color: Color, extra := {}, weight := 1.0) -> void:
+	var node := Impact.new()
+	node.position = where
+	node.radius = radius
+	node.color = color
+	for key: String in extra:
+		node.set(key, extra[key])
+	_world.add_child(node)
+	if weight <= 0:
+		return
+	feel.stop(0.09 * weight)
+	feel.shake(0.3 * weight, 4.5 * weight)
+	buzz(int(45 * weight))
+	if lights:
+		lights.flash(where, color)
+	_hero.scale = Vector2.ONE * (1.0 + 0.35 * weight)
+	_hero.create_tween().tween_property(_hero, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK)
+
+
 func marker(sprite: String, where: Vector2) -> AnimatedSprite2D:
 	return _sprite(sprite, where)
 
@@ -2180,17 +2196,6 @@ func _build_hud() -> void:
 	_buffs.position = Vector2(180, 10)
 	_buffs.add_theme_constant_override("separation", 1)
 	_layer.add_child(_buffs)
-	_card.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	_card.position = Vector2(-60, 34)
-	_card.modulate.a = 0.0
-	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_card_picture.custom_minimum_size = Vector2(64, 64)
-	_card_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_card_picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_card_name.add_theme_font_size_override("font_size", 14)
-	_card.add_child(_card_picture)
-	_card.add_child(_card_name)
-	_layer.add_child(_card)
 	_map.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	_map.position = Vector2(-48, 62)
 	_layer.add_child(_map)
@@ -2206,6 +2211,9 @@ func _build_hud() -> void:
 
 ## Which things matter right now, for the hints of a new player.
 func _step_hints(delta: float) -> void:
+	# A hint waits, unseen and unspent, while something else is being said.
+	if _hud.busy():
+		return
 	var due := ["move"]
 	var cost: float = _hero.price(_hero.weapons[_hero.slot]) * _hero.energy_scale
 	if fighting() and not _enemies.is_empty():

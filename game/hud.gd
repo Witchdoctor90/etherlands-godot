@@ -55,9 +55,16 @@ func banner(sprite: String) -> void:
 	_banner_time = 0.0
 
 
+## A trial's words or a banner are up: nothing else speaks in the middle of the screen.
+func busy() -> bool:
+	return _banner != "" or run != null and run.trials.notice_left > 0
+
+
 func _process(delta: float) -> void:
 	_toast_left -= delta
-	_banner_time += delta
+	# A banner waits its turn behind the words of a trial.
+	if not (run and run.trials.notice_left > 0):
+		_banner_time += delta
 	if _banner_time > 1.6:
 		_banner = ""
 	queue_redraw()
@@ -260,7 +267,7 @@ func _draw() -> void:
 	_words(Vector2(128, 20), str(ceili(hero.hp)), 9)
 	_words(Vector2(128, 36), str(int(hero.energy)), 9)
 	if hero.hp < hero.max_hp * 0.3 and hero.hp > 0:
-		_picture("fb-heartbeat", Vector2(158, 8), 1.0, int(_banner_time * 8) % 8)
+		_picture("fb-heartbeat", Vector2(158, 8), 1.0, int(Time.get_ticks_msec() / 125) % 8)
 	# Floor, coins and keys.
 	var x := 10.0
 	# The training room has no floor, purse or way to pause: its own cross leads out.
@@ -321,13 +328,14 @@ func _draw() -> void:
 		for i in run.COMBO_STEP:
 			draw_rect(Rect2(left + i * area.size.x / run.COMBO_STEP, 32, area.size.x / run.COMBO_STEP - 1, 2),
 				Color("aef4ff") if i < run.combo % run.COMBO_STEP else Color(LINE, 0.8))
-	if _banner != "":
+	if _banner != "" and run.trials.notice_left <= 0:
 		var index := mini(int(_banner_time * 10), 5) if _banner == "ui-hud-clear" else int(_banner_time * 6) % 4
 		var texture := SpriteLibrary.frame(_banner, index)
-		_picture(_banner, Vector2((size.x - texture.get_width() * 2) / 2, 96), 2.0, index)
-	if run.hints.line != "":
+		_picture(_banner, Vector2((size.x - texture.get_width() * 2) / 2, 58), 2.0, index)
+	if run.hints.line != "" and not busy():
 		var wide := _width(run.hints.line, 10) + 18
-		var area := Rect2((size.x - wide) / 2, 66, wide, 17)
+		# Low, clear of the hero and of what stands above; over the toast's place.
+		var area := Rect2((size.x - wide) / 2, size.y - 64 if run.loot.near_arm().is_empty() else 66.0, wide, 17)
 		_box(area)
 		draw_rect(Rect2(area.position, Vector2(3, area.size.y)), Color("27d3f5"))
 		_words(area.position + Vector2(10, 12), run.hints.line, 10)

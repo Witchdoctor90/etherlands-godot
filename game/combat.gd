@@ -523,10 +523,20 @@ func _hit_effect(enemy: Node2D, element: String) -> void:
 	run.effect(sprite, enemy.position + Vector2(0, -enemy.radius))
 
 
+## The colour of each hero's ability, on the floor where it strikes.
+const ABILITY_COLORS := {"knight": Color("ffd24a"), "mage": Color("b47bff"), "archer": Color("7cf07f"),
+	"rogue": Color("ff5c8a"), "priest": Color("fff0a0"), "engineer": Color("4fd8ff")}
+
+
 func add_zone(at: Vector2, radius: float, damage: float, status: String, chance: float, time: float, sprite: String, element := "", mine := false) -> void:
 	var node: AnimatedSprite2D = run.marker(sprite, at)
 	node.scale = Vector2.ONE * radius * 2 / SpriteLibrary.entry(sprite)["width"]
 	_zones.append([at, radius, damage, status, chance, time, 0.0, node, element, mine])
+
+
+## The glyph of the last zone, thinned where the floor already shows its reach.
+func faint_zone() -> void:
+	_zones.back()[7].modulate.a = 0.3
 
 
 func ability(hero: Node2D, scale: float) -> void:
@@ -535,24 +545,35 @@ func ability(hero: Node2D, scale: float) -> void:
 	var here: Vector2 = hero.position
 	# Sound and picture of each hero's ability.
 	Sound.play({"knight": "shield", "mage": "fireball", "archer": "bow", "rogue": "teleport", "priest": "holy", "engineer": "summon"}[row["id"]])
-	run.effect({"knight": "hero-impact", "mage": "hero-meteor", "archer": "hero-tornado", "rogue": "hero-portal",
+	var burst: AnimatedSprite2D = run.effect({"knight": "hero-impact", "mage": "hero-meteor", "archer": "hero-tornado", "rogue": "hero-portal",
 		"priest": "hero-sunstrike", "engineer": "hero-stormball"}[row["id"]], here)
+	# The archer's whirl would hide the whole fight at its own size.
+	if row["id"] == "archer":
+		burst.scale = Vector2.ONE * 0.45
+	var color: Color = ABILITY_COLORS[row["id"]]
 	if Variants.ALL.has(row["id"]) and row["kind"] == Variants.ALL[row["id"]]["kind"]:
 		variants.cast(self, hero, row, damage)
 		return
 	match row["kind"]:
 		"nova", "holy":
 			run.effect("fx-shockwave" if row["id"] == "knight" else "fx-arcane-nova" if row["id"] == "mage" else "hero-nova", here)
-			_burst(here, row["radius"], damage, row["status"])
+			var heavy: bool = row["id"] == "knight"
+			run.impact(here, row["radius"], color, {"cracked": heavy}, 1.0 if heavy else 0.8)
+			# The bash of a shield throws back whoever it reaches.
+			_burst(here, row["radius"], damage, row["status"], 1.0, "", false, Reactions.force(14) if heavy else 1.0)
 			if row["kind"] == "holy":
 				hero.heal(hero.max_hp * 0.25)
 				run.effect("fx-heal", here + Vector2(0, -10))
 		"rain":
 			var at: Vector2 = hero.target.position if hero.target else here + hero.aim * 60
+			run.impact(at, row["radius"], color, {"hold": 2.0, "rain": true}, 0.6)
 			add_zone(at, row["radius"], damage, row["status"], 1.0, 2.0, "fx-storm-glyph")
+			# The falling arrows are its picture; the glyph would hide the fight.
+			_zones.back()[7].visible = false
 		"dash":
 			run.effect("hero-shadow", here)
 			hero.blink(hero.aim * 70)
+			run.impact(hero.position, row["radius"], color, {"trail": here - hero.position, "cracked": true})
 			_burst(hero.position, row["radius"], damage, row["status"])
 		"turret":
 			if _turret:
@@ -560,6 +581,8 @@ func ability(hero: Node2D, scale: float) -> void:
 			_turret = run.marker("gun-plasma", here)
 			_turret_left = 10.0
 			_turret_damage = damage
+			# Its reach, shown as it is set down.
+			run.impact(here, 150.0, color, {"hold": 0.5, "outline": true}, 0.0)
 			run.effect("fx-holo", here)
 			run.effect("fx-nano", here)
 
@@ -610,12 +633,12 @@ func step(delta: float) -> void:
 			_turret = null
 
 
-func _burst(at: Vector2, radius: float, damage: float, status: String, chance := 1.0, element := "", mine := false) -> void:
+func _burst(at: Vector2, radius: float, damage: float, status: String, chance := 1.0, element := "", mine := false, push := 1.0) -> void:
 	if element == "":
 		element = Reactions.OF_STATUS.get(status, "")
 	for enemy in run.enemies():
 		if enemy.is_awake() and at.distance_to(enemy.position) <= radius + enemy.radius:
-			strike(enemy, damage, at.direction_to(enemy.position), status, chance, element, false, mine)
+			strike(enemy, damage, at.direction_to(enemy.position) * push, status, chance, element, false, mine)
 
 
 func _nearest(at: Vector2, reach: float, skip: Array) -> Node2D:
