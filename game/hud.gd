@@ -163,14 +163,14 @@ func _stragglers() -> void:
 
 ## Running challenges under the top edge, and the announcement of a new one.
 func _goals() -> void:
-	var y := 32.0 if run.boss() else 8.0
+	var y := 42.0 if run.boss() else 8.0
 	for goal: Array in [run.trials.progress(), run.pact.progress()]:
 		if goal.is_empty():
 			continue
 		var share: float = goal[1]
-		# A pact counts up to its limit, a trial counts its time down.
-		var near: bool = share >= 0 and (share > 0.75 if goal[0].begins_with("PACT") else share < 0.3)
-		var color := WORSE if near else Color("d9b8ff") if goal[0].begins_with("PACT") else GOLD
+		# A bet counts up to its limit, a trial counts its time down.
+		var near: bool = share >= 0 and (share > 0.75 if goal[0].begins_with("BET") else share < 0.3)
+		var color := WORSE if near else Color("d9b8ff") if goal[0].begins_with("BET") else GOLD
 		var wide := _width(goal[0], 8) + 14
 		var area := Rect2((size.x - wide) / 2, y, wide, 17 if share >= 0 else 14)
 		_box(area)

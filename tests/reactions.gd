@@ -741,7 +741,7 @@ func _bosses(hero: Node2D) -> void:
 			steps += 1
 		_check(steps < 600 and not shapes.is_empty(), "%s plays out: %s" % [move, shapes])
 		if move == "pull":
-			_check(dragged and boss.position.distance_to(hero.position) < 24 and is_equal_approx(boss._sprite.position.y, -boss.radius),
+			_check(dragged and boss.position.distance_to(hero.position) < 24 and is_equal_approx(boss._sprite.position.y, boss.ground),
 				"pull drags, then the boss lands on the hero: %s" % boss.position)
 	for trap: Node2D in _run.traps:
 		trap.queue_free()
@@ -787,7 +787,7 @@ func _signatures(hero: Node2D) -> void:
 				_check(steps < 900, "%s %s ends" % [id, move])
 				if not move in ["ring", "aimed", "charge", "summon"]:
 					_check(not shapes.is_empty() or shots[0] > 0, "%s %s does something" % [id, move])
-					_check(is_equal_approx(boss._sprite.position.y, -boss.radius), "%s %s ends on the ground" % [id, move])
+					_check(is_equal_approx(boss._sprite.position.y, boss.ground), "%s %s ends on the ground" % [id, move])
 		_run._clear_tells()
 		var other: Node2D = load("res://game/boss.gd").new()
 		other.setup_boss(id, 1000.0, 1.0)

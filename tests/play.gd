@@ -6,7 +6,7 @@ var _frame := 0
 var _errors := 0
 const Room := preload("res://game/room.gd")
 var View: GDScript
-var _rooms := ["PactOffer", "CurseOffer", "FloorChest", "MerchantGreet", "SmithRoom", "AlchemistRoom", "Oracle", "Captive", "Mystic", "Secret", "Boon"]
+var _rooms := ["Bets", "CurseOffer", "FloorChest", "MerchantGreet", "SmithRoom", "AlchemistRoom", "Oracle", "Captive", "Mystic", "Secret", "Boon"]
 var _used := {}
 var _shots := {200: "run", 700: "room"}
 

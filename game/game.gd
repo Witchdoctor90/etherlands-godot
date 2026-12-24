@@ -15,6 +15,8 @@ const Hero := preload("res://game/hero.gd")
 const Enemy := preload("res://game/enemy.gd")
 ## How close the camera sits: 1.5 art pixels of screen for one of the room.
 const ZOOM := 1.5
+## The view steps back in the room of a great spirit, to take it in.
+const ZOOM_SANCTUARY := 1.2
 ## How far past the room's edges the camera goes, so that a corner is not under the HUD.
 const OVERSCROLL := Vector2(72, 48)
 ## Seconds the screen takes to close behind the hero and to open on the next room.
@@ -153,9 +155,10 @@ var finds := Finds.new()
 var trials := Trials.new()
 ## Curses the hero has taken on.
 var curses: Array = []
-## The run's contract: "" none yet, its id while it holds, then "done" or "failed".
+## The bet held: "" none yet, its id while it stands, then "done" or "failed".
 var contract := ""
-var contract_from := 0.0
+## What the standing bet is measured from.
+var bet := {}
 var pact := Contract.new()
 var event: Node2D
 var keys := 0
@@ -278,7 +281,7 @@ var _entry: Dictionary = {}
 const KEPT: Array[String] = ["hero_id", "mode", "difficulty", "floor_number", "stage", "at", "coins", "xp", "kills", "dealt",
 	"bosses_slain", "best_combo", "_time", "keys", "damage_bonus", "freed", "second_life", "_boon_floor", "carried",
 	"run_id", "revived", "day", "boon_offer", "_from", "essence", "winded", "banished", "rerolls",
-	"curses", "contract", "contract_from", "week", "arm_floor"]
+	"curses", "contract", "bet", "week", "arm_floor"]
 const HERO_KEPT: Array[String] = ["max_hp", "hp", "max_energy", "energy", "speed", "armor", "crit", "lifesteal", "power",
 	"greed", "rate_bonus", "cooldown_cut", "block_time", "regen", "energy_regen", "magnet", "energy_scale", "heal_scale",
 	"slot", "taken", "dash_scale"]
@@ -668,6 +671,10 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 			_npc.play(&"idle")
 		if type in ["mystic", "oracle"]:
 			_npc = _feature
+			# Low enough that its head is on the screen of whoever stands before it.
+			_npc.position += Vector2(0, 20)
+			# Twice the size of any man: there is no mistaking what has been met.
+			_npc.scale = Vector2.ONE * 2.0
 			_npc.sprite_frames = SpriteLibrary.animations({"idle": picture, "appear": picture.replace("-idle", "-appear"), "act": picture.replace("-idle", "-act")}, ["appear", "act"])
 			_npc.animation_finished.connect(_npc.play.bind(&"idle"))
 			_npc.play(&"appear")
@@ -678,6 +685,9 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 		info["cleared"] = true
 	trials.begin(info)
 	pact.begin(info)
+	var zoom := Vector2.ONE * (ZOOM_SANCTUARY if type in ["mystic", "oracle"] else ZOOM)
+	if _camera.zoom != zoom:
+		_camera.create_tween().tween_property(_camera, "zoom", zoom, 0.6).set_trans(Tween.TRANS_SINE)
 	event = HazardWeather.new()
 	event.run = self
 	_world.add_child(event)
@@ -741,29 +751,37 @@ func _sanctuary(info: Dictionary) -> String:
 		if not info.has("spirit"):
 			info["spirit"] = SPIRITS[random.randi() % SPIRITS.size()]
 		spirit = info["spirit"]
-	var middle := Room.SIZE / 2
-	var add := func(id: String, where: Vector2, behind := true) -> void:
+	var middle := Room.SIZE / 2 + Vector2(0, 20)
+	var add := func(id: String, where: Vector2, behind := true, size := 1.0) -> Node2D:
 		var node := _sprite(id, Vector2.ZERO)
 		node.offset = Vector2.ZERO
 		node.position = where
+		node.scale = Vector2.ONE * size
 		if behind:
 			node.z_index = -1
+		return node
 	# A wall with its hangings would stand in front of the wall's own door.
 	if not Vector2i.UP in info["doors"]:
 		add.call("sanc-wall", Vector2(middle.x, 44))
-		add.call("sanc-veil", Vector2(middle.x - 64, 44))
-		add.call("sanc-veil", Vector2(middle.x + 64, 44))
-	add.call("sanc-rays", Vector2(middle.x, 52))
-	add.call("sanc-floor-" + spirit, middle + Vector2(0, 16))
-	add.call("sanc-aura-" + spirit, middle + Vector2(0, -10))
-	for side: float in [-60.0, 60.0]:
-		add.call("sanc-pillar", middle + Vector2(side, -20), false)
-		add.call("sanc-brazier", middle + Vector2(side * 0.75, 10), false)
+		add.call("sanc-veil", Vector2(middle.x - 80, 48), true, 1.5)
+		add.call("sanc-veil", Vector2(middle.x + 80, 48), true, 1.5)
+	add.call("sanc-rays", Vector2(middle.x, 70), true, 2.0)
+	add.call("sanc-floor-" + spirit, middle + Vector2(0, 16), true, 1.7)
+	# The aura breathes around the spirit.
+	var aura: Node2D = add.call("sanc-aura-" + spirit, middle + Vector2(0, -26), true, 1.8)
+	# Seen through, so that the spirit stands out of its own light.
+	aura.modulate.a = 0.6
+	var breath := aura.create_tween().set_loops()
+	breath.tween_property(aura, "scale", Vector2.ONE * 2.1, 1.3).set_trans(Tween.TRANS_SINE)
+	breath.tween_property(aura, "scale", Vector2.ONE * 1.8, 1.3).set_trans(Tween.TRANS_SINE)
+	for side: float in [-96.0, 96.0]:
+		add.call("sanc-pillar", middle + Vector2(side, -26), false, 1.5)
+		add.call("sanc-brazier", middle + Vector2(side * 0.72, 18), false, 1.5)
 	var glyphs := ["eye", "star", "spiral", "moon", "flame", "leaf"]
 	for i in 6:
-		add.call("sanc-glyph-" + glyphs[i], middle + Vector2.from_angle(TAU * i / 6) * Vector2(80, 48))
+		add.call("sanc-glyph-" + glyphs[i], middle + Vector2.from_angle(TAU * i / 6) * Vector2(128, 74), true, 1.5)
 	if info["type"] == "mystic":
-		_sprite("room-mirror", middle + Vector2(110, 0))
+		_sprite("room-mirror", middle + Vector2(160, 0))
 	return "npc-%s-idle" % ("oph" if spirit == "seraph" else spirit)
 
 
@@ -776,6 +794,8 @@ func feedback(sprite: String) -> void:
 
 
 func _boss_entrance() -> void:
+	if cells[at]["type"] == "boss":
+		pact.boss_began()
 	# The bar names the boss; the guided run has its own words up.
 	if mode != "tutorial":
 		_hud.banner("ui-hud-warning")
@@ -1105,7 +1125,7 @@ func _update_focus() -> void:
 		if _shrine:
 			options.append({"kind": "shrine", "word": "READ" if _shrine_kind == "curse" else "USE", "at": _shrine.position})
 		if pact.spot() != null:
-			options.append({"kind": "contract", "word": "READ", "at": pact.spot()})
+			options.append({"kind": "contract", "word": "BET", "at": pact.spot()})
 		var arm := loot.near_arm()
 		if not arm.is_empty():
 			options.append({"kind": "arm", "word": "TAKE", "at": arm[0].position, "entry": arm})
@@ -1155,7 +1175,7 @@ func use() -> void:
 			if _tutorial:
 				_tutorial.read_pact()
 			_controls.release()
-			interact.emit("PactOffer")
+			interact.emit("Bets")
 		"arm":
 			loot.take_arm(focus["entry"])
 
@@ -1718,7 +1738,10 @@ func flash_line(from: Vector2, to: Vector2, element := "") -> void:
 
 
 func swap_weapon() -> void:
-	if _hero.switch_weapon() and not _done and _hero.take_opening():
+	if not _hero.switch_weapon() or _done:
+		return
+	pact.swapped()
+	if _hero.take_opening():
 		_strike()
 
 
@@ -1733,6 +1756,7 @@ func use_ability() -> void:
 		return
 	if _hero.cast():
 		_ability_buffer = 0.0
+		pact.used_ability()
 		combat.ability(_hero, _hero.strength() * damage_bonus)
 	elif _hero.ability_wait > 0 and _hero.ability_wait <= Hero.BUFFER:
 		# Pressed a moment before the ability is back: it goes off then.

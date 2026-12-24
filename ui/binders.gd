@@ -2007,11 +2007,26 @@ func _Secret() -> void:
 	_dialog("it-coin-gold", "it-coin-gold", "SECRET STASH", "A pile of forgotten coins.", "Take 80 coins", "@do:secret")
 
 
-## A bargain spelled out before it is taken: what is asked, gained and paid.
-func _PactOffer() -> void:
-	var id: String = app.run.pact.offer()
-	var terms: Array = app.run.pact.TERMS[id]
-	_offer_card("it-scroll-2", "PACT", terms[0], app.run.pact.REWARD, terms[1], "@do:pact")
+## The bookie's three bets, on the oracle's three cards.
+func _Bets() -> void:
+	_portrait(_images()[0], "npc-merchant-idle")
+	_text("THE ORACLE SPEAKS", "PLACE YOUR BET")
+	_text("Choose one blessing for this run.", "Win it: that essence is multiplied. Lose: no bonus.")
+	var cards := [["Vital surge", "+30 max HP"], ["Storm touch", "Attacks chain lightning"], ["Far sight", "Reveal the whole map"]]
+	var offers: Array = app.run.pact.offers()
+	var icons := view.by_class("ic")
+	for i in cards.size():
+		var id: String = offers[i]
+		var row: Dictionary = app.run.pact.ALL[id]
+		var panel := View.above(view.first(cards[i][0]), "pn")
+		View.on(panel, "@do:pact:" + id)
+		var title: Dictionary = view.first(cards[i][0])
+		var goal: Dictionary = view.first(cards[i][1])
+		_across(title, panel, "x%.1f  %s" % [row["mult"], row["name"]])
+		_across(goal, panel, app.run.pact.goal(id, app.run.pact.limit_of(id)))
+		_picture(icons[i], app.run.pact.ICONS[row["watch"]])
+	_text("Decline", "Not now")
+	View.on(view.first("Not now"), "@resume")
 
 
 func _CurseOffer() -> void:

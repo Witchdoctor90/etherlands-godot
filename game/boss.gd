@@ -10,6 +10,11 @@ signal tell(shape: Dictionary)
 ## The boss has moved on to its next phase.
 signal phased(boss: Node2D, phase: int)
 
+## How much larger than its sprite a boss is drawn, and how much wider it is to hit.
+const SIZE := 1.35
+const GIRTH := 1.25
+## Where the sprite stands on the floor.
+var ground := 0.0
 const WARNING := 0.6
 const RAGE_WARNING := 0.45
 ## Seconds between attacks, when the boss can be hurt and nothing new flies.
@@ -99,7 +104,7 @@ func setup_boss(kind: String, health: float, damage_scale: float) -> void:
 	title = _boss["title"]
 	damage = _boss["damage"] * damage_scale
 	speed = _boss["speed"]
-	radius = _boss["radius"]
+	radius = _boss["radius"] * GIRTH
 	_moves = String(_boss["moves"]).split("|")
 	_timer = 1.5
 	_cap = health * CAP_SHARE[_boss["kind"]]
@@ -112,6 +117,12 @@ func setup_boss(kind: String, health: float, damage_scale: float) -> void:
 	if id == "lich":
 		animations["slam"] = "boss-lich-rslam"
 	build(animations, -radius)
+	# Larger than the pack draws them, with the feet left where they stood.
+	var tall: float = SpriteLibrary.entry(_boss["idle"])["height"]
+	_sprite.scale = Vector2.ONE * SIZE
+	ground = -radius / GIRTH - tall * (SIZE - 1.0) / 2
+	_sprite.position.y = ground
+	_status_icon.position.y -= tall * (SIZE - 1.0)
 	_shield.position.y = -radius * 1.3
 	_shield.visible = false
 	_shield.draw.connect(_draw_shield)
@@ -291,7 +302,7 @@ func _drag_and_leap(delta: float, hero: Node2D) -> void:
 		var done := clampf(1.0 - _leaping / _leap_time, 0.0, 1.0)
 		velocity = Vector2.ZERO
 		position = _leap_from.lerp(_leap_to, done)
-		_sprite.position.y = -radius - sin(PI * done) * LEAP_HEIGHT
+		_sprite.position.y = ground - sin(PI * done) * LEAP_HEIGHT
 
 
 func _draw_shield() -> void:
@@ -431,7 +442,7 @@ func _step_waves(delta: float, hero: Node2D) -> void:
 		"land":
 			position = _leap_to
 			_leaping = 0.0
-			_sprite.position.y = -radius
+			_sprite.position.y = ground
 			Sound.play("rockfall")
 			if _boss["id"] == "slime":
 				tell.emit({"kind": "puddle", "position": position, "radius": 24.0, "fill": 7.0})

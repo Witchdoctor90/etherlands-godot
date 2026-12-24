@@ -151,8 +151,11 @@ func screen(id: String) -> Dictionary:
 			var spirit: String = run.cells[run.at].get("spirit", "orb")
 			var offer: Array = SPIRIT_OFFERS[spirit]
 			return _data(offer[0], [offer[1]], [["Accept", "@do:mystic"], ["Leave", "@resume"]], "por-myst-" + spirit)
-		"PactOffer":
-			return _data("PACT", [run.pact.words(run.pact.offer())], [["Accept", "@do:pact"], ["Decline", "@resume"]], "it-scroll-2")
+		"Bets":
+			var bets := []
+			for bet: String in run.pact.offers():
+				bets.append([run.pact.words(bet), "@do:pact:" + bet])
+			return _data("PLACE YOUR BET", ["Bet on yourself."], bets + [["Not now", "@resume"]], "npc-merchant-idle")
 		"CurseOffer":
 			return _data("CURSE", ["A gift with a price."], [["Accept", "@do:curse"], ["Decline", "@resume"]], "ic-curse-01")
 		"Secret":
@@ -308,6 +311,8 @@ func _act(command: String, argument: String) -> String:
 			run.toast(Captives.ALL[who]["thanks"])
 			_clear_feature()
 		"mystic":
+			if run._feature:
+				run.impact(run._feature.position, 96.0, Color("c9a2ff"), {"hold": 0.6}, 1.0)
 			match run.cells[run.at].get("spirit", "orb"):
 				"orb":
 					hero.hp = maxf(hero.hp - hero.max_hp * 0.2, 1)
@@ -325,7 +330,7 @@ func _act(command: String, argument: String) -> String:
 			run.use_feature()
 		"pact":
 			if run.pact.spot() != null:
-				run.pact.accept()
+				run.pact.accept(argument)
 		"curse":
 			run.accept_curse()
 		"secret":

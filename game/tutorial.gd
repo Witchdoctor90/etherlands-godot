@@ -11,7 +11,7 @@ const FONT := preload("res://assets/fonts/pixelify-sans-latin-700-normal.woff2")
 
 const LESSONS: Array[String] = ["move", "dash", "energy", "chest", "elements", "pact", "trial", "boss", "parts", "final"]
 const TITLES := {"move": "MOVE AND SHOOT", "dash": "DASH", "energy": "ENERGY AND WEAPONS", "chest": "CHESTS",
-	"elements": "ELEMENTS", "pact": "PACTS", "trial": "TRIALS", "boss": "BOSS ATTACKS", "parts": "BOSS PARTS", "final": "THE TEST"}
+	"elements": "ELEMENTS", "pact": "BETS", "trial": "TRIALS", "boss": "BOSS ATTACKS", "parts": "BOSS PARTS", "final": "THE TEST"}
 ## The middle of a room, where the thing of its lesson stands.
 const CENTER := Room.SIZE / 2
 ## Essence for the first time through.
@@ -230,10 +230,10 @@ func _elements() -> Array:
 
 func _pact() -> Array:
 	return [
-		_say("A pact scroll: a goal for double essence. Stand by it and press (!).",
+		_say("A bookie takes bets on you. Stand by him and press (!).",
 			func() -> bool: return _read,
 			func() -> Array: return [_world(run.pact.spot() if run.pact.spot() != null else run.hero().position, 24), [run._controls._attack_center(), 40.0]], true),
-		_say("Pacts are your choice: break one and only the bonus is lost.",
+		_say("Win a bet: more essence. Lose it: only the bonus is gone.",
 			func() -> bool: return _clock - _shown > 4.0),
 	]
 

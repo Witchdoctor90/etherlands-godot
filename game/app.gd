@@ -46,7 +46,7 @@ var _backdrop := ColorRect.new()
 ## The screen on show and how deep it lay, to tell which way the next one comes in.
 var _shown := ""
 ## Screens drawn with the layout of another.
-const LAYOUTS := {"Mystic": "Captive", "Secret": "Captive", "PactOffer": "ConfirmQuit", "CurseOffer": "ConfirmQuit", "Forge": "Achievements", "Altar": "Achievements", "NewInPool": "HeroUnlocked", "Wardrobe": "Leaderboard", "TutorialOffer": "ConfirmQuit"}
+const LAYOUTS := {"Mystic": "Captive", "Secret": "Captive", "Bets": "Oracle", "CurseOffer": "ConfirmQuit", "Forge": "Achievements", "Altar": "Achievements", "NewInPool": "HeroUnlocked", "Wardrobe": "Leaderboard", "TutorialOffer": "ConfirmQuit"}
 ## Screens that are states of one place: moving between them changes only a part.
 const FAMILIES := {"MerchantRoom": "merchant", "MerchantItem": "merchant", "MerchantBought": "merchant",
 	"SmithRoom": "smith", "SmithDone": "smith", "SettingsAudio": "settings", "SettingsGraphics": "settings",
