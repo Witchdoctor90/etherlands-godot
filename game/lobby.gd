@@ -5,6 +5,7 @@ extends Node2D
 
 signal chosen(action: String)
 
+const Endless := preload("res://game/endless.gd")
 const Hud := preload("res://game/lobby_hud.gd")
 const RunSave := preload("res://game/run_save.gd")
 const Room := preload("res://game/room.gd")
@@ -133,7 +134,7 @@ func _build_hall(lights: Lights) -> void:
 		_station("portal", portal, "ENTER THE DUNGEON", "PLAY", "Loadout", "Difficulty %d" % level if level > 0 else "")
 	else:
 		_station("portal", portal, "CONTINUE THE RUN", "PLAY", "@continue",
-			"%s  %d-%d" % [Data.heroes[saved["hero_id"]]["name"], saved["floor_number"], saved["stage"]])
+			"%s  %d-%d" % [Data.heroes[saved["hero_id"]]["name"], int(saved.get("lap", 0)) * 5 + saved["floor_number"], saved["stage"]])
 		_station("uni-prop-shard", Vector2(middle + 92, 184), "GIVE IT UP", "END", "@abandon", "")
 	# Round the walls, with room between them.
 	var plans := Meta.section("blueprints").size()
@@ -172,7 +173,13 @@ func _build_arena(lights: Lights) -> void:
 		_picture("arena-gate-opened", Vector2(x, 34))
 	lights.lamp(Vector2(Room.SIZE.x / 2, 140), 90.0, Color("ffd27a"), 0.3)
 	var best := int(SaveGame.data.get("arena_best", 0))
-	_station("arena-point-open", Vector2(Room.SIZE.x / 2, 168), "THE ARENA", "FIGHT", "@arena",
+	# Past the good ending a second way opens beside the arena: the dungeon without a bottom.
+	var apart := 84.0 if Endless.open() else 0.0
+	if Endless.open():
+		var deepest := Endless.record()
+		_station("portal", Vector2(Room.SIZE.x / 2 + apart, 168), "ENDLESS", "DESCEND", "@endless",
+			"Best: floor " + deepest if deepest != "" else "No bottom. One life.")
+	_station("arena-point-open", Vector2(Room.SIZE.x / 2 - apart, 168), "THE ARENA", "FIGHT", "@arena",
 		"Best: wave %d" % best if best > 0 else "Waves without end. One life.")
 
 

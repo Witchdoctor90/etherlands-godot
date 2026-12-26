@@ -73,6 +73,9 @@ const BOSS_DOORS: Array[String] = ["cave", "ice", "lava", "swamp", "desert"]
 const TRAP_SLOTS: Array[Vector2] = [Vector2(112, 88), Vector2(368, 88), Vector2(112, 200), Vector2(368, 200), Vector2(184, 144), Vector2(296, 144)]
 
 const FLOORS := 5
+const Unlocks := preload("res://game/unlocks.gd")
+const Boons := preload("res://game/boons.gd")
+const Endless := preload("res://game/endless.gd")
 const WAVES := 2
 ## The chance that the chest after a fight holds a weapon.
 const FIGHT_ARM := 0.04
@@ -106,6 +109,8 @@ const SCREENS := {"chest": "FloorChest", "merchant": "MerchantGreet", "smith": "
 
 var hero_id := "knight"
 var floor_number := 1
+## Rounds of all the floors already behind, in the endless run.
+var lap := 0
 ## Chosen before the run, see difficulty.gd.
 var difficulty := 0
 ## "" for a normal run, "rush" for bosses only, "daily" for the dungeon of the day,
@@ -288,7 +293,7 @@ var _entry: Dictionary = {}
 const KEPT: Array[String] = ["hero_id", "mode", "difficulty", "floor_number", "stage", "at", "coins", "xp", "kills", "dealt",
 	"bosses_slain", "best_combo", "_time", "keys", "damage_bonus", "freed", "second_life", "_boon_floor", "carried",
 	"run_id", "revived", "day", "boon_offer", "_from", "essence", "winded", "banished", "rerolls",
-	"curses", "contract", "bet", "week", "arm_floor", "arena_done"]
+	"curses", "contract", "bet", "week", "arm_floor", "arena_done", "lap"]
 const HERO_KEPT: Array[String] = ["max_hp", "hp", "max_energy", "energy", "speed", "armor", "crit", "lifesteal", "power",
 	"greed", "rate_bonus", "cooldown_cut", "block_time", "regen", "energy_regen", "magnet", "energy_scale", "heal_scale",
 	"slot", "taken", "dash_scale"]
@@ -302,7 +307,7 @@ func _ready() -> void:
 		_open_tutorial()
 		return
 	# The dungeon of the day is the same for everyone.
-	difficulty = 0 if mode in ["daily", "weekly", "arena"] else Difficulty.selected()
+	difficulty = 0 if mode in ["daily", "weekly", "arena", "endless"] else Difficulty.selected()
 	random.randomize()
 	RenderingServer.set_default_clear_color(Color(0.07, 0.06, 0.11))
 	combat.run = self
@@ -645,7 +650,7 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 		_place_reward(info["reward"]["spot"])
 	_reseed([floor_number, stage, cell])
 	var type: String = info["type"]
-	_waves_left = (3 if rule("onslaught") else Difficulty.waves(difficulty)) if type == "fight" and not info["cleared"] else 0
+	_waves_left = (Endless.WAVES if rule("onslaught") or mode == "endless" else Difficulty.waves(difficulty)) if type == "fight" and not info["cleared"] else 0
 	_next_wave = 0.4
 	arena.run = self
 	if type == "arena":
@@ -1474,7 +1479,7 @@ func _step_room(delta: float) -> void:
 		_portal_armed = _portal_armed or (_portal_wait <= 0 and gap > 20)
 		if _portal_armed and gap < 18:
 			# The way off a floor goes through the choice of a power.
-			if stage == 2 and _boon_floor != floor_number:
+			if stage == 2 and _boon_floor != floor_number and any_power():
 				_portal_armed = false
 				_portal_wait = 0.5
 				_controls.release()
@@ -1526,7 +1531,7 @@ func _on_cleared(info: Dictionary) -> void:
 	_map.keys = keys
 	_map.show_map(cells, at)
 	# The spoils of a boss stay on the floor for the hero to walk over.
-	var last: bool = info["type"] == "boss" and floor_number == FLOORS
+	var last: bool = info["type"] == "boss" and floor_number == FLOORS and mode != "endless"
 	trials.finish()
 	event.stop()
 	if info["type"] == "boss":
@@ -1569,6 +1574,17 @@ func _find_blueprint(type: String) -> void:
 		toast("Blueprint: " + String(Data.weapons[id]["name"]))
 
 
+## The floor as counted from the entrance, rounds and all.
+func floor_shown() -> int:
+	return lap * FLOORS + floor_number
+
+
+## Whether there is still a power to offer.
+func any_power() -> bool:
+	return Boons.ALL.keys().any(func(id: String) -> bool:
+		return not (id in boons or id in banished) and Unlocks.boon_open(id))
+
+
 func leave_floor() -> void:
 	_boon_floor = floor_number
 	_next_stage()
@@ -1588,6 +1604,10 @@ func _next_stage() -> void:
 	else:
 		stage = 1
 		floor_number += 1
+		if mode == "endless" and floor_number > FLOORS:
+			floor_number = 1
+			lap += 1
+			toast("Round %d: everything grows stronger" % (lap + 1))
 	_new_stage()
 
 
@@ -2174,6 +2194,9 @@ func _spawn_wave() -> void:
 	if mode == "arena":
 		budget = int(budget * Arena.crowd(arena.wave()))
 		harder = Arena.hardness(arena.wave())
+	elif mode == "endless":
+		budget = int(budget * Endless.crowd(lap))
+		harder = Endless.hardness(lap)
 	var area := _room.inner().grow(-12)
 	var elite_due: bool = random.randf() < ELITE_CHANCE[0 if floor_number == 1 else 1]
 	# A room that promised danger keeps its word in every wave.
@@ -2211,10 +2234,10 @@ func _spawn_boss(type: String, pick := "") -> void:
 	var kind := "mini" if type == "mini" else "boss"
 	var choices: Array = Data.bosses.keys().filter(func(id: String) -> bool:
 		return Data.bosses[id]["biome"] == biome["id"] and Data.bosses[id]["kind"] == kind)
-	var harder := Arena.hardness(arena.wave()) if mode == "arena" else 1.0
+	var harder := Arena.hardness(arena.wave()) if mode == "arena" else Endless.hardness(lap) if mode == "endless" else 1.0
 	_boss.setup_boss(pick if pick != "" else choices[random.randi() % choices.size()], row["boss_hp" if type == "boss" else "miniboss_hp"] * _toughness() * harder,
 		row["dmg"] * Difficulty.damage(difficulty) * harder)
-	_boss.rage_at = 1.1 if rule("fury") else Difficulty.rage_at(difficulty)
+	_boss.rage_at = 1.1 if rule("fury") else 0.6 if mode == "endless" else Difficulty.rage_at(difficulty)
 	_boss.roared.connect(_on_roar)
 	_boss.slam.connect(_on_slam)
 	var look := Strikes.style_of(_boss._boss["id"])
@@ -2482,8 +2505,8 @@ func boss() -> Node:
 
 func stats() -> Dictionary:
 	return {"run_id": run_id, "seconds": int(_time), "dealt": int(dealt), "taken": int(_hero.taken), "bosses": bosses_slain, "wave": arena_done,
-		"best_combo": best_combo, "floor": "wave %d" % (arena_done + 1) if mode == "arena" else "%d-%d" % [floor_number, stage],
-		"depth": 0 if mode in ["rush", "arena"] else floor_number * 10 + stage, "mode": mode, "week": week, "kills": kills,
+		"best_combo": best_combo, "floor": "wave %d" % (arena_done + 1) if mode == "arena" else "%d-%d" % [floor_shown(), stage],
+		"reached": floor_shown() * 10 + stage, "depth": 0 if mode in ["rush", "arena", "endless"] else floor_number * 10 + stage, "mode": mode, "week": week, "kills": kills,
 		"run_coins": int(coins), "essence": essence, "xp": xp, "time": "%02d:%02d" % [int(_time) / 60, int(_time) % 60],
 		# For the journal: who played and where the run stopped.
 		"hero": hero_id, "room": cells[at]["type"] if cells.has(at) else "", "boons": boons.duplicate(), "weapon": _hero.weapon["id"],
@@ -2508,7 +2531,7 @@ func use_feature() -> void:
 
 func skip_stage() -> void:
 	loot.collect_all()
-	if floor_number == FLOORS and stage == 2:
+	if floor_number == FLOORS and stage == 2 and mode != "endless":
 		_done = true
 		finished.emit(true)
 	else:

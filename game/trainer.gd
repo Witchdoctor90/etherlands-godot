@@ -534,6 +534,9 @@ func _tab_account() -> void:
 		_add("Gems +%d" % amount, func() -> void: Store.add(amount))
 	_add("Spend all gems", func() -> void: Store.spend(Store.gems))
 	_section("Progress")
+	_add("Good ending: " + ("seen" if SaveGame.data.get("good_ending", false) else "not seen"), func() -> void:
+		SaveGame.data["good_ending"] = not SaveGame.data.get("good_ending", false)
+		SaveGame.save())
 	_add("Unlock all heroes", func() -> void:
 		for id: String in Data.heroes:
 			Meta.section("heroes")[id] = true

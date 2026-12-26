@@ -2,8 +2,6 @@ extends RefCounted
 ## The arena: one hall, waves without end, one life. Every fifth wave brings a brute and a
 ## power to choose, every third a weapon; the record is the last wave beaten.
 
-const Boons := preload("res://game/boons.gd")
-const Unlocks := preload("res://game/unlocks.gd")
 ## Seconds between a wave beaten and the next.
 const REST := 2.5
 const BOSS_EVERY := 5
@@ -89,8 +87,6 @@ func _beaten() -> void:
 		run.loot.drop_weapon(run.loot.roll_weapon(tier(number), hero.weapons), run._room.SIZE / 2)
 	run.checkpoint()
 	# With nothing left to choose there is nothing to ask.
-	var open := Boons.ALL.keys().any(func(id: String) -> bool:
-		return not (id in run.boons or id in run.banished) and Unlocks.boon_open(id))
-	if number % BOSS_EVERY == 0 and open:
+	if number % BOSS_EVERY == 0 and run.any_power():
 		run._controls.release()
 		run.interact.emit("Boon")

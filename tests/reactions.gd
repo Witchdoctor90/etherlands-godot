@@ -983,6 +983,11 @@ func _pits(hero: Node2D) -> void:
 	var room: Node2D = _run._room
 	var cell := Vector2i(10, 6)
 	var centre := (Vector2(cell) + Vector2(0.5, 0.5)) * 16
+	# Whatever the room was drawn with, the ground of the trial is bare.
+	for x in range(-7, 3):
+		for y in range(-2, 3):
+			room._blocks.erase(cell + Vector2i(x, y))
+			room.pits.erase(cell + Vector2i(x, y))
 	room.pits[cell] = true
 	hero.position = centre + Vector2(-80, 0)
 	var foe: Node2D = load("res://game/enemy.gd").new()

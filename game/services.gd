@@ -60,7 +60,7 @@ func offers() -> Array:
 ## Only the boss that closes a floor makes such an offer.
 func boons() -> Array:
 	# The arena stays on one floor: there a choice belongs to its wave.
-	var key: int = run.arena_done * 1000 if run.mode == "arena" else run.floor_number * 10
+	var key: int = run.arena_done * 1000 if run.mode == "arena" else run.floor_shown() * 10
 	if run.boon_offer.get("key", -1) != key:
 		var picks: Array = []
 		while picks.size() < 3:

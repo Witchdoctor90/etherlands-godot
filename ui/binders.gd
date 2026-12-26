@@ -2126,8 +2126,8 @@ func _RunDefeat() -> void:
 	for icon: Dictionary in view.by_class("i-gem"):
 		View.hide_node(icon)
 	View.on(revive, "ReviveOffer")
-	# One life in the arena: the way on is the only button.
-	if values.get("mode", "") == "arena":
+	# One life in these runs: the way on is the only button.
+	if values.get("mode", "") in ["arena", "endless"]:
 		view.set_text(revive, "Continue")
 		View.on(revive, "RunStats")
 		View.hide_node(view.first("Give up"))

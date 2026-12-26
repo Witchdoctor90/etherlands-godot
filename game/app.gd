@@ -137,6 +137,8 @@ func act(action: String) -> void:
 			start_run()
 		"@arena":
 			start_arena()
+		"@endless":
+			start_endless()
 		"@keys":
 			_open_keys()
 		"@train":
@@ -519,8 +521,8 @@ func _apply(result: Dictionary, difficulty: int) -> int:
 	var id: String = result.get("run_id", "")
 	var mode: String = result.get("mode", "")
 	var won: bool = result.get("won", false)
-	# The arena pays no gems: its brutes come again and again.
-	var gems: int = 0 if mode == "arena" else int(result.get("bosses", 0))
+	# Runs without end pay no gems: their bosses come again and again.
+	var gems: int = 0 if mode in ["arena", "endless"] else int(result.get("bosses", 0))
 	var daily: bool = won and mode == "daily" and SaveGame.data.get("daily_won", "") != Meta.day()
 	if daily:
 		gems += DAILY_GEMS
@@ -537,6 +539,8 @@ func _apply(result: Dictionary, difficulty: int) -> int:
 	SaveGame.data["last_run"] = id
 	if mode == "arena":
 		SaveGame.data["arena_best"] = maxi(int(SaveGame.data.get("arena_best", 0)), int(result.get("wave", 0)))
+	if mode == "endless":
+		SaveGame.data["endless_best"] = maxi(int(SaveGame.data.get("endless_best", 0)), int(result.get("reached", 0)))
 	if won and mode == "" and difficulty > int(SaveGame.data.get("cleared", -1)):
 		result["bonus"] = Altar.first_win(difficulty)
 	Journal.write("run", result.merged({"difficulty": difficulty}))
@@ -594,6 +598,11 @@ func start_arena() -> void:
 	_start({"mode": "arena"}, true)
 
 
+func start_endless() -> void:
+	abandon_saved()
+	_start({"mode": "endless"}, true)
+
+
 ## The button editor lies over the settings it was opened from.
 func _open_keys() -> void:
 	if _keys:
@@ -641,8 +650,8 @@ func _start(saved: Dictionary, fresh := false) -> void:
 	run.resume_data = {} if fresh else saved
 	run.hero_id = saved.get("hero_id", SaveGame.data["hero"])
 	run.mode = saved.get("mode", SaveGame.data.get("mode", ""))
-	# One life in the arena: the record means something.
-	_revived = saved.get("revived", false) or run.mode == "arena"
+	# One life where there is a record to beat.
+	_revived = saved.get("revived", false) or run.mode in ["arena", "endless"]
 	run.revived = _revived
 	run.finished.connect(_on_finished)
 	run.pause_requested.connect(pause)

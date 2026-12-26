@@ -299,7 +299,7 @@ func _draw() -> void:
 	var training: bool = run.mode == "training"
 	_pause.visible = not training
 	if not training:
-		var where := "W %d" % run.arena.wave() if run.mode == "arena" else "%d-%d" % [run.floor_number, run.stage]
+		var where := "W %d" % run.arena.wave() if run.mode == "arena" else "%d-%d" % [run.floor_shown(), run.stage]
 		x = _pill(Vector2(x, 47), FLAG, where)
 		x = _pill(Vector2(x, 47), COIN, str(int(run.coins)), GOLD)
 		x = _pill(Vector2(x, 47), ESSENCE, str(run.essence), Color("d9b8ff"))
