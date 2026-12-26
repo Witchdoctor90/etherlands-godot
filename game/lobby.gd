@@ -160,6 +160,7 @@ func _build_heroes() -> void:
 		var open := Meta.unlocked(id)
 		var node := _station(Skins.strip(id, "idle"), places[i], String(Data.heroes[id]["name"]).to_upper(), "PICK" if open else "UNLOCK",
 			"@hero:" + id if open else "@locked:" + id, "")
+		node.scale = Vector2.ONE * 4.0 / 3.0
 		if not open:
 			node.modulate = Color(0.5, 0.45, 0.72)
 	_station("uni-prop-armor", Vector2(128, 236), "WARDROBE", "DRESS", "Wardrobe",

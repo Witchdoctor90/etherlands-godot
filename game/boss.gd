@@ -26,8 +26,25 @@ const CAP_SHARE := {"boss": 1.0 / 45.0, "mini": 1.0 / 25.0}
 const OVER_CAP := 0.2
 ## A big boss changes under this share of health, and again when it is enraged.
 const SECOND_PHASE := 0.66
-## The time a boss takes to change, shielded.
-const PHASE_PAUSE := 1.2
+## The time a boss takes to change, shielded: as long as the change is drawn.
+const PHASE_PAUSE := 1.8
+## The three forms of a floor boss in the pack: what each animation is called in each.
+const FORMS: Array = [
+	{"idle": "idle", "move": "walk", "atk": "atk", "shoot": "shoot", "ult": "shoot", "proj": "proj"},
+	{"idle": "ridle", "move": "rwalk", "atk": "ratk", "shoot": "rult", "ult": "rult", "proj": "uproj", "change": "enrage"},
+	{"idle": "p3idle", "move": "p3walk", "atk": "p3atk", "shoot": "p3shoot", "ult": "p3ult", "proj": "p3proj", "change": "cut23"},
+]
+## Bosses whose sheets are named after what they do.
+const OTHER_NAMES := {
+	"knight": [{"atk": "slash", "shoot": "charge", "ult": "charge"}, {"atk": "rslash", "shoot": "rslash", "ult": "rwhirl"}, {}],
+	"lich": [{"atk": "slam", "shoot": "cast", "ult": "cast"}, {"atk": "rslam", "shoot": "rcast", "ult": "rnova"}, {}],
+	"slime": [{"atk": "jump", "shoot": "spit", "ult": "split"}, {"atk": "rjump", "shoot": "rspit", "ult": "rburst"}, {}],
+}
+## How a move is drawn: a blow at the ground, something thrown, or a great cast. "move:pose" in the table says otherwise.
+const POSES := {"atk": ["paws", "smash", "lunge", "charge", "ram", "stomp", "scythe", "hops", "tentacles"],
+	"shoot": ["aimed", "tomes", "spit", "breath", "laser", "eyes", "souls", "shards"]}
+## Moves that go on for a while: the body holds the middle of its cast until they are over.
+const HELD: Array[String] = ["laser", "breath", "tomes"]
 const PULL_TIME := 1.1
 const PULL_SPEED := 55.0
 const LEAP_TIME := 0.75
@@ -71,9 +88,11 @@ var _aimed_lunge := Vector2.RIGHT
 var _chain_from := Vector2.ZERO
 var _chain_step := Vector2.ZERO
 var _attack := 0
-var _pose := "shoot"
+var _pose := "atk"
+var _move := ""
+## Seconds left of the change from one form into the next.
+var _changing := 0.0
 var _roared := false
-var _roar_left := 0.0
 var _hit_left := 0.0
 var _health := 0.0
 ## Share of health below which it is enraged.
@@ -88,8 +107,6 @@ var _enraged_attack := false
 var _cap := 0.0
 ## Health taken off since the last orb.
 var _unshed := 0.0
-## Seconds the body still shows its own blow into the ground.
-var _slam_left := 0.0
 ## Full-strength damage still allowed; refills by _cap a second.
 var _budget := 0.0
 ## The bubble over the boss while it cannot be hurt.
@@ -112,23 +129,59 @@ func setup_boss(kind: String, health: float, damage_scale: float) -> void:
 	_timer = 1.5
 	_cap = health * CAP_SHARE[_boss["kind"]]
 	_budget = _cap
-	var animations := {}
-	for column: String in ["idle", "move", "attack", "shoot", "roar", "rage_idle", "rage_move", "rage_attack", "ult", "hit"]:
-		if _boss[column] != "":
-			animations[column] = _boss[column]
-	# The enraged lich has a blow of its own.
-	if id == "lich":
-		animations["slam"] = "boss-lich-rslam"
-	build(animations, -radius)
+	build(sheets(id, 1), -radius)
+	_once()
 	# Each boss is drawn as large as it is, with its feet where the floor is.
 	var box := SpriteLibrary.body(_boss["idle"])
 	ground = -radius / GIRTH + FEET - box.end.y
 	_sprite.position.y = ground
 	_status_icon.position.y = ground + box.position.y - 6.0
-	_shield.position.y = -radius * 1.3
+	# The bubble is round the body it guards, wherever the sprite has it.
+	_shield.position = Vector2(0, ground + box.get_center().y)
 	_shield.visible = false
 	_shield.draw.connect(_draw_shield)
 	add_child(_shield)
+
+
+## The sheets of one form of a boss: animation -> sprite id. A mini-boss has one form.
+static func sheets(kind: String, form: int) -> Dictionary:
+	var row: Dictionary = Data.bosses[kind]
+	var map := {}
+	if row["kind"] == "mini":
+		map = {"idle": row["idle"], "move": row["move"], "atk": row["attack"], "shoot": row["attack"], "ult": row["attack"]}
+		if row["hit"] != "":
+			map["hit"] = row["hit"]
+		return map
+	var names: Dictionary = FORMS[form - 1].duplicate()
+	if OTHER_NAMES.has(kind):
+		names.merge(OTHER_NAMES[kind][form - 1], true)
+	for animation: String in ["idle", "move", "atk", "shoot", "ult", "change"]:
+		var sprite := "boss-%s-%s" % [kind, names.get(animation, "")]
+		if names.has(animation) and SpriteLibrary.has(sprite):
+			map[animation] = sprite
+	if form == 1 and SpriteLibrary.has("boss-%s-hit" % kind):
+		map["hit"] = "boss-%s-hit" % kind
+	return map
+
+
+## Blows and casts play through once; standing and walking go round.
+func _once() -> void:
+	for animation: StringName in [&"atk", &"shoot", &"ult", &"change"]:
+		if _sprite.sprite_frames.has_animation(animation):
+			_sprite.sprite_frames.set_animation_loop(animation, false)
+
+
+## The sprite of what the boss throws in the form it is in.
+func projectile() -> String:
+	var sprite := "boss-%s-%s" % [id, FORMS[phase - 1]["proj"]]
+	return sprite if _boss["kind"] == "boss" and SpriteLibrary.has(sprite) else _boss["projectile"]
+
+
+func _pose_now() -> void:
+	if not _sprite.sprite_frames.has_animation(_pose):
+		return
+	_sprite.play(_pose)
+	_sprite.set_frame_and_progress(0, 0.0)
 
 
 ## True while a great attack plays out: nothing hurts the boss then.
@@ -186,29 +239,17 @@ func step(delta: float, hero: Node2D) -> void:
 	_room_blows(delta, hero)
 	_sprite.flip_h = hero.position.x < position.x
 	move_and_slide()
-	_roar_left -= delta
 	if enraged and not _roared:
 		_roared = true
-		_roar_left = 0.9
 		roared.emit(self)
 		Sound.play("roar")
-	var wanted := "attack" if _charge_left > 0 else _pose if warning or attacking else "move"
 	_hit_left -= delta
 	if hp < _health and _sprite.sprite_frames.has_animation("hit"):
 		_hit_left = 0.12
 	_health = hp
-	if _hit_left > 0 and not warning and not attacking:
-		wanted = "hit"
-	if _roar_left > 0:
-		wanted = "roar"
-	elif enraged:
-		wanted = {"attack": "rage_attack", "shoot": "ult", "move": "rage_move"}.get(wanted, wanted)
-	_slam_left -= delta
-	if _slam_left > 0:
-		wanted = "slam"
-	if not _sprite.sprite_frames.has_animation(wanted):
-		wanted = "idle"
-	_sprite.play(wanted)
+	_changing -= delta
+	if _changing <= 0:
+		_animate(warning, attacking)
 	queue_redraw()
 	_shield.visible = guarded()
 	_shield.queue_redraw()
@@ -218,6 +259,27 @@ func step(delta: float, hero: Node2D) -> void:
 	if not attacking and _timer <= 0 and hero.is_alive():
 		if not _change_phase(enraged):
 			_act(hero, enraged)
+
+
+## A cast is started by the step that strikes; between them the body stands or walks.
+func _animate(warning: bool, attacking: bool) -> void:
+	if attacking or _charge_left > 0:
+		if _sprite.animation != _pose:
+			_pose_now()
+		elif _move in HELD:
+			var middle := int(_sprite.sprite_frames.get_frame_count(_pose) * 0.6)
+			if _sprite.frame >= middle:
+				_sprite.pause()
+				_sprite.frame = middle
+		return
+	var wanted := "hit" if _hit_left > 0 and not warning else "idle" if warning or velocity == Vector2.ZERO else "move"
+	if not _sprite.sprite_frames.has_animation(wanted):
+		wanted = "idle"
+	# The end of a blow is let play before the body goes back to walking.
+	if _sprite.animation in [&"atk", &"shoot", &"ult"] and _sprite.is_playing() and not warning:
+		return
+	if _sprite.animation != wanted or not _sprite.is_playing():
+		_sprite.play(wanted)
 
 
 ## Whoever keeps circling close gets a burst under the feet of the boss.
@@ -245,7 +307,16 @@ func _change_phase(enraged: bool) -> bool:
 	_waves = [[PHASE_PAUSE, "rest", 0]]
 	_wave_wait = PHASE_PAUSE
 	_enraged_attack = enraged
-	_roar_left = 0.9
+	# The next form stands up where the last one was.
+	_sprite.sprite_frames = SpriteLibrary.animations(sheets(id, phase))
+	_once()
+	if _sprite.sprite_frames.has_animation(&"change"):
+		_sprite.play(&"change")
+		_changing = PHASE_PAUSE
+	else:
+		_sprite.play(&"idle")
+	if phase < 3:
+		SpriteLibrary.warm(sheets(id, phase + 1).values())
 	Sound.play("roar")
 	phased.emit(self, phase)
 	_later.clear()
@@ -321,16 +392,17 @@ func called() -> String:
 
 ## Queues the steps of the next move.
 func _act(hero: Node2D, enraged: bool) -> void:
-	var move := _moves[_attack % _moves.size()]
+	var entry := _moves[_attack % _moves.size()]
+	var move := entry.get_slice(":", 0)
+	_move = move
 	_attack += 1
 	_enraged_attack = enraged
 	_shielding = move in SHIELDED
-	_pose = "move" if move == "hops" else "shoot" if move in ["ring", "aimed", "rain", "wave", "roots", "chain"] or move in Signatures.CASTING else "attack"
-	# The lich raises a spike under the hero, and slams the ground when enraged.
-	if _boss["id"] == "lich":
+	_pose = entry.get_slice(":", 1) if ":" in entry else "atk" if move in POSES["atk"] else "shoot" if move in POSES["shoot"] else "ult"
+	# The lich raises a spike under whoever it strikes at.
+	if _boss["id"] == "lich" and _pose == "atk":
 		slam.emit("boss-lich-spike", position if enraged else hero.position, radius + 30.0 if enraged else 12.0)
-		if enraged:
-			_slam_left = 0.8
+	_pose_now()
 	Signatures.queue(self, move, enraged)
 	match move:
 		"ring":
@@ -343,11 +415,20 @@ func _act(hero: Node2D, enraged: bool) -> void:
 			for i in (3 if enraged else 2):
 				_waves.append([0.05 if i == 0 else CHARGE_TIME + 0.1, "aim", i])
 				_waves.append([DASH_PAUSE, "dash", i])
-			_waves.append([CHARGE_TIME + 0.1, "ring", 0])
+			# Only a mini-boss ends its rushes with a ring of shots.
+			if _boss["kind"] == "mini":
+				_waves.append([CHARGE_TIME + 0.1, "ring", 0])
 		"summon":
-			_waves.append([0.2, "summon", 0])
+			_waves.append([0.4, "summon", 0])
+			if _boss["kind"] == "mini":
+				for i in (3 if enraged else 2):
+					_waves.append([0.35, "aimed", i])
+			else:
+				_waves.append([0.5, "wait", 0])
+		"smash":
 			for i in (3 if enraged else 2):
-				_waves.append([0.35, "aimed", i])
+				_waves.append([0.1 if i == 0 else 0.8, "smash", i])
+			_waves.append([0.7, "wait", 0])
 		"rain":
 			for i in (7 if enraged else 5):
 				_waves.append([0.15 if i == 0 else 0.28, "rain", i])
@@ -385,6 +466,9 @@ func _act(hero: Node2D, enraged: bool) -> void:
 			_waves.append([LEAP_TIME, "land", 0])
 	# The pause lets the last volley be seen before the shield drops.
 	_waves.append([0.25, "rest", 0])
+	# A shot leaves when the arm has come forward, not when it starts to move.
+	if _waves[0][1] in ["ring", "aimed", "tome", "wall"]:
+		_waves[0][0] = maxf(_waves[0][0], 0.45)
 	_wave_wait = _waves[0][0]
 
 
@@ -401,12 +485,13 @@ func _step_waves(delta: float, hero: Node2D) -> void:
 	var index: int = wave[2]
 	var from := position + Vector2(0, -radius)
 	var aim := from.direction_to(hero.position + Vector2(0, -6))
-	var shot: String = _boss["projectile"]
+	var shot := projectile()
+	# Each new strike is drawn again; a volley that follows at once rides on the same swing.
+	if not wave[1] in ["wait", "rest", "aim", "dash", "land", "mark"] and not _move in HELD \
+			and (not _sprite.is_playing() or _sprite.animation != _pose):
+		_pose_now()
 	match wave[1]:
 		"ring":
-			# An enraged boss fills the ring with its stronger projectile.
-			if enraged and _boss["ult_projectile"] != "":
-				shot = _boss["ult_projectile"]
 			var count := 16 if enraged else 12
 			Sound.play("bossattack")
 			# Every other ring is turned half a step, so the gap has to be found again.
@@ -430,6 +515,14 @@ func _step_waves(delta: float, hero: Node2D) -> void:
 			if index > 0:
 				at += Vector2.from_angle(randf() * TAU) * randf_range(22.0, 64.0)
 			tell.emit({"kind": "circle", "position": at, "radius": 26.0, "fill": 0.8, "damage": damage * 0.8})
+		"smash":
+			Sound.play("rockfall")
+			# The ground in front of the boss, towards the hero; in the last form it quakes outwards too.
+			var reach := clampf(position.distance_to(hero.position), radius, radius + 60.0)
+			var where := position + position.direction_to(hero.position) * reach
+			tell.emit({"kind": "circle", "position": where, "radius": 46.0, "fill": 0.55, "damage": damage})
+			if phase == 3 and index == 1:
+				tell.emit({"kind": "wave", "position": position, "radius": 240.0, "damage": damage * 0.6})
 		"wave":
 			Sound.play("bossattack")
 			tell.emit({"kind": "wave", "position": position, "radius": 240.0, "damage": damage * 0.7})

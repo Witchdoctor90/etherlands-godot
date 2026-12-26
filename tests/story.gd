@@ -73,12 +73,15 @@ func _process(_delta: float) -> bool:
 			run.pact.judge()
 			_check(run.contract == "failed" and run.essence == 80, "the bookie takes thirty: %d" % run.essence)
 			_check(is_equal_approx(run.coins, 90.0), "coins stay")
-			run._free_boss("knight", run.hero().position + Vector2(40, 0))
+			run.cells[run.at]["type"] = "boss"
+			run._spawn_boss("boss", "knight")
+			run._boss.hp = 0.0
 		200:
 			var run: Node = _app.run
-			_check(run._hud.talking(), "the freed boss speaks")
-		800:
+			_check(run._hud.talking() and run._farewell != null, "the beaten boss speaks before it falls")
+		1100:
 			_check(not _app.run._hud.talking(), "and falls silent")
+			_check(_app.run._farewell == null and _app.run._camera.get_parent() == _app.run.hero(), "gone, and the camera is back")
 			print("story: errors=%d" % _errors)
 			quit(1 if _errors > 0 else 0)
 	return false

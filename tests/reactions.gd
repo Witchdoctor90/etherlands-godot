@@ -760,6 +760,10 @@ func _bosses(hero: Node2D) -> void:
 func _signatures(hero: Node2D) -> void:
 	var data: Node = root.get_node("Data")
 	for id: String in data.bosses.keys().filter(func(boss_id: String) -> bool: return data.bosses[boss_id]["kind"] == "boss"):
+		for form in [1, 2, 3]:
+			var sheets: Dictionary = load("res://game/boss.gd").sheets(id, form)
+			for animation: String in ["idle", "move", "atk", "shoot", "ult"]:
+				_check(sheets.has(animation), "%s: form %d has no %s" % [id, form, animation])
 		for column: String in ["moves", "moves2", "moves3"]:
 			for move: String in String(data.bosses[id][column]).split("|"):
 				_clear()

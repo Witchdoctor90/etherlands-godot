@@ -113,7 +113,7 @@ static func play(boss: Node2D, hero: Node2D, what: String, index: int) -> void:
 			var y := 24.0
 			while y <= 248.0:
 				if absf(y - gap) > 22.0:
-					boss.shoot.emit(boss._boss["projectile"], Vector2(458.0 if right else 22.0, y),
+					boss.shoot.emit(boss.projectile(), Vector2(458.0 if right else 22.0, y),
 						Vector2.LEFT if right else Vector2.RIGHT, 95.0, damage * 0.6, "")
 				y += 14.0
 		"scythe":
@@ -164,7 +164,7 @@ static func play(boss: Node2D, hero: Node2D, what: String, index: int) -> void:
 		"tome":
 			var from := at + Vector2(0, -boss.radius)
 			for arm in (3 if enraged else 2):
-				boss.shoot.emit(boss._boss["projectile"], from, Vector2.from_angle(index * 0.27 + TAU * arm / (3 if enraged else 2)),
+				boss.shoot.emit(boss.projectile(), from, Vector2.from_angle(index * 0.27 + TAU * arm / (3 if enraged else 2)),
 					80.0, damage * 0.5, "")
 		"breath":
 			Sound.play("roar")
@@ -277,7 +277,7 @@ static func ambient(boss: Node2D, hero: Node2D) -> void:
 			_shelves(boss)
 		"mech":
 			var corner: Vector2 = CORNERS[boss._blows % CORNERS.size()]
-			boss.shoot.emit(boss._boss["projectile"], corner, corner.direction_to(hero.position), 120.0, damage * 0.5, "")
+			boss.shoot.emit(boss.projectile(), corner, corner.direction_to(hero.position), 120.0, damage * 0.5, "")
 
 
 ## Shelves that stand for a while, then turn up somewhere else.

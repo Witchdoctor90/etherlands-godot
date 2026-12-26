@@ -143,7 +143,9 @@ var _gun := Sprite2D.new()
 var _use_left := 0.0
 var _trail_wait := 0.0
 ## Size of a weapon in hand against how the pack draws it, and how long its own action lasts.
-const GUN_SIZE := 0.65
+const GUN_SIZE := 0.75
+## Larger than the pack draws them: a third more, so that a hero reads beside the bosses.
+const SIZE := 4.0 / 3.0
 const USE_TIME := 0.4
 
 
@@ -165,7 +167,9 @@ func setup(hero_id: String) -> void:
 	crit = row["crit"] + Talents.total(id, "crit") + (0.1 if ability["passive"] == "eagle" else 0.0)
 	lifesteal = Talents.total(id, "lifesteal")
 	power = 1.0 + level + Talents.total(id, "damage") + Altar.total("damage")
-	_sprite.position.y = -8
+	# The feet stay where they stood.
+	_sprite.scale = Vector2(SIZE, SIZE)
+	_sprite.position.y = 5.0 - 13.0 * SIZE
 	_sprite.animation_changed.connect(_stand)
 	wear_outfit()
 	_sprite.play(&"idle")
@@ -219,12 +223,12 @@ func _hand() -> Vector2:
 	var data := SpriteLibrary.entry(strip)
 	var hands: Array = data.get("hands", [])
 	if _sprite.frame >= hands.size():
-		return Vector2(0, -6)
+		return Vector2(0, -8)
 	var near: Array = hands[_sprite.frame][0]
 	var at := Vector2(near[0], near[1]) / float(data.get("density", 1.0)) - Vector2(data["width"], data["height"]) / 2.0
 	if _sprite.flip_h:
 		at.x = -at.x
-	return at + _sprite.offset + _sprite.position
+	return (at + _sprite.offset) * SIZE + _sprite.position
 
 
 ## Holds the weapon by its grip and runs its own frames: at rest, or through a shot or a swing.
@@ -756,7 +760,8 @@ func _leave_trail(delta: float, direction: Vector2) -> void:
 	_trail_wait = 0.06 if _dodge_left > 0 else 0.16
 	var mark := AnimatedSprite2D.new()
 	mark.sprite_frames = SpriteLibrary.animations({"idle": sprite}, ["idle"])
-	mark.position = position + Vector2(0, -5)
+	mark.position = position + Vector2(0, -7)
+	mark.scale = _sprite.scale
 	mark.flip_h = aim.x < 0
 	mark.animation_finished.connect(mark.queue_free)
 	add_sibling(mark)

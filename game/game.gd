@@ -138,6 +138,8 @@ var best_combo := 0
 var _combo_left := 0.0
 var _last_weapon := ""
 ## Damage the hero had taken when the current boss room was entered.
+## The boss that is saying its last: the camera is on it and nothing else moves.
+var _farewell: AnimatedSprite2D
 var _boss_picks := {}
 var _boss_taken := 0.0
 var _last_taken := 0.0
@@ -1377,6 +1379,9 @@ func _physics_process(delta: float) -> void:
 		_time += delta
 		_watch(delta)
 	_fit_camera()
+	if _farewell:
+		_update_hud()
+		return
 	if _leaving.is_valid():
 		_step_leaving(delta)
 		return
@@ -1475,7 +1480,8 @@ func _step_room(delta: float) -> void:
 		_next_wave -= delta
 		if _next_wave <= 0:
 			_spawn_wave()
-	elif _enemies.is_empty() and _room.locked:
+	elif _enemies.is_empty() and _room.locked and _farewell == null:
+		# A boss has its scene before the room counts as cleared.
 		_on_cleared(info)
 	_step_reward(delta)
 	_update_focus()
@@ -1561,7 +1567,7 @@ func _on_cleared(info: Dictionary) -> void:
 		_controls.release()
 		# The last boss has its say before the run is over.
 		var after := create_tween()
-		after.tween_interval(1.7 + _hud.SAID_FOR * Freed.talk(_last_boss, hero_id).size())
+		after.tween_interval(1.7)
 		after.tween_callback(finished.emit.bind(true))
 	elif info["type"] in ["mini", "boss"]:
 		_find_blueprint(info["type"])
@@ -1661,8 +1667,8 @@ func _remove_dead() -> void:
 				Meta.count(kind)
 				if kind == "bosses" and _hero.taken <= _boss_taken:
 					Meta.count("flawless")
-				if kind == "bosses":
-					_free_boss(enemy.id, enemy.position)
+				if kind == "bosses" and enemy == _boss and not mode in ["training", "tutorial"]:
+					_last_words(enemy)
 			_hero.energy = minf(_hero.energy + 1, _hero.max_energy)
 			xp += enemy.cost * 2
 			effect("fx-poof", enemy.position + Vector2(0, -enemy.radius))
@@ -1674,6 +1680,8 @@ func _remove_dead() -> void:
 			Sound.play({"dec-body-slime": "slime", "dec-body-bones": "skeleton", "dec-body-ghost": "ghost", "dec-body-humanoid": "zombie",
 				"dec-body-beast": "bat"}.get(enemy.remains, "kill"))
 			_drop_remains(enemy)
+			if enemy.is_boss:
+				_sweep()
 			loot.drop_from_enemy(enemy)
 			if enemy.has_meta(&"mimic"):
 				finds.spit(enemy.position)
@@ -1690,18 +1698,57 @@ func _remove_dead() -> void:
 			enemy.queue_free()
 
 
-## With the shard out of it the boss stands there as it used to be, and says so.
-func _free_boss(id: String, where: Vector2) -> void:
-	var talk := Freed.talk(id, hero_id)
-	if talk.is_empty() or mode == "training":
-		return
-	var self_again := _sprite("boss-%s-peace-idle" % id, _room.free_near(where))
-	self_again.offset.y = -SpriteLibrary.body("boss-%s-peace-idle" % id).end.y
-	self_again.modulate.a = 0.0
-	var rise := self_again.create_tween()
-	rise.tween_interval(0.9)
-	rise.tween_property(self_again, "modulate:a", 1.0, 0.8)
-	rise.tween_callback(_hud.say.bind(talk))
+## The camera goes to the beaten boss, it says what it has to, falls, and is gone.
+func _last_words(boss: Node2D) -> void:
+	var talk := Freed.talk(boss.id, hero_id)
+	var row: Dictionary = boss._boss
+	var stand: String = Boss.sheets(boss.id, boss.phase)["idle"]
+	_farewell = AnimatedSprite2D.new()
+	_farewell.sprite_frames = SpriteLibrary.animations({"stand": stand, "death": row["death"]}, ["death"])
+	_farewell.position = boss.position + Vector2(0, boss.ground)
+	_farewell.flip_h = boss._sprite.flip_h
+	_farewell.play(&"stand")
+	_world.add_child(_farewell)
+	_controls.release()
+	for shot: Node2D in _enemy_shots + _shots:
+		shot.queue_free()
+	_enemy_shots.clear()
+	_shots.clear()
+	# What it had called falls with it.
+	for other: Node2D in _enemies:
+		if other != boss and not other is Part:
+			other.hp = 0
+			other.create_tween().tween_property(other, "modulate:a", 0.0, 0.5)
+	_hud.say(talk)
+	_camera.reparent(_world)
+	var frames := _farewell.sprite_frames
+	var fall := frames.get_frame_count(&"death") / frames.get_animation_speed(&"death")
+	var scene := _farewell.create_tween()
+	scene.tween_property(_camera, "global_position", _farewell.position, 0.6).set_trans(Tween.TRANS_SINE)
+	scene.tween_interval(maxf(_hud.SAID_FOR * talk.size() - 0.6, 0.6))
+	scene.tween_callback(func() -> void:
+		Sound.play("rockfall")
+		_farewell.play(&"death"))
+	scene.tween_interval(fall + 0.5)
+	scene.tween_property(_farewell, "modulate:a", 0.0, 0.7)
+	scene.tween_callback(_end_farewell)
+
+
+func _end_farewell() -> void:
+	_camera.reparent(_hero)
+	_camera.position = Vector2.ZERO
+	_farewell.queue_free()
+	_farewell = null
+
+
+## Clears the floor of what a fight left on it: remains, puddles, warnings.
+func _sweep() -> void:
+	for mark: Node in _floor_layer.get_children():
+		if mark.has_meta(&"remains"):
+			var fade := mark.create_tween()
+			fade.tween_property(mark, "modulate:a", 0.0, 0.6)
+			fade.tween_callback(mark.queue_free)
+	_clear_tells()
 
 
 # --- what combat needs from the run ---
@@ -2139,11 +2186,9 @@ func _on_roar(boss: Node2D) -> void:
 ## Leaves the body (or the boss's death animation) on the floor.
 func _drop_remains(enemy: Node2D) -> void:
 	if enemy.is_boss:
-		var row: Dictionary = enemy._boss
-		if row["death"] != "":
-			effect(row["death"], enemy.position + Vector2(0, -enemy.radius))
-		for offset in [-14.0, 14.0]:
-			_lay("dec-deb-stone", enemy.position + Vector2(offset, 4))
+		# A floor boss falls in its own scene; the others fall where they stand.
+		if _farewell == null and enemy._boss["death"] != "":
+			effect(enemy._boss["death"], enemy.position + Vector2(0, enemy.ground))
 	else:
 		_lay(enemy.remains, enemy.position)
 		var spill: String = {"dec-body-slime": "slime", "dec-body-plant": "poison", "dec-body-fungus": "acid", "dec-body-demon": "blood",
@@ -2182,6 +2227,7 @@ func _lay(sprite: String, where: Vector2) -> void:
 	var picture := Sprite2D.new()
 	picture.texture = SpriteLibrary.frame(sprite, int(SpriteLibrary.entry(sprite)["frames"]) - 1)
 	picture.position = where
+	picture.set_meta(&"remains", true)
 	_floor_layer.add_child(picture)
 
 
@@ -2251,8 +2297,7 @@ func _ready_boss(type: String) -> String:
 	if not _boss_picks.has(key):
 		var choices := _boss_choices(type)
 		_boss_picks[key] = choices[random.randi() % choices.size()]
-		SpriteLibrary.warm(Data.bosses[_boss_picks[key]].values().filter(func(value: Variant) -> bool:
-			return value is String and value.begins_with("boss-")))
+		SpriteLibrary.warm(Boss.sheets(_boss_picks[key], 1).values())
 	return _boss_picks[key]
 
 

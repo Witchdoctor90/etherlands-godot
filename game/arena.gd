@@ -70,6 +70,8 @@ func _bring() -> void:
 	run.biome = choices[run.random.randi() % choices.size()]
 	# A weapon left lying is gone once the next wave comes.
 	run.loot.discard_arms()
+	# Nor is anything else of the last one.
+	run._sweep()
 	run.toast("Wave %d" % number)
 	if number % BOSS_EVERY == 0:
 		run._spawn_boss("mini")
