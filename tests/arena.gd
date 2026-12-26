@@ -8,6 +8,7 @@ var _brutes := 0
 var _powers := 0
 var _gems := 0
 var _done := false
+var _over := 0
 
 
 func _initialize() -> void:
@@ -34,7 +35,7 @@ func _process(_delta: float) -> bool:
 		_app.act("@arena")
 		return false
 	if _frame < 10 or _done:
-		if _done and _frame % 90 == 0:
+		if _done and _frame == _over + 120:
 			_check(_app.current() == "RunDefeat", "the defeat screen: " + _app.current())
 			# A run is counted on the way off its last screens.
 			_app.open_menu()
@@ -70,6 +71,7 @@ func _process(_delta: float) -> bool:
 		_check(_powers >= 1, "a power after a brute: %d" % _powers)
 		_check(run.floor_number == 2, "deeper foes: %d" % run.floor_number)
 		_done = true
+		_over = _frame
 		_app.run.hero().died.emit()
 	if _frame > 8000:
 		_check(false, "stuck at wave %d, screen %s" % [run.arena_done, _app.current()])
