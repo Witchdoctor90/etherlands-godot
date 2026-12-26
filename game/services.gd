@@ -155,7 +155,7 @@ func screen(id: String) -> Dictionary:
 			var bets := []
 			for bet: String in run.pact.offers():
 				bets.append([run.pact.words(bet), "@do:pact:" + bet])
-			return _data("PLACE YOUR BET", ["Bet on yourself."], bets + [["Not now", "@resume"]], "npc-merchant-idle")
+			return _data("PLACE YOUR BET", ["Lose, and the bookie takes a third of your coins."], bets + [["Not now", "@resume"]], "por-bookie")
 		"CurseOffer":
 			return _data("CURSE", ["A gift with a price."], [["Accept", "@do:curse"], ["Decline", "@resume"]], "ic-curse-01")
 		"Secret":

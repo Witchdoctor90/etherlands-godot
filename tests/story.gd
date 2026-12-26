@@ -1,0 +1,76 @@
+extends SceneTree
+## The story told without words, what freed bosses say, and the price of a lost bet.
+
+var _frame := 0
+var _errors := 0
+var _app: Node
+var _coins := 0.0
+
+
+func _initialize() -> void:
+	_app = load("res://scenes/app.tscn").instantiate()
+	root.add_child(_app)
+
+
+func _check(ok: bool, what: String) -> void:
+	if not ok:
+		_errors += 1
+		print("FAIL ", what)
+
+
+func _process(_delta: float) -> bool:
+	_frame += 1
+	var save: Node = root.get_node("SaveGame")
+	var data: Node = root.get_node("Data")
+	match _frame:
+		3:
+			save.data.erase("intro_seen")
+			_app.act("@lobby")
+			_check(is_instance_valid(_app.story) and _app.lobby != null, "the story comes before the first walk in the hall")
+		20:
+			var story: CanvasLayer = _app.story
+			for i in 5:
+				story.turn()
+			_check(story.page == 5, "six pictures")
+			story.turn()
+		22:
+			_check(not is_instance_valid(_app.story) and save.data["intro_seen"], "over after the last picture")
+			_app.open_menu()
+			_app.act("@lobby")
+			_check(not is_instance_valid(_app.story), "told only once")
+			_app.open_menu()
+			save.data.erase("intro_seen")
+			_app.act("@lobby")
+			_app.back()
+		24:
+			_check(not is_instance_valid(_app.story) and _app.lobby != null, "back skips the story")
+			var Freed: GDScript = load("res://game/freed.gd")
+			var Sprites: GDScript = load("res://scripts/sprite_library.gd")
+			for id: String in data.bosses:
+				if data.bosses[id]["kind"] != "boss":
+					continue
+				for hero: String in data.heroes:
+					var talk: Array = Freed.talk(id, hero)
+					_check(not talk.is_empty(), "a line for " + id)
+					for line: Array in talk:
+						_check(not Sprites.entry(line[0]).is_empty() and line[2] != "", "face and words " + id)
+				_check(not Sprites.entry("boss-%s-peace-idle" % id).is_empty(), "peaceful " + id)
+			for hero: String in data.heroes:
+				var own: String = Freed.OWN.get(hero, "")
+				_check(own != "" and Freed.talk(own, hero)[0][2] != Freed.LINES[own], "own boss of " + hero)
+			_app.act("@run")
+		30:
+			var run: Node = _app.run
+			run.coins = 90.0
+			run.pact.accept("loyal")
+			run.pact.swapped()
+			_check(run.contract == "failed" and is_equal_approx(run.coins, 60.0), "the bookie takes a third: %s" % run.coins)
+			run._free_boss("knight", run.hero().position + Vector2(40, 0))
+		200:
+			var run: Node = _app.run
+			_check(run._hud.talking(), "the freed boss speaks")
+		800:
+			_check(not _app.run._hud.talking(), "and falls silent")
+			print("story: errors=%d" % _errors)
+			quit(1 if _errors > 0 else 0)
+	return false

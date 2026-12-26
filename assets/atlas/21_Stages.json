@@ -1478,6 +1478,33 @@
    "strip": "01_Sprites_1x/21_Stages/icons/icon-sp-ticket.png"
   },
   {
+   "id": "npc-bookie-act",
+   "name": "Букмекер · підкидає монету",
+   "width": 24,
+   "height": 24,
+   "frames": 6,
+   "fps": 8,
+   "strip": "01_Sprites_1x/21_Stages/npcs/npc-bookie-act.png"
+  },
+  {
+   "id": "npc-bookie-idle",
+   "name": "Букмекер · idle",
+   "width": 24,
+   "height": 24,
+   "frames": 4,
+   "fps": 6,
+   "strip": "01_Sprites_1x/21_Stages/npcs/npc-bookie-idle.png"
+  },
+  {
+   "id": "npc-bookie-run",
+   "name": "Букмекер · біг",
+   "width": 24,
+   "height": 24,
+   "frames": 6,
+   "fps": 10,
+   "strip": "01_Sprites_1x/21_Stages/npcs/npc-bookie-run.png"
+  },
+  {
    "id": "npc-bookie-take",
    "name": "Букмекер · забирає ставку",
    "width": 24,
@@ -1485,6 +1512,15 @@
    "frames": 8,
    "fps": 8,
    "strip": "01_Sprites_1x/21_Stages/npcs/npc-bookie-take.png"
+  },
+  {
+   "id": "por-bookie",
+   "name": "Букмекер",
+   "width": 48,
+   "height": 48,
+   "frames": 4,
+   "fps": 1,
+   "strip": "01_Sprites_1x/21_Stages/por/por-bookie.png"
   },
   {
    "id": "por-boss-archivist-peace",

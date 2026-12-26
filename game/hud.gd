@@ -28,6 +28,11 @@ var _toast_left := 0.0
 var _banner := ""
 var _banner_time := 0.0
 var _combo_shown := 0
+## How long one line of someone's talk stays.
+const SAID_FOR := 3.5
+## Lines still to be said: [portrait, name, words]; the first is on show.
+var _talk: Array = []
+var _talk_left := 0.0
 
 
 func _ready() -> void:
@@ -49,6 +54,16 @@ func toast(text: String) -> void:
 	_toast_left = 2.0
 
 
+## Someone speaks, a line after a line, under the fight's own words.
+func say(lines: Array) -> void:
+	_talk = lines.duplicate()
+	_talk_left = SAID_FOR
+
+
+func talking() -> bool:
+	return not _talk.is_empty()
+
+
 ## One of the pack's banners: "ui-hud-clear" or "ui-hud-warning".
 func banner(sprite: String) -> void:
 	_banner = sprite
@@ -62,6 +77,11 @@ func busy() -> bool:
 
 func _process(delta: float) -> void:
 	_toast_left -= delta
+	if talking():
+		_talk_left -= delta
+		if _talk_left <= 0:
+			_talk.pop_front()
+			_talk_left = SAID_FOR
 	# A banner waits its turn behind the words of a trial.
 	if not (run and run.trials.notice_left > 0):
 		_banner_time += delta
@@ -332,7 +352,9 @@ func _draw() -> void:
 		var index := mini(int(_banner_time * 10), 5) if _banner == "ui-hud-clear" else int(_banner_time * 6) % 4
 		var texture := SpriteLibrary.frame(_banner, index)
 		_picture(_banner, Vector2((size.x - texture.get_width() * 2) / 2, 58), 2.0, index)
-	if run.hints.line != "" and not busy():
+	if talking():
+		_draw_talk()
+	if run.hints.line != "" and not busy() and not talking():
 		var wide := _width(run.hints.line, 10) + 18
 		# Low, clear of the hero and of what stands above; over the toast's place.
 		var high: bool = not run.loot.near_arm().is_empty()
@@ -345,12 +367,26 @@ func _draw() -> void:
 	if _toast_left > 0:
 		var fade := minf(1.0, _toast_left * 2.5)
 		var wide := _width(_toast, 11) + 18
-		var area := Rect2((size.x - wide) / 2, size.y - (40 if run.loot.near_arm().is_empty() else 118), wide, 18)
+		var low := 90 if talking() else 40
+		var area := Rect2((size.x - wide) / 2, size.y - (low if run.loot.near_arm().is_empty() else 118), wide, 18)
 		area.position.x = _beside_dash(area)
 		draw_rect(area.grow(2), Color(LINE, fade))
 		draw_rect(area, Color(PANEL, fade))
 		draw_rect(Rect2(area.position, Vector2(3, area.size.y)), Color(GOLD, fade))
 		draw_string(FONT, area.position + Vector2(10, 13), _toast, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1, 1, 1, fade))
+
+
+## The face, the name and the words of who is speaking.
+func _draw_talk() -> void:
+	var line: Array = _talk[0]
+	var wide := 300.0
+	var area := Rect2((size.x - wide) / 2, size.y - 68 if run.loot.near_arm().is_empty() else 66.0, wide, 46)
+	area.position.x = _beside_dash(area)
+	_box(area)
+	var face := SpriteLibrary.frame(line[0])
+	_picture(line[0], area.position + Vector2(5, 5), 36.0 / face.get_width())
+	_words(area.position + Vector2(47, 13), line[1], 10, GOLD)
+	draw_multiline_string(FONT, area.position + Vector2(47, 26), line[2], HORIZONTAL_ALIGNMENT_LEFT, wide - 54, 10, 2)
 
 
 ## Where a line of text at the foot starts so that it never lies over the dash button,

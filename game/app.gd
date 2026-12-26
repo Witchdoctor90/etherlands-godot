@@ -20,6 +20,7 @@ const View := preload("res://ui/design_view.gd")
 const Binders := preload("res://ui/binders.gd")
 const Meta := preload("res://game/meta.gd")
 const Lobby := preload("res://game/lobby.gd")
+const Intro := preload("res://game/intro.gd")
 const KeyEditor := preload("res://game/key_editor.gd")
 const Forge := preload("res://game/forge.gd")
 const Difficulty := preload("res://game/difficulty.gd")
@@ -63,6 +64,8 @@ var result: Dictionary:
 		return _result
 ## Victories before the game asks to be rated.
 const RATE_AFTER := 3
+## The wordless story, while it is on show.
+var story: CanvasLayer
 ## Which rewarded ad is being watched.
 var _ad := ""
 
@@ -157,7 +160,10 @@ func act(action: String) -> void:
 		"@menu":
 			open_menu()
 		"@lobby":
-			open_lobby()
+			if SaveGame.data.get("intro_seen", false):
+				open_lobby()
+			else:
+				_tell_story()
 		"@resume":
 			resume()
 		"@back":
@@ -380,6 +386,9 @@ func _bank() -> void:
 
 
 func back() -> void:
+	if is_instance_valid(story):
+		story.finish()
+		return
 	if stack.size() > 1:
 		stack.pop_back()
 		_show()
@@ -425,6 +434,19 @@ func _announce() -> void:
 		picked["toast"] = fresh[0]
 		Meta.save()
 		open("AchievementToast")
+
+
+## The pictures of how it all began, once, on the way into the hall for the first time.
+func _tell_story() -> void:
+	SaveGame.data["intro_seen"] = true
+	SaveGame.save()
+	open_lobby()
+	lobby.set_active(false)
+	story = Intro.new()
+	story.ended.connect(func() -> void:
+		if lobby:
+			lobby.set_active(true))
+	add_child(story)
 
 
 ## The room of the hall the player is in and where they stood, so that closing a screen
@@ -638,6 +660,9 @@ func _do(command: String, argument: String) -> void:
 
 
 func pause() -> void:
+	# The run is already won: only the last words are left.
+	if run.is_over():
+		return
 	# Leaving the training room needs no menu: there is nothing to keep or to give up.
 	if run.mode == "training":
 		open_lobby(true)

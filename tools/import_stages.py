@@ -26,7 +26,7 @@ for name in os.listdir("assets/atlas"):
 sprites = []
 for file, entry in sorted(entries.items()):
     source = os.path.join(pack, file)
-    if os.path.exists(os.path.join(before, file)) and "-peace-" not in file:
+    if os.path.exists(os.path.join(before, file)) and "-peace-" not in file and "bookie" not in file:
         continue
     if entry["id"] in known or not file.endswith(".png") or ".." in file or os.path.islink(source):
         continue

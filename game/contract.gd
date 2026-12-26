@@ -1,7 +1,7 @@
 extends RefCounted
 ## Bets on oneself. A bookie waits in the first room of every floor and offers three; one
 ## is held at a time. A bet won multiplies the essence earned while it stood, and a bet
-## lost costs only that bonus.
+## lost costs that bonus and a share of the coins of the run.
 
 ## id -> name, what it asks, multiplier, what is watched, its limit, floors ahead.
 ## A damage limit grows with the harm of the floor it is judged on.
@@ -17,6 +17,8 @@ const ALL := {
 	"iron": {"name": "IRON RUN", "goal": "Under %d damage for three floors", "mult": 2.5, "watch": "taken", "limit": 110.0, "ahead": 2},
 }
 const OFFERS := 3
+## The share of the run's coins the bookie takes for a lost bet.
+const STAKE := 1.0 / 3.0
 const FRAIL_SHARE := 0.75
 const ICONS := {"time": "ic-trial-timer", "boss_time": "ic-trial-timer", "taken": "ic-trial-nohit", "boss_taken": "ic-trial-nohit",
 	"ability": "ic-door-risk", "swap": "ic-door-weapon", "frail": "ic-door-health"}
@@ -53,9 +55,7 @@ func begin(info: Dictionary) -> void:
 	_sign = null
 	if info["type"] != "start" or run.stage != 1 or run.mode == "rush" or active():
 		return
-	_sign = run._sprite("npc-merchant-idle", run._room.SIZE / 2 + Vector2(0, -44))
-	# The merchant's brother, in the colours of his own trade.
-	_sign.modulate = Color(0.85, 0.65, 1.25)
+	_sign = run._sprite("npc-bookie-idle", run._room.SIZE / 2 + Vector2(0, -44))
 	_tag = Label.new()
 	_tag.text = "BETS"
 	_tag.add_theme_font_size_override("font_size", 8)
@@ -188,8 +188,30 @@ func _fail() -> void:
 	_give_back()
 	run.contract = "failed"
 	run.bet = {}
-	run.toast("Bet lost")
+	var taken := int(run.coins * STAKE)
+	run.coins -= taken
+	run.toast("The bet didn't pay off" + (": -%d coins" % taken if taken > 0 else ""))
 	Sound.play("block")
+	_collect(taken > 0)
+
+
+## The bookie steps up beside the hero, rakes the coins in and is gone.
+func _collect(paid: bool) -> void:
+	var at: Vector2 = run.hero().position
+	var side := 34.0 if at.x < run._room.SIZE.x / 2 else -34.0
+	var bookie: AnimatedSprite2D = run._sprite("npc-bookie-take", run._room.free_near(at + Vector2(side, 0)))
+	bookie.flip_h = side < 0
+	var shown := bookie.create_tween()
+	shown.tween_interval(1.6)
+	shown.tween_property(bookie, "modulate:a", 0.0, 0.4)
+	shown.tween_callback(bookie.queue_free)
+	if paid:
+		var coins: AnimatedSprite2D = run._sprite("fx-coins-to-bookie", (at + bookie.position) / 2)
+		coins.flip_h = side < 0
+		coins.z_index = 15
+		var flight := coins.create_tween()
+		flight.tween_interval(0.8)
+		flight.tween_callback(coins.queue_free)
 
 
 func _give_back() -> void:

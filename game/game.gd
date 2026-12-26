@@ -47,6 +47,7 @@ const Trials := preload("res://game/trials.gd")
 const Curses := preload("res://game/curses.gd")
 const HazardWeather := preload("res://game/hazard_weather.gd")
 const Contract := preload("res://game/contract.gd")
+const Freed := preload("res://game/freed.gd")
 const Projectile := preload("res://game/projectile.gd")
 const Combat := preload("res://game/combat.gd")
 const Reactions := preload("res://game/reactions.gd")
@@ -121,6 +122,7 @@ var xp := 0
 var kills := 0
 var dealt := 0.0
 var bosses_slain := 0
+var _last_boss := ""
 var combo := 0
 var best_combo := 0
 var _combo_left := 0.0
@@ -1532,7 +1534,10 @@ func _on_cleared(info: Dictionary) -> void:
 		loot.collect_all()
 		_done = true
 		_controls.release()
-		finished.emit(true)
+		# The last boss has its say before the run is over.
+		var after := create_tween()
+		after.tween_interval(1.7 + _hud.SAID_FOR * Freed.talk(_last_boss, hero_id).size())
+		after.tween_callback(finished.emit.bind(true))
 	elif info["type"] in ["mini", "boss"]:
 		_find_blueprint(info["type"])
 		_hero.heal(_hero.max_hp * 0.25)
@@ -1612,6 +1617,8 @@ func _remove_dead() -> void:
 				Meta.count(kind)
 				if kind == "bosses" and _hero.taken <= _boss_taken:
 					Meta.count("flawless")
+				if kind == "bosses":
+					_free_boss(enemy.id, enemy.position)
 			_hero.energy = minf(_hero.energy + 1, _hero.max_energy)
 			xp += enemy.cost * 2
 			effect("fx-poof", enemy.position + Vector2(0, -enemy.radius))
@@ -1627,6 +1634,7 @@ func _remove_dead() -> void:
 			if enemy.has_meta(&"mimic"):
 				finds.spit(enemy.position)
 			if enemy == _boss:
+				_last_boss = enemy.id
 				_boss = null
 				_clear_tells()
 				for trap: Node2D in traps:
@@ -1638,10 +1646,28 @@ func _remove_dead() -> void:
 			enemy.queue_free()
 
 
+## With the shard out of it the boss stands there as it used to be, and says so.
+func _free_boss(id: String, where: Vector2) -> void:
+	var talk := Freed.talk(id, hero_id)
+	if talk.is_empty() or mode == "training":
+		return
+	var self_again := _sprite("boss-%s-peace-idle" % id, _room.free_near(where))
+	self_again.modulate.a = 0.0
+	var rise := self_again.create_tween()
+	rise.tween_interval(0.9)
+	rise.tween_property(self_again, "modulate:a", 1.0, 0.8)
+	rise.tween_callback(_hud.say.bind(talk))
+
+
 # --- what combat needs from the run ---
 
 func hero() -> Node2D:
 	return _hero
+
+
+## True once the run is won and only the last words are being said.
+func is_over() -> bool:
+	return _done
 
 
 func enemies() -> Array:
