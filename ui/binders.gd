@@ -149,6 +149,10 @@ func _picture(slot: Dictionary, sprite: String) -> void:
 
 
 ## A pack sprite instead of a design picture.
+func _picture_at(sprite: String, rect: Rect2) -> void:
+	_portrait(_box(rect, "rgba(0, 0, 0, 0)"), sprite)
+
+
 func _portrait(node: Dictionary, sprite: String) -> void:
 	node.erase("img")
 	node["sprite"] = sprite
@@ -1122,6 +1126,14 @@ func _DailyQuests() -> void:
 ## The picture and the words of a reward, so that the card says what is really given.
 func _reward(slot: Dictionary, label: Dictionary, reward: Array) -> void:
 	var kind: String = reward[0]
+	if kind == "look":
+		var prize: Dictionary = Meta.Season.of()
+		for icon: Dictionary in view.by_class("ic", slot):
+			View.hide_node(icon)
+		var face: Rect2 = slot["rect"]
+		_portrait(_box(face.grow(-4), "rgba(0, 0, 0, 0)"), Meta.Skins.sprite(prize["hero"], "idle", prize["look"]))
+		view.set_text(label, "Skin")
+		return
 	_icon_in(slot, {"essence": "rune", "gems": "gem", "weapon": "chest"}[kind])
 	view.set_text(label, String(reward[1]).capitalize() if kind == "weapon" else _number(int(reward[1])))
 
@@ -1170,7 +1182,13 @@ func _DailyLogin() -> void:
 
 func _SeasonPass() -> void:
 	var level := Meta.season_level()
-	var xp := int(Meta.section("season").get("xp", 0))
+	var xp := int(Meta.season().get("xp", 0))
+	var month: Dictionary = Meta.Season.of()
+	var days: int = Meta.Season.days_left()
+	_text("SEASON 1 · CRYPT", month["name"])
+	var note := "%d %s left  ·  Pro prize: a new %s look" % [days, "day" if days == 1 else "days", String(Data.heroes[month["hero"]]["name"])]
+	_picture_at("ui-season-banner", Rect2(36, 318, 240, 48))
+	_label(Rect2(292, 334, 500, 18), note, 13, "rgb(216, 208, 245)")
 	_text("LV 4", "LV %d" % level)
 	_text("420 / 1000", "%d / %d" % [xp % Meta.SEASON_STEP if level < 7 else Meta.SEASON_STEP, Meta.SEASON_STEP])
 	view.set_bar(_bars()[-1], 1.0 if level >= 7 else (xp % Meta.SEASON_STEP) / float(Meta.SEASON_STEP))

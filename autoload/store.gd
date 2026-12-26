@@ -24,8 +24,8 @@ var _client: BillingClient
 ## Product id -> the price as Play words it, in the player's own money.
 var prices := {}
 var _buying := false
-## The season pass bought with gems.
-var pro := false
+## The month whose season pass was bought with gems, "YYYY-MM".
+var pro_month := ""
 ## Keys of everything already paid out: purchase tokens and finished runs.
 var _granted: Array = []
 
@@ -55,7 +55,10 @@ func load_account() -> void:
 			_write()
 		return
 	gems = int(data.get("gems", 0))
-	pro = data.get("pro", false)
+	pro_month = String(data.get("pro_month", ""))
+	# A pass of the old kind, bought once for good, covers the month it is first seen in.
+	if pro_month == "" and data.get("pro", false):
+		pro_month = Time.get_date_string_from_system().left(7)
 	_granted = data.get("granted", [])
 
 
@@ -137,13 +140,13 @@ func grant(key: String, amount: int) -> bool:
 	return true
 
 
-func set_pro() -> void:
-	pro = true
+func set_pro(month: String) -> void:
+	pro_month = month
 	_write()
 
 
 func _write() -> bool:
-	return SaveFile.write(PATH, {"version": 1, "gems": gems, "pro": pro, "granted": _granted})
+	return SaveFile.write(PATH, {"version": 1, "gems": gems, "pro_month": pro_month, "granted": _granted})
 
 
 ## Gems earned in the game.

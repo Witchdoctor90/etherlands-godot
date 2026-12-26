@@ -2,6 +2,8 @@ extends RefCounted
 ## Progress around the runs: achievements, daily things, season pass, mail, collection, settings.
 ## Everything lives in SaveGame.data; numbers read back from JSON are cast where used.
 
+const Season := preload("res://game/season.gd")
+const Skins := preload("res://game/skins.gd")
 const Data_ := preload("res://autoload/data.gd")
 const Save := preload("res://autoload/save_game.gd")
 
@@ -11,7 +13,10 @@ const PRO_PRICE := 600
 const HERO_PRICE := {"mage": 500, "archer": 1500, "rogue": 3000, "priest": 5000, "engineer": 8000}
 ## Free and PRO reward of every season level: kind, amount.
 const SEASON_FREE := [["essence", 40], ["essence", 60], ["gems", 2], ["essence", 70], ["essence", 100], ["gems", 3], ["weapon", "rare"]]
-const SEASON_PRO := [["gems", 5], ["essence", 150], ["gems", 8], ["essence", 200], ["weapon", "epic"], ["gems", 10], ["weapon", "legend"]]
+## The last PRO prize is the look of the month.
+const SEASON_PRO := [["gems", 5], ["essence", 150], ["gems", 8], ["essence", 200], ["weapon", "epic"], ["gems", 10], ["look", ""]]
+## Paid instead of a look the player already has.
+const SPARE_LOOK_GEMS := 100
 const LOGIN := [["essence", 30], ["essence", 50], ["gems", 2], ["essence", 70], ["essence", 100], ["gems", 5], ["weapon", "epic"]]
 const QUEST_XP := 140
 const DEAL_PRICE := {"rare": 100, "epic": 200, "legend": 400}
@@ -80,6 +85,11 @@ static func give(kind: String, amount: Variant) -> void:
 				var id: String = pool[randi() % pool.size()]
 				discover("weapons", id)
 				data()["next_weapon"] = id
+		"look":
+			# The amount is the month whose look it is.
+			var prize: Dictionary = Season.of(String(amount))
+			if not Skins.give_look(prize["hero"], prize["look"]):
+				Store.add(SPARE_LOOK_GEMS)
 	save()
 
 
@@ -252,35 +262,67 @@ static func buy_deal() -> bool:
 
 # --- season pass ---
 
+## What the player has done in the season that is on. A new month starts it over; what
+## was earned and not collected is handed over first.
+static func season() -> Dictionary:
+	var held := section("season")
+	var now: String = Season.month()
+	var month := String(held.get("id", ""))
+	if month == now:
+		return held
+	if month == "":
+		held["id"] = now
+		return held
+	var old := held.duplicate(true)
+	# Started over before anything is paid: paying may come back here.
+	held.clear()
+	held["id"] = now
+	var pro: bool = old.get("pro", false) or Store.pro_month == month
+	for reward: Array in _season_rewards(old, mini(int(old.get("xp", 0)) / SEASON_STEP, SEASON_FREE.size()), pro, month):
+		give(reward[0], reward[1])
+	save()
+	return held
+
+
+## Marks what is reached and not taken as taken, and returns it.
+static func _season_rewards(held: Dictionary, level: int, pro: bool, month: String) -> Array:
+	if not held.has("taken"):
+		held["taken"] = []
+	var out: Array = []
+	for i in level:
+		for row: Array in [["f", SEASON_FREE], ["p", SEASON_PRO]]:
+			var key := "%s%d" % [row[0], i]
+			if held["taken"].has(key) or (row[0] == "p" and not pro):
+				continue
+			held["taken"].append(key)
+			var reward: Array = row[1][i]
+			out.append([reward[0], month if reward[0] == "look" else reward[1]])
+	return out
+
+
 static func season_xp(amount: int) -> void:
-	section("season")["xp"] = int(section("season").get("xp", 0)) + amount
+	season()["xp"] = int(season().get("xp", 0)) + amount
 	save()
 
 
 static func season_level() -> int:
-	return mini(int(section("season").get("xp", 0)) / SEASON_STEP, SEASON_FREE.size())
+	return mini(int(season().get("xp", 0)) / SEASON_STEP, SEASON_FREE.size())
 
 
 static func season_pro() -> bool:
-	# The old place is still honoured.
-	return Store.pro or section("season").get("pro", false)
+	var held := season()
+	return Store.pro_month == held["id"] or held.get("pro", false)
 
 
 static func season_taken(key: String) -> bool:
-	return section("season").get("taken", []).has(key)
+	return season().get("taken", []).has(key)
 
 
-## Hands out every reached and not yet taken reward of the pass.
 static func season_collect() -> void:
-	if not section("season").has("taken"):
-		section("season")["taken"] = []
-	for i in season_level():
-		for row: Array in [["f", SEASON_FREE], ["p", SEASON_PRO]]:
-			var key := "%s%d" % [row[0], i]
-			if season_taken(key) or (row[0] == "p" and not season_pro()):
-				continue
-			section("season")["taken"].append(key)
-			give(row[1][i][0], row[1][i][1])
+	var held := season()
+	for reward: Array in _season_rewards(held, season_level(), season_pro(), held["id"]):
+		give(reward[0], reward[1])
+	save()
 
 
 static func season_waiting() -> bool:
@@ -293,7 +335,7 @@ static func season_waiting() -> bool:
 static func buy_pro() -> bool:
 	if season_pro() or not Store.spend(PRO_PRICE):
 		return false
-	Store.set_pro()
+	Store.set_pro(Season.month())
 	return true
 
 

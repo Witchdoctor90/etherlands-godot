@@ -21,6 +21,7 @@ const Binders := preload("res://ui/binders.gd")
 const Meta := preload("res://game/meta.gd")
 const Lobby := preload("res://game/lobby.gd")
 const Intro := preload("res://game/intro.gd")
+const Season := preload("res://game/season.gd")
 const KeyEditor := preload("res://game/key_editor.gd")
 const Forge := preload("res://game/forge.gd")
 const Difficulty := preload("res://game/difficulty.gd")
@@ -101,6 +102,7 @@ func _ready() -> void:
 		abandon_saved()
 	Store.gems_changed.connect(func(_total: int) -> void: _show())
 	open_menu()
+	Season.refresh(self)
 
 
 func current() -> String:
