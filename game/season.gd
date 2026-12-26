@@ -1,9 +1,8 @@
 extends RefCounted
-## The pass of the month: its name and the look that waits at its end. The list comes
-## with the game and is refreshed from the repository, so a month can be renamed or given
-## another prize without a new build. A month nobody wrote down still has a season.
+## The pass of the month and its name. The list comes with the game and is refreshed from
+## the repository, so a month can be renamed without a new build. A month nobody wrote
+## down still has a season.
 
-const Skins := preload("res://game/skins.gd")
 const BUNDLED := "res://data/season.json"
 const CACHE := "user://season.json"
 const URL := "https://raw.githubusercontent.com/Witchdoctor90/etherlands-godot/main/data/season.json"
@@ -19,7 +18,7 @@ static func month() -> String:
 	return Time.get_date_string_from_system().left(7)
 
 
-## Rows of a list that can be trusted: a known hero, a known look, a short name.
+## Rows of a list that can be trusted: a short name.
 static func read(text: String) -> Dictionary:
 	var parser := JSON.new()
 	if text.length() > LIMIT or parser.parse(text) != OK or not parser.data is Dictionary:
@@ -30,10 +29,8 @@ static func read(text: String) -> Dictionary:
 	var good := {}
 	for key: Variant in listed:
 		var row: Variant = listed[key]
-		if not row is Dictionary or not row.get("name") is String or not row.get("hero") is String or not row.get("look") is String:
-			continue
-		if Data.heroes.has(row["hero"]) and Skins.LOOKS.has(row["look"]):
-			good[String(key)] = {"name": String(row["name"]).left(NAME_LENGTH), "hero": row["hero"], "look": row["look"]}
+		if row is Dictionary and row.get("name") is String:
+			good[String(key)] = {"name": String(row["name"]).left(NAME_LENGTH)}
 	return good
 
 
@@ -61,12 +58,7 @@ static func of(which := "") -> Dictionary:
 	var id := which if which != "" else month()
 	if table().has(id):
 		return table()[id]
-	var number := id.get_slice("-", 0).to_int() * 12 + id.get_slice("-", 1).to_int()
-	var heroes: Array = Data.heroes.keys()
-	var hero: String = heroes[number % heroes.size()]
-	var looks: Array = Skins.LOOKS.keys()
-	return {"name": "%s'S MONTH" % String(Data.heroes[hero]["name"]).to_upper(), "hero": hero,
-		"look": looks[number / heroes.size() % looks.size()]}
+	return {"name": "NEW SEASON"}
 
 
 ## Days left, the one going included.

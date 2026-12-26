@@ -1,10 +1,10 @@
 {
   "seasons": {
-    "2026-12": {"name": "FIRST FROST", "hero": "knight", "look": "skin3"},
-    "2027-01": {"name": "LONG NIGHT", "hero": "mage", "look": "skin3"},
-    "2027-02": {"name": "THAW", "hero": "archer", "look": "skin3"},
-    "2027-03": {"name": "OPEN ROADS", "hero": "rogue", "look": "skin3"},
-    "2027-04": {"name": "DAWN VIGIL", "hero": "priest", "look": "skin3"},
-    "2027-05": {"name": "COGS AND SPARKS", "hero": "engineer", "look": "skin3"}
+    "2026-12": {"name": "FIRST FROST"},
+    "2027-01": {"name": "LONG NIGHT"},
+    "2027-02": {"name": "THAW"},
+    "2027-03": {"name": "OPEN ROADS"},
+    "2027-04": {"name": "DAWN VIGIL"},
+    "2027-05": {"name": "COGS AND SPARKS"}
   }
 }

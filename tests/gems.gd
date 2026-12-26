@@ -1,5 +1,5 @@
 extends SceneTree
-## What gems buy: looks of the heroes, a new roll of powers, a merchant's new goods.
+## What gems buy: a new roll of powers, a merchant's new goods.
 
 var _frame := 0
 var _errors := 0
@@ -24,31 +24,8 @@ func _process(_delta: float) -> bool:
 	var data: Node = root.get_node("Data")
 	match _frame:
 		3:
-			var Skins: GDScript = load("res://game/skins.gd")
-			var Sprites: GDScript = load("res://scripts/sprite_library.gd")
-			save.data.erase("looks")
-			save.data.erase("looks_owned")
 			save.data["intro_seen"] = true
 			store.spend(store.gems)
-			for hero: String in data.heroes:
-				for look: String in Skins.LOOKS:
-					for anim: String in ["idle", "run", "dodge", "death", "ability", "attack", "shoot", "hit", "revive"]:
-						_check(not Sprites.entry(Skins.sprite(hero, anim, look)).is_empty(), "picture " + Skins.sprite(hero, anim, look))
-			_check(not Skins.buy_look("knight", "skin2"), "no gems, no look")
-			Skins.wear_look("knight", "skin2")
-			_check(Skins.look("knight") == "", "not owned, not worn")
-			store.add(200)
-			_app.open_lobby()
-			_app.open("Wardrobe")
-			_app.act("@look:skin2")
-			_check(store.gems == 200 and Skins.look("knight") == "", "the first tap only shows it")
-			_app.act("@look:skin2")
-			_check(store.gems == 50 and Skins.look("knight") == "skin2", "the second buys it")
-			_app.act("@look:skin2")
-			_check(Skins.look("knight") == "" and store.gems == 50, "taken off again")
-			_app.act("@look:skin2")
-			_check(Skins.look("knight") == "skin2" and store.gems == 50, "put on free")
-			_app.resume()
 			_app.act("@run")
 		30:
 			var run: Node = _app.run

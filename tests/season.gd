@@ -19,20 +19,18 @@ func _process(_delta: float) -> bool:
 	var store: Node = root.get_node("Store")
 	var Meta: GDScript = load("res://game/meta.gd")
 	var Season: GDScript = load("res://game/season.gd")
-	var Skins: GDScript = load("res://game/skins.gd")
 	DirAccess.remove_absolute(Season.CACHE)
 	Season._table = {}
-	for key: String in ["season", "looks_owned", "looks"]:
-		save.data.erase(key)
+	save.data.erase("season")
 	store.pro_month = ""
 	store.spend(store.gems)
 
 	_check(Season.table().has("2026-12"), "the list that comes with the game")
-	_check(Season.of("2031-03").name != "" and Skins.LOOKS.has(Season.of("2031-03").look), "a month nobody wrote down")
+	_check(Season.of("2031-03").name != "", "a month nobody wrote down")
 	_check(Season.days_left() >= 1 and Season.days_left() <= 31, "days left")
-	_check(not Season.take("not a list") and not Season.take('{"seasons": {"2030-01": {"name": "X", "hero": "nobody", "look": "skin3"}}}'), "bad lists are refused")
-	_check(Season.take('{"seasons": {"2030-01": {"name": "A NAME FAR TOO LONG FOR ANY TITLE BAR", "hero": "mage", "look": "skin2"}}}'), "a newer list")
-	_check(Season.of("2030-01").hero == "mage" and Season.of("2030-01").name.length() == Season.NAME_LENGTH and Season.table().has("2026-12"), "laid over the old one")
+	_check(not Season.take("not a list") and not Season.take('{"seasons": {"2030-01": {"title": "X"}}}'), "bad lists are refused")
+	_check(Season.take('{"seasons": {"2030-01": {"name": "A NAME FAR TOO LONG FOR ANY TITLE BAR"}}}'), "a newer list")
+	_check(Season.of("2030-01").name.length() == Season.NAME_LENGTH and Season.table().has("2026-12"), "laid over the old one")
 
 	Meta.season_xp(7200)
 	_check(Meta.season_level() == 7, "seven levels")
@@ -42,8 +40,7 @@ func _process(_delta: float) -> bool:
 	store.add(600)
 	_check(Meta.buy_pro() and Meta.season_pro() and store.gems == 5, "pro for gems")
 	Meta.season_collect()
-	var prize: Dictionary = Season.of()
-	_check(Skins.owns(prize.hero, prize.look), "the look of the month")
+	_check(store.gems >= 5 + 100, "the last prize of the paid road is gems: %d" % store.gems)
 	var gems: int = store.gems
 	Meta.season_collect()
 	_check(store.gems == gems, "paid once")
@@ -54,10 +51,6 @@ func _process(_delta: float) -> bool:
 	gems = store.gems
 	_check(Meta.season_level() == 0 and not Meta.season_pro(), "a new month starts over, pro included")
 	_check(store.gems == gems + 2 + 5 + 8, "what was reached is handed over: %d" % (store.gems - gems))
-	Skins.give_look("mage", "skin2")
-	gems = store.gems
-	Meta.give("look", "2030-01")
-	_check(store.gems == gems + Meta.SPARE_LOOK_GEMS, "gems instead of a second look")
 	DirAccess.remove_absolute(Season.CACHE)
 	print("season: errors=%d" % _errors)
 	quit(1 if _errors > 0 else 0)

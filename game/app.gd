@@ -119,9 +119,6 @@ func open(id: String) -> void:
 	# One revive per run.
 	if id == "ReviveOffer" and _revived:
 		id = "RunStats"
-	# A purchase half made is forgotten on the way in.
-	if id == "Wardrobe":
-		picked.erase("look")
 	stack.append(id)
 	_show()
 
@@ -267,19 +264,6 @@ func _progress(command: String, argument: String, action: String) -> bool:
 			Sound.play("buy" if done else "error")
 		"@variant":
 			Sound.play("buy" if Variants.toggle(SaveGame.data["hero"]) else "error")
-		"@look":
-			var hero: String = SaveGame.data["hero"]
-			if Skins.owns(hero, argument):
-				Skins.wear_look(hero, "" if Skins.look(hero) == argument else argument)
-				Sound.play("click")
-			elif picked.get("look", "") != argument:
-				# Gems are not spent by one stray tap: the first one shows the look.
-				picked["look"] = argument
-			else:
-				picked.erase("look")
-				Sound.play("buy" if Skins.buy_look(hero, argument) else "error")
-			if lobby:
-				lobby.dressed()
 		"@wear":
 			Skins.wear(SaveGame.data["hero"], "" if argument == "own" else argument)
 			Sound.play("buy")

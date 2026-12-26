@@ -1041,21 +1041,8 @@ func _Wardrobe() -> void:
 		View.hide_node(view.first(chip))
 	var hero := _hero()
 	var on := Skins.worn(hero)
-	var asked := String(app.picked.get("look", ""))
-	_portrait(_box(Rect2(72, 90, 120, 120), "rgba(0, 0, 0, 0)"), Skins.sprite(hero, "idle", asked if asked != "" else Skins.look(hero)))
-	_label(Rect2(52, 216, 160, 18), String(Data.heroes[hero]["name"]).to_upper(), 15, "rgb(174, 244, 255)")
-	var top := 246.0
-	for id: String in Skins.LOOKS:
-		var look_name: String = Skins.LOOKS[id][0]
-		var price: int = Skins.LOOKS[id][1]
-		var words := "%s  %d gems" % [look_name, price]
-		if Skins.owns(hero, id):
-			words = look_name + ("  worn" if Skins.look(hero) == id else "  wear")
-		elif asked == id:
-			words = "Buy for %d?" % price if Store.gems >= price else "Need %d gems" % price
-		_offer_button(Rect2(52, top, 160, 36), words, "@look:" + id, Skins.owns(hero, id) or asked != id or Store.gems >= price)
-		top += 44.0
-	_label(Rect2(52, top, 160, 16), "Gems: %d" % Store.gems, 12, "rgb(255, 184, 236)")
+	_portrait(_box(Rect2(52, 118, 160, 160), "rgba(0, 0, 0, 0)"), "hero-%s-idle" % hero)
+	_label(Rect2(52, 284, 160, 18), String(Data.heroes[hero]["name"]).to_upper(), 15, "rgb(174, 244, 255)")
 	var y := 76.0
 	for id: String in [""] + Skins.ALL.keys():
 		var free := id == "" or Skins.earned(id)
@@ -1126,14 +1113,6 @@ func _DailyQuests() -> void:
 ## The picture and the words of a reward, so that the card says what is really given.
 func _reward(slot: Dictionary, label: Dictionary, reward: Array) -> void:
 	var kind: String = reward[0]
-	if kind == "look":
-		var prize: Dictionary = Meta.Season.of()
-		for icon: Dictionary in view.by_class("ic", slot):
-			View.hide_node(icon)
-		var face: Rect2 = slot["rect"]
-		_portrait(_box(face.grow(-4), "rgba(0, 0, 0, 0)"), Meta.Skins.sprite(prize["hero"], "idle", prize["look"]))
-		view.set_text(label, "Skin")
-		return
 	_icon_in(slot, {"essence": "rune", "gems": "gem", "weapon": "chest"}[kind])
 	view.set_text(label, String(reward[1]).capitalize() if kind == "weapon" else _number(int(reward[1])))
 
@@ -1186,7 +1165,7 @@ func _SeasonPass() -> void:
 	var month: Dictionary = Meta.Season.of()
 	var days: int = Meta.Season.days_left()
 	_text("SEASON 1 · CRYPT", month["name"])
-	var note := "%d %s left  ·  Pro prize: a new %s look" % [days, "day" if days == 1 else "days", String(Data.heroes[month["hero"]]["name"])]
+	var note := "%d %s left in the season" % [days, "day" if days == 1 else "days"]
 	_picture_at("ui-season-banner", Rect2(36, 318, 240, 48))
 	_label(Rect2(292, 334, 500, 18), note, 13, "rgb(216, 208, 245)")
 	_text("LV 4", "LV %d" % level)
