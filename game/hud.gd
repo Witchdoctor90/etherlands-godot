@@ -1,6 +1,7 @@
 extends Control
 ## The in-run HUD: the design's hero chip and pills with the pack's bars and banners.
 
+const Mastery := preload("res://game/mastery.gd")
 const Reactions := preload("res://game/reactions.gd")
 signal pause_pressed
 
@@ -270,6 +271,10 @@ func _compare(hero: Node, id: String) -> void:
 			before += "x%d" % mine["pellets"]
 		_words(Vector2(x, area.position.y + 77), before, 8, Color("8a80b8"))
 	_words(area.position + Vector2(7, 87), "vs %s" % mine["name"], 7, Color("8a80b8"))
+	var known := Mastery.progress(row["template"])
+	if known != "":
+		_words(Vector2(area.end.x - 7 - _width(known, 7), area.position.y + 87), known, 7,
+			GOLD if Mastery.mastered(row["template"]) else Color("8a80b8"))
 	if perk != "":
 		_words(area.position + Vector2(7, 99), perk, 7, GOLD)
 

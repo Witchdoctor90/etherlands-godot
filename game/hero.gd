@@ -1,5 +1,6 @@
 extends CharacterBody2D
 
+const Mastery := preload("res://game/mastery.gd")
 const Rim := preload("res://game/rim.gd")
 const Reactions := preload("res://game/reactions.gd")
 const Altar := preload("res://game/altar.gd")
@@ -88,6 +89,8 @@ var combo := 0
 ## The blow in the making is thrown out of a dash.
 var dash_strike := false
 var _combo_left := 0.0
+## Attacks gathered towards the special of a mastered weapon.
+var charge := 0
 var _speed_boost := 0.0
 var _power_boost := 0.0
 var _step_wait := 0.0
@@ -206,6 +209,7 @@ func equip(weapon_id: String) -> void:
 		_shot_left = minf(_shot_left, 0.15)
 		_combo_left = 0.0
 		_volley = 0
+		queue_redraw()
 		_spin = 0.0
 	weapons[slot] = weapon_id
 	weapon = Data.weapon(weapon_id)
@@ -701,8 +705,11 @@ func _spin_up(delta: float, firing: bool) -> void:
 	_smoke.position = _gun.position + aim * 9.0
 
 
-## Three pips under the feet count the hits of a combo.
+## Under the feet: the charge of a mastered weapon, and three pips for the hits of a combo.
 func _draw() -> void:
+	if Mastery.mastered(weapon.get("template", "")):
+		draw_rect(Rect2(-7, 8, 15, 2), Color("171229"))
+		draw_rect(Rect2(-7, 8, 15.0 * charge / Mastery.EVERY, 2), Color("aef4ff") if charge < Mastery.EVERY else Color("ffe45e"))
 	if not weapon.get("combo", false) or _combo_left <= 0:
 		return
 	for i in 3:

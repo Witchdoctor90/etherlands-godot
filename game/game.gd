@@ -49,6 +49,7 @@ const HazardWeather := preload("res://game/hazard_weather.gd")
 const Contract := preload("res://game/contract.gd")
 const Freed := preload("res://game/freed.gd")
 const Arena := preload("res://game/arena.gd")
+const Mastery := preload("res://game/mastery.gd")
 const Projectile := preload("res://game/projectile.gd")
 const Combat := preload("res://game/combat.gd")
 const Reactions := preload("res://game/reactions.gd")
@@ -1622,6 +1623,10 @@ func _remove_dead() -> void:
 			Meta.best("best_combo", best_combo)
 			Meta.count("kills")
 			Meta.discover("enemies", enemy.id)
+			var with: String = _hero.weapon["template"]
+			if not mode in ["training", "tutorial"] and Mastery.credit(with):
+				toast("%s mastered: every %dth attack strikes harder" % [Mastery.KINDS[with][0], Mastery.EVERY])
+				Sound.play("achievement")
 			if enemy.is_boss or enemy.elite != "":
 				buzz(90 if enemy.is_boss else 35)
 			if enemy.is_boss:

@@ -1,6 +1,7 @@
 extends RefCounted
 ## How weapons and abilities turn into hits. Every attack pattern is a "kind" in data/templates.csv.
 
+const Mastery := preload("res://game/mastery.gd")
 const Perks := preload("res://game/perks.gd")
 const Variants := preload("res://game/variants.gd")
 const Meta := preload("res://game/meta.gd")
@@ -63,6 +64,9 @@ func fire(hero: Node2D, damage: float) -> void:
 	var element: String = weapon["element"]
 	Sound.play(weapon["sound"])
 	hero.attack_pose(weapon["kind"] == "melee")
+	# The guided run teaches without it.
+	if run.mode != "tutorial":
+		Mastery.attacked(self, hero, damage)
 	if weapon["kind"] != "melee":
 		# The harder a gun hits, the harder it kicks.
 		var force := clampf(1.0 + weapon["damage"] * weapon["pellets"] / 10.0, 1.5, 5.0)
