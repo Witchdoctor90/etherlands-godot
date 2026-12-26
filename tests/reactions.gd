@@ -983,11 +983,6 @@ func _pits(hero: Node2D) -> void:
 	var room: Node2D = _run._room
 	var cell := Vector2i(10, 6)
 	var centre := (Vector2(cell) + Vector2(0.5, 0.5)) * 16
-	# Whatever the room was drawn with, the ground of the trial is bare.
-	for x in range(-7, 3):
-		for y in range(-2, 3):
-			room._blocks.erase(cell + Vector2i(x, y))
-			room.pits.erase(cell + Vector2i(x, y))
 	room.pits[cell] = true
 	hero.position = centre + Vector2(-80, 0)
 	var foe: Node2D = load("res://game/enemy.gd").new()
@@ -998,6 +993,8 @@ func _pits(hero: Node2D) -> void:
 	foe.footing = foe.position
 	# Its own hop, away from the pit, must not decide the outcome.
 	foe.speed = 0
+	# Nor may a crate or a wall of the room as drawn stand in the way.
+	foe.collision_mask = 0
 	foe.hit(1.0, Vector2.RIGHT * 2.0)
 	for i in 20:
 		foe.step(1.0 / 60, hero)
