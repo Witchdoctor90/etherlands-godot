@@ -48,6 +48,7 @@ const Curses := preload("res://game/curses.gd")
 const HazardWeather := preload("res://game/hazard_weather.gd")
 const Contract := preload("res://game/contract.gd")
 const Freed := preload("res://game/freed.gd")
+const Arena := preload("res://game/arena.gd")
 const Projectile := preload("res://game/projectile.gd")
 const Combat := preload("res://game/combat.gd")
 const Reactions := preload("res://game/reactions.gd")
@@ -123,6 +124,9 @@ var kills := 0
 var dealt := 0.0
 var bosses_slain := 0
 var _last_boss := ""
+## Waves of the arena beaten in this run.
+var arena_done := 0
+var arena := Arena.new()
 var combo := 0
 var best_combo := 0
 var _combo_left := 0.0
@@ -283,7 +287,7 @@ var _entry: Dictionary = {}
 const KEPT: Array[String] = ["hero_id", "mode", "difficulty", "floor_number", "stage", "at", "coins", "xp", "kills", "dealt",
 	"bosses_slain", "best_combo", "_time", "keys", "damage_bonus", "freed", "second_life", "_boon_floor", "carried",
 	"run_id", "revived", "day", "boon_offer", "_from", "essence", "winded", "banished", "rerolls",
-	"curses", "contract", "bet", "week", "arm_floor"]
+	"curses", "contract", "bet", "week", "arm_floor", "arena_done"]
 const HERO_KEPT: Array[String] = ["max_hp", "hp", "max_energy", "energy", "speed", "armor", "crit", "lifesteal", "power",
 	"greed", "rate_bonus", "cooldown_cut", "block_time", "regen", "energy_regen", "magnet", "energy_scale", "heal_scale",
 	"slot", "taken", "dash_scale"]
@@ -297,7 +301,7 @@ func _ready() -> void:
 		_open_tutorial()
 		return
 	# The dungeon of the day is the same for everyone.
-	difficulty = 0 if mode in ["daily", "weekly"] else Difficulty.selected()
+	difficulty = 0 if mode in ["daily", "weekly", "arena"] else Difficulty.selected()
 	random.randomize()
 	RenderingServer.set_default_clear_color(Color(0.07, 0.06, 0.11))
 	combat.run = self
@@ -519,7 +523,10 @@ func _new_stage() -> void:
 		var choices: Array = Data.biomes.values().filter(func(row: Dictionary) -> bool: return int(row["tier"]) == floor_number)
 		biome = choices[random.randi() % choices.size()]
 		_weather.sprite = biome["weather"]
-	cells = FloorGen.arena(random, stage) if mode == "rush" else FloorGen.generate(random, stage)
+	if mode == "arena":
+		cells = {Vector2i.ZERO: {"type": "arena", "doors": [], "plan": "open", "cleared": false, "visited": false, "used": false}}
+	else:
+		cells = FloorGen.arena(random, stage) if mode == "rush" else FloorGen.generate(random, stage)
 	at = Vector2i.ZERO
 	# With everyone already freed there is nobody left to lock up.
 	if Captives.waiting(freed).is_empty():
@@ -581,7 +588,8 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 		if DOOR_KINDS.has(next):
 			door_kinds[direction] = DOOR_KINDS[next]
 	var plan := Layouts.build(info["plan"], hash([floor_number, stage, cell, info["plan"], random.seed]))
-	_room.setup(info["doors"], hash([floor_number, stage, cell, biome["id"]]), biome, info["type"] in ["mini", "boss"], door_kinds, plan["walls"], plan["pits"])
+	var shape: Dictionary = Arena.look() if mode == "arena" else biome
+	_room.setup(info["doors"], hash([floor_number, stage, cell, shape["id"]]), shape, info["type"] in ["mini", "boss"], door_kinds, plan["walls"], plan["pits"])
 	add_child(_room)
 	# Remains and stains lie under everyone.
 	_floor_layer = Node2D.new()
@@ -590,7 +598,7 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 		lights = Lights.new()
 		lights.run = self
 		add_child(lights)
-	lights.begin(biome["id"])
+	lights.begin(shape["id"])
 	for at: Vector2 in _room.torches:
 		lights.lamp(at + Vector2(0, 10), 46.0, lights.flame(), 0.34)
 	_world = Node2D.new()
@@ -638,6 +646,9 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 	var type: String = info["type"]
 	_waves_left = (3 if rule("onslaught") else Difficulty.waves(difficulty)) if type == "fight" and not info["cleared"] else 0
 	_next_wave = 0.4
+	arena.run = self
+	if type == "arena":
+		arena.begin()
 	if type in ["mini", "boss"]:
 		if info["cleared"]:
 			_add_portal()
@@ -1446,6 +1457,8 @@ func _step_room(delta: float) -> void:
 	# The lessons say for themselves when a room is done.
 	if _tutorial:
 		pass
+	elif mode == "arena":
+		arena.step(delta)
 	elif _enemies.is_empty() and _waves_left > 0:
 		_next_wave -= delta
 		if _next_wave <= 0:
@@ -2152,6 +2165,10 @@ func _spawn_wave() -> void:
 	_next_wave = 0.8
 	var row: Dictionary = Data.floors[str(floor_number)]
 	var budget := int(row["budget"] * Difficulty.budget(difficulty) * (1.35 if rule("swarm") else 1.0)) / WAVES
+	var harder := 1.0
+	if mode == "arena":
+		budget = int(budget * Arena.crowd(arena.wave()))
+		harder = Arena.hardness(arena.wave())
 	var area := _room.inner().grow(-12)
 	var elite_due: bool = random.randf() < ELITE_CHANCE[0 if floor_number == 1 else 1]
 	# A room that promised danger keeps its word in every wave.
@@ -2163,7 +2180,7 @@ func _spawn_wave() -> void:
 		if pool.is_empty():
 			break
 		var enemy := Enemy.new()
-		enemy.setup(pool[random.randi() % pool.size()], row["hp"] * _toughness(), row["dmg"] * Difficulty.damage(difficulty))
+		enemy.setup(pool[random.randi() % pool.size()], row["hp"] * _toughness() * harder, row["dmg"] * Difficulty.damage(difficulty) * harder)
 		budget -= enemy.cost
 		if elite_due:
 			elite_due = false
@@ -2189,8 +2206,9 @@ func _spawn_boss(type: String, pick := "") -> void:
 	var kind := "mini" if type == "mini" else "boss"
 	var choices: Array = Data.bosses.keys().filter(func(id: String) -> bool:
 		return Data.bosses[id]["biome"] == biome["id"] and Data.bosses[id]["kind"] == kind)
-	_boss.setup_boss(pick if pick != "" else choices[random.randi() % choices.size()], row["boss_hp" if type == "boss" else "miniboss_hp"] * _toughness(),
-		row["dmg"] * Difficulty.damage(difficulty))
+	var harder := Arena.hardness(arena.wave()) if mode == "arena" else 1.0
+	_boss.setup_boss(pick if pick != "" else choices[random.randi() % choices.size()], row["boss_hp" if type == "boss" else "miniboss_hp"] * _toughness() * harder,
+		row["dmg"] * Difficulty.damage(difficulty) * harder)
 	_boss.rage_at = 1.1 if rule("fury") else Difficulty.rage_at(difficulty)
 	_boss.roared.connect(_on_roar)
 	_boss.slam.connect(_on_slam)
@@ -2458,8 +2476,9 @@ func boss() -> Node:
 
 
 func stats() -> Dictionary:
-	return {"run_id": run_id, "seconds": int(_time), "dealt": int(dealt), "taken": int(_hero.taken), "bosses": bosses_slain,
-		"best_combo": best_combo, "floor": "%d-%d" % [floor_number, stage], "depth": 0 if mode == "rush" else floor_number * 10 + stage, "mode": mode, "week": week, "kills": kills,
+	return {"run_id": run_id, "seconds": int(_time), "dealt": int(dealt), "taken": int(_hero.taken), "bosses": bosses_slain, "wave": arena_done,
+		"best_combo": best_combo, "floor": "wave %d" % (arena_done + 1) if mode == "arena" else "%d-%d" % [floor_number, stage],
+		"depth": 0 if mode in ["rush", "arena"] else floor_number * 10 + stage, "mode": mode, "week": week, "kills": kills,
 		"run_coins": int(coins), "essence": essence, "xp": xp, "time": "%02d:%02d" % [int(_time) / 60, int(_time) % 60],
 		# For the journal: who played and where the run stopped.
 		"hero": hero_id, "room": cells[at]["type"] if cells.has(at) else "", "boons": boons.duplicate(), "weapon": _hero.weapon["id"],

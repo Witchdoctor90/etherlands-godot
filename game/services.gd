@@ -59,7 +59,8 @@ func offers() -> Array:
 ## Three powers the run does not have; the same three until one is taken or rolled anew.
 ## Only the boss that closes a floor makes such an offer.
 func boons() -> Array:
-	var key: int = run.floor_number * 10
+	# The arena stays on one floor: there a choice belongs to its wave.
+	var key: int = run.arena_done * 1000 if run.mode == "arena" else run.floor_number * 10
 	if run.boon_offer.get("key", -1) != key:
 		var picks: Array = []
 		while picks.size() < 3:
@@ -271,7 +272,8 @@ func _act(command: String, argument: String) -> String:
 		"boon":
 			Boons.apply(run, argument)
 			banishing = false
-			run.leave_floor()
+			if run.mode != "arena":
+				run.leave_floor()
 		"reroll":
 			# The coin price grows with every roll bought for coins, not for gems.
 			if _pay(reroll_price()):

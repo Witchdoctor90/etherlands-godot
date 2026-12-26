@@ -2116,7 +2116,8 @@ func _RunDefeat() -> void:
 	fallen["rect"] = Rect2(366, 90, 112, 112)
 	var kept := view.first("+420 kept")
 	View.move(kept, Vector2(0, -20))
-	var line := _text("Slain by Iron Knight on floor 3-2", "Slain by %s on floor %s" % [blame, floor_name] if blame != "" else "Fallen on floor %s" % floor_name)
+	var where := floor_name if values.get("mode", "") == "arena" else "floor " + floor_name
+	var line := _text("Slain by Iron Knight on floor 3-2", "Slain by %s on %s" % [blame, where] if blame != "" else "Fallen on %s" % where)
 	_fallen_notes(line, values)
 	_text("+420 kept", "+%d kept" % int(values.get("essence", 0)))
 	View.on(view.first("Give up"), "RunStats")
@@ -2125,6 +2126,12 @@ func _RunDefeat() -> void:
 	for icon: Dictionary in view.by_class("i-gem"):
 		View.hide_node(icon)
 	View.on(revive, "ReviveOffer")
+	# One life in the arena: the way on is the only button.
+	if values.get("mode", "") == "arena":
+		view.set_text(revive, "Continue")
+		View.on(revive, "RunStats")
+		View.hide_node(view.first("Give up"))
+		View.move(revive, Vector2(422 - revive["rect"].get_center().x, 0))
 
 
 ## What the run gathered, and how near the next thing to buy is.

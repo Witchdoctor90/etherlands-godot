@@ -135,6 +135,8 @@ func act(action: String) -> void:
 	match command:
 		"@run":
 			start_run()
+		"@arena":
+			start_arena()
 		"@keys":
 			_open_keys()
 		"@train":
@@ -517,7 +519,8 @@ func _apply(result: Dictionary, difficulty: int) -> int:
 	var id: String = result.get("run_id", "")
 	var mode: String = result.get("mode", "")
 	var won: bool = result.get("won", false)
-	var gems: int = result.get("bosses", 0)
+	# The arena pays no gems: its brutes come again and again.
+	var gems: int = 0 if mode == "arena" else int(result.get("bosses", 0))
 	var daily: bool = won and mode == "daily" and SaveGame.data.get("daily_won", "") != Meta.day()
 	if daily:
 		gems += DAILY_GEMS
@@ -532,6 +535,8 @@ func _apply(result: Dictionary, difficulty: int) -> int:
 			return gems
 	SaveGame.hold()
 	SaveGame.data["last_run"] = id
+	if mode == "arena":
+		SaveGame.data["arena_best"] = maxi(int(SaveGame.data.get("arena_best", 0)), int(result.get("wave", 0)))
 	if won and mode == "" and difficulty > int(SaveGame.data.get("cleared", -1)):
 		result["bonus"] = Altar.first_win(difficulty)
 	Journal.write("run", result.merged({"difficulty": difficulty}))
@@ -584,6 +589,11 @@ func start_run() -> void:
 	_start({})
 
 
+func start_arena() -> void:
+	abandon_saved()
+	_start({"mode": "arena"}, true)
+
+
 ## The button editor lies over the settings it was opened from.
 func _open_keys() -> void:
 	if _keys:
@@ -621,23 +631,25 @@ func start_training(mode := "training") -> void:
 
 
 ## A fresh run, or the saved one from where it stood.
-func _start(saved: Dictionary) -> void:
+func _start(saved: Dictionary, fresh := false) -> void:
 	_leave_hall()
 	_end_run()
 	_end_lobby()
 	Sound.muffle(false)
 	run = Game.new()
-	run.resume_data = saved
+	# "fresh" names only the mode of a new run.
+	run.resume_data = {} if fresh else saved
 	run.hero_id = saved.get("hero_id", SaveGame.data["hero"])
 	run.mode = saved.get("mode", SaveGame.data.get("mode", ""))
-	_revived = saved.get("revived", false)
+	# One life in the arena: the record means something.
+	_revived = saved.get("revived", false) or run.mode == "arena"
 	run.revived = _revived
 	run.finished.connect(_on_finished)
 	run.pause_requested.connect(pause)
 	run.interact.connect(_on_interact)
 	services.run = run
 	add_child(run)
-	if not saved.is_empty():
+	if not saved.is_empty() and not fresh:
 		resume()
 		return
 	run.checkpoint()

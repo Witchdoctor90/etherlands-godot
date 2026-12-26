@@ -169,12 +169,11 @@ func _build_heroes() -> void:
 ## Its gates stay shut until the waves are made.
 func _build_arena(lights: Lights) -> void:
 	for x: float in [112.0, 240.0, 368.0]:
-		_picture("arena-gate-closed", Vector2(x, 34))
+		_picture("arena-gate-opened", Vector2(x, 34))
 	lights.lamp(Vector2(Room.SIZE.x / 2, 140), 90.0, Color("ffd27a"), 0.3)
-	var point := _picture("arena-point-locked", Vector2(Room.SIZE.x / 2, 168))
-	point.scale = Vector2.ONE * 2
-	_caption("THE ARENA", Vector2(Room.SIZE.x / 2, 92), Color("ffe45e"))
-	_caption("Closed for now", Vector2(Room.SIZE.x / 2, 170), Color("aef4ff"))
+	var best := int(SaveGame.data.get("arena_best", 0))
+	_station("arena-point-open", Vector2(Room.SIZE.x / 2, 168), "THE ARENA", "FIGHT", "@arena",
+		"Best: wave %d" % best if best > 0 else "Waves without end. One life.")
 
 
 ## A thing with its name over it; "note" is the progress shown under the name.
