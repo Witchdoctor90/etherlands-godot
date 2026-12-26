@@ -29,6 +29,8 @@ const BOON_CHANCE := {2: 60, 3: 30, 4: 10}
 const REROLL_PRICE := 40
 const REROLL_STEP := 20
 const BANISH_PRICE := 60
+## What a new roll costs in gems: of powers when coins are short, of a merchant's goods.
+const REROLL_GEMS := 5
 
 
 ## Three weapons and one passive item per special room, the same while the hero stays there.
@@ -123,6 +125,8 @@ func screen(id: String) -> Dictionary:
 				buttons.append(["%s (%s)  %d" % [Data.items[item]["name"], run.loot.describe(item), trade(ITEM_PRICE[Data.items[item]["rarity"]])], "@do:buyitem"])
 			if not _healed():
 				buttons.append(["Heal 50%%  %d" % trade(HEAL_PRICE), "@do:heal"])
+			if not run.cells[run.at].get("restocked", false):
+				buttons.append(["New goods  %d gems" % REROLL_GEMS, "@do:restock"])
 			buttons.append(["Leave", "@resume"])
 			return _data("MERCHANT", ["Coins: %d" % coins], buttons, "por-folk-merchant")
 		"MerchantItem":
@@ -269,14 +273,29 @@ func _act(command: String, argument: String) -> String:
 			banishing = false
 			run.leave_floor()
 		"reroll":
-			if not _pay(reroll_price()):
+			# The coin price grows with every roll bought for coins, not for gems.
+			if _pay(reroll_price()):
+				run.rerolls += 1
+			elif not Store.spend(REROLL_GEMS):
 				Sound.play("error")
 				return "Boon"
-			run.rerolls += 1
 			run.boon_offer = {}
 			boons()
 			Sound.play("buy")
 			return "Boon"
+		"restock":
+			# Once in a room.
+			var cell: Dictionary = run.cells[run.at]
+			if not cell.get("restocked", false) and Store.spend(REROLL_GEMS):
+				cell["restocked"] = true
+				cell.erase("offers")
+				cell["item_sold"] = false
+				_selected = ""
+				offers()
+				Sound.play("buy")
+			else:
+				Sound.play("error")
+			return "MerchantRoom"
 		"banishing":
 			banishing = not banishing and run.coins >= banish_price()
 			if not banishing and run.coins < banish_price():

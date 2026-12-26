@@ -335,9 +335,12 @@ var _said: Label
 ## Puts on what the wardrobe chose and says its name over the hero.
 func dressed() -> void:
 	var hero: String = SaveGame.data["hero"]
+	_hero.show_look(Skins.look(hero))
 	_hero.wear_dye(Skins.dye(hero))
 	var text := Skins.title(hero)
-	if Skins.count() == 0:
+	if Skins.look(hero) != "":
+		text = Skins.LOOKS[Skins.look(hero)][0]
+	elif Skins.count() == 0:
 		var row: Dictionary = Meta.achievements[Skins.ALL[Skins.closest()][2]]
 		text = "No colours yet: %s" % String(row["text"]).to_lower()
 	if is_instance_valid(_said):

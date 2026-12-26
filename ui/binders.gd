@@ -1037,8 +1037,21 @@ func _Wardrobe() -> void:
 		View.hide_node(view.first(chip))
 	var hero := _hero()
 	var on := Skins.worn(hero)
-	_portrait(_box(Rect2(52, 118, 160, 160), "rgba(0, 0, 0, 0)"), "hero-%s-idle" % hero)
-	_label(Rect2(52, 284, 160, 18), String(Data.heroes[hero]["name"]).to_upper(), 15, "rgb(174, 244, 255)")
+	var asked := String(app.picked.get("look", ""))
+	_portrait(_box(Rect2(72, 90, 120, 120), "rgba(0, 0, 0, 0)"), Skins.sprite(hero, "idle", asked if asked != "" else Skins.look(hero)))
+	_label(Rect2(52, 216, 160, 18), String(Data.heroes[hero]["name"]).to_upper(), 15, "rgb(174, 244, 255)")
+	var top := 246.0
+	for id: String in Skins.LOOKS:
+		var look_name: String = Skins.LOOKS[id][0]
+		var price: int = Skins.LOOKS[id][1]
+		var words := "%s  %d gems" % [look_name, price]
+		if Skins.owns(hero, id):
+			words = look_name + ("  worn" if Skins.look(hero) == id else "  wear")
+		elif asked == id:
+			words = "Buy for %d?" % price if Store.gems >= price else "Need %d gems" % price
+		_offer_button(Rect2(52, top, 160, 36), words, "@look:" + id, Skins.owns(hero, id) or asked != id or Store.gems >= price)
+		top += 44.0
+	_label(Rect2(52, top, 160, 16), "Gems: %d" % Store.gems, 12, "rgb(255, 184, 236)")
 	var y := 76.0
 	for id: String in [""] + Skins.ALL.keys():
 		var free := id == "" or Skins.earned(id)
@@ -1772,6 +1785,9 @@ func _MerchantRoom() -> void:
 	_wares()
 	var hint := view.first("Walk up to an item to inspect it")
 	view.set_text(hint, "Tap a ware to inspect it")
+	if run and not run.cells[run.at].get("restocked", false):
+		var ready: bool = Store.gems >= Services.REROLL_GEMS
+		_offer_button(Rect2(36, 310, 180, 42), "New goods  %d gems" % Services.REROLL_GEMS, "@do:restock", ready)
 
 
 func _MerchantItem() -> void:
@@ -1971,7 +1987,10 @@ func _Boon() -> void:
 			_label(Rect2(area.position.x, area.end.y - 17, area.size.x, 14), "REMOVE FROM THIS RUN", 11, "rgb(255, 93, 108)")
 	if banishing:
 		_text("Choose one power for the rest of the run.", "Tap a power to strike it from this run.")
-	_offer_button(Rect2(212, 268, 200, 40), "Reroll  %d" % app.services.reroll_price(), "@do:reroll", run.coins >= app.services.reroll_price())
+	# Short of coins, gems will do.
+	var by_gems: bool = run.coins < app.services.reroll_price() and Store.gems >= Services.REROLL_GEMS
+	_offer_button(Rect2(212, 268, 200, 40), "Reroll  %d gems" % Services.REROLL_GEMS if by_gems else "Reroll  %d" % app.services.reroll_price(),
+		"@do:reroll", by_gems or run.coins >= app.services.reroll_price())
 	_offer_button(Rect2(432, 268, 200, 40), "Cancel" if banishing else "Banish  %d" % app.services.banish_price(), "@do:banishing", banishing or run.coins >= app.services.banish_price())
 	_label(Rect2(212, 246, 420, 16), "Coins: %d" % int(run.coins), 12, "rgb(255, 228, 94)")
 
@@ -2009,9 +2028,9 @@ func _Secret() -> void:
 
 ## The bookie's three bets, on the oracle's three cards.
 func _Bets() -> void:
-	_portrait(_images()[0], "npc-merchant-idle")
+	_portrait(_images()[0], "npc-bookie-idle")
 	_text("THE ORACLE SPEAKS", "PLACE YOUR BET")
-	_text("Choose one blessing for this run.", "Win it: that essence is multiplied. Lose: no bonus.")
+	_text("Choose one blessing for this run.", "Win: more essence. Lose: a third of your coins.")
 	var cards := [["Vital surge", "+30 max HP"], ["Storm touch", "Attacks chain lightning"], ["Far sight", "Reveal the whole map"]]
 	var offers: Array = app.run.pact.offers()
 	var icons := view.by_class("ic")

@@ -143,6 +143,9 @@ var _gun := Sprite2D.new()
 var taken := 0.0
 
 
+## The hero whose pictures are on.
+var _look_of := ""
+
 func setup(hero_id: String) -> void:
 	id = hero_id
 	var row: Dictionary = Data.heroes[id]
@@ -157,11 +160,8 @@ func setup(hero_id: String) -> void:
 	crit = row["crit"] + Talents.total(id, "crit") + (0.1 if ability["passive"] == "eagle" else 0.0)
 	lifesteal = Talents.total(id, "lifesteal")
 	power = 1.0 + level + Talents.total(id, "damage") + Altar.total("damage")
-	var prefix := "hero-%s-" % id
-	_sprite.sprite_frames = SpriteLibrary.animations(
-		{"idle": prefix + "idle", "run": prefix + "run", "dodge": prefix + "dodge", "death": prefix + "death", "ability": prefix + "ability",
-		"attack": prefix + "attack", "shoot": prefix + "shoot", "hit": prefix + "hit", "revive": prefix + "revive"},
-		["dodge", "death", "ability", "attack", "shoot", "hit", "revive"])
+	_look_of = id
+	show_look(Skins.look(id))
 	_sprite.position.y = -8
 	_sprite.play(&"idle")
 	add_child(_sprite)
@@ -188,6 +188,15 @@ func setup(hero_id: String) -> void:
 	collision_layer = 2
 	# Walls and ponds.
 	collision_mask = 1 | 8
+
+
+## The hero's pictures in a look ("" for their own shape).
+func show_look(look: String) -> void:
+	var names := {}
+	for anim: String in ["idle", "run", "dodge", "death", "ability", "attack", "shoot", "hit", "revive"]:
+		names[anim] = Skins.sprite(_look_of, anim, look)
+	_sprite.sprite_frames = SpriteLibrary.animations(names, ["dodge", "death", "ability", "attack", "shoot", "hit", "revive"])
+	_sprite.play(&"idle")
 
 
 func equip(weapon_id: String) -> void:
