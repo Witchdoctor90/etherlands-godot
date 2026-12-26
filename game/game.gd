@@ -2221,7 +2221,8 @@ func _build_hud() -> void:
 	_buffs.add_theme_constant_override("separation", 1)
 	_layer.add_child(_buffs)
 	_map.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_map.position = Vector2(-48, 62)
+	_map.position = Vector2(-60, 80)
+	_map.scale = Vector2.ONE * 1.4
 	_layer.add_child(_map)
 	_controls.dodge_pressed.connect(func() -> void:
 		_hero.dodge(_controls.move_vector())

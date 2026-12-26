@@ -3,7 +3,6 @@ extends "res://game/hud.gd"
 
 signal menu_pressed
 
-const Goals := preload("res://game/goals.gd")
 const GEM := 30
 const CUP := 54
 const HOME := 33
@@ -40,11 +39,6 @@ func _draw() -> void:
 	x = _pill(Vector2(x, 47), GEM, str(Store.gems), Color("aef4ff"))
 	x = _pill(Vector2(x, 47), FLAG, "%d-%d" % [best / 10, best % 10] if best > 0 else "-")
 	_pill(Vector2(x, 47), CUP, str(data["wins"]))
-	# What to reach for next, at the foot of the hall.
-	var line := Goals.next()
-	var area := Rect2((size.x - _width(line, 10) - 18) / 2, size.y - 24, _width(line, 10) + 18, 17)
-	_box(area, PANEL, GOLD)
-	_words(area.position + Vector2(9, 12), line, 10, GOLD)
 	# Menu, where a run keeps its pause.
 	var menu := Rect2(_pause.position, _pause.size)
 	_box(menu, Color("34295f"))

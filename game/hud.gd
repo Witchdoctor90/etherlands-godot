@@ -335,7 +335,10 @@ func _draw() -> void:
 	if run.hints.line != "" and not busy():
 		var wide := _width(run.hints.line, 10) + 18
 		# Low, clear of the hero and of what stands above; over the toast's place.
-		var area := Rect2((size.x - wide) / 2, size.y - 64 if run.loot.near_arm().is_empty() else 66.0, wide, 17)
+		var high: bool = not run.loot.near_arm().is_empty()
+		var area := Rect2((size.x - wide) / 2, 66.0 if high else size.y - 64, wide, 17)
+		if not high:
+			area.position.x = _beside_dash(area)
 		_box(area)
 		draw_rect(Rect2(area.position, Vector2(3, area.size.y)), Color("27d3f5"))
 		_words(area.position + Vector2(10, 12), run.hints.line, 10)
@@ -343,7 +346,20 @@ func _draw() -> void:
 		var fade := minf(1.0, _toast_left * 2.5)
 		var wide := _width(_toast, 11) + 18
 		var area := Rect2((size.x - wide) / 2, size.y - (40 if run.loot.near_arm().is_empty() else 118), wide, 18)
+		area.position.x = _beside_dash(area)
 		draw_rect(area.grow(2), Color(LINE, fade))
 		draw_rect(area, Color(PANEL, fade))
 		draw_rect(Rect2(area.position, Vector2(3, area.size.y)), Color(GOLD, fade))
 		draw_string(FONT, area.position + Vector2(10, 13), _toast, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1, 1, 1, fade))
+
+
+## Where a line of text at the foot starts so that it never lies over the dash button,
+## wherever the player has put it.
+func _beside_dash(area: Rect2) -> float:
+	var dash: Vector2 = run._controls._button_center()
+	var reach: float = run._controls.BUTTON_RADIUS * run._controls._grow("dodge")
+	var button := Rect2(dash - Vector2(reach, reach), Vector2(reach, reach) * 2)
+	if not area.grow(3).intersects(button):
+		return area.position.x
+	var left := button.position.x - 6 - area.size.x
+	return left if left >= 6 else minf(button.end.x + 6, size.x - area.size.x - 6)

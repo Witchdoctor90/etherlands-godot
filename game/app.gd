@@ -131,6 +131,12 @@ func act(action: String) -> void:
 			_open_keys()
 		"@train":
 			start_training()
+		"@room":
+			# In by the door that faces the one just walked through.
+			var back_door: Vector2i = {"heroes": Lobby.HEROES_DOOR, "arena": Lobby.ARENA_DOOR}[argument if argument != "hall" else _hall_room]
+			_hall_spot = load("res://game/room.gd").entrance(back_door if argument == "hall" else -back_door)
+			_hall_room = argument
+			open_lobby()
 		"@tutorial":
 			SaveGame.data["tutorial_seen"] = true
 			SaveGame.save()
@@ -385,6 +391,7 @@ func back() -> void:
 
 
 func open_menu() -> void:
+	_leave_hall()
 	_end_run()
 	_end_lobby()
 	Sound.mood("menu")
@@ -420,6 +427,17 @@ func _announce() -> void:
 		open("AchievementToast")
 
 
+## The room of the hall the player is in and where they stood, so that closing a screen
+## brings them back there.
+var _hall_room := "hall"
+var _hall_spot := Vector2.ZERO
+
+
+func _leave_hall() -> void:
+	_hall_room = "hall"
+	_hall_spot = Vector2.ZERO
+
+
 ## Walk about the hall; it is built anew, so that it shows what has just changed.
 func open_lobby(from_training := false) -> void:
 	_end_run()
@@ -430,12 +448,17 @@ func open_lobby(from_training := false) -> void:
 	_dismiss()
 	_backdrop.hide()
 	lobby = Lobby.new()
-	lobby.from_training = from_training
+	if from_training:
+		_leave_hall()
+		_hall_spot = load("res://game/room.gd").entrance(Lobby.TRAINING_DOOR)
+	lobby.place = _hall_room
+	lobby.spot = _hall_spot
 	lobby.chosen.connect(_on_lobby)
 	add_child(lobby)
 
 
 func _on_lobby(action: String) -> void:
+	_hall_spot = lobby._hero.position
 	if action != "@menu":
 		lobby.set_active(false)
 		stack.clear()
@@ -541,6 +564,7 @@ func _close_keys() -> void:
 ## The training room or the guided run: nothing of them is kept, and a saved run stays
 ## as it was.
 func start_training(mode := "training") -> void:
+	_leave_hall()
 	_end_run()
 	_end_lobby()
 	Sound.muffle(false)
@@ -558,6 +582,7 @@ func start_training(mode := "training") -> void:
 
 ## A fresh run, or the saved one from where it stood.
 func _start(saved: Dictionary) -> void:
+	_leave_hall()
 	_end_run()
 	_end_lobby()
 	Sound.muffle(false)

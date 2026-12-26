@@ -74,6 +74,9 @@ jobs:
       - name: Import assets
         run: '"$HOME/godot/godot" --headless --path . --import'
 
+      - name: Tests
+        run: tools/run_tests.sh "$HOME/godot/godot"
+
       - name: Export the APK
         run: |
           # A phone only needs the ARM builds; x86_64 is for emulators.
