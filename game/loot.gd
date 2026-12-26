@@ -100,6 +100,14 @@ func arms_left() -> Array:
 	return arms.map(func(entry: Array) -> Array: return [entry[1], entry[0].position])
 
 
+## The weapons on the floor crumble away.
+func discard_arms() -> void:
+	for entry: Array in arms:
+		run.effect("fx-teleport", entry[0].position)
+		entry[0].queue_free()
+	arms.clear()
+
+
 ## The weapon the hero stands next to, empty when there is none.
 func near_arm() -> Array:
 	var best := 26.0

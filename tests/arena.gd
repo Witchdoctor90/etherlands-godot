@@ -28,6 +28,9 @@ func _process(_delta: float) -> bool:
 	var store: Node = root.get_node("Store")
 	var run: Node = _app.run
 	if _frame == 3:
+		var Arena: GDScript = load("res://game/arena.gd")
+		for number in range(2, 61):
+			_check(Arena.hardness(number) > Arena.hardness(number - 1) and Arena.crowd(number) >= Arena.crowd(number - 1), "wave %d is harder" % number)
 		save.data.erase("arena_best")
 		save.data["intro_seen"] = true
 		save.data["tutorial_seen"] = true
@@ -52,6 +55,11 @@ func _process(_delta: float) -> bool:
 		return false
 	_check(run.mode == "arena" and run.cells.size() == 1, "one hall")
 	run.hero().hp = run.hero().max_hp
+	# A weapon nobody takes is there through the rest and gone with the next wave.
+	if run.arena_done == 3 and not run._enemies.is_empty() and run.arena._live:
+		_check(run.loot.arms.is_empty(), "the weapon left behind is gone")
+	if run.arena_done == 3 and not run.arena._live and _frame % 40 == 20:
+		_check(run.loot.arms.size() == 1, "a weapon after the third wave: %d" % run.loot.arms.size())
 	# Every foe falls a moment after it comes.
 	if _frame % 40 == 0:
 		if run.boss() != null:

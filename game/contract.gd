@@ -1,7 +1,9 @@
 extends RefCounted
 ## Bets on oneself. A bookie waits in the first room of every floor and offers three; one
 ## is held at a time. A bet won multiplies the essence earned while it stood, and a bet
-## lost costs that bonus and a share of the coins of the run.
+## lost takes away as much essence as winning it would have added.
+
+const Hud := preload("res://game/hud.gd")
 
 ## id -> name, what it asks, multiplier, what is watched, its limit, floors ahead.
 ## A damage limit grows with the harm of the floor it is judged on.
@@ -17,8 +19,6 @@ const ALL := {
 	"iron": {"name": "IRON RUN", "goal": "Under %d damage for three floors", "mult": 2.5, "watch": "taken", "limit": 110.0, "ahead": 2},
 }
 const OFFERS := 3
-## The share of the run's coins the bookie takes for a lost bet.
-const STAKE := 1.0 / 3.0
 const FRAIL_SHARE := 0.75
 const ICONS := {"time": "ic-trial-timer", "boss_time": "ic-trial-timer", "taken": "ic-trial-nohit", "boss_taken": "ic-trial-nohit",
 	"ability": "ic-door-risk", "swap": "ic-door-weapon", "frail": "ic-door-health"}
@@ -48,6 +48,18 @@ func limit_of(id: String) -> float:
 
 func words(id: String) -> String:
 	return "Bet x%.1f: %s" % [ALL[id]["mult"], goal(id, run.bet.get("limit", limit_of(id)))]
+
+
+## What a lost bet still owes: the same share of the essence earned since it was made
+## as a won one adds to it. Settled at the boss, or when the run ends before that.
+static func debt(contract: String, bet: Dictionary, essence: int) -> int:
+	if not contract in ALL or not bet.get("lost", false):
+		return 0
+	return mini(essence, _stake(contract, bet, essence))
+
+
+static func _stake(contract: String, bet: Dictionary, essence: int) -> int:
+	return int(round((ALL[contract]["mult"] - 1.0) * maxf(essence - bet["essence"], 0)))
 
 
 ## The bookie in the first room of a floor.
@@ -124,6 +136,8 @@ func progress() -> Array:
 		return []
 	var row: Dictionary = ALL[run.contract]
 	var head := "BET x%.1f  " % row["mult"]
+	if run.bet.get("lost", false):
+		return [head + "lost: -%d essence" % debt(run.contract, run.bet, run.essence), -1.0]
 	var limit: float = run.bet["limit"]
 	var spent := _spent()
 	var share := spent / limit if limit > 0 and spent >= 0 else -1.0
@@ -148,7 +162,7 @@ func step() -> void:
 	# Close by, the action's own word stands where the sign hangs.
 	if _sign and is_instance_valid(_tag):
 		_tag.visible = run.hero().position.distance_to(_sign.position) > 30
-	if not active() or not ALL[run.contract]["watch"] in ["time", "taken", "boss_time", "boss_taken"]:
+	if not active() or run.bet.get("lost", false) or not ALL[run.contract]["watch"] in ["time", "taken", "boss_time", "boss_taken"]:
 		return
 	if _spent() >= run.bet["limit"]:
 		_fail()
@@ -175,27 +189,30 @@ func swapped() -> void:
 func judge() -> void:
 	if not active() or run.floor_number < int(run.bet["floor"]):
 		return
-	var bonus := int(round((ALL[run.contract]["mult"] - 1.0) * maxf(run.essence - run.bet["essence"], 0)))
+	var lost: bool = run.bet.get("lost", false)
+	var sum := debt(run.contract, run.bet, run.essence) if lost else _stake(run.contract, run.bet, run.essence)
 	_give_back()
-	run.essence += bonus
-	run.contract = "done"
+	run.essence += -sum if lost else sum
+	run.contract = "failed" if lost else "done"
 	run.bet = {}
-	run.toast("Bet won: +%d essence" % bonus)
-	Sound.play("achievement")
+	if lost:
+		run.toast("The bet didn't pay off" + (": -%d essence" % sum if sum > 0 else ""))
+		Sound.play("block")
+		_collect(sum > 0)
+	else:
+		run.toast("Bet won: +%d essence" % sum)
+		Sound.play("achievement")
 
 
 func _fail() -> void:
-	_give_back()
-	run.contract = "failed"
-	run.bet = {}
-	var taken := int(run.coins * STAKE)
-	run.coins -= taken
-	run.toast("The bet didn't pay off" + (": -%d coins" % taken if taken > 0 else ""))
+	if run.bet.get("lost", false):
+		return
+	run.bet["lost"] = true
+	run.toast("The bet is lost. The bookie settles at the boss")
 	Sound.play("block")
-	_collect(taken > 0)
 
 
-## The bookie steps up beside the hero, rakes the coins in and is gone.
+## The bookie steps up beside the hero, takes his due and is gone.
 func _collect(paid: bool) -> void:
 	var at: Vector2 = run.hero().position
 	var side := 34.0 if at.x < run._room.SIZE.x / 2 else -34.0
@@ -205,13 +222,24 @@ func _collect(paid: bool) -> void:
 	shown.tween_interval(1.6)
 	shown.tween_property(bookie, "modulate:a", 0.0, 0.4)
 	shown.tween_callback(bookie.queue_free)
-	if paid:
-		var coins: AnimatedSprite2D = run._sprite("fx-coins-to-bookie", (at + bookie.position) / 2)
-		coins.flip_h = side < 0
-		coins.z_index = 15
-		var flight := coins.create_tween()
-		flight.tween_interval(0.8)
-		flight.tween_callback(coins.queue_free)
+	if not paid:
+		return
+	# The essence leaves the hero for the bookie's pocket.
+	for i in 6:
+		# The same sign the essence wears on the HUD.
+		var mote := Sprite2D.new()
+		var picture := AtlasTexture.new()
+		picture.atlas = Hud.ICONS
+		picture.region = Rect2(Hud.ESSENCE % 10 * 24, Hud.ESSENCE / 10 * 24, 24, 24)
+		mote.texture = picture
+		mote.scale = Vector2.ONE * 0.5
+		mote.position = at + Vector2.from_angle(TAU * i / 6) * 10.0
+		run._world.add_child(mote)
+		mote.z_index = 15
+		var flight := mote.create_tween()
+		flight.tween_interval(0.15 * i)
+		flight.tween_property(mote, "position", bookie.position + Vector2(0, -12), 0.6)
+		flight.tween_callback(mote.queue_free)
 
 
 func _give_back() -> void:

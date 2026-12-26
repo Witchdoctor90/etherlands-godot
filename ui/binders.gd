@@ -2048,7 +2048,7 @@ func _Secret() -> void:
 func _Bets() -> void:
 	_portrait(_images()[0], "npc-bookie-idle")
 	_text("THE ORACLE SPEAKS", "PLACE YOUR BET")
-	_text("Choose one blessing for this run.", "Win: more essence. Lose: a third of your coins.")
+	_text("Choose one blessing for this run.", "Win: more essence. Lose: as much is taken.")
 	var cards := [["Vital surge", "+30 max HP"], ["Storm touch", "Attacks chain lightning"], ["Far sight", "Reveal the whole map"]]
 	var offers: Array = app.run.pact.offers()
 	var icons := view.by_class("ic")

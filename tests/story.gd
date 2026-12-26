@@ -62,9 +62,16 @@ func _process(_delta: float) -> bool:
 		30:
 			var run: Node = _app.run
 			run.coins = 90.0
+			run.essence = 10
+			# x1.3: a hundred earned under the bet would bring thirty, so losing costs thirty.
 			run.pact.accept("loyal")
+			run.essence = 110
 			run.pact.swapped()
-			_check(run.contract == "failed" and is_equal_approx(run.coins, 60.0), "the bookie takes a third: %s" % run.coins)
+			_check(run.bet.get("lost", false) and run.essence == 110, "lost, not yet settled")
+			_check(run.stats()["essence"] == 80, "owed if the run ends now: %s" % run.stats()["essence"])
+			run.pact.judge()
+			_check(run.contract == "failed" and run.essence == 80, "the bookie takes thirty: %d" % run.essence)
+			_check(is_equal_approx(run.coins, 90.0), "coins stay")
 			run._free_boss("knight", run.hero().position + Vector2(40, 0))
 		200:
 			var run: Node = _app.run

@@ -6,9 +6,13 @@ extends RefCounted
 const REST := 2.5
 const BOSS_EVERY := 5
 const WEAPON_EVERY := 3
-## Waves after which the foes themselves grow, past the hardest floor.
+## Every wave is stronger and fuller than the one before; past the hardest floor the
+## foes grow faster still. The crowd stops at what a screen can hold.
+const HARDENS := 0.03
 const HARDENS_AFTER := 25
-const HARDENS := 0.08
+const HARDENS_LATE := 0.05
+const FILLS := 0.06
+const CROWDED := 3.0
 
 var run: Node
 var _left := 1.0
@@ -32,13 +36,14 @@ static func tier(number: int) -> int:
 	return clampi(1 + (number - 1) / BOSS_EVERY, 1, 5)
 
 
-## How much more a wave holds than the first one of its five.
+## How much more a wave holds than the first one.
 static func crowd(number: int) -> float:
-	return 1.0 + 0.15 * ((number - 1) % BOSS_EVERY) + 0.2 * maxi(0, (number - HARDENS_AFTER) / BOSS_EVERY)
+	return minf(1.0 + FILLS * (number - 1), CROWDED)
 
 
+## How much tougher and harder hitting the foes of a wave are.
 static func hardness(number: int) -> float:
-	return 1.0 + HARDENS * maxi(0, number - HARDENS_AFTER)
+	return 1.0 + HARDENS * (number - 1) + HARDENS_LATE * maxi(0, number - HARDENS_AFTER)
 
 
 func begin() -> void:
@@ -63,6 +68,8 @@ func _bring() -> void:
 	run.floor_number = tier(number)
 	var choices: Array = Data.biomes.values().filter(func(row: Dictionary) -> bool: return int(row["tier"]) == run.floor_number)
 	run.biome = choices[run.random.randi() % choices.size()]
+	# A weapon left lying is gone once the next wave comes.
+	run.loot.discard_arms()
 	run.toast("Wave %d" % number)
 	if number % BOSS_EVERY == 0:
 		run._spawn_boss("mini")

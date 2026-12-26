@@ -2507,7 +2507,7 @@ func stats() -> Dictionary:
 	return {"run_id": run_id, "seconds": int(_time), "dealt": int(dealt), "taken": int(_hero.taken), "bosses": bosses_slain, "wave": arena_done,
 		"best_combo": best_combo, "floor": "wave %d" % (arena_done + 1) if mode == "arena" else "%d-%d" % [floor_shown(), stage],
 		"reached": floor_shown() * 10 + stage, "depth": 0 if mode in ["rush", "arena", "endless"] else floor_number * 10 + stage, "mode": mode, "week": week, "kills": kills,
-		"run_coins": int(coins), "essence": essence, "xp": xp, "time": "%02d:%02d" % [int(_time) / 60, int(_time) % 60],
+		"run_coins": int(coins), "essence": essence - pact.debt(contract, bet, essence), "xp": xp, "time": "%02d:%02d" % [int(_time) / 60, int(_time) % 60],
 		# For the journal: who played and where the run stopped.
 		"hero": hero_id, "room": cells[at]["type"] if cells.has(at) else "", "boons": boons.duplicate(), "weapon": _hero.weapon["id"],
 		"boss": _boss.id if is_instance_valid(_boss) else "", "blame": _hero.last_blow}
