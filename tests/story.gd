@@ -29,9 +29,10 @@ func _process(_delta: float) -> bool:
 			_check(is_instance_valid(_app.story) and _app.lobby != null, "the story comes before the first walk in the hall")
 		20:
 			var story: CanvasLayer = _app.story
-			for i in 5:
+			var pages: int = story.PAGES.size()
+			for i in pages - 1:
 				story.turn()
-			_check(story.page == 5, "six pictures")
+			_check(story.page == pages - 1, "every picture")
 			story.turn()
 		22:
 			_check(not is_instance_valid(_app.story) and save.data["intro_seen"], "over after the last picture")

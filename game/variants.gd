@@ -3,6 +3,8 @@ extends RefCounted
 ## behaviour of the first one; the player switches between them for free.
 
 const Talents := preload("res://game/talents.gd")
+const Skins := preload("res://game/skins.gd")
+const OutfitFx := preload("res://game/outfit_fx.gd")
 const Reactions := preload("res://game/reactions.gd")
 const Projectile := preload("res://game/projectile.gd")
 
@@ -81,15 +83,23 @@ func cast(combat: RefCounted, hero: Node2D, row: Dictionary, damage: float) -> v
 			run.impact(here, ERASE_REACH, Color("aef4ff"), {"hold": 0.1}, 0.0)
 	match kind:
 		"rampart":
-			run.effect("fx-shockwave", here)
+			var wall := Skins.effect(row["id"], "rampart")
+			if wall != "":
+				OutfitFx.lasting(run.world(), wall, here, SHIELD, 6)
+			else:
+				run.effect("fx-shockwave", here)
 			run.erase_hostile(here, ERASE_REACH)
 			hero.shield(SHIELD)
 			combat._burst(here, radius, damage, row["status"])
 		"well":
 			combat.add_zone(at, radius, damage, "", 0.0, TIME[kind], "fx-storm-glyph")
 			combat.faint_zone()
+			_suit(run, row["id"], "well", at, TIME[kind])
 			_standing.append([kind, at, radius, TIME[kind], 0.0])
 		"volley":
+			var fan := Skins.effect(row["id"], "volley")
+			if fan != "":
+				run.effect(fan, here + Vector2(0, -6)).rotation = hero.aim.angle()
 			for i in 9:
 				var shot := Projectile.new()
 				shot.setup("bullet", hero.aim.rotated((i - 4) * 0.12), 300.0, damage)
@@ -99,7 +109,8 @@ func cast(combat: RefCounted, hero: Node2D, row: Dictionary, damage: float) -> v
 				shot.set_meta(&"echo", true)
 				run.add_shot(shot)
 		"smoke":
-			run.effect("hero-shadow", here)
+			if not _suit(run, row["id"], "smoke", here, TIME[kind]):
+				run.effect("hero-shadow", here)
 			combat.add_zone(here, radius, damage, row["status"], 1.0, TIME[kind], "fx-storm-glyph", "poison")
 			combat.faint_zone()
 			for enemy: Node2D in run.enemies():
@@ -109,11 +120,22 @@ func cast(combat: RefCounted, hero: Node2D, row: Dictionary, damage: float) -> v
 		"sanctuary":
 			combat.add_zone(here, radius, damage, "", 0.0, TIME[kind], "fx-storm-glyph")
 			combat.faint_zone()
+			_suit(run, row["id"], "sanctuary", here, TIME[kind])
 			_standing.append([kind, here, radius, TIME[kind], 0.0])
 		"coil":
-			run.effect("fx-holo", here)
+			if not _suit(run, row["id"], "tesla", here, TIME[kind], 6):
+				run.effect("fx-holo", here)
 			combat.add_zone(here, radius, damage, row["status"], 0.15, TIME[kind], "fx-storm-glyph", "storm")
 			combat.faint_zone()
+
+
+## The outfit's picture of a lasting area; false when the hero wears none for it.
+func _suit(run: Node, hero: String, kind: String, at: Vector2, time: float, appear := 0) -> bool:
+	var sprite := Skins.effect(hero, kind)
+	if sprite == "":
+		return false
+	OutfitFx.lasting(run.world(), sprite, at, time, appear)
+	return true
 
 
 func step(combat: RefCounted, delta: float) -> void:

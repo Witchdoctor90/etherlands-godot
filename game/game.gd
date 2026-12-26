@@ -138,6 +138,7 @@ var best_combo := 0
 var _combo_left := 0.0
 var _last_weapon := ""
 ## Damage the hero had taken when the current boss room was entered.
+var _boss_picks := {}
 var _boss_taken := 0.0
 var _last_taken := 0.0
 ## What the hero carries in from the loadout.
@@ -310,6 +311,8 @@ func _ready() -> void:
 	difficulty = 0 if mode in ["daily", "weekly", "arena", "endless"] else Difficulty.selected()
 	random.randomize()
 	RenderingServer.set_default_clear_color(Color(0.07, 0.06, 0.11))
+	# The sheets of the floor before are let go of.
+	SpriteLibrary.forget()
 	combat.run = self
 	loot.run = self
 	feel.run = self
@@ -593,6 +596,9 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 		var next: String = cells[cell + direction]["type"]
 		if DOOR_KINDS.has(next):
 			door_kinds[direction] = DOOR_KINDS[next]
+		# A boss behind a door is named now, so that its heavy sheets load before it is met.
+		if next in ["mini", "boss"] and not cells[cell + direction]["cleared"]:
+			_ready_boss(next)
 	var plan := Layouts.build(info["plan"], hash([floor_number, stage, cell, info["plan"], random.seed]))
 	var shape: Dictionary = Arena.look() if mode == "arena" else biome
 	_room.setup(info["doors"], hash([floor_number, stage, cell, shape["id"]]), shape, info["type"] in ["mini", "boss"], door_kinds, plan["walls"], plan["pits"])
@@ -659,7 +665,7 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 		if info["cleared"]:
 			_add_portal()
 		else:
-			_spawn_boss(type)
+			_spawn_boss(type, _ready_boss(type))
 	if type == "captive" and not info.has("who"):
 		var waiting := Captives.waiting(freed)
 		info["who"] = waiting[random.randi() % waiting.size()] if not waiting.is_empty() else ""
@@ -1690,6 +1696,7 @@ func _free_boss(id: String, where: Vector2) -> void:
 	if talk.is_empty() or mode == "training":
 		return
 	var self_again := _sprite("boss-%s-peace-idle" % id, _room.free_near(where))
+	self_again.offset.y = -SpriteLibrary.body("boss-%s-peace-idle" % id).end.y
 	self_again.modulate.a = 0.0
 	var rise := self_again.create_tween()
 	rise.tween_interval(0.9)
@@ -1782,6 +1789,11 @@ func impact(where: Vector2, radius: float, color: Color, extra := {}, weight := 
 	_hero.create_tween().tween_property(_hero, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK)
 
 
+## Where the room's things stand, for pictures that live on their own.
+func world() -> Node:
+	return _world
+
+
 func marker(sprite: String, where: Vector2) -> AnimatedSprite2D:
 	return _sprite(sprite, where)
 
@@ -1792,7 +1804,7 @@ func flash_line(from: Vector2, to: Vector2, element := "") -> void:
 	line.points = PackedVector2Array([from, to])
 	line.width = 8
 	if not _beam:
-		_beam = ImageTexture.create_from_image(SpriteLibrary.frame("fx-beam-seg").get_image())
+		_beam = SpriteLibrary.loose("fx-beam-seg")
 	line.texture = _beam
 	line.texture_mode = Line2D.LINE_TEXTURE_TILE
 	line.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
@@ -2227,13 +2239,28 @@ func _free_point(area: Rect2) -> Vector2:
 	return _room.free_near(point)
 
 
+func _boss_choices(type: String) -> Array:
+	var kind := "mini" if type == "mini" else "boss"
+	return Data.bosses.keys().filter(func(id: String) -> bool:
+		return Data.bosses[id]["biome"] == biome["id"] and Data.bosses[id]["kind"] == kind)
+
+
+## The boss that waits on this floor, chosen once and loaded in the background.
+func _ready_boss(type: String) -> String:
+	var key := [floor_number, stage, lap, type]
+	if not _boss_picks.has(key):
+		var choices := _boss_choices(type)
+		_boss_picks[key] = choices[random.randi() % choices.size()]
+		SpriteLibrary.warm(Data.bosses[_boss_picks[key]].values().filter(func(value: Variant) -> bool:
+			return value is String and value.begins_with("boss-")))
+	return _boss_picks[key]
+
+
 ## "pick" names the boss; empty takes one of the biome.
 func _spawn_boss(type: String, pick := "") -> void:
 	var row: Dictionary = Data.floors[str(floor_number)]
 	_boss = Boss.new()
-	var kind := "mini" if type == "mini" else "boss"
-	var choices: Array = Data.bosses.keys().filter(func(id: String) -> bool:
-		return Data.bosses[id]["biome"] == biome["id"] and Data.bosses[id]["kind"] == kind)
+	var choices := _boss_choices(type)
 	var harder := Arena.hardness(arena.wave()) if mode == "arena" else Endless.hardness(lap) if mode == "endless" else 1.0
 	_boss.setup_boss(pick if pick != "" else choices[random.randi() % choices.size()], row["boss_hp" if type == "boss" else "miniboss_hp"] * _toughness() * harder,
 		row["dmg"] * Difficulty.damage(difficulty) * harder)
@@ -2334,7 +2361,7 @@ func _step_hints(delta: float) -> void:
 
 func _update_hud() -> void:
 	var cost: float = _hero.price(_hero.weapons[_hero.slot]) * _hero.energy_scale
-	_controls.set_weapon(SpriteLibrary.frame(_hero.weapon["id"]), cost, _hero.weapon["kind"] == "melee", _hero.energy >= cost)
+	_controls.set_weapon(SpriteLibrary.icon(_hero.weapon["id"]), cost, _hero.weapon["kind"] == "melee", _hero.energy >= cost)
 	_controls.set_ability(_hero.ability["name"], _hero.ability_wait, _hero.energy >= _hero.ability["cost"])
 	if _bag_size != _hero.items.size():
 		_fill_bag()

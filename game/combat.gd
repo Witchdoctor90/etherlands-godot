@@ -1,6 +1,8 @@
 extends RefCounted
 ## How weapons and abilities turn into hits. Every attack pattern is a "kind" in data/templates.csv.
 
+const Skins := preload("res://game/skins.gd")
+const OutfitFx := preload("res://game/outfit_fx.gd")
 const Mastery := preload("res://game/mastery.gd")
 const Perks := preload("res://game/perks.gd")
 const Variants := preload("res://game/variants.gd")
@@ -532,6 +534,26 @@ const ABILITY_COLORS := {"knight": Color("ffd24a"), "mage": Color("b47bff"), "ar
 	"rogue": Color("ff5c8a"), "priest": Color("fff0a0"), "engineer": Color("4fd8ff")}
 
 
+var _turret_suit := ""
+
+
+## An outfit's turret and the light drawn over it: it rises, waits, and kicks at each shot.
+func _dress_turret(turret: AnimatedSprite2D, light: String, here: Vector2) -> void:
+	var base := _turret_suit.trim_suffix("-idle")
+	var part := turret
+	if light != "":
+		part = AnimatedSprite2D.new()
+		part.offset = turret.offset
+		var glow := CanvasItemMaterial.new()
+		glow.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		part.material = glow
+		turret.add_child(part)
+	part.sprite_frames = SpriteLibrary.animations({"appear": base + "-appear" + light, "idle": base + "-idle" + light,
+		"shoot": base + "-shoot" + light}, ["appear", "shoot"])
+	part.animation_finished.connect(part.play.bind(&"idle"))
+	part.play(&"appear")
+
+
 func add_zone(at: Vector2, radius: float, damage: float, status: String, chance: float, time: float, sprite: String, element := "", mine := false) -> void:
 	var node: AnimatedSprite2D = run.marker(sprite, at)
 	node.scale = Vector2.ONE * radius * 2 / SpriteLibrary.entry(sprite)["width"]
@@ -549,10 +571,11 @@ func ability(hero: Node2D, scale: float) -> void:
 	var here: Vector2 = hero.position
 	# Sound and picture of each hero's ability.
 	Sound.play({"knight": "shield", "mage": "fireball", "archer": "bow", "rogue": "teleport", "priest": "holy", "engineer": "summon"}[row["id"]])
-	var burst: AnimatedSprite2D = run.effect({"knight": "hero-impact", "mage": "hero-meteor", "archer": "hero-tornado", "rogue": "hero-portal",
+	var flash := Skins.effect(row["id"], "flash")
+	var burst: AnimatedSprite2D = run.effect(flash if flash != "" else {"knight": "hero-impact", "mage": "hero-meteor", "archer": "hero-tornado", "rogue": "hero-portal",
 		"priest": "hero-sunstrike", "engineer": "hero-stormball"}[row["id"]], here)
 	# The archer's whirl would hide the whole fight at its own size.
-	if row["id"] == "archer":
+	if row["id"] == "archer" and flash == "":
 		burst.scale = Vector2.ONE * 0.45
 	var color: Color = ABILITY_COLORS[row["id"]]
 	if Variants.ALL.has(row["id"]) and row["kind"] == Variants.ALL[row["id"]]["kind"]:
@@ -560,7 +583,8 @@ func ability(hero: Node2D, scale: float) -> void:
 		return
 	match row["kind"]:
 		"nova", "holy":
-			run.effect("fx-shockwave" if row["id"] == "knight" else "fx-arcane-nova" if row["id"] == "mage" else "hero-nova", here)
+			var wave := Skins.effect(row["id"], {"knight": "bash", "mage": "wave", "priest": "holywave"}.get(row["id"], ""))
+			run.effect(wave if wave != "" else "fx-shockwave" if row["id"] == "knight" else "fx-arcane-nova" if row["id"] == "mage" else "hero-nova", here)
 			var heavy: bool = row["id"] == "knight"
 			run.impact(here, row["radius"], color, {"cracked": heavy}, 1.0 if heavy else 0.8)
 			# The bash of a shield throws back whoever it reaches.
@@ -574,15 +598,23 @@ func ability(hero: Node2D, scale: float) -> void:
 			add_zone(at, row["radius"], damage, row["status"], 1.0, 2.0, "fx-storm-glyph")
 			# The falling arrows are its picture; the glyph would hide the fight.
 			_zones.back()[7].visible = false
+			var rain := Skins.effect(row["id"], "rain")
+			if rain != "":
+				run.effect(rain, at)
 		"dash":
-			run.effect("hero-shadow", here)
+			var step := Skins.effect(row["id"], "shadowstep")
+			run.effect(step if step != "" else "hero-shadow", here)
 			hero.blink(hero.aim * 70)
 			run.impact(hero.position, row["radius"], color, {"trail": here - hero.position, "cracked": true})
 			_burst(hero.position, row["radius"], damage, row["status"])
 		"turret":
 			if _turret:
 				_turret.queue_free()
-			_turret = run.marker("gun-plasma", here)
+			_turret_suit = Skins.effect(row["id"], "turret-idle")
+			_turret = run.marker(_turret_suit if _turret_suit != "" else "gun-plasma", here)
+			if _turret_suit != "":
+				_dress_turret(_turret, "", here)
+				_dress_turret(_turret, "-light", here)
 			_turret_left = 10.0
 			_turret_damage = damage
 			# Its reach, shown as it is set down.
@@ -630,7 +662,14 @@ func step(delta: float) -> void:
 			var direction := _turret.position.direction_to(target.position + Vector2(0, -target.radius))
 			shot.setup("bullet", direction, 260, _turret_damage)
 			shot.position = _turret.position
-			_turret.rotation = direction.angle()
+			if _turret_suit == "":
+				_turret.rotation = direction.angle()
+			else:
+				# A drawn turret turns about, it does not tip over.
+				for part: AnimatedSprite2D in [_turret] + _turret.get_children():
+					part.flip_h = direction.x < 0
+					part.frame = 0
+					part.play(&"shoot")
 			run.add_shot(shot)
 		if _turret_left <= 0:
 			_turret.queue_free()

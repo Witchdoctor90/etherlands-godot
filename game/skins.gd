@@ -61,3 +61,65 @@ static func closest() -> String:
 			share = done
 			best = id
 	return best
+
+
+# --- outfits: a shape of its own, with its own trail and ability effects ---
+
+const PRICE := 400
+## hero -> ids of the outfits the pack draws for them
+const OUTFITS := {"knight": ["sun", "frost"], "mage": ["star"], "archer": ["forest"], "rogue": ["raven"], "priest": ["bell"], "engineer": ["storm"]}
+const OUTFIT_NAMES := {"sun": "Sun Warden", "frost": "Frost King", "star": "Star Archmage", "forest": "Lady of the Wood",
+	"raven": "Night Raven", "bell": "High Bellringer", "storm": "Storm Titan"}
+## Sold only in these months.
+const SEASONAL := {"frost": [12, 1, 2]}
+
+
+static func owned(outfit: String) -> bool:
+	return SaveGame.data.get("outfits", []).has(outfit)
+
+
+static func sold(outfit: String) -> bool:
+	return not SEASONAL.has(outfit) or int(Time.get_date_dict_from_system()["month"]) in SEASONAL[outfit]
+
+
+## What the hero is dressed in, "" for their own clothes.
+static func outfit(hero: String) -> String:
+	var id := String(SaveGame.data.get("outfit", {}).get(hero, ""))
+	return id if OUTFITS.get(hero, []).has(id) and owned(id) else ""
+
+
+## Buys the outfit if it is not owned yet, then puts it on; choosing the one on takes it off.
+static func dress(hero: String, id: String) -> bool:
+	if not OUTFITS.get(hero, []).has(id):
+		return false
+	if not owned(id):
+		if not sold(id) or not Store.spend(PRICE):
+			return false
+		var list: Array = SaveGame.data.get("outfits", [])
+		list.append(id)
+		SaveGame.data["outfits"] = list
+	var chosen: Dictionary = SaveGame.data.get("outfit", {})
+	chosen[hero] = "" if outfit(hero) == id else id
+	SaveGame.data["outfit"] = chosen
+	SaveGame.save()
+	return true
+
+
+## The strip a hero shows for one of their animations.
+static func strip(hero: String, animation: String) -> String:
+	var id := outfit(hero)
+	return "hero-%s-%s" % [hero, animation] + ("-skin-" + id if id != "" else "")
+
+
+static func face(hero: String) -> String:
+	var id := outfit(hero)
+	return "por-%s-skin-%s" % [hero, id] if id != "" else "por-hero-" + hero
+
+
+## The effect an outfit brings for this moment, "" when the hero wears none.
+static func effect(hero: String, kind: String) -> String:
+	var id := outfit(hero)
+	if id == "":
+		return ""
+	var sprite := "fx-%s-skin-%s-%s" % [hero, id, kind]
+	return sprite if SpriteLibrary.has(sprite) else ""

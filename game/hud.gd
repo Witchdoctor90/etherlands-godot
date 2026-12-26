@@ -1,6 +1,7 @@
 extends Control
 ## The in-run HUD: the design's hero chip and pills with the pack's bars and banners.
 
+const Skins := preload("res://game/skins.gd")
 const Mastery := preload("res://game/mastery.gd")
 const Reactions := preload("res://game/reactions.gd")
 signal pause_pressed
@@ -286,7 +287,7 @@ func _draw() -> void:
 	# Hero chip: portrait, health and energy.
 	_box(Rect2(8, 7, 146, 36))
 	draw_rect(Rect2(12, 10, 30, 30), LINE)
-	_picture("por-hero-" + String(Meta.data()["hero"]), Vector2(12, 10), 30.0 / SpriteLibrary.frame("por-hero-" + String(Meta.data()["hero"])).get_width())
+	_picture(Skins.face(Meta.data()["hero"]), Vector2(12, 10), 30.0 / SpriteLibrary.frame(Skins.face(Meta.data()["hero"])).get_width())
 	_bar(Vector2(47, 10), "ui-bar-hp", hero.hp / hero.max_hp, 1.5)
 	_bar(Vector2(47, 26), "ui-bar-mp", hero.energy / hero.max_energy, 1.5)
 	_words(Vector2(128, 20), str(ceili(hero.hp)), 9)
@@ -311,7 +312,7 @@ func _draw() -> void:
 		_box(box, PANEL, GOLD if i == hero.slot else EDGE)
 		if hero.weapons[i] == "":
 			continue
-		var texture := SpriteLibrary.frame(hero.weapons[i])
+		var texture := SpriteLibrary.icon(hero.weapons[i])
 		var side: Vector2 = texture.get_size() * minf(22.0 / texture.get_width(), 18.0 / texture.get_height())
 		draw_texture_rect(texture, Rect2(box.get_center() - side / 2, side), false)
 		var element := String(Data.weapon(hero.weapons[i])["element"])

@@ -26,7 +26,7 @@ func _draw() -> void:
 	left -= 125 * level * (level - 1)
 	_box(Rect2(8, 7, 146, 36))
 	draw_rect(Rect2(12, 10, 30, 30), LINE)
-	var face := "por-hero-" + hero
+	var face: String = Skins.face(hero)
 	_picture(face, Vector2(12, 10), 30.0 / SpriteLibrary.frame(face).get_width())
 	_words(Vector2(48, 21), String(Data.heroes[hero]["name"]), 10)
 	var rank := "LV %d" % level

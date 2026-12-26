@@ -4,125 +4,255 @@
   {
    "id": "boss-archivist-peace-act",
    "name": "Привид-архіваріус · мирна форма · вітає",
-   "width": 72,
-   "height": 72,
-   "frames": 6,
-   "fps": 6,
-   "strip": "01_Sprites_1x/21_Stages/bosses/boss-archivist-peace-act.png"
+   "width": 176.0,
+   "height": 144.0,
+   "frames": 14,
+   "fps": 8,
+   "strip": "01_Sprites_1x/21_Stages/bosses/boss-archivist-peace-act.png",
+   "density": 2,
+   "pw": 352,
+   "ph": 288,
+   "cols": 14,
+   "trim": [
+    112,
+    133,
+    160,
+    147
+   ]
   },
   {
    "id": "boss-archivist-peace-idle",
    "name": "Привид-архіваріус · мирна форма · спокій",
-   "width": 72,
-   "height": 72,
-   "frames": 4,
+   "width": 176.0,
+   "height": 144.0,
+   "frames": 8,
    "fps": 6,
-   "strip": "01_Sprites_1x/21_Stages/bosses/boss-archivist-peace-idle.png"
+   "strip": "01_Sprites_1x/21_Stages/bosses/boss-archivist-peace-idle.png",
+   "density": 2,
+   "pw": 352,
+   "ph": 288,
+   "cols": 8,
+   "trim": [
+    114,
+    132,
+    158,
+    148
+   ]
   },
   {
    "id": "boss-bear-peace-act",
    "name": "Печерний ведмідь · мирна форма · вітає",
-   "width": 88,
-   "height": 72,
-   "frames": 6,
-   "fps": 6,
-   "strip": "01_Sprites_1x/21_Stages/bosses/boss-bear-peace-act.png"
+   "width": 128.0,
+   "height": 112.0,
+   "frames": 10,
+   "fps": 7,
+   "strip": "01_Sprites_1x/21_Stages/bosses/boss-bear-peace-act.png",
+   "density": 2,
+   "pw": 256,
+   "ph": 224,
+   "cols": 10,
+   "trim": [
+    28,
+    105,
+    188,
+    130
+   ]
   },
   {
    "id": "boss-bear-peace-idle",
    "name": "Печерний ведмідь · мирна форма · спокій",
-   "width": 88,
-   "height": 72,
-   "frames": 4,
-   "fps": 6,
-   "strip": "01_Sprites_1x/21_Stages/bosses/boss-bear-peace-idle.png"
+   "width": 128.0,
+   "height": 112.0,
+   "frames": 8,
+   "fps": 5,
+   "strip": "01_Sprites_1x/21_Stages/bosses/boss-bear-peace-idle.png",
+   "density": 2,
+   "pw": 256,
+   "ph": 224,
+   "cols": 8,
+   "trim": [
+    28,
+    109,
+    188,
+    126
+   ]
   },
   {
    "id": "boss-beholder-peace-idle",
    "name": "Споглядач · мирна форма · спокій",
-   "width": 72,
-   "height": 72,
-   "frames": 4,
+   "width": 176.0,
+   "height": 144.0,
+   "frames": 8,
    "fps": 6,
-   "strip": "01_Sprites_1x/21_Stages/bosses/boss-beholder-peace-idle.png"
+   "strip": "01_Sprites_1x/21_Stages/bosses/boss-beholder-peace-idle.png",
+   "density": 2,
+   "pw": 352,
+   "ph": 288,
+   "cols": 8,
+   "trim": [
+    83,
+    95,
+    191,
+    191
+   ]
   },
   {
    "id": "boss-dragon-peace-idle",
    "name": "Дракон · мирна форма · спокій",
-   "width": 88,
-   "height": 72,
-   "frames": 4,
+   "width": 176.0,
+   "height": 144.0,
+   "frames": 8,
    "fps": 6,
-   "strip": "01_Sprites_1x/21_Stages/bosses/boss-dragon-peace-idle.png"
+   "strip": "01_Sprites_1x/21_Stages/bosses/boss-dragon-peace-idle.png",
+   "density": 2,
+   "pw": 352,
+   "ph": 288,
+   "cols": 8,
+   "trim": [
+    89,
+    171,
+    179,
+    114
+   ]
   },
   {
    "id": "boss-ent-peace-act",
    "name": "Прадавній ент · мирна форма · вітає",
-   "width": 88,
-   "height": 72,
-   "frames": 6,
-   "fps": 6,
-   "strip": "01_Sprites_1x/21_Stages/bosses/boss-ent-peace-act.png"
+   "width": 176.0,
+   "height": 144.0,
+   "frames": 14,
+   "fps": 7,
+   "strip": "01_Sprites_1x/21_Stages/bosses/boss-ent-peace-act.png",
+   "density": 2,
+   "pw": 352,
+   "ph": 288,
+   "cols": 14,
+   "trim": [
+    9,
+    15,
+    281,
+    278
+   ]
   },
   {
    "id": "boss-ent-peace-idle",
    "name": "Прадавній ент · мирна форма · спокій",
-   "width": 88,
-   "height": 72,
-   "frames": 4,
-   "fps": 6,
-   "strip": "01_Sprites_1x/21_Stages/bosses/boss-ent-peace-idle.png"
+   "width": 176.0,
+   "height": 144.0,
+   "frames": 8,
+   "fps": 5,
+   "strip": "01_Sprites_1x/21_Stages/bosses/boss-ent-peace-idle.png",
+   "density": 2,
+   "pw": 352,
+   "ph": 288,
+   "cols": 8,
+   "trim": [
+    10,
+    15,
+    280,
+    281
+   ]
   },
   {
    "id": "boss-final-mdrag",
    "name": "Понівечений · іде, волочить крило",
-   "width": 96,
-   "height": 96,
+   "width": 96.0,
+   "height": 96.0,
    "frames": 8,
    "fps": 6,
-   "strip": "01_Sprites_1x/21_Stages/bosses/boss-final-mdrag.png"
+   "strip": "01_Sprites_1x/21_Stages/bosses/boss-final-mdrag.png",
+   "density": 2,
+   "pw": 192,
+   "ph": 192,
+   "cols": 8,
+   "trim": [
+    -10,
+    22,
+    155,
+    169
+   ]
   },
   {
    "id": "boss-final-mknee",
    "name": "Понівечений · на коліно",
-   "width": 96,
-   "height": 96,
+   "width": 96.0,
+   "height": 96.0,
    "frames": 8,
    "fps": 6,
-   "strip": "01_Sprites_1x/21_Stages/bosses/boss-final-mknee.png"
+   "strip": "01_Sprites_1x/21_Stages/bosses/boss-final-mknee.png",
+   "density": 2,
+   "pw": 192,
+   "ph": 192,
+   "cols": 8,
+   "trim": [
+    13,
+    47,
+    128,
+    149
+   ]
   },
   {
    "id": "boss-final-mpush",
    "name": "Понівечений · підіймається на руках",
-   "width": 96,
-   "height": 96,
+   "width": 96.0,
+   "height": 96.0,
    "frames": 8,
    "fps": 6,
-   "strip": "01_Sprites_1x/21_Stages/bosses/boss-final-mpush.png"
+   "strip": "01_Sprites_1x/21_Stages/bosses/boss-final-mpush.png",
+   "density": 2,
+   "pw": 192,
+   "ph": 192,
+   "cols": 8,
+   "trim": [
+    11,
+    60,
+    144,
+    142
+   ]
   },
   {
    "id": "boss-final-mscream",
    "name": "Понівечений · випрямляється з криком",
-   "width": 96,
-   "height": 96,
+   "width": 96.0,
+   "height": 96.0,
    "frames": 8,
    "fps": 8,
-   "strip": "01_Sprites_1x/21_Stages/bosses/boss-final-mscream.png"
+   "strip": "01_Sprites_1x/21_Stages/bosses/boss-final-mscream.png",
+   "density": 2,
+   "pw": 192,
+   "ph": 192,
+   "cols": 8,
+   "trim": [
+    3,
+    -6,
+    174,
+    191
+   ]
   },
   {
    "id": "boss-golem-peace-idle",
    "name": "Кришталевий голем · мирна форма · спокій",
-   "width": 80,
-   "height": 72,
-   "frames": 4,
+   "width": 176.0,
+   "height": 144.0,
+   "frames": 8,
    "fps": 6,
-   "strip": "01_Sprites_1x/21_Stages/bosses/boss-golem-peace-idle.png"
+   "strip": "01_Sprites_1x/21_Stages/bosses/boss-golem-peace-idle.png",
+   "density": 2,
+   "pw": 352,
+   "ph": 288,
+   "cols": 8,
+   "trim": [
+    125,
+    158,
+    89,
+    119
+   ]
   },
   {
    "id": "boss-guard-atk1",
    "name": "Лицар-гвард · атака 1 (рубання)",
-   "width": 160,
-   "height": 144,
+   "width": 160.0,
+   "height": 144.0,
    "frames": 12,
    "fps": 10,
    "strip": "01_Sprites_1x/21_Stages/bosses/boss-guard-atk1.png"
@@ -130,8 +260,8 @@
   {
    "id": "boss-guard-atk2",
    "name": "Лицар-гвард · атака 2 (випад)",
-   "width": 160,
-   "height": 144,
+   "width": 160.0,
+   "height": 144.0,
    "frames": 12,
    "fps": 10,
    "strip": "01_Sprites_1x/21_Stages/bosses/boss-guard-atk2.png"
@@ -139,8 +269,8 @@
   {
    "id": "boss-guard-atk3",
    "name": "Лицар-гвард · атака 3 (крик)",
-   "width": 160,
-   "height": 144,
+   "width": 160.0,
+   "height": 144.0,
    "frames": 12,
    "fps": 10,
    "strip": "01_Sprites_1x/21_Stages/bosses/boss-guard-atk3.png"
@@ -148,26 +278,46 @@
   {
    "id": "boss-guard-death",
    "name": "Лицар-гвард · смерть",
-   "width": 160,
-   "height": 144,
+   "width": 160.0,
+   "height": 144.0,
    "frames": 18,
    "fps": 8,
-   "strip": "01_Sprites_1x/21_Stages/bosses/boss-guard-death.png"
+   "strip": "01_Sprites_1x/21_Stages/bosses/boss-guard-death.png",
+   "density": 1,
+   "pw": 160,
+   "ph": 144,
+   "cols": 18,
+   "trim": [
+    -12,
+    -12,
+    168,
+    168
+   ]
   },
   {
    "id": "boss-guard-phase2",
    "name": "Лицар-гвард · друга фаза",
-   "width": 160,
-   "height": 144,
+   "width": 160.0,
+   "height": 144.0,
    "frames": 16,
    "fps": 8,
-   "strip": "01_Sprites_1x/21_Stages/bosses/boss-guard-phase2.png"
+   "strip": "01_Sprites_1x/21_Stages/bosses/boss-guard-phase2.png",
+   "density": 1,
+   "pw": 160,
+   "ph": 144,
+   "cols": 16,
+   "trim": [
+    -12,
+    -12,
+    184,
+    168
+   ]
   },
   {
    "id": "boss-guard-stand",
    "name": "Лицар-гвард · стоїть",
-   "width": 160,
-   "height": 144,
+   "width": 160.0,
+   "height": 144.0,
    "frames": 8,
    "fps": 6,
    "strip": "01_Sprites_1x/21_Stages/bosses/boss-guard-stand.png"
@@ -175,8 +325,8 @@
   {
    "id": "boss-guard-stand2",
    "name": "Лицар-гвард · 2 форма: стоїть",
-   "width": 160,
-   "height": 144,
+   "width": 160.0,
+   "height": 144.0,
    "frames": 8,
    "fps": 6,
    "strip": "01_Sprites_1x/21_Stages/bosses/boss-guard-stand2.png"
@@ -184,8 +334,8 @@
   {
    "id": "boss-guard-twitch",
    "name": "Лицар-гвард · сіпання",
-   "width": 160,
-   "height": 144,
+   "width": 160.0,
+   "height": 144.0,
    "frames": 8,
    "fps": 8,
    "strip": "01_Sprites_1x/21_Stages/bosses/boss-guard-twitch.png"
@@ -193,8 +343,8 @@
   {
    "id": "boss-guard-walk",
    "name": "Лицар-гвард · ходьба",
-   "width": 160,
-   "height": 144,
+   "width": 160.0,
+   "height": 144.0,
    "frames": 8,
    "fps": 8,
    "strip": "01_Sprites_1x/21_Stages/bosses/boss-guard-walk.png"
@@ -202,143 +352,293 @@
   {
    "id": "boss-hoarddr-peace-idle",
    "name": "Дракон скарбу · мирна форма · спокій",
-   "width": 88,
-   "height": 72,
-   "frames": 4,
+   "width": 176.0,
+   "height": 144.0,
+   "frames": 8,
    "fps": 6,
-   "strip": "01_Sprites_1x/21_Stages/bosses/boss-hoarddr-peace-idle.png"
+   "strip": "01_Sprites_1x/21_Stages/bosses/boss-hoarddr-peace-idle.png",
+   "density": 2,
+   "pw": 352,
+   "ph": 288,
+   "cols": 8,
+   "trim": [
+    130,
+    123,
+    139,
+    160
+   ]
   },
   {
    "id": "boss-hydra-peace-idle",
    "name": "Гідра · мирна форма · спокій",
-   "width": 88,
-   "height": 72,
-   "frames": 4,
+   "width": 176.0,
+   "height": 144.0,
+   "frames": 8,
    "fps": 6,
-   "strip": "01_Sprites_1x/21_Stages/bosses/boss-hydra-peace-idle.png"
+   "strip": "01_Sprites_1x/21_Stages/bosses/boss-hydra-peace-idle.png",
+   "density": 2,
+   "pw": 352,
+   "ph": 288,
+   "cols": 8,
+   "trim": [
+    106,
+    177,
+    146,
+    112
+   ]
   },
   {
    "id": "boss-iceq-peace-idle",
    "name": "Крижана королева · мирна форма · спокій",
-   "width": 72,
-   "height": 72,
-   "frames": 4,
+   "width": 176.0,
+   "height": 144.0,
+   "frames": 8,
    "fps": 6,
-   "strip": "01_Sprites_1x/21_Stages/bosses/boss-iceq-peace-idle.png"
+   "strip": "01_Sprites_1x/21_Stages/bosses/boss-iceq-peace-idle.png",
+   "density": 2,
+   "pw": 352,
+   "ph": 288,
+   "cols": 8,
+   "trim": [
+    100,
+    151,
+    160,
+    134
+   ]
   },
   {
    "id": "boss-knight-peace-idle",
    "name": "Лицар-страж · мирна форма · спокій",
-   "width": 80,
-   "height": 72,
-   "frames": 4,
+   "width": 176.0,
+   "height": 144.0,
+   "frames": 8,
    "fps": 5,
-   "strip": "01_Sprites_1x/21_Stages/bosses/boss-knight-peace-idle.png"
+   "strip": "01_Sprites_1x/21_Stages/bosses/boss-knight-peace-idle.png",
+   "density": 2,
+   "pw": 352,
+   "ph": 288,
+   "cols": 8,
+   "trim": [
+    118,
+    133,
+    118,
+    152
+   ]
   },
   {
    "id": "boss-kraken-peace-act",
    "name": "Кракен · мирна форма · вітає",
-   "width": 88,
-   "height": 72,
-   "frames": 6,
-   "fps": 6,
-   "strip": "01_Sprites_1x/21_Stages/bosses/boss-kraken-peace-act.png"
+   "width": 176.0,
+   "height": 144.0,
+   "frames": 14,
+   "fps": 8,
+   "strip": "01_Sprites_1x/21_Stages/bosses/boss-kraken-peace-act.png",
+   "density": 2,
+   "pw": 352,
+   "ph": 288,
+   "cols": 14,
+   "trim": [
+    91,
+    142,
+    166,
+    145
+   ]
   },
   {
    "id": "boss-kraken-peace-idle",
    "name": "Кракен · мирна форма · спокій",
-   "width": 88,
-   "height": 72,
-   "frames": 4,
+   "width": 176.0,
+   "height": 144.0,
+   "frames": 8,
    "fps": 6,
-   "strip": "01_Sprites_1x/21_Stages/bosses/boss-kraken-peace-idle.png"
+   "strip": "01_Sprites_1x/21_Stages/bosses/boss-kraken-peace-idle.png",
+   "density": 2,
+   "pw": 352,
+   "ph": 288,
+   "cols": 8,
+   "trim": [
+    91,
+    141,
+    166,
+    146
+   ]
   },
   {
    "id": "boss-lich-peace-idle",
    "name": "Ліч · мирна форма · спокій",
-   "width": 72,
-   "height": 72,
-   "frames": 6,
-   "fps": 7,
-   "strip": "01_Sprites_1x/21_Stages/bosses/boss-lich-peace-idle.png"
+   "width": 176.0,
+   "height": 144.0,
+   "frames": 8,
+   "fps": 5,
+   "strip": "01_Sprites_1x/21_Stages/bosses/boss-lich-peace-idle.png",
+   "density": 2,
+   "pw": 352,
+   "ph": 288,
+   "cols": 8,
+   "trim": [
+    117,
+    149,
+    139,
+    132
+   ]
   },
   {
    "id": "boss-mammoth-peace-idle",
    "name": "Крижаний мамонт · мирна форма · спокій",
-   "width": 88,
-   "height": 72,
-   "frames": 4,
+   "width": 176.0,
+   "height": 144.0,
+   "frames": 8,
    "fps": 6,
-   "strip": "01_Sprites_1x/21_Stages/bosses/boss-mammoth-peace-idle.png"
+   "strip": "01_Sprites_1x/21_Stages/bosses/boss-mammoth-peace-idle.png",
+   "density": 2,
+   "pw": 352,
+   "ph": 288,
+   "cols": 8,
+   "trim": [
+    13,
+    -12,
+    299,
+    311
+   ]
   },
   {
    "id": "boss-mech-peace-idle",
    "name": "Механоїд · мирна форма · спокій",
-   "width": 88,
-   "height": 72,
-   "frames": 4,
+   "width": 176.0,
+   "height": 144.0,
+   "frames": 8,
    "fps": 6,
-   "strip": "01_Sprites_1x/21_Stages/bosses/boss-mech-peace-idle.png"
+   "strip": "01_Sprites_1x/21_Stages/bosses/boss-mech-peace-idle.png",
+   "density": 2,
+   "pw": 352,
+   "ph": 288,
+   "cols": 8,
+   "trim": [
+    98,
+    124,
+    157,
+    162
+   ]
   },
   {
    "id": "boss-myc-peace-idle",
    "name": "Грибний цар · мирна форма · спокій",
-   "width": 80,
-   "height": 72,
-   "frames": 4,
+   "width": 176.0,
+   "height": 144.0,
+   "frames": 8,
    "fps": 6,
-   "strip": "01_Sprites_1x/21_Stages/bosses/boss-myc-peace-idle.png"
+   "strip": "01_Sprites_1x/21_Stages/bosses/boss-myc-peace-idle.png",
+   "density": 2,
+   "pw": 352,
+   "ph": 288,
+   "cols": 8,
+   "trim": [
+    99,
+    164,
+    151,
+    122
+   ]
   },
   {
    "id": "boss-pharaoh-peace-idle",
    "name": "Фараон · мирна форма · спокій",
-   "width": 72,
-   "height": 72,
-   "frames": 4,
+   "width": 176.0,
+   "height": 144.0,
+   "frames": 8,
    "fps": 6,
-   "strip": "01_Sprites_1x/21_Stages/bosses/boss-pharaoh-peace-idle.png"
+   "strip": "01_Sprites_1x/21_Stages/bosses/boss-pharaoh-peace-idle.png",
+   "density": 2,
+   "pw": 352,
+   "ph": 288,
+   "cols": 8,
+   "trim": [
+    111,
+    158,
+    139,
+    132
+   ]
   },
   {
    "id": "boss-reaper-peace-idle",
    "name": "Жнець · мирна форма · спокій",
-   "width": 80,
-   "height": 72,
-   "frames": 4,
+   "width": 176.0,
+   "height": 144.0,
+   "frames": 8,
    "fps": 6,
-   "strip": "01_Sprites_1x/21_Stages/bosses/boss-reaper-peace-idle.png"
+   "strip": "01_Sprites_1x/21_Stages/bosses/boss-reaper-peace-idle.png",
+   "density": 2,
+   "pw": 352,
+   "ph": 288,
+   "cols": 8,
+   "trim": [
+    129,
+    138,
+    130,
+    139
+   ]
   },
   {
    "id": "boss-scarab-peace-idle",
    "name": "Скарабей · мирна форма · спокій",
-   "width": 88,
-   "height": 72,
-   "frames": 4,
+   "width": 176.0,
+   "height": 144.0,
+   "frames": 8,
    "fps": 6,
-   "strip": "01_Sprites_1x/21_Stages/bosses/boss-scarab-peace-idle.png"
+   "strip": "01_Sprites_1x/21_Stages/bosses/boss-scarab-peace-idle.png",
+   "density": 2,
+   "pw": 352,
+   "ph": 288,
+   "cols": 8,
+   "trim": [
+    108,
+    205,
+    127,
+    77
+   ]
   },
   {
    "id": "boss-skking-peace-idle",
    "name": "Король-скелет · мирна форма · спокій",
-   "width": 80,
-   "height": 72,
-   "frames": 4,
+   "width": 176.0,
+   "height": 144.0,
+   "frames": 8,
    "fps": 6,
-   "strip": "01_Sprites_1x/21_Stages/bosses/boss-skking-peace-idle.png"
+   "strip": "01_Sprites_1x/21_Stages/bosses/boss-skking-peace-idle.png",
+   "density": 2,
+   "pw": 352,
+   "ph": 288,
+   "cols": 8,
+   "trim": [
+    118,
+    122,
+    124,
+    157
+   ]
   },
   {
    "id": "boss-slime-peace-idle",
    "name": "Король слизу · мирна форма · спокій",
-   "width": 80,
-   "height": 72,
-   "frames": 6,
+   "width": 176.0,
+   "height": 144.0,
+   "frames": 8,
    "fps": 6,
-   "strip": "01_Sprites_1x/21_Stages/bosses/boss-slime-peace-idle.png"
+   "strip": "01_Sprites_1x/21_Stages/bosses/boss-slime-peace-idle.png",
+   "density": 2,
+   "pw": 352,
+   "ph": 288,
+   "cols": 8,
+   "trim": [
+    144,
+    196,
+    111,
+    81
+   ]
   },
   {
    "id": "fx-coins-to-bookie",
    "name": "Монети летять до букмекера",
-   "width": 40,
-   "height": 24,
+   "width": 40.0,
+   "height": 24.0,
    "frames": 8,
    "fps": 10,
    "strip": "01_Sprites_1x/21_Stages/fx/fx-coins-to-bookie.png"
@@ -346,8 +646,8 @@
   {
    "id": "fx-mastery-blade",
    "name": "Майстерність · Клинок · «Хрестовий зріз»",
-   "width": 64,
-   "height": 64,
+   "width": 64.0,
+   "height": 64.0,
    "frames": 8,
    "fps": 12,
    "strip": "01_Sprites_1x/21_Stages/fx/fx-mastery-blade.png"
@@ -355,8 +655,8 @@
   {
    "id": "fx-mastery-gauntlet",
    "name": "Майстерність · Рукавиця · «Землетрус»",
-   "width": 64,
-   "height": 64,
+   "width": 64.0,
+   "height": 64.0,
    "frames": 8,
    "fps": 12,
    "strip": "01_Sprites_1x/21_Stages/fx/fx-mastery-gauntlet.png"
@@ -364,8 +664,8 @@
   {
    "id": "fx-mastery-orb",
    "name": "Майстерність · Куля · «Золота нова»",
-   "width": 64,
-   "height": 64,
+   "width": 64.0,
+   "height": 64.0,
    "frames": 8,
    "fps": 12,
    "strip": "01_Sprites_1x/21_Stages/fx/fx-mastery-orb.png"
@@ -373,8 +673,8 @@
   {
    "id": "fx-mastery-staff",
    "name": "Майстерність · Посох · «Стовп арканум»",
-   "width": 64,
-   "height": 64,
+   "width": 64.0,
+   "height": 64.0,
    "frames": 8,
    "fps": 12,
    "strip": "01_Sprites_1x/21_Stages/fx/fx-mastery-staff.png"
@@ -382,8 +682,8 @@
   {
    "id": "fx-mastery-tome",
    "name": "Майстерність · Книга · «Буря сторінок»",
-   "width": 64,
-   "height": 64,
+   "width": 64.0,
+   "height": 64.0,
    "frames": 8,
    "fps": 12,
    "strip": "01_Sprites_1x/21_Stages/fx/fx-mastery-tome.png"
@@ -391,989 +691,17 @@
   {
    "id": "fx-mastery-wand",
    "name": "Майстерність · Жезл · «Пронизувальна іскра»",
-   "width": 64,
-   "height": 64,
+   "width": 64.0,
+   "height": 64.0,
    "frames": 8,
    "fps": 12,
    "strip": "01_Sprites_1x/21_Stages/fx/fx-mastery-wand.png"
   },
   {
-   "id": "hero-archer-ability-skin2-bare",
-   "name": "Осіння рейнджерка · без зброї · ability",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 9,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-archer-ability-skin2-bare.png"
-  },
-  {
-   "id": "hero-archer-ability-skin3-bare",
-   "name": "Місячна мисливиця · без зброї · ability",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 9,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-archer-ability-skin3-bare.png"
-  },
-  {
-   "id": "hero-archer-attack-skin2-bare",
-   "name": "Осіння рейнджерка · без зброї · attack",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 12,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-archer-attack-skin2-bare.png"
-  },
-  {
-   "id": "hero-archer-attack-skin3-bare",
-   "name": "Місячна мисливиця · без зброї · attack",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 12,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-archer-attack-skin3-bare.png"
-  },
-  {
-   "id": "hero-archer-death-skin2-bare",
-   "name": "Осіння рейнджерка · без зброї · death",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 7,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-archer-death-skin2-bare.png"
-  },
-  {
-   "id": "hero-archer-death-skin3-bare",
-   "name": "Місячна мисливиця · без зброї · death",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 7,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-archer-death-skin3-bare.png"
-  },
-  {
-   "id": "hero-archer-dodge-skin2-bare",
-   "name": "Осіння рейнджерка · без зброї · dodge",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 12,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-archer-dodge-skin2-bare.png"
-  },
-  {
-   "id": "hero-archer-dodge-skin3-bare",
-   "name": "Місячна мисливиця · без зброї · dodge",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 12,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-archer-dodge-skin3-bare.png"
-  },
-  {
-   "id": "hero-archer-hit-skin2-bare",
-   "name": "Осіння рейнджерка · без зброї · hit",
-   "width": 24,
-   "height": 24,
-   "frames": 2,
-   "fps": 8,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-archer-hit-skin2-bare.png"
-  },
-  {
-   "id": "hero-archer-hit-skin3-bare",
-   "name": "Місячна мисливиця · без зброї · hit",
-   "width": 24,
-   "height": 24,
-   "frames": 2,
-   "fps": 8,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-archer-hit-skin3-bare.png"
-  },
-  {
-   "id": "hero-archer-idle-skin2-bare",
-   "name": "Осіння рейнджерка · без зброї · idle",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 5,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-archer-idle-skin2-bare.png"
-  },
-  {
-   "id": "hero-archer-idle-skin3-bare",
-   "name": "Місячна мисливиця · без зброї · idle",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 5,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-archer-idle-skin3-bare.png"
-  },
-  {
-   "id": "hero-archer-revive-skin2-bare",
-   "name": "Осіння рейнджерка · без зброї · revive",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 7,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-archer-revive-skin2-bare.png"
-  },
-  {
-   "id": "hero-archer-revive-skin3-bare",
-   "name": "Місячна мисливиця · без зброї · revive",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 7,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-archer-revive-skin3-bare.png"
-  },
-  {
-   "id": "hero-archer-run-skin2-bare",
-   "name": "Осіння рейнджерка · без зброї · run",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 10,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-archer-run-skin2-bare.png"
-  },
-  {
-   "id": "hero-archer-run-skin3-bare",
-   "name": "Місячна мисливиця · без зброї · run",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 10,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-archer-run-skin3-bare.png"
-  },
-  {
-   "id": "hero-archer-shoot-skin2-bare",
-   "name": "Осіння рейнджерка · без зброї · shoot",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 10,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-archer-shoot-skin2-bare.png"
-  },
-  {
-   "id": "hero-archer-shoot-skin3-bare",
-   "name": "Місячна мисливиця · без зброї · shoot",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 10,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-archer-shoot-skin3-bare.png"
-  },
-  {
-   "id": "hero-engineer-ability-skin2-bare",
-   "name": "Неоновий інженер · без зброї · ability",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 9,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-engineer-ability-skin2-bare.png"
-  },
-  {
-   "id": "hero-engineer-ability-skin3-bare",
-   "name": "Золотий механік · без зброї · ability",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 9,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-engineer-ability-skin3-bare.png"
-  },
-  {
-   "id": "hero-engineer-attack-skin2-bare",
-   "name": "Неоновий інженер · без зброї · attack",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 12,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-engineer-attack-skin2-bare.png"
-  },
-  {
-   "id": "hero-engineer-attack-skin3-bare",
-   "name": "Золотий механік · без зброї · attack",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 12,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-engineer-attack-skin3-bare.png"
-  },
-  {
-   "id": "hero-engineer-death-skin2-bare",
-   "name": "Неоновий інженер · без зброї · death",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 7,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-engineer-death-skin2-bare.png"
-  },
-  {
-   "id": "hero-engineer-death-skin3-bare",
-   "name": "Золотий механік · без зброї · death",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 7,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-engineer-death-skin3-bare.png"
-  },
-  {
-   "id": "hero-engineer-dodge-skin2-bare",
-   "name": "Неоновий інженер · без зброї · dodge",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 12,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-engineer-dodge-skin2-bare.png"
-  },
-  {
-   "id": "hero-engineer-dodge-skin3-bare",
-   "name": "Золотий механік · без зброї · dodge",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 12,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-engineer-dodge-skin3-bare.png"
-  },
-  {
-   "id": "hero-engineer-hit-skin2-bare",
-   "name": "Неоновий інженер · без зброї · hit",
-   "width": 24,
-   "height": 24,
-   "frames": 2,
-   "fps": 8,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-engineer-hit-skin2-bare.png"
-  },
-  {
-   "id": "hero-engineer-hit-skin3-bare",
-   "name": "Золотий механік · без зброї · hit",
-   "width": 24,
-   "height": 24,
-   "frames": 2,
-   "fps": 8,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-engineer-hit-skin3-bare.png"
-  },
-  {
-   "id": "hero-engineer-idle-skin2-bare",
-   "name": "Неоновий інженер · без зброї · idle",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 5,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-engineer-idle-skin2-bare.png"
-  },
-  {
-   "id": "hero-engineer-idle-skin3-bare",
-   "name": "Золотий механік · без зброї · idle",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 5,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-engineer-idle-skin3-bare.png"
-  },
-  {
-   "id": "hero-engineer-revive-skin2-bare",
-   "name": "Неоновий інженер · без зброї · revive",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 7,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-engineer-revive-skin2-bare.png"
-  },
-  {
-   "id": "hero-engineer-revive-skin3-bare",
-   "name": "Золотий механік · без зброї · revive",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 7,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-engineer-revive-skin3-bare.png"
-  },
-  {
-   "id": "hero-engineer-run-skin2-bare",
-   "name": "Неоновий інженер · без зброї · run",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 10,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-engineer-run-skin2-bare.png"
-  },
-  {
-   "id": "hero-engineer-run-skin3-bare",
-   "name": "Золотий механік · без зброї · run",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 10,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-engineer-run-skin3-bare.png"
-  },
-  {
-   "id": "hero-engineer-shoot-skin2-bare",
-   "name": "Неоновий інженер · без зброї · shoot",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 10,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-engineer-shoot-skin2-bare.png"
-  },
-  {
-   "id": "hero-engineer-shoot-skin3-bare",
-   "name": "Золотий механік · без зброї · shoot",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 10,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-engineer-shoot-skin3-bare.png"
-  },
-  {
-   "id": "hero-knight-ability-skin2-bare",
-   "name": "Багряний паладин · без зброї · ability",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 9,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-knight-ability-skin2-bare.png"
-  },
-  {
-   "id": "hero-knight-ability-skin3-bare",
-   "name": "Нічний вартовий · без зброї · ability",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 9,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-knight-ability-skin3-bare.png"
-  },
-  {
-   "id": "hero-knight-attack-skin2-bare",
-   "name": "Багряний паладин · без зброї · attack",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 12,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-knight-attack-skin2-bare.png"
-  },
-  {
-   "id": "hero-knight-attack-skin3-bare",
-   "name": "Нічний вартовий · без зброї · attack",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 12,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-knight-attack-skin3-bare.png"
-  },
-  {
-   "id": "hero-knight-death-skin2-bare",
-   "name": "Багряний паладин · без зброї · death",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 7,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-knight-death-skin2-bare.png"
-  },
-  {
-   "id": "hero-knight-death-skin3-bare",
-   "name": "Нічний вартовий · без зброї · death",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 7,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-knight-death-skin3-bare.png"
-  },
-  {
-   "id": "hero-knight-dodge-skin2-bare",
-   "name": "Багряний паладин · без зброї · dodge",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 12,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-knight-dodge-skin2-bare.png"
-  },
-  {
-   "id": "hero-knight-dodge-skin3-bare",
-   "name": "Нічний вартовий · без зброї · dodge",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 12,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-knight-dodge-skin3-bare.png"
-  },
-  {
-   "id": "hero-knight-hit-skin2-bare",
-   "name": "Багряний паладин · без зброї · hit",
-   "width": 24,
-   "height": 24,
-   "frames": 2,
-   "fps": 8,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-knight-hit-skin2-bare.png"
-  },
-  {
-   "id": "hero-knight-hit-skin3-bare",
-   "name": "Нічний вартовий · без зброї · hit",
-   "width": 24,
-   "height": 24,
-   "frames": 2,
-   "fps": 8,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-knight-hit-skin3-bare.png"
-  },
-  {
-   "id": "hero-knight-idle-skin2-bare",
-   "name": "Багряний паладин · без зброї · idle",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 5,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-knight-idle-skin2-bare.png"
-  },
-  {
-   "id": "hero-knight-idle-skin3-bare",
-   "name": "Нічний вартовий · без зброї · idle",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 5,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-knight-idle-skin3-bare.png"
-  },
-  {
-   "id": "hero-knight-revive-skin2-bare",
-   "name": "Багряний паладин · без зброї · revive",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 7,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-knight-revive-skin2-bare.png"
-  },
-  {
-   "id": "hero-knight-revive-skin3-bare",
-   "name": "Нічний вартовий · без зброї · revive",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 7,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-knight-revive-skin3-bare.png"
-  },
-  {
-   "id": "hero-knight-run-skin2-bare",
-   "name": "Багряний паладин · без зброї · run",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 10,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-knight-run-skin2-bare.png"
-  },
-  {
-   "id": "hero-knight-run-skin3-bare",
-   "name": "Нічний вартовий · без зброї · run",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 10,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-knight-run-skin3-bare.png"
-  },
-  {
-   "id": "hero-knight-shoot-skin2-bare",
-   "name": "Багряний паладин · без зброї · shoot",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 10,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-knight-shoot-skin2-bare.png"
-  },
-  {
-   "id": "hero-knight-shoot-skin3-bare",
-   "name": "Нічний вартовий · без зброї · shoot",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 10,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-knight-shoot-skin3-bare.png"
-  },
-  {
-   "id": "hero-mage-ability-skin2-bare",
-   "name": "Смарагдовий мудрець · без зброї · ability",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 9,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-mage-ability-skin2-bare.png"
-  },
-  {
-   "id": "hero-mage-ability-skin3-bare",
-   "name": "Морозний маг · без зброї · ability",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 9,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-mage-ability-skin3-bare.png"
-  },
-  {
-   "id": "hero-mage-attack-skin2-bare",
-   "name": "Смарагдовий мудрець · без зброї · attack",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 12,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-mage-attack-skin2-bare.png"
-  },
-  {
-   "id": "hero-mage-attack-skin3-bare",
-   "name": "Морозний маг · без зброї · attack",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 12,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-mage-attack-skin3-bare.png"
-  },
-  {
-   "id": "hero-mage-death-skin2-bare",
-   "name": "Смарагдовий мудрець · без зброї · death",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 7,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-mage-death-skin2-bare.png"
-  },
-  {
-   "id": "hero-mage-death-skin3-bare",
-   "name": "Морозний маг · без зброї · death",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 7,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-mage-death-skin3-bare.png"
-  },
-  {
-   "id": "hero-mage-dodge-skin2-bare",
-   "name": "Смарагдовий мудрець · без зброї · dodge",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 12,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-mage-dodge-skin2-bare.png"
-  },
-  {
-   "id": "hero-mage-dodge-skin3-bare",
-   "name": "Морозний маг · без зброї · dodge",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 12,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-mage-dodge-skin3-bare.png"
-  },
-  {
-   "id": "hero-mage-hit-skin2-bare",
-   "name": "Смарагдовий мудрець · без зброї · hit",
-   "width": 24,
-   "height": 24,
-   "frames": 2,
-   "fps": 8,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-mage-hit-skin2-bare.png"
-  },
-  {
-   "id": "hero-mage-hit-skin3-bare",
-   "name": "Морозний маг · без зброї · hit",
-   "width": 24,
-   "height": 24,
-   "frames": 2,
-   "fps": 8,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-mage-hit-skin3-bare.png"
-  },
-  {
-   "id": "hero-mage-idle-skin2-bare",
-   "name": "Смарагдовий мудрець · без зброї · idle",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 5,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-mage-idle-skin2-bare.png"
-  },
-  {
-   "id": "hero-mage-idle-skin3-bare",
-   "name": "Морозний маг · без зброї · idle",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 5,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-mage-idle-skin3-bare.png"
-  },
-  {
-   "id": "hero-mage-revive-skin2-bare",
-   "name": "Смарагдовий мудрець · без зброї · revive",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 7,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-mage-revive-skin2-bare.png"
-  },
-  {
-   "id": "hero-mage-revive-skin3-bare",
-   "name": "Морозний маг · без зброї · revive",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 7,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-mage-revive-skin3-bare.png"
-  },
-  {
-   "id": "hero-mage-run-skin2-bare",
-   "name": "Смарагдовий мудрець · без зброї · run",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 10,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-mage-run-skin2-bare.png"
-  },
-  {
-   "id": "hero-mage-run-skin3-bare",
-   "name": "Морозний маг · без зброї · run",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 10,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-mage-run-skin3-bare.png"
-  },
-  {
-   "id": "hero-mage-shoot-skin2-bare",
-   "name": "Смарагдовий мудрець · без зброї · shoot",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 10,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-mage-shoot-skin2-bare.png"
-  },
-  {
-   "id": "hero-mage-shoot-skin3-bare",
-   "name": "Морозний маг · без зброї · shoot",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 10,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-mage-shoot-skin3-bare.png"
-  },
-  {
-   "id": "hero-priest-ability-skin2-bare",
-   "name": "Жрець сонця · без зброї · ability",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 9,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-priest-ability-skin2-bare.png"
-  },
-  {
-   "id": "hero-priest-ability-skin3-bare",
-   "name": "Жрець порожнечі · без зброї · ability",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 9,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-priest-ability-skin3-bare.png"
-  },
-  {
-   "id": "hero-priest-attack-skin2-bare",
-   "name": "Жрець сонця · без зброї · attack",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 12,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-priest-attack-skin2-bare.png"
-  },
-  {
-   "id": "hero-priest-attack-skin3-bare",
-   "name": "Жрець порожнечі · без зброї · attack",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 12,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-priest-attack-skin3-bare.png"
-  },
-  {
-   "id": "hero-priest-death-skin2-bare",
-   "name": "Жрець сонця · без зброї · death",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 7,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-priest-death-skin2-bare.png"
-  },
-  {
-   "id": "hero-priest-death-skin3-bare",
-   "name": "Жрець порожнечі · без зброї · death",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 7,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-priest-death-skin3-bare.png"
-  },
-  {
-   "id": "hero-priest-dodge-skin2-bare",
-   "name": "Жрець сонця · без зброї · dodge",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 12,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-priest-dodge-skin2-bare.png"
-  },
-  {
-   "id": "hero-priest-dodge-skin3-bare",
-   "name": "Жрець порожнечі · без зброї · dodge",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 12,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-priest-dodge-skin3-bare.png"
-  },
-  {
-   "id": "hero-priest-hit-skin2-bare",
-   "name": "Жрець сонця · без зброї · hit",
-   "width": 24,
-   "height": 24,
-   "frames": 2,
-   "fps": 8,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-priest-hit-skin2-bare.png"
-  },
-  {
-   "id": "hero-priest-hit-skin3-bare",
-   "name": "Жрець порожнечі · без зброї · hit",
-   "width": 24,
-   "height": 24,
-   "frames": 2,
-   "fps": 8,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-priest-hit-skin3-bare.png"
-  },
-  {
-   "id": "hero-priest-idle-skin2-bare",
-   "name": "Жрець сонця · без зброї · idle",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 5,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-priest-idle-skin2-bare.png"
-  },
-  {
-   "id": "hero-priest-idle-skin3-bare",
-   "name": "Жрець порожнечі · без зброї · idle",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 5,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-priest-idle-skin3-bare.png"
-  },
-  {
-   "id": "hero-priest-revive-skin2-bare",
-   "name": "Жрець сонця · без зброї · revive",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 7,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-priest-revive-skin2-bare.png"
-  },
-  {
-   "id": "hero-priest-revive-skin3-bare",
-   "name": "Жрець порожнечі · без зброї · revive",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 7,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-priest-revive-skin3-bare.png"
-  },
-  {
-   "id": "hero-priest-run-skin2-bare",
-   "name": "Жрець сонця · без зброї · run",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 10,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-priest-run-skin2-bare.png"
-  },
-  {
-   "id": "hero-priest-run-skin3-bare",
-   "name": "Жрець порожнечі · без зброї · run",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 10,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-priest-run-skin3-bare.png"
-  },
-  {
-   "id": "hero-priest-shoot-skin2-bare",
-   "name": "Жрець сонця · без зброї · shoot",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 10,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-priest-shoot-skin2-bare.png"
-  },
-  {
-   "id": "hero-priest-shoot-skin3-bare",
-   "name": "Жрець порожнечі · без зброї · shoot",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 10,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-priest-shoot-skin3-bare.png"
-  },
-  {
-   "id": "hero-rogue-ability-skin2-bare",
-   "name": "Слонова тінь · без зброї · ability",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 9,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-rogue-ability-skin2-bare.png"
-  },
-  {
-   "id": "hero-rogue-ability-skin3-bare",
-   "name": "Отруйне лезо · без зброї · ability",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 9,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-rogue-ability-skin3-bare.png"
-  },
-  {
-   "id": "hero-rogue-attack-skin2-bare",
-   "name": "Слонова тінь · без зброї · attack",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 12,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-rogue-attack-skin2-bare.png"
-  },
-  {
-   "id": "hero-rogue-attack-skin3-bare",
-   "name": "Отруйне лезо · без зброї · attack",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 12,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-rogue-attack-skin3-bare.png"
-  },
-  {
-   "id": "hero-rogue-death-skin2-bare",
-   "name": "Слонова тінь · без зброї · death",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 7,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-rogue-death-skin2-bare.png"
-  },
-  {
-   "id": "hero-rogue-death-skin3-bare",
-   "name": "Отруйне лезо · без зброї · death",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 7,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-rogue-death-skin3-bare.png"
-  },
-  {
-   "id": "hero-rogue-dodge-skin2-bare",
-   "name": "Слонова тінь · без зброї · dodge",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 12,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-rogue-dodge-skin2-bare.png"
-  },
-  {
-   "id": "hero-rogue-dodge-skin3-bare",
-   "name": "Отруйне лезо · без зброї · dodge",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 12,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-rogue-dodge-skin3-bare.png"
-  },
-  {
-   "id": "hero-rogue-hit-skin2-bare",
-   "name": "Слонова тінь · без зброї · hit",
-   "width": 24,
-   "height": 24,
-   "frames": 2,
-   "fps": 8,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-rogue-hit-skin2-bare.png"
-  },
-  {
-   "id": "hero-rogue-hit-skin3-bare",
-   "name": "Отруйне лезо · без зброї · hit",
-   "width": 24,
-   "height": 24,
-   "frames": 2,
-   "fps": 8,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-rogue-hit-skin3-bare.png"
-  },
-  {
-   "id": "hero-rogue-idle-skin2-bare",
-   "name": "Слонова тінь · без зброї · idle",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 5,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-rogue-idle-skin2-bare.png"
-  },
-  {
-   "id": "hero-rogue-idle-skin3-bare",
-   "name": "Отруйне лезо · без зброї · idle",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 5,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-rogue-idle-skin3-bare.png"
-  },
-  {
-   "id": "hero-rogue-revive-skin2-bare",
-   "name": "Слонова тінь · без зброї · revive",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 7,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-rogue-revive-skin2-bare.png"
-  },
-  {
-   "id": "hero-rogue-revive-skin3-bare",
-   "name": "Отруйне лезо · без зброї · revive",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 7,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-rogue-revive-skin3-bare.png"
-  },
-  {
-   "id": "hero-rogue-run-skin2-bare",
-   "name": "Слонова тінь · без зброї · run",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 10,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-rogue-run-skin2-bare.png"
-  },
-  {
-   "id": "hero-rogue-run-skin3-bare",
-   "name": "Отруйне лезо · без зброї · run",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 10,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-rogue-run-skin3-bare.png"
-  },
-  {
-   "id": "hero-rogue-shoot-skin2-bare",
-   "name": "Слонова тінь · без зброї · shoot",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 10,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-rogue-shoot-skin2-bare.png"
-  },
-  {
-   "id": "hero-rogue-shoot-skin3-bare",
-   "name": "Отруйне лезо · без зброї · shoot",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 10,
-   "strip": "01_Sprites_1x/21_Stages/heroes/hero-rogue-shoot-skin3-bare.png"
-  },
-  {
    "id": "icon-arena",
    "name": "Значок арени",
-   "width": 16,
-   "height": 16,
+   "width": 16.0,
+   "height": 16.0,
    "frames": 1,
    "fps": 1,
    "strip": "01_Sprites_1x/21_Stages/icons/icon-arena.png"
@@ -1381,8 +709,8 @@
   {
    "id": "icon-record",
    "name": "Значок рекорду арени",
-   "width": 16,
-   "height": 16,
+   "width": 16.0,
+   "height": 16.0,
    "frames": 1,
    "fps": 1,
    "strip": "01_Sprites_1x/21_Stages/icons/icon-record.png"
@@ -1390,8 +718,8 @@
   {
    "id": "icon-reroll-power",
    "name": "Крамниця · перекинути вибір сили",
-   "width": 16,
-   "height": 16,
+   "width": 16.0,
+   "height": 16.0,
    "frames": 1,
    "fps": 1,
    "strip": "01_Sprites_1x/21_Stages/icons/icon-reroll-power.png"
@@ -1399,8 +727,8 @@
   {
    "id": "icon-reroll-stock",
    "name": "Крамниця · перекинути товар у торговця",
-   "width": 16,
-   "height": 16,
+   "width": 16.0,
+   "height": 16.0,
    "frames": 1,
    "fps": 1,
    "strip": "01_Sprites_1x/21_Stages/icons/icon-reroll-stock.png"
@@ -1408,8 +736,8 @@
   {
    "id": "icon-sp-aura",
    "name": "Нагорода (преміум) · аура",
-   "width": 16,
-   "height": 16,
+   "width": 16.0,
+   "height": 16.0,
    "frames": 1,
    "fps": 1,
    "strip": "01_Sprites_1x/21_Stages/icons/icon-sp-aura.png"
@@ -1417,8 +745,8 @@
   {
    "id": "icon-sp-chest",
    "name": "Нагорода · скриня",
-   "width": 16,
-   "height": 16,
+   "width": 16.0,
+   "height": 16.0,
    "frames": 1,
    "fps": 1,
    "strip": "01_Sprites_1x/21_Stages/icons/icon-sp-chest.png"
@@ -1426,8 +754,8 @@
   {
    "id": "icon-sp-coins",
    "name": "Нагорода · монети",
-   "width": 16,
-   "height": 16,
+   "width": 16.0,
+   "height": 16.0,
    "frames": 1,
    "fps": 1,
    "strip": "01_Sprites_1x/21_Stages/icons/icon-sp-coins.png"
@@ -1435,8 +763,8 @@
   {
    "id": "icon-sp-crown",
    "name": "Нагорода (преміум) · корона",
-   "width": 16,
-   "height": 16,
+   "width": 16.0,
+   "height": 16.0,
    "frames": 1,
    "fps": 1,
    "strip": "01_Sprites_1x/21_Stages/icons/icon-sp-crown.png"
@@ -1444,8 +772,8 @@
   {
    "id": "icon-sp-key",
    "name": "Нагорода · ключ",
-   "width": 16,
-   "height": 16,
+   "width": 16.0,
+   "height": 16.0,
    "frames": 1,
    "fps": 1,
    "strip": "01_Sprites_1x/21_Stages/icons/icon-sp-key.png"
@@ -1453,8 +781,8 @@
   {
    "id": "icon-sp-potion",
    "name": "Нагорода · зілля",
-   "width": 16,
-   "height": 16,
+   "width": 16.0,
+   "height": 16.0,
    "frames": 1,
    "fps": 1,
    "strip": "01_Sprites_1x/21_Stages/icons/icon-sp-potion.png"
@@ -1462,8 +790,8 @@
   {
    "id": "icon-sp-skin",
    "name": "Нагорода (преміум) · скін",
-   "width": 16,
-   "height": 16,
+   "width": 16.0,
+   "height": 16.0,
    "frames": 1,
    "fps": 1,
    "strip": "01_Sprites_1x/21_Stages/icons/icon-sp-skin.png"
@@ -1471,8 +799,8 @@
   {
    "id": "icon-sp-ticket",
    "name": "Квиток преміум-пропуску",
-   "width": 16,
-   "height": 16,
+   "width": 16.0,
+   "height": 16.0,
    "frames": 1,
    "fps": 1,
    "strip": "01_Sprites_1x/21_Stages/icons/icon-sp-ticket.png"
@@ -1480,8 +808,8 @@
   {
    "id": "npc-bookie-act",
    "name": "Букмекер · підкидає монету",
-   "width": 24,
-   "height": 24,
+   "width": 24.0,
+   "height": 24.0,
    "frames": 6,
    "fps": 8,
    "strip": "01_Sprites_1x/21_Stages/npcs/npc-bookie-act.png"
@@ -1489,8 +817,8 @@
   {
    "id": "npc-bookie-idle",
    "name": "Букмекер · idle",
-   "width": 24,
-   "height": 24,
+   "width": 24.0,
+   "height": 24.0,
    "frames": 4,
    "fps": 6,
    "strip": "01_Sprites_1x/21_Stages/npcs/npc-bookie-idle.png"
@@ -1498,8 +826,8 @@
   {
    "id": "npc-bookie-run",
    "name": "Букмекер · біг",
-   "width": 24,
-   "height": 24,
+   "width": 24.0,
+   "height": 24.0,
    "frames": 6,
    "fps": 10,
    "strip": "01_Sprites_1x/21_Stages/npcs/npc-bookie-run.png"
@@ -1507,8 +835,8 @@
   {
    "id": "npc-bookie-take",
    "name": "Букмекер · забирає ставку",
-   "width": 24,
-   "height": 24,
+   "width": 24.0,
+   "height": 24.0,
    "frames": 8,
    "fps": 8,
    "strip": "01_Sprites_1x/21_Stages/npcs/npc-bookie-take.png"
@@ -1516,8 +844,8 @@
   {
    "id": "por-bookie",
    "name": "Букмекер",
-   "width": 48,
-   "height": 48,
+   "width": 48.0,
+   "height": 48.0,
    "frames": 4,
    "fps": 1,
    "strip": "01_Sprites_1x/21_Stages/por/por-bookie.png"
@@ -1525,62 +853,122 @@
   {
    "id": "por-boss-archivist-peace",
    "name": "Портрет · Привид-архіваріус · мирна форма",
-   "width": 48,
-   "height": 48,
+   "width": 48.0,
+   "height": 48.0,
    "frames": 4,
    "fps": 1.2,
-   "strip": "01_Sprites_1x/21_Stages/por/por-boss-archivist-peace.png"
+   "strip": "01_Sprites_1x/21_Stages/por/por-boss-archivist-peace.png",
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 4,
+   "trim": [
+    -12,
+    -3,
+    120,
+    111
+   ]
   },
   {
    "id": "por-boss-bear-peace",
    "name": "Портрет · Печерний ведмідь · мирна форма",
-   "width": 48,
-   "height": 48,
+   "width": 48.0,
+   "height": 48.0,
    "frames": 4,
    "fps": 1.2,
-   "strip": "01_Sprites_1x/21_Stages/por/por-boss-bear-peace.png"
+   "strip": "01_Sprites_1x/21_Stages/por/por-boss-bear-peace.png",
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 4,
+   "trim": [
+    -11,
+    -12,
+    119,
+    120
+   ]
   },
   {
    "id": "por-boss-beholder-peace",
    "name": "Портрет · Споглядач · мирна форма",
-   "width": 48,
-   "height": 48,
+   "width": 48.0,
+   "height": 48.0,
    "frames": 4,
    "fps": 1.2,
-   "strip": "01_Sprites_1x/21_Stages/por/por-boss-beholder-peace.png"
+   "strip": "01_Sprites_1x/21_Stages/por/por-boss-beholder-peace.png",
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 4,
+   "trim": [
+    5,
+    -12,
+    88,
+    120
+   ]
   },
   {
    "id": "por-boss-dragon-peace",
    "name": "Портрет · Дракон · мирна форма",
-   "width": 48,
-   "height": 48,
+   "width": 48.0,
+   "height": 48.0,
    "frames": 4,
    "fps": 1.2,
-   "strip": "01_Sprites_1x/21_Stages/por/por-boss-dragon-peace.png"
+   "strip": "01_Sprites_1x/21_Stages/por/por-boss-dragon-peace.png",
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 4,
+   "trim": [
+    -12,
+    -12,
+    120,
+    120
+   ]
   },
   {
    "id": "por-boss-ent-peace",
    "name": "Портрет · Прадавній ент · мирна форма",
-   "width": 48,
-   "height": 48,
+   "width": 48.0,
+   "height": 48.0,
    "frames": 4,
    "fps": 1.2,
-   "strip": "01_Sprites_1x/21_Stages/por/por-boss-ent-peace.png"
+   "strip": "01_Sprites_1x/21_Stages/por/por-boss-ent-peace.png",
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 4,
+   "trim": [
+    -12,
+    -12,
+    120,
+    120
+   ]
   },
   {
    "id": "por-boss-golem-peace",
    "name": "Портрет · Кришталевий голем · мирна форма",
-   "width": 48,
-   "height": 48,
+   "width": 48.0,
+   "height": 48.0,
    "frames": 4,
    "fps": 1.2,
-   "strip": "01_Sprites_1x/21_Stages/por/por-boss-golem-peace.png"
+   "strip": "01_Sprites_1x/21_Stages/por/por-boss-golem-peace.png",
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 4,
+   "trim": [
+    -12,
+    -12,
+    94,
+    120
+   ]
   },
   {
    "id": "por-boss-guard",
    "name": "Лицар-гвард · обличчя",
-   "width": 96,
-   "height": 96,
+   "width": 96.0,
+   "height": 96.0,
    "frames": 4,
    "fps": 4,
    "strip": "01_Sprites_1x/21_Stages/por/por-boss-guard.png"
@@ -1588,8 +976,8 @@
   {
    "id": "por-boss-guard2",
    "name": "Лицар-гвард · обличчя, 2 форма",
-   "width": 96,
-   "height": 96,
+   "width": 96.0,
+   "height": 96.0,
    "frames": 4,
    "fps": 4,
    "strip": "01_Sprites_1x/21_Stages/por/por-boss-guard2.png"
@@ -1597,134 +985,274 @@
   {
    "id": "por-boss-hoarddr-peace",
    "name": "Портрет · Дракон скарбу · мирна форма",
-   "width": 48,
-   "height": 48,
+   "width": 48.0,
+   "height": 48.0,
    "frames": 4,
    "fps": 1.2,
-   "strip": "01_Sprites_1x/21_Stages/por/por-boss-hoarddr-peace.png"
+   "strip": "01_Sprites_1x/21_Stages/por/por-boss-hoarddr-peace.png",
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 4,
+   "trim": [
+    -6,
+    1,
+    114,
+    107
+   ]
   },
   {
    "id": "por-boss-hydra-peace",
    "name": "Портрет · Гідра · мирна форма",
-   "width": 48,
-   "height": 48,
+   "width": 48.0,
+   "height": 48.0,
    "frames": 4,
    "fps": 1.2,
-   "strip": "01_Sprites_1x/21_Stages/por/por-boss-hydra-peace.png"
+   "strip": "01_Sprites_1x/21_Stages/por/por-boss-hydra-peace.png",
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 4,
+   "trim": [
+    -6,
+    6,
+    114,
+    102
+   ]
   },
   {
    "id": "por-boss-iceq-peace",
    "name": "Портрет · Крижана королева · мирна форма",
-   "width": 48,
-   "height": 48,
+   "width": 48.0,
+   "height": 48.0,
    "frames": 4,
    "fps": 1.2,
-   "strip": "01_Sprites_1x/21_Stages/por/por-boss-iceq-peace.png"
+   "strip": "01_Sprites_1x/21_Stages/por/por-boss-iceq-peace.png",
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 4,
+   "trim": [
+    6,
+    -3,
+    102,
+    111
+   ]
   },
   {
    "id": "por-boss-knight-peace",
    "name": "Портрет · Лицар-страж · мирна форма",
-   "width": 48,
-   "height": 48,
+   "width": 48.0,
+   "height": 48.0,
    "frames": 4,
    "fps": 1.2,
-   "strip": "01_Sprites_1x/21_Stages/por/por-boss-knight-peace.png"
+   "strip": "01_Sprites_1x/21_Stages/por/por-boss-knight-peace.png",
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 4,
+   "trim": [
+    -8,
+    8,
+    116,
+    100
+   ]
   },
   {
    "id": "por-boss-kraken-peace",
    "name": "Портрет · Кракен · мирна форма",
-   "width": 48,
-   "height": 48,
+   "width": 48.0,
+   "height": 48.0,
    "frames": 4,
    "fps": 1.2,
-   "strip": "01_Sprites_1x/21_Stages/por/por-boss-kraken-peace.png"
+   "strip": "01_Sprites_1x/21_Stages/por/por-boss-kraken-peace.png",
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 4,
+   "trim": [
+    -3,
+    0,
+    111,
+    108
+   ]
   },
   {
    "id": "por-boss-lich-peace",
    "name": "Портрет · Ліч · мирна форма",
-   "width": 48,
-   "height": 48,
+   "width": 48.0,
+   "height": 48.0,
    "frames": 4,
    "fps": 1.2,
-   "strip": "01_Sprites_1x/21_Stages/por/por-boss-lich-peace.png"
+   "strip": "01_Sprites_1x/21_Stages/por/por-boss-lich-peace.png",
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 4,
+   "trim": [
+    10,
+    6,
+    97,
+    102
+   ]
   },
   {
    "id": "por-boss-mammoth-peace",
    "name": "Портрет · Крижаний мамонт · мирна форма",
-   "width": 48,
-   "height": 48,
+   "width": 48.0,
+   "height": 48.0,
    "frames": 4,
    "fps": 1.2,
-   "strip": "01_Sprites_1x/21_Stages/por/por-boss-mammoth-peace.png"
+   "strip": "01_Sprites_1x/21_Stages/por/por-boss-mammoth-peace.png",
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 4,
+   "trim": [
+    -12,
+    -12,
+    120,
+    120
+   ]
   },
   {
    "id": "por-boss-mech-peace",
    "name": "Портрет · Механоїд · мирна форма",
-   "width": 48,
-   "height": 48,
+   "width": 48.0,
+   "height": 48.0,
    "frames": 4,
    "fps": 1.2,
-   "strip": "01_Sprites_1x/21_Stages/por/por-boss-mech-peace.png"
+   "strip": "01_Sprites_1x/21_Stages/por/por-boss-mech-peace.png",
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 4,
+   "trim": [
+    -12,
+    -12,
+    101,
+    120
+   ]
   },
   {
    "id": "por-boss-myc-peace",
    "name": "Портрет · Грибний цар · мирна форма",
-   "width": 48,
-   "height": 48,
+   "width": 48.0,
+   "height": 48.0,
    "frames": 4,
    "fps": 1.2,
-   "strip": "01_Sprites_1x/21_Stages/por/por-boss-myc-peace.png"
+   "strip": "01_Sprites_1x/21_Stages/por/por-boss-myc-peace.png",
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 4,
+   "trim": [
+    -12,
+    6,
+    120,
+    102
+   ]
   },
   {
    "id": "por-boss-pharaoh-peace",
    "name": "Портрет · Фараон · мирна форма",
-   "width": 48,
-   "height": 48,
+   "width": 48.0,
+   "height": 48.0,
    "frames": 4,
    "fps": 1.2,
-   "strip": "01_Sprites_1x/21_Stages/por/por-boss-pharaoh-peace.png"
+   "strip": "01_Sprites_1x/21_Stages/por/por-boss-pharaoh-peace.png",
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 4,
+   "trim": [
+    -12,
+    1,
+    120,
+    107
+   ]
   },
   {
    "id": "por-boss-reaper-peace",
    "name": "Портрет · Жнець · мирна форма",
-   "width": 48,
-   "height": 48,
+   "width": 48.0,
+   "height": 48.0,
    "frames": 4,
    "fps": 1.2,
-   "strip": "01_Sprites_1x/21_Stages/por/por-boss-reaper-peace.png"
+   "strip": "01_Sprites_1x/21_Stages/por/por-boss-reaper-peace.png",
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 4,
+   "trim": [
+    -3,
+    -12,
+    111,
+    120
+   ]
   },
   {
    "id": "por-boss-scarab-peace",
    "name": "Портрет · Скарабей · мирна форма",
-   "width": 48,
-   "height": 48,
+   "width": 48.0,
+   "height": 48.0,
    "frames": 4,
    "fps": 1.2,
-   "strip": "01_Sprites_1x/21_Stages/por/por-boss-scarab-peace.png"
+   "strip": "01_Sprites_1x/21_Stages/por/por-boss-scarab-peace.png",
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 4,
+   "trim": [
+    -12,
+    6,
+    120,
+    97
+   ]
   },
   {
    "id": "por-boss-skking-peace",
    "name": "Портрет · Король-скелет · мирна форма",
-   "width": 48,
-   "height": 48,
+   "width": 48.0,
+   "height": 48.0,
    "frames": 4,
    "fps": 1.2,
-   "strip": "01_Sprites_1x/21_Stages/por/por-boss-skking-peace.png"
+   "strip": "01_Sprites_1x/21_Stages/por/por-boss-skking-peace.png",
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 4,
+   "trim": [
+    -12,
+    -12,
+    120,
+    120
+   ]
   },
   {
    "id": "por-boss-slime-peace",
    "name": "Портрет · Король слизу · мирна форма",
-   "width": 48,
-   "height": 48,
+   "width": 48.0,
+   "height": 48.0,
    "frames": 4,
    "fps": 1.2,
-   "strip": "01_Sprites_1x/21_Stages/por/por-boss-slime-peace.png"
+   "strip": "01_Sprites_1x/21_Stages/por/por-boss-slime-peace.png",
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 4,
+   "trim": [
+    -2,
+    -1,
+    110,
+    95
+   ]
   },
   {
    "id": "arena-floor-1",
    "name": "Арена · підлога · пісок",
-   "width": 16,
-   "height": 16,
+   "width": 16.0,
+   "height": 16.0,
    "frames": 1,
    "fps": 1,
    "strip": "01_Sprites_1x/21_Stages/rooms/arena-floor-1.png"
@@ -1732,8 +1260,8 @@
   {
    "id": "arena-floor-2",
    "name": "Арена · підлога · пісок із грабельними борознами",
-   "width": 16,
-   "height": 16,
+   "width": 16.0,
+   "height": 16.0,
    "frames": 1,
    "fps": 1,
    "strip": "01_Sprites_1x/21_Stages/rooms/arena-floor-2.png"
@@ -1741,8 +1269,8 @@
   {
    "id": "arena-floor-3",
    "name": "Арена · підлога · дуга золотого кола (чверть; 4 штуки складають коло)",
-   "width": 16,
-   "height": 16,
+   "width": 16.0,
+   "height": 16.0,
    "frames": 1,
    "fps": 1,
    "strip": "01_Sprites_1x/21_Stages/rooms/arena-floor-3.png"
@@ -1750,8 +1278,8 @@
   {
    "id": "arena-floor-4",
    "name": "Арена · підлога · пісок із плямою крові й кісткою",
-   "width": 16,
-   "height": 16,
+   "width": 16.0,
+   "height": 16.0,
    "frames": 1,
    "fps": 1,
    "strip": "01_Sprites_1x/21_Stages/rooms/arena-floor-4.png"
@@ -1759,8 +1287,8 @@
   {
    "id": "arena-gate-closed",
    "name": "Арена · ворота · зачинені",
-   "width": 32,
-   "height": 32,
+   "width": 32.0,
+   "height": 32.0,
    "frames": 4,
    "fps": 6,
    "strip": "01_Sprites_1x/21_Stages/rooms/arena-gate-closed.png"
@@ -1768,8 +1296,8 @@
   {
    "id": "arena-gate-open",
    "name": "Арена · ворота · відчиняються",
-   "width": 32,
-   "height": 32,
+   "width": 32.0,
+   "height": 32.0,
    "frames": 6,
    "fps": 8,
    "strip": "01_Sprites_1x/21_Stages/rooms/arena-gate-open.png"
@@ -1777,8 +1305,8 @@
   {
    "id": "arena-gate-opened",
    "name": "Арена · ворота · відчинені",
-   "width": 32,
-   "height": 32,
+   "width": 32.0,
+   "height": 32.0,
    "frames": 6,
    "fps": 6,
    "strip": "01_Sprites_1x/21_Stages/rooms/arena-gate-opened.png"
@@ -1786,8 +1314,8 @@
   {
    "id": "arena-point-locked",
    "name": "Точка арени в лобі · замкнена",
-   "width": 32,
-   "height": 32,
+   "width": 32.0,
+   "height": 32.0,
    "frames": 4,
    "fps": 4,
    "strip": "01_Sprites_1x/21_Stages/rooms/arena-point-locked.png"
@@ -1795,8 +1323,8 @@
   {
    "id": "arena-point-open",
    "name": "Точка арени в лобі · відкрита",
-   "width": 32,
-   "height": 32,
+   "width": 32.0,
+   "height": 32.0,
    "frames": 4,
    "fps": 8,
    "strip": "01_Sprites_1x/21_Stages/rooms/arena-point-open.png"
@@ -1804,8 +1332,8 @@
   {
    "id": "arena-wall-1",
    "name": "Арена · стіна · грань із ложею-аркою",
-   "width": 16,
-   "height": 16,
+   "width": 16.0,
+   "height": 16.0,
    "frames": 1,
    "fps": 1,
    "strip": "01_Sprites_1x/21_Stages/rooms/arena-wall-1.png"
@@ -1813,8 +1341,8 @@
   {
    "id": "arena-wall-2",
    "name": "Арена · стіна · грань із факелом і залізною смугою",
-   "width": 16,
-   "height": 16,
+   "width": 16.0,
+   "height": 16.0,
    "frames": 1,
    "fps": 1,
    "strip": "01_Sprites_1x/21_Stages/rooms/arena-wall-2.png"
@@ -1822,8 +1350,8 @@
   {
    "id": "arena-wall-3",
    "name": "Арена · стіна · верх стіни зі шипами",
-   "width": 16,
-   "height": 16,
+   "width": 16.0,
+   "height": 16.0,
    "frames": 1,
    "fps": 1,
    "strip": "01_Sprites_1x/21_Stages/rooms/arena-wall-3.png"
@@ -1831,8 +1359,8 @@
   {
    "id": "arena-wall-4",
    "name": "Арена · стіна · кутова колона",
-   "width": 16,
-   "height": 16,
+   "width": 16.0,
+   "height": 16.0,
    "frames": 1,
    "fps": 1,
    "strip": "01_Sprites_1x/21_Stages/rooms/arena-wall-4.png"
@@ -1840,62 +1368,122 @@
   {
    "id": "intro-1-guardians",
    "name": "Вступ 1 · Серце ціле, двоє вартових",
-   "width": 480,
-   "height": 270,
-   "frames": 6,
+   "width": 480.0,
+   "height": 270.0,
+   "frames": 8,
    "fps": 8,
-   "strip": "01_Sprites_1x/21_Stages/scenes/intro-1-guardians.png"
+   "strip": "01_Sprites_1x/21_Stages/scenes/intro-1-guardians.png",
+   "density": 2,
+   "pw": 960,
+   "ph": 540,
+   "cols": 4,
+   "trim": [
+    0,
+    0,
+    960,
+    540
+   ]
   },
   {
    "id": "intro-2-reach",
    "name": "Вступ 2 · один тягнеться, інший відсахується",
-   "width": 480,
-   "height": 270,
-   "frames": 6,
+   "width": 480.0,
+   "height": 270.0,
+   "frames": 8,
    "fps": 8,
-   "strip": "01_Sprites_1x/21_Stages/scenes/intro-2-reach.png"
+   "strip": "01_Sprites_1x/21_Stages/scenes/intro-2-reach.png",
+   "density": 2,
+   "pw": 960,
+   "ph": 540,
+   "cols": 4,
+   "trim": [
+    0,
+    0,
+    960,
+    540
+   ]
   },
   {
    "id": "intro-3-burst",
    "name": "Вступ 3 · вибух Серця",
-   "width": 480,
-   "height": 270,
-   "frames": 6,
+   "width": 480.0,
+   "height": 270.0,
+   "frames": 8,
    "fps": 8,
-   "strip": "01_Sprites_1x/21_Stages/scenes/intro-3-burst.png"
+   "strip": "01_Sprites_1x/21_Stages/scenes/intro-3-burst.png",
+   "density": 2,
+   "pw": 960,
+   "ph": 540,
+   "cols": 4,
+   "trim": [
+    0,
+    0,
+    960,
+    540
+   ]
   },
   {
    "id": "intro-4-shards",
    "name": "Вступ 4 · уламки падають у землі",
-   "width": 480,
-   "height": 270,
-   "frames": 6,
+   "width": 480.0,
+   "height": 270.0,
+   "frames": 8,
    "fps": 8,
-   "strip": "01_Sprites_1x/21_Stages/scenes/intro-4-shards.png"
+   "strip": "01_Sprites_1x/21_Stages/scenes/intro-4-shards.png",
+   "density": 2,
+   "pw": 960,
+   "ph": 540,
+   "cols": 4,
+   "trim": [
+    0,
+    0,
+    960,
+    540
+   ]
   },
   {
    "id": "intro-5-forge",
    "name": "Вступ 5 · кузня",
-   "width": 480,
-   "height": 270,
-   "frames": 6,
+   "width": 480.0,
+   "height": 270.0,
+   "frames": 8,
    "fps": 8,
-   "strip": "01_Sprites_1x/21_Stages/scenes/intro-5-forge.png"
+   "strip": "01_Sprites_1x/21_Stages/scenes/intro-5-forge.png",
+   "density": 2,
+   "pw": 960,
+   "ph": 540,
+   "cols": 4,
+   "trim": [
+    0,
+    0,
+    960,
+    540
+   ]
   },
   {
    "id": "intro-6-gate",
    "name": "Вступ 6 · герой біля воріт",
-   "width": 480,
-   "height": 270,
-   "frames": 6,
+   "width": 480.0,
+   "height": 270.0,
+   "frames": 8,
    "fps": 8,
-   "strip": "01_Sprites_1x/21_Stages/scenes/intro-6-gate.png"
+   "strip": "01_Sprites_1x/21_Stages/scenes/intro-6-gate.png",
+   "density": 2,
+   "pw": 960,
+   "ph": 540,
+   "cols": 4,
+   "trim": [
+    0,
+    0,
+    960,
+    540
+   ]
   },
   {
    "id": "ui-season-banner",
    "name": "Банер сезону · Місячне полювання",
-   "width": 480,
-   "height": 96,
+   "width": 480.0,
+   "height": 96.0,
    "frames": 4,
    "fps": 3,
    "strip": "01_Sprites_1x/21_Stages/ui/ui-season-banner.png"

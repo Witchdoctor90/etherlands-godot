@@ -20,7 +20,7 @@ func setup(data: Dictionary, values: Dictionary) -> void:
 	_label(column, String(data["title"]).format(values).to_upper(), 18, Color(0.35, 0.95, 0.95))
 	var sprite: String = data["sprite"]
 	if sprite == "hero":
-		sprite = "por-hero-%s" % SaveGame.data["hero"]
+		sprite = preload("res://game/skins.gd").face(SaveGame.data["hero"])
 	if SpriteLibrary.has(sprite):
 		column.add_child(_picture(sprite))
 	for line: String in data["lines"]:

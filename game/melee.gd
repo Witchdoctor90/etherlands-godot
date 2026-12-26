@@ -270,7 +270,7 @@ func _shot(combat: RefCounted, hero: Node2D, sprite: String, way: Vector2, damag
 
 func _chain(run: Node, hook: Node2D) -> void:
 	if not _link:
-		_link = ImageTexture.create_from_image(SpriteLibrary.frame("proj-chain-link").get_image())
+		_link = SpriteLibrary.loose("proj-chain-link")
 	var line := Line2D.new()
 	line.texture = _link
 	line.texture_mode = Line2D.LINE_TEXTURE_TILE

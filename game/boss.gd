@@ -11,7 +11,7 @@ signal tell(shape: Dictionary)
 signal phased(boss: Node2D, phase: int)
 
 ## How much larger than its sprite a boss is drawn, and how much wider it is to hit.
-const SIZE := 1.35
+const FEET := 35.0
 const GIRTH := 1.25
 ## Where the sprite stands on the floor.
 var ground := 0.0
@@ -120,12 +120,11 @@ func setup_boss(kind: String, health: float, damage_scale: float) -> void:
 	if id == "lich":
 		animations["slam"] = "boss-lich-rslam"
 	build(animations, -radius)
-	# Larger than the pack draws them, with the feet left where they stood.
-	var tall: float = SpriteLibrary.entry(_boss["idle"])["height"]
-	_sprite.scale = Vector2.ONE * SIZE
-	ground = -radius / GIRTH - tall * (SIZE - 1.0) / 2
+	# Each boss is drawn as large as it is, with its feet where the floor is.
+	var box := SpriteLibrary.body(_boss["idle"])
+	ground = -radius / GIRTH + FEET - box.end.y
 	_sprite.position.y = ground
-	_status_icon.position.y -= tall * (SIZE - 1.0)
+	_status_icon.position.y = ground + box.position.y - 6.0
 	_shield.position.y = -radius * 1.3
 	_shield.visible = false
 	_shield.draw.connect(_draw_shield)
@@ -310,7 +309,8 @@ func _drag_and_leap(delta: float, hero: Node2D) -> void:
 
 
 func _draw_shield() -> void:
-	var size: float = SpriteLibrary.entry(_boss["idle"])["width"] * 0.55
+	var box := SpriteLibrary.body(_boss["idle"])
+	var size: float = maxf(box.size.x, box.size.y) * 0.6
 	var picture := SpriteLibrary.frame("fx-boss-shield", int(Time.get_ticks_msec() / 100) % 6)
 	_shield.draw_texture_rect(picture, Rect2(-Vector2(size, size), Vector2(size, size) * 2), false, Color(1, 1, 1, 0.55))
 

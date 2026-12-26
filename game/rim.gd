@@ -22,7 +22,9 @@ static func dress(sprite: AnimatedSprite2D, color := Color.TRANSPARENT, living :
 		if sprite.sprite_frames and sprite.sprite_frames.has_animation(sprite.animation):
 			var frame := sprite.sprite_frames.get_frame_texture(sprite.animation, 0)
 			if frame:
-				material.set_shader_parameter("cell", float(frame.get_width()))
+				var dense := frame as HiTexture
+				material.set_shader_parameter("cell", dense.source.size if dense else frame.get_size())
+				material.set_shader_parameter("thick", dense.density if dense else 1.0)
 				if color.a == 0.0:
 					material.set_shader_parameter("rim", colour_of(frame))
 	sprite.animation_changed.connect(fit)
@@ -34,7 +36,7 @@ static func dress(sprite: AnimatedSprite2D, color := Color.TRANSPARENT, living :
 static func colour_of(frame: Texture2D) -> Color:
 	if _own.has(frame):
 		return _own[frame]
-	var image := frame.get_image()
+	var image := (frame as HiTexture).picture() if frame is HiTexture else frame.get_image()
 	var weights := PackedFloat32Array()
 	weights.resize(12)
 	var sums: Array[Vector3] = []

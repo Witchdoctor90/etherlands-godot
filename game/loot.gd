@@ -82,7 +82,7 @@ func drop_weapon(id: String, where: Vector2) -> void:
 
 func place_weapon(id: String, where: Vector2) -> void:
 	var node := Sprite2D.new()
-	node.texture = SpriteLibrary.frame(id)
+	node.texture = SpriteLibrary.icon(id)
 	node.position = where
 	# The element shows over the weapon before the hero is near enough for the card.
 	var element := String(Data.weapon(id)["element"])

@@ -6,2108 +6,5600 @@
   {
    "id": "hero-knight-idle",
    "name": "Лицар · Спокій",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 5,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
+   "fps": 7,
    "note": "дихає",
    "strip": "01_Sprites_1x/02_Heroes/knight/hero-knight-idle.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/knight/hero-knight-idle.png",
    "frames_dir": "03_Frames/02_Heroes/knight/hero-knight-idle/",
-   "group": "knight"
+   "group": "knight",
+   "hands": [
+    [
+     [
+      30.3,
+      41.2,
+      -44
+     ],
+     [
+      43.2,
+      35.3,
+      -34
+     ]
+    ],
+    [
+     [
+      30.3,
+      40.5,
+      -41
+     ],
+     [
+      43.2,
+      34.6,
+      -32
+     ]
+    ],
+    [
+     [
+      30.4,
+      40.1,
+      -39
+     ],
+     [
+      43.2,
+      34.3,
+      -30
+     ]
+    ],
+    [
+     [
+      30.4,
+      40.6,
+      -40
+     ],
+     [
+      43.2,
+      34.7,
+      -31
+     ]
+    ],
+    [
+     [
+      30.3,
+      41.3,
+      -43
+     ],
+     [
+      43.2,
+      35.4,
+      -33
+     ]
+    ],
+    [
+     [
+      30.3,
+      41.7,
+      -44
+     ],
+     [
+      43.2,
+      35.7,
+      -34
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    7,
+    -8,
+    53,
+    82
+   ]
   },
   {
    "id": "hero-knight-run",
    "name": "Лицар · Біг",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 10,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 8,
+   "fps": 12,
    "note": "цикл бігу вправо",
    "strip": "01_Sprites_1x/02_Heroes/knight/hero-knight-run.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/knight/hero-knight-run.png",
    "frames_dir": "03_Frames/02_Heroes/knight/hero-knight-run/",
-   "group": "knight"
+   "group": "knight",
+   "hands": [
+    [
+     [
+      23.6,
+      37.0,
+      -85
+     ],
+     [
+      44.1,
+      37.5,
+      -36
+     ]
+    ],
+    [
+     [
+      25.4,
+      37.0,
+      -71
+     ],
+     [
+      43.7,
+      36.4,
+      -38
+     ]
+    ],
+    [
+     [
+      29.1,
+      40.3,
+      -47
+     ],
+     [
+      42.8,
+      37.4,
+      -44
+     ]
+    ],
+    [
+     [
+      32.3,
+      42.0,
+      -30
+     ],
+     [
+      41.9,
+      38.2,
+      -51
+     ]
+    ],
+    [
+     [
+      33.3,
+      41.3,
+      -28
+     ],
+     [
+      41.6,
+      37.0,
+      -55
+     ]
+    ],
+    [
+     [
+      32.3,
+      39.9,
+      -30
+     ],
+     [
+      41.9,
+      36.0,
+      -51
+     ]
+    ],
+    [
+     [
+      29.1,
+      40.3,
+      -47
+     ],
+     [
+      42.8,
+      37.4,
+      -44
+     ]
+    ],
+    [
+     [
+      25.4,
+      39.2,
+      -71
+     ],
+     [
+      43.7,
+      38.6,
+      -38
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 8,
+   "trim": [
+    6,
+    -6,
+    55,
+    81
+   ]
   },
   {
    "id": "hero-knight-attack",
    "name": "Лицар · Удар",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 12,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 5,
+   "fps": 14,
    "note": "замах → удар",
    "strip": "01_Sprites_1x/02_Heroes/knight/hero-knight-attack.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/knight/hero-knight-attack.png",
    "frames_dir": "03_Frames/02_Heroes/knight/hero-knight-attack/",
-   "group": "knight"
+   "group": "knight",
+   "hands": [
+    [
+     [
+      22.4,
+      34.8,
+      -63
+     ],
+     [
+      43.3,
+      35.4,
+      -41
+     ]
+    ],
+    [
+     [
+      16.3,
+      20.2,
+      101
+     ],
+     [
+      42.3,
+      34.8,
+      -65
+     ]
+    ],
+    [
+     [
+      49.5,
+      38.1,
+      0
+     ],
+     [
+      37.5,
+      40.2,
+      -50
+     ]
+    ],
+    [
+     [
+      42.9,
+      42.5,
+      -48
+     ],
+     [
+      36.2,
+      39.3,
+      -44
+     ]
+    ],
+    [
+     [
+      37.7,
+      41.4,
+      -26
+     ],
+     [
+      43.1,
+      36.3,
+      -30
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 5,
+   "trim": [
+    2,
+    -7,
+    62,
+    81
+   ]
   },
   {
    "id": "hero-knight-shoot",
    "name": "Лицар · Стрільба",
-   "width": 24,
-   "height": 24,
+   "width": 32.0,
+   "height": 32.0,
    "frames": 4,
    "fps": 10,
    "note": "заряд → снаряд",
    "strip": "01_Sprites_1x/02_Heroes/knight/hero-knight-shoot.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/knight/hero-knight-shoot.png",
    "frames_dir": "03_Frames/02_Heroes/knight/hero-knight-shoot/",
-   "group": "knight"
+   "group": "knight",
+   "hands": [
+    [
+     [
+      45.4,
+      32.1,
+      9
+     ],
+     [
+      42.3,
+      34.7,
+      -26
+     ]
+    ],
+    [
+     [
+      34.8,
+      27.0,
+      30
+     ],
+     [
+      41.7,
+      33.8,
+      -20
+     ]
+    ],
+    [
+     [
+      40.3,
+      29.2,
+      26
+     ],
+     [
+      42.1,
+      34.3,
+      -23
+     ]
+    ],
+    [
+     [
+      45.4,
+      32.1,
+      9
+     ],
+     [
+      42.3,
+      34.7,
+      -26
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 4,
+   "trim": [
+    7,
+    -7,
+    53,
+    81
+   ]
   },
   {
    "id": "hero-knight-dodge",
    "name": "Лицар · Ухилення",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 12,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
+   "fps": 14,
    "note": "перекат",
    "strip": "01_Sprites_1x/02_Heroes/knight/hero-knight-dodge.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/knight/hero-knight-dodge.png",
    "frames_dir": "03_Frames/02_Heroes/knight/hero-knight-dodge/",
-   "group": "knight"
+   "group": "knight",
+   "hands": [
+    [
+     [
+      29.2,
+      45.4,
+      -59
+     ],
+     [
+      43.4,
+      44.9,
+      -59
+     ]
+    ],
+    [
+     [
+      25.6,
+      36.2,
+      -152
+     ],
+     [
+      41.6,
+      42.0,
+      -73
+     ]
+    ],
+    [
+     [
+      25.6,
+      36.2,
+      -152
+     ],
+     [
+      41.6,
+      42.0,
+      -73
+     ]
+    ],
+    [
+     [
+      25.0,
+      39.3,
+      -115
+     ],
+     [
+      44.5,
+      44.8,
+      -61
+     ]
+    ],
+    [
+     [
+      27.9,
+      42.8,
+      -59
+     ],
+     [
+      43.5,
+      40.8,
+      -50
+     ]
+    ],
+    [
+     [
+      30.3,
+      42.0,
+      -46
+     ],
+     [
+      43.4,
+      36.5,
+      -38
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    7,
+    -7,
+    55,
+    81
+   ]
   },
   {
    "id": "hero-knight-hit",
    "name": "Лицар · Влучання",
-   "width": 24,
-   "height": 24,
+   "width": 32.0,
+   "height": 32.0,
    "frames": 2,
    "fps": 8,
    "note": "флеш і відкид",
    "strip": "01_Sprites_1x/02_Heroes/knight/hero-knight-hit.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/knight/hero-knight-hit.png",
    "frames_dir": "03_Frames/02_Heroes/knight/hero-knight-hit/",
-   "group": "knight"
+   "group": "knight",
+   "hands": [
+    [
+     [
+      25.1,
+      36.6,
+      -19
+     ],
+     [
+      42.4,
+      31.2,
+      -2
+     ]
+    ],
+    [
+     [
+      26.7,
+      37.8,
+      -25
+     ],
+     [
+      42.8,
+      32.2,
+      -12
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 2,
+   "trim": [
+    2,
+    -7,
+    58,
+    81
+   ]
   },
   {
    "id": "hero-knight-death",
    "name": "Лицар · Смерть",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 7,
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 10,
+   "fps": 10,
    "note": "падає на спину",
    "strip": "01_Sprites_1x/02_Heroes/knight/hero-knight-death.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/knight/hero-knight-death.png",
    "frames_dir": "03_Frames/02_Heroes/knight/hero-knight-death/",
-   "group": "knight"
+   "group": "knight",
+   "hands": [
+    [
+     [
+      57.1,
+      100.6,
+      -19
+     ],
+     [
+      74.4,
+      95.2,
+      -2
+     ]
+    ],
+    [
+     [
+      60.3,
+      103.0,
+      -16
+     ],
+     [
+      75.0,
+      99.1,
+      -17
+     ]
+    ],
+    [
+     [
+      65.7,
+      107.7,
+      -15
+     ],
+     [
+      75.4,
+      106.3,
+      -37
+     ]
+    ],
+    [
+     [
+      68.2,
+      110.4,
+      -17
+     ],
+     [
+      75.3,
+      110.2,
+      -46
+     ]
+    ],
+    [
+     [
+      68.2,
+      111.3,
+      -20
+     ],
+     [
+      75.2,
+      111.2,
+      -49
+     ]
+    ],
+    [
+     [
+      68.2,
+      112.1,
+      -24
+     ],
+     [
+      75.1,
+      112.1,
+      -53
+     ]
+    ],
+    [
+     [
+      68.2,
+      112.1,
+      -24
+     ],
+     [
+      75.1,
+      112.1,
+      -53
+     ]
+    ],
+    [
+     [
+      68.2,
+      112.1,
+      -24
+     ],
+     [
+      75.1,
+      112.1,
+      -53
+     ]
+    ],
+    [
+     [
+      68.2,
+      112.1,
+      -24
+     ],
+     [
+      75.1,
+      112.1,
+      -53
+     ]
+    ],
+    [
+     [
+      68.2,
+      112.1,
+      -24
+     ],
+     [
+      75.1,
+      112.1,
+      -53
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 10,
+   "trim": [
+    34,
+    53,
+    58,
+    85
+   ]
   },
   {
    "id": "hero-knight-ability",
    "name": "Лицар · Здібність",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 9,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 8,
+   "fps": 12,
    "note": "Бойовий клич: золота хвиля",
    "strip": "01_Sprites_1x/02_Heroes/knight/hero-knight-ability.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/knight/hero-knight-ability.png",
    "frames_dir": "03_Frames/02_Heroes/knight/hero-knight-ability/",
-   "group": "knight"
+   "group": "knight",
+   "hands": [
+    [
+     [
+      30.3,
+      42.5,
+      -46
+     ],
+     [
+      43.4,
+      36.9,
+      -38
+     ]
+    ],
+    [
+     [
+      36.0,
+      42.7,
+      -19
+     ],
+     [
+      41.0,
+      41.6,
+      -54
+     ]
+    ],
+    [
+     [
+      33.3,
+      29.4,
+      12
+     ],
+     [
+      42.8,
+      34.3,
+      -22
+     ]
+    ],
+    [
+     [
+      26.5,
+      16.1,
+      50
+     ],
+     [
+      43.0,
+      26.7,
+      10
+     ]
+    ],
+    [
+     [
+      26.5,
+      16.1,
+      50
+     ],
+     [
+      43.0,
+      26.7,
+      10
+     ]
+    ],
+    [
+     [
+      26.5,
+      16.1,
+      50
+     ],
+     [
+      43.0,
+      26.7,
+      10
+     ]
+    ],
+    [
+     [
+      29.8,
+      28.3,
+      12
+     ],
+     [
+      43.4,
+      30.9,
+      -10
+     ]
+    ],
+    [
+     [
+      30.3,
+      41.1,
+      -42
+     ],
+     [
+      43.2,
+      35.2,
+      -32
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 8,
+   "trim": [
+    4,
+    -7,
+    56,
+    81
+   ]
   },
   {
    "id": "hero-knight-revive",
    "name": "Лицар · Воскресіння",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 7,
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 10,
+   "fps": 10,
    "note": "повстає з полум'я",
    "strip": "01_Sprites_1x/02_Heroes/knight/hero-knight-revive.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/knight/hero-knight-revive.png",
    "frames_dir": "03_Frames/02_Heroes/knight/hero-knight-revive/",
-   "group": "knight"
+   "group": "knight",
+   "hands": [
+    [
+     [
+      68.2,
+      112.1,
+      -24
+     ],
+     [
+      75.1,
+      112.1,
+      -53
+     ]
+    ],
+    [
+     [
+      68.2,
+      112.1,
+      -24
+     ],
+     [
+      75.1,
+      112.1,
+      -53
+     ]
+    ],
+    [
+     [
+      68.2,
+      112.1,
+      -24
+     ],
+     [
+      75.1,
+      112.1,
+      -53
+     ]
+    ],
+    [
+     [
+      68.2,
+      112.1,
+      -24
+     ],
+     [
+      75.1,
+      112.1,
+      -53
+     ]
+    ],
+    [
+     [
+      67.6,
+      103.3,
+      14
+     ],
+     [
+      75.9,
+      106.6,
+      -38
+     ]
+    ],
+    [
+     [
+      63.1,
+      88.6,
+      14
+     ],
+     [
+      75.8,
+      96.1,
+      -7
+     ]
+    ],
+    [
+     [
+      58.5,
+      80.1,
+      50
+     ],
+     [
+      75.0,
+      90.7,
+      10
+     ]
+    ],
+    [
+     [
+      58.5,
+      80.1,
+      50
+     ],
+     [
+      75.0,
+      90.7,
+      10
+     ]
+    ],
+    [
+     [
+      61.8,
+      92.3,
+      12
+     ],
+     [
+      75.4,
+      94.9,
+      -10
+     ]
+    ],
+    [
+     [
+      62.3,
+      105.1,
+      -42
+     ],
+     [
+      75.2,
+      99.2,
+      -32
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 10,
+   "trim": [
+    36,
+    18,
+    57,
+    120
+   ]
   },
   {
    "id": "hero-mage-idle",
    "name": "Маг · Спокій",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 5,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
+   "fps": 7,
    "note": "дихає",
    "strip": "01_Sprites_1x/02_Heroes/mage/hero-mage-idle.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/mage/hero-mage-idle.png",
    "frames_dir": "03_Frames/02_Heroes/mage/hero-mage-idle/",
-   "group": "mage"
+   "group": "mage",
+   "hands": [
+    [
+     [
+      34.5,
+      37.6,
+      -15
+     ],
+     [
+      40.7,
+      36.6,
+      -41
+     ]
+    ],
+    [
+     [
+      34.5,
+      36.8,
+      -13
+     ],
+     [
+      40.7,
+      35.9,
+      -39
+     ]
+    ],
+    [
+     [
+      34.6,
+      36.5,
+      -11
+     ],
+     [
+      40.7,
+      35.6,
+      -38
+     ]
+    ],
+    [
+     [
+      34.5,
+      36.9,
+      -12
+     ],
+     [
+      40.7,
+      36.0,
+      -38
+     ]
+    ],
+    [
+     [
+      34.5,
+      37.7,
+      -14
+     ],
+     [
+      40.7,
+      36.8,
+      -41
+     ]
+    ],
+    [
+     [
+      34.5,
+      38.1,
+      -16
+     ],
+     [
+      40.7,
+      37.1,
+      -42
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    8,
+    -5,
+    49,
+    79
+   ]
   },
   {
    "id": "hero-mage-run",
    "name": "Маг · Біг",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 10,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 8,
+   "fps": 12,
    "note": "цикл бігу вправо",
    "strip": "01_Sprites_1x/02_Heroes/mage/hero-mage-run.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/mage/hero-mage-run.png",
    "frames_dir": "03_Frames/02_Heroes/mage/hero-mage-run/",
-   "group": "mage"
+   "group": "mage",
+   "hands": [
+    [
+     [
+      24.0,
+      36.8,
+      -85
+     ],
+     [
+      41.6,
+      38.6,
+      -42
+     ]
+    ],
+    [
+     [
+      25.8,
+      36.8,
+      -71
+     ],
+     [
+      41.2,
+      37.5,
+      -45
+     ]
+    ],
+    [
+     [
+      29.6,
+      40.1,
+      -47
+     ],
+     [
+      40.1,
+      38.5,
+      -52
+     ]
+    ],
+    [
+     [
+      32.9,
+      41.9,
+      -30
+     ],
+     [
+      39.1,
+      39.2,
+      -61
+     ]
+    ],
+    [
+     [
+      34.0,
+      41.2,
+      -28
+     ],
+     [
+      38.8,
+      38.0,
+      -66
+     ]
+    ],
+    [
+     [
+      32.9,
+      39.7,
+      -30
+     ],
+     [
+      39.1,
+      37.1,
+      -61
+     ]
+    ],
+    [
+     [
+      29.6,
+      40.1,
+      -47
+     ],
+     [
+      40.1,
+      38.5,
+      -52
+     ]
+    ],
+    [
+     [
+      25.8,
+      39.0,
+      -71
+     ],
+     [
+      41.2,
+      39.7,
+      -45
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 8,
+   "trim": [
+    1,
+    -3,
+    57,
+    78
+   ]
   },
   {
    "id": "hero-mage-attack",
    "name": "Маг · Удар",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 12,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 5,
+   "fps": 14,
    "note": "замах → удар",
    "strip": "01_Sprites_1x/02_Heroes/mage/hero-mage-attack.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/mage/hero-mage-attack.png",
    "frames_dir": "03_Frames/02_Heroes/mage/hero-mage-attack/",
-   "group": "mage"
+   "group": "mage",
+   "hands": [
+    [
+     [
+      23.1,
+      34.7,
+      -63
+     ],
+     [
+      40.7,
+      36.9,
+      -51
+     ]
+    ],
+    [
+     [
+      17.2,
+      20.1,
+      101
+     ],
+     [
+      39.9,
+      36.2,
+      -76
+     ]
+    ],
+    [
+     [
+      49.5,
+      37.9,
+      0
+     ],
+     [
+      35.4,
+      41.5,
+      -61
+     ]
+    ],
+    [
+     [
+      42.8,
+      42.3,
+      -48
+     ],
+     [
+      34.5,
+      40.8,
+      -55
+     ]
+    ],
+    [
+     [
+      38.1,
+      41.1,
+      -26
+     ],
+     [
+      40.7,
+      37.7,
+      -37
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 5,
+   "trim": [
+    0,
+    -5,
+    64,
+    79
+   ]
   },
   {
    "id": "hero-mage-shoot",
    "name": "Маг · Стрільба",
-   "width": 24,
-   "height": 24,
+   "width": 32.0,
+   "height": 32.0,
    "frames": 4,
    "fps": 10,
    "note": "заряд → снаряд",
    "strip": "01_Sprites_1x/02_Heroes/mage/hero-mage-shoot.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/mage/hero-mage-shoot.png",
    "frames_dir": "03_Frames/02_Heroes/mage/hero-mage-shoot/",
-   "group": "mage"
+   "group": "mage",
+   "hands": [
+    [
+     [
+      45.7,
+      32.0,
+      9
+     ],
+     [
+      40.1,
+      36.4,
+      -33
+     ]
+    ],
+    [
+     [
+      35.4,
+      26.8,
+      30
+     ],
+     [
+      39.5,
+      35.5,
+      -30
+     ]
+    ],
+    [
+     [
+      40.7,
+      29.1,
+      26
+     ],
+     [
+      39.9,
+      35.9,
+      -31
+     ]
+    ],
+    [
+     [
+      45.7,
+      32.0,
+      9
+     ],
+     [
+      40.1,
+      36.4,
+      -33
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 4,
+   "trim": [
+    3,
+    -5,
+    57,
+    79
+   ]
   },
   {
    "id": "hero-mage-dodge",
    "name": "Маг · Ухилення",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 12,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
+   "fps": 14,
    "note": "перекат",
    "strip": "01_Sprites_1x/02_Heroes/mage/hero-mage-dodge.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/mage/hero-mage-dodge.png",
    "frames_dir": "03_Frames/02_Heroes/mage/hero-mage-dodge/",
-   "group": "mage"
+   "group": "mage",
+   "hands": [
+    [
+     [
+      29.8,
+      45.2,
+      -59
+     ],
+     [
+      40.5,
+      45.4,
+      -66
+     ]
+    ],
+    [
+     [
+      25.9,
+      36.0,
+      -152
+     ],
+     [
+      38.8,
+      42.0,
+      -85
+     ]
+    ],
+    [
+     [
+      25.9,
+      36.0,
+      -152
+     ],
+     [
+      38.8,
+      42.0,
+      -85
+     ]
+    ],
+    [
+     [
+      25.4,
+      39.1,
+      -115
+     ],
+     [
+      41.8,
+      45.1,
+      -68
+     ]
+    ],
+    [
+     [
+      28.4,
+      42.6,
+      -59
+     ],
+     [
+      40.8,
+      41.7,
+      -57
+     ]
+    ],
+    [
+     [
+      34.8,
+      38.8,
+      -19
+     ],
+     [
+      40.8,
+      37.8,
+      -46
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    0,
+    -4,
+    61,
+    78
+   ]
   },
   {
    "id": "hero-mage-hit",
    "name": "Маг · Влучання",
-   "width": 24,
-   "height": 24,
+   "width": 32.0,
+   "height": 32.0,
    "frames": 2,
    "fps": 8,
    "note": "флеш і відкид",
    "strip": "01_Sprites_1x/02_Heroes/mage/hero-mage-hit.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/mage/hero-mage-hit.png",
    "frames_dir": "03_Frames/02_Heroes/mage/hero-mage-hit/",
-   "group": "mage"
+   "group": "mage",
+   "hands": [
+    [
+     [
+      25.8,
+      36.5,
+      -19
+     ],
+     [
+      40.1,
+      32.9,
+      -12
+     ]
+    ],
+    [
+     [
+      28.1,
+      36.6,
+      -16
+     ],
+     [
+      40.4,
+      33.9,
+      -21
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 2,
+   "trim": [
+    3,
+    -5,
+    54,
+    79
+   ]
   },
   {
    "id": "hero-mage-death",
    "name": "Маг · Смерть",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 7,
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 10,
+   "fps": 10,
    "note": "падає на спину",
    "strip": "01_Sprites_1x/02_Heroes/mage/hero-mage-death.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/mage/hero-mage-death.png",
    "frames_dir": "03_Frames/02_Heroes/mage/hero-mage-death/",
-   "group": "mage"
+   "group": "mage",
+   "hands": [
+    [
+     [
+      57.8,
+      100.5,
+      -19
+     ],
+     [
+      72.1,
+      96.9,
+      -12
+     ]
+    ],
+    [
+     [
+      61.0,
+      102.8,
+      -16
+     ],
+     [
+      72.6,
+      100.7,
+      -26
+     ]
+    ],
+    [
+     [
+      66.2,
+      107.5,
+      -15
+     ],
+     [
+      72.9,
+      107.8,
+      -45
+     ]
+    ],
+    [
+     [
+      68.7,
+      110.2,
+      -17
+     ],
+     [
+      72.7,
+      111.5,
+      -54
+     ]
+    ],
+    [
+     [
+      68.7,
+      111.1,
+      -20
+     ],
+     [
+      72.6,
+      112.3,
+      -57
+     ]
+    ],
+    [
+     [
+      68.7,
+      111.9,
+      -24
+     ],
+     [
+      72.4,
+      113.1,
+      -61
+     ]
+    ],
+    [
+     [
+      68.7,
+      111.9,
+      -24
+     ],
+     [
+      72.4,
+      113.1,
+      -61
+     ]
+    ],
+    [
+     [
+      68.7,
+      111.9,
+      -24
+     ],
+     [
+      72.4,
+      113.1,
+      -61
+     ]
+    ],
+    [
+     [
+      68.7,
+      111.9,
+      -24
+     ],
+     [
+      72.4,
+      113.1,
+      -61
+     ]
+    ],
+    [
+     [
+      68.7,
+      111.9,
+      -24
+     ],
+     [
+      72.4,
+      113.1,
+      -61
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 10,
+   "trim": [
+    34,
+    53,
+    59,
+    85
+   ]
   },
   {
    "id": "hero-mage-ability",
    "name": "Маг · Здібність",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 9,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 8,
+   "fps": 12,
    "note": "Арканна хвиля: руни й кільце",
    "strip": "01_Sprites_1x/02_Heroes/mage/hero-mage-ability.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/mage/hero-mage-ability.png",
    "frames_dir": "03_Frames/02_Heroes/mage/hero-mage-ability/",
-   "group": "mage"
+   "group": "mage",
+   "hands": [
+    [
+     [
+      34.8,
+      39.3,
+      -19
+     ],
+     [
+      40.8,
+      38.2,
+      -46
+     ]
+    ],
+    [
+     [
+      36.5,
+      42.5,
+      -19
+     ],
+     [
+      38.3,
+      42.7,
+      -64
+     ]
+    ],
+    [
+     [
+      33.8,
+      29.2,
+      12
+     ],
+     [
+      40.4,
+      35.7,
+      -31
+     ]
+    ],
+    [
+     [
+      27.1,
+      15.9,
+      50
+     ],
+     [
+      40.8,
+      28.3,
+      8
+     ]
+    ],
+    [
+     [
+      27.1,
+      15.9,
+      50
+     ],
+     [
+      40.8,
+      28.3,
+      8
+     ]
+    ],
+    [
+     [
+      27.1,
+      15.9,
+      50
+     ],
+     [
+      40.8,
+      28.3,
+      8
+     ]
+    ],
+    [
+     [
+      31.8,
+      26.6,
+      14
+     ],
+     [
+      41.0,
+      32.4,
+      -17
+     ]
+    ],
+    [
+     [
+      34.5,
+      37.5,
+      -13
+     ],
+     [
+      40.7,
+      36.6,
+      -40
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 8,
+   "trim": [
+    5,
+    -5,
+    54,
+    79
+   ]
   },
   {
    "id": "hero-mage-revive",
    "name": "Маг · Воскресіння",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 7,
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 10,
+   "fps": 10,
    "note": "повстає з полум'я",
    "strip": "01_Sprites_1x/02_Heroes/mage/hero-mage-revive.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/mage/hero-mage-revive.png",
    "frames_dir": "03_Frames/02_Heroes/mage/hero-mage-revive/",
-   "group": "mage"
+   "group": "mage",
+   "hands": [
+    [
+     [
+      68.7,
+      111.9,
+      -24
+     ],
+     [
+      72.4,
+      113.1,
+      -61
+     ]
+    ],
+    [
+     [
+      68.7,
+      111.9,
+      -24
+     ],
+     [
+      72.4,
+      113.1,
+      -61
+     ]
+    ],
+    [
+     [
+      68.7,
+      111.9,
+      -24
+     ],
+     [
+      72.4,
+      113.1,
+      -61
+     ]
+    ],
+    [
+     [
+      68.7,
+      111.9,
+      -24
+     ],
+     [
+      72.4,
+      113.1,
+      -61
+     ]
+    ],
+    [
+     [
+      68.1,
+      103.1,
+      14
+     ],
+     [
+      73.3,
+      107.8,
+      -45
+     ]
+    ],
+    [
+     [
+      63.6,
+      88.4,
+      14
+     ],
+     [
+      73.4,
+      97.6,
+      -12
+     ]
+    ],
+    [
+     [
+      59.1,
+      79.9,
+      50
+     ],
+     [
+      72.8,
+      92.3,
+      8
+     ]
+    ],
+    [
+     [
+      59.1,
+      79.9,
+      50
+     ],
+     [
+      72.8,
+      92.3,
+      8
+     ]
+    ],
+    [
+     [
+      63.8,
+      90.6,
+      14
+     ],
+     [
+      73.0,
+      96.4,
+      -17
+     ]
+    ],
+    [
+     [
+      66.5,
+      101.5,
+      -13
+     ],
+     [
+      72.7,
+      100.6,
+      -40
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 10,
+   "trim": [
+    36,
+    18,
+    56,
+    120
+   ]
   },
   {
    "id": "hero-archer-idle",
    "name": "Лучник · Спокій",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 5,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
+   "fps": 7,
    "note": "дихає",
    "strip": "01_Sprites_1x/02_Heroes/archer/hero-archer-idle.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/archer/hero-archer-idle.png",
    "frames_dir": "03_Frames/02_Heroes/archer/hero-archer-idle/",
-   "group": "archer"
+   "group": "archer",
+   "hands": [
+    [
+     [
+      35.2,
+      37.7,
+      -15
+     ],
+     [
+      39.5,
+      38.1,
+      -54
+     ]
+    ],
+    [
+     [
+      35.2,
+      36.9,
+      -13
+     ],
+     [
+      39.5,
+      37.4,
+      -52
+     ]
+    ],
+    [
+     [
+      35.2,
+      36.5,
+      -11
+     ],
+     [
+      39.5,
+      37.1,
+      -51
+     ]
+    ],
+    [
+     [
+      35.2,
+      37.0,
+      -12
+     ],
+     [
+      39.5,
+      37.5,
+      -52
+     ]
+    ],
+    [
+     [
+      35.2,
+      37.8,
+      -14
+     ],
+     [
+      39.5,
+      38.2,
+      -53
+     ]
+    ],
+    [
+     [
+      35.2,
+      38.1,
+      -16
+     ],
+     [
+      39.5,
+      38.5,
+      -54
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -1,
+    -1,
+    56,
+    75
+   ]
   },
   {
    "id": "hero-archer-run",
    "name": "Лучник · Біг",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 10,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 8,
+   "fps": 12,
    "note": "цикл бігу вправо",
    "strip": "01_Sprites_1x/02_Heroes/archer/hero-archer-run.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/archer/hero-archer-run.png",
    "frames_dir": "03_Frames/02_Heroes/archer/hero-archer-run/",
-   "group": "archer"
+   "group": "archer",
+   "hands": [
+    [
+     [
+      24.0,
+      36.8,
+      -85
+     ],
+     [
+      39.8,
+      39.4,
+      -53
+     ]
+    ],
+    [
+     [
+      25.8,
+      36.8,
+      -71
+     ],
+     [
+      39.4,
+      38.3,
+      -56
+     ]
+    ],
+    [
+     [
+      29.6,
+      40.1,
+      -47
+     ],
+     [
+      38.6,
+      39.2,
+      -63
+     ]
+    ],
+    [
+     [
+      32.9,
+      41.9,
+      -30
+     ],
+     [
+      37.9,
+      39.9,
+      -71
+     ]
+    ],
+    [
+     [
+      34.0,
+      41.2,
+      -28
+     ],
+     [
+      37.6,
+      38.6,
+      -74
+     ]
+    ],
+    [
+     [
+      32.9,
+      39.7,
+      -30
+     ],
+     [
+      37.9,
+      37.8,
+      -71
+     ]
+    ],
+    [
+     [
+      29.6,
+      40.1,
+      -47
+     ],
+     [
+      38.6,
+      39.2,
+      -63
+     ]
+    ],
+    [
+     [
+      25.8,
+      39.0,
+      -71
+     ],
+     [
+      39.4,
+      40.4,
+      -56
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 8,
+   "trim": [
+    -6,
+    0,
+    64,
+    75
+   ]
   },
   {
    "id": "hero-archer-attack",
    "name": "Лучник · Удар",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 12,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 5,
+   "fps": 14,
    "note": "замах → удар",
    "strip": "01_Sprites_1x/02_Heroes/archer/hero-archer-attack.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/archer/hero-archer-attack.png",
    "frames_dir": "03_Frames/02_Heroes/archer/hero-archer-attack/",
-   "group": "archer"
+   "group": "archer",
+   "hands": [
+    [
+     [
+      23.1,
+      34.6,
+      -63
+     ],
+     [
+      40.1,
+      38.1,
+      -59
+     ]
+    ],
+    [
+     [
+      17.2,
+      20.1,
+      101
+     ],
+     [
+      40.3,
+      37.7,
+      -73
+     ]
+    ],
+    [
+     [
+      49.5,
+      37.9,
+      0
+     ],
+     [
+      32.7,
+      42.2,
+      -76
+     ]
+    ],
+    [
+     [
+      42.8,
+      42.3,
+      -48
+     ],
+     [
+      31.7,
+      41.8,
+      -71
+     ]
+    ],
+    [
+     [
+      38.1,
+      41.1,
+      -26
+     ],
+     [
+      38.9,
+      38.8,
+      -49
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 5,
+   "trim": [
+    1,
+    -1,
+    63,
+    75
+   ]
   },
   {
    "id": "hero-archer-shoot",
    "name": "Лучник · Стрільба",
-   "width": 24,
-   "height": 24,
+   "width": 32.0,
+   "height": 32.0,
    "frames": 4,
    "fps": 10,
    "note": "заряд → снаряд",
    "strip": "01_Sprites_1x/02_Heroes/archer/hero-archer-shoot.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/archer/hero-archer-shoot.png",
    "frames_dir": "03_Frames/02_Heroes/archer/hero-archer-shoot/",
-   "group": "archer"
+   "group": "archer",
+   "hands": [
+    [
+     [
+      39.5,
+      31.6,
+      7
+     ],
+     [
+      33.9,
+      29.7,
+      8
+     ]
+    ],
+    [
+     [
+      36.5,
+      28.4,
+      20
+     ],
+     [
+      36.0,
+      28.4,
+      45
+     ]
+    ],
+    [
+     [
+      38.3,
+      30.0,
+      12
+     ],
+     [
+      36.3,
+      29.4,
+      35
+     ]
+    ],
+    [
+     [
+      39.5,
+      31.6,
+      7
+     ],
+     [
+      33.9,
+      29.7,
+      8
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 4,
+   "trim": [
+    1,
+    -1,
+    56,
+    75
+   ]
   },
   {
    "id": "hero-archer-dodge",
    "name": "Лучник · Ухилення",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 12,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
+   "fps": 14,
    "note": "перекат",
    "strip": "01_Sprites_1x/02_Heroes/archer/hero-archer-dodge.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/archer/hero-archer-dodge.png",
    "frames_dir": "03_Frames/02_Heroes/archer/hero-archer-dodge/",
-   "group": "archer"
+   "group": "archer",
+   "hands": [
+    [
+     [
+      29.8,
+      45.2,
+      -59
+     ],
+     [
+      38.8,
+      45.4,
+      -75
+     ]
+    ],
+    [
+     [
+      25.9,
+      36.0,
+      -152
+     ],
+     [
+      36.4,
+      41.2,
+      -99
+     ]
+    ],
+    [
+     [
+      25.9,
+      36.0,
+      -152
+     ],
+     [
+      36.4,
+      41.2,
+      -99
+     ]
+    ],
+    [
+     [
+      25.4,
+      39.1,
+      -115
+     ],
+     [
+      39.8,
+      44.9,
+      -77
+     ]
+    ],
+    [
+     [
+      28.4,
+      42.6,
+      -59
+     ],
+     [
+      39.2,
+      42.2,
+      -67
+     ]
+    ],
+    [
+     [
+      35.4,
+      38.7,
+      -17
+     ],
+     [
+      39.5,
+      38.8,
+      -56
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    1,
+    0,
+    60,
+    74
+   ]
   },
   {
    "id": "hero-archer-hit",
    "name": "Лучник · Влучання",
-   "width": 24,
-   "height": 24,
+   "width": 32.0,
+   "height": 32.0,
    "frames": 2,
    "fps": 8,
    "note": "флеш і відкид",
    "strip": "01_Sprites_1x/02_Heroes/archer/hero-archer-hit.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/archer/hero-archer-hit.png",
    "frames_dir": "03_Frames/02_Heroes/archer/hero-archer-hit/",
-   "group": "archer"
+   "group": "archer",
+   "hands": [
+    [
+     [
+      25.8,
+      36.5,
+      -19
+     ],
+     [
+      39.8,
+      34.7,
+      -29
+     ]
+    ],
+    [
+     [
+      28.2,
+      36.5,
+      -16
+     ],
+     [
+      39.9,
+      35.6,
+      -36
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 2,
+   "trim": [
+    1,
+    -1,
+    54,
+    75
+   ]
   },
   {
    "id": "hero-archer-death",
    "name": "Лучник · Смерть",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 7,
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 10,
+   "fps": 10,
    "note": "падає на спину",
    "strip": "01_Sprites_1x/02_Heroes/archer/hero-archer-death.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/archer/hero-archer-death.png",
    "frames_dir": "03_Frames/02_Heroes/archer/hero-archer-death/",
-   "group": "archer"
+   "group": "archer",
+   "hands": [
+    [
+     [
+      57.8,
+      100.5,
+      -19
+     ],
+     [
+      71.8,
+      98.7,
+      -29
+     ]
+    ],
+    [
+     [
+      61.0,
+      102.8,
+      -16
+     ],
+     [
+      72.0,
+      102.3,
+      -39
+     ]
+    ],
+    [
+     [
+      66.2,
+      107.5,
+      -15
+     ],
+     [
+      71.7,
+      108.9,
+      -54
+     ]
+    ],
+    [
+     [
+      68.7,
+      110.2,
+      -17
+     ],
+     [
+      71.1,
+      112.4,
+      -63
+     ]
+    ],
+    [
+     [
+      68.7,
+      111.1,
+      -20
+     ],
+     [
+      70.9,
+      113.1,
+      -66
+     ]
+    ],
+    [
+     [
+      68.7,
+      111.9,
+      -24
+     ],
+     [
+      70.7,
+      113.7,
+      -70
+     ]
+    ],
+    [
+     [
+      68.7,
+      111.9,
+      -24
+     ],
+     [
+      70.7,
+      113.7,
+      -70
+     ]
+    ],
+    [
+     [
+      68.7,
+      111.9,
+      -24
+     ],
+     [
+      70.7,
+      113.7,
+      -70
+     ]
+    ],
+    [
+     [
+      68.7,
+      111.9,
+      -24
+     ],
+     [
+      70.7,
+      113.7,
+      -70
+     ]
+    ],
+    [
+     [
+      68.7,
+      111.9,
+      -24
+     ],
+     [
+      70.7,
+      113.7,
+      -70
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 10,
+   "trim": [
+    33,
+    53,
+    58,
+    85
+   ]
   },
   {
    "id": "hero-archer-ability",
    "name": "Лучник · Здібність",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 9,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 8,
+   "fps": 12,
    "note": "Град стріл згори",
    "strip": "01_Sprites_1x/02_Heroes/archer/hero-archer-ability.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/archer/hero-archer-ability.png",
    "frames_dir": "03_Frames/02_Heroes/archer/hero-archer-ability/",
-   "group": "archer"
+   "group": "archer",
+   "hands": [
+    [
+     [
+      35.4,
+      39.2,
+      -17
+     ],
+     [
+      39.5,
+      39.3,
+      -56
+     ]
+    ],
+    [
+     [
+      36.5,
+      42.5,
+      -19
+     ],
+     [
+      36.7,
+      43.3,
+      -74
+     ]
+    ],
+    [
+     [
+      33.8,
+      29.2,
+      12
+     ],
+     [
+      39.2,
+      37.0,
+      -45
+     ]
+    ],
+    [
+     [
+      27.1,
+      15.9,
+      50
+     ],
+     [
+      40.1,
+      29.9,
+      -11
+     ]
+    ],
+    [
+     [
+      27.1,
+      15.9,
+      50
+     ],
+     [
+      40.1,
+      29.9,
+      -11
+     ]
+    ],
+    [
+     [
+      27.1,
+      15.9,
+      50
+     ],
+     [
+      40.1,
+      29.9,
+      -11
+     ]
+    ],
+    [
+     [
+      32.3,
+      26.5,
+      13
+     ],
+     [
+      40.1,
+      33.9,
+      -33
+     ]
+    ],
+    [
+     [
+      35.2,
+      37.5,
+      -13
+     ],
+     [
+      39.5,
+      37.9,
+      -53
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 8,
+   "trim": [
+    -2,
+    -1,
+    59,
+    75
+   ]
   },
   {
    "id": "hero-archer-revive",
    "name": "Лучник · Воскресіння",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 7,
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 10,
+   "fps": 10,
    "note": "повстає з полум'я",
    "strip": "01_Sprites_1x/02_Heroes/archer/hero-archer-revive.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/archer/hero-archer-revive.png",
    "frames_dir": "03_Frames/02_Heroes/archer/hero-archer-revive/",
-   "group": "archer"
+   "group": "archer",
+   "hands": [
+    [
+     [
+      68.7,
+      111.9,
+      -24
+     ],
+     [
+      70.7,
+      113.7,
+      -70
+     ]
+    ],
+    [
+     [
+      68.7,
+      111.9,
+      -24
+     ],
+     [
+      70.7,
+      113.7,
+      -70
+     ]
+    ],
+    [
+     [
+      68.7,
+      111.9,
+      -24
+     ],
+     [
+      70.7,
+      113.7,
+      -70
+     ]
+    ],
+    [
+     [
+      68.7,
+      111.9,
+      -24
+     ],
+     [
+      70.7,
+      113.7,
+      -70
+     ]
+    ],
+    [
+     [
+      68.1,
+      103.1,
+      14
+     ],
+     [
+      71.8,
+      108.7,
+      -55
+     ]
+    ],
+    [
+     [
+      63.6,
+      88.4,
+      14
+     ],
+     [
+      72.4,
+      99.0,
+      -28
+     ]
+    ],
+    [
+     [
+      59.1,
+      79.9,
+      50
+     ],
+     [
+      72.1,
+      93.9,
+      -11
+     ]
+    ],
+    [
+     [
+      59.1,
+      79.9,
+      50
+     ],
+     [
+      72.1,
+      93.9,
+      -11
+     ]
+    ],
+    [
+     [
+      64.3,
+      90.5,
+      13
+     ],
+     [
+      72.1,
+      97.9,
+      -33
+     ]
+    ],
+    [
+     [
+      67.2,
+      101.5,
+      -13
+     ],
+     [
+      71.5,
+      101.9,
+      -53
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 10,
+   "trim": [
+    35,
+    18,
+    56,
+    120
+   ]
   },
   {
    "id": "hero-rogue-idle",
    "name": "Розбійник · Спокій",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 5,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
+   "fps": 7,
    "note": "дихає",
    "strip": "01_Sprites_1x/02_Heroes/rogue/hero-rogue-idle.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/rogue/hero-rogue-idle.png",
    "frames_dir": "03_Frames/02_Heroes/rogue/hero-rogue-idle/",
-   "group": "rogue"
+   "group": "rogue",
+   "hands": [
+    [
+     [
+      32.4,
+      41.1,
+      -41
+     ],
+     [
+      42.4,
+      37.4,
+      -46
+     ]
+    ],
+    [
+     [
+      32.5,
+      40.3,
+      -38
+     ],
+     [
+      42.5,
+      36.6,
+      -45
+     ]
+    ],
+    [
+     [
+      32.6,
+      40.0,
+      -36
+     ],
+     [
+      42.5,
+      36.4,
+      -43
+     ]
+    ],
+    [
+     [
+      32.6,
+      40.4,
+      -37
+     ],
+     [
+      42.5,
+      36.8,
+      -44
+     ]
+    ],
+    [
+     [
+      32.5,
+      41.2,
+      -40
+     ],
+     [
+      42.4,
+      37.5,
+      -46
+     ]
+    ],
+    [
+     [
+      32.4,
+      41.5,
+      -42
+     ],
+     [
+      42.4,
+      37.8,
+      -47
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    5,
+    0,
+    52,
+    74
+   ]
   },
   {
    "id": "hero-rogue-run",
    "name": "Розбійник · Біг",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 10,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 8,
+   "fps": 12,
    "note": "цикл бігу вправо",
    "strip": "01_Sprites_1x/02_Heroes/rogue/hero-rogue-run.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/rogue/hero-rogue-run.png",
    "frames_dir": "03_Frames/02_Heroes/rogue/hero-rogue-run/",
-   "group": "rogue"
+   "group": "rogue",
+   "hands": [
+    [
+     [
+      24.0,
+      36.8,
+      -85
+     ],
+     [
+      42.9,
+      38.4,
+      -42
+     ]
+    ],
+    [
+     [
+      25.8,
+      36.8,
+      -71
+     ],
+     [
+      42.6,
+      37.4,
+      -44
+     ]
+    ],
+    [
+     [
+      29.6,
+      40.1,
+      -47
+     ],
+     [
+      41.7,
+      38.3,
+      -50
+     ]
+    ],
+    [
+     [
+      32.9,
+      41.9,
+      -30
+     ],
+     [
+      40.9,
+      39.1,
+      -57
+     ]
+    ],
+    [
+     [
+      34.0,
+      41.2,
+      -28
+     ],
+     [
+      40.6,
+      37.9,
+      -60
+     ]
+    ],
+    [
+     [
+      32.9,
+      39.7,
+      -30
+     ],
+     [
+      40.9,
+      37.0,
+      -57
+     ]
+    ],
+    [
+     [
+      29.6,
+      40.1,
+      -47
+     ],
+     [
+      41.7,
+      38.3,
+      -50
+     ]
+    ],
+    [
+     [
+      25.8,
+      39.0,
+      -71
+     ],
+     [
+      42.6,
+      39.5,
+      -44
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 8,
+   "trim": [
+    7,
+    1,
+    51,
+    74
+   ]
   },
   {
    "id": "hero-rogue-attack",
    "name": "Розбійник · Удар",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 12,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 5,
+   "fps": 14,
    "note": "замах → удар",
    "strip": "01_Sprites_1x/02_Heroes/rogue/hero-rogue-attack.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/rogue/hero-rogue-attack.png",
    "frames_dir": "03_Frames/02_Heroes/rogue/hero-rogue-attack/",
-   "group": "rogue"
+   "group": "rogue",
+   "hands": [
+    [
+     [
+      23.1,
+      35.5,
+      -63
+     ],
+     [
+      42.7,
+      37.5,
+      -46
+     ]
+    ],
+    [
+     [
+      17.2,
+      20.1,
+      101
+     ],
+     [
+      42.2,
+      36.1,
+      -61
+     ]
+    ],
+    [
+     [
+      49.5,
+      37.9,
+      0
+     ],
+     [
+      36.0,
+      41.1,
+      -60
+     ]
+    ],
+    [
+     [
+      42.8,
+      42.3,
+      -48
+     ],
+     [
+      34.8,
+      40.4,
+      -55
+     ]
+    ],
+    [
+     [
+      38.1,
+      41.1,
+      -26
+     ],
+     [
+      41.9,
+      37.4,
+      -37
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 5,
+   "trim": [
+    2,
+    0,
+    62,
+    74
+   ]
   },
   {
    "id": "hero-rogue-shoot",
    "name": "Розбійник · Стрільба",
-   "width": 24,
-   "height": 24,
+   "width": 32.0,
+   "height": 32.0,
    "frames": 4,
    "fps": 10,
    "note": "заряд → снаряд",
    "strip": "01_Sprites_1x/02_Heroes/rogue/hero-rogue-shoot.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/rogue/hero-rogue-shoot.png",
    "frames_dir": "03_Frames/02_Heroes/rogue/hero-rogue-shoot/",
-   "group": "rogue"
+   "group": "rogue",
+   "hands": [
+    [
+     [
+      45.7,
+      32.7,
+      9
+     ],
+     [
+      41.2,
+      36.8,
+      -33
+     ]
+    ],
+    [
+     [
+      35.4,
+      26.8,
+      30
+     ],
+     [
+      41.0,
+      35.2,
+      -29
+     ]
+    ],
+    [
+     [
+      40.7,
+      29.5,
+      26
+     ],
+     [
+      41.2,
+      36.0,
+      -31
+     ]
+    ],
+    [
+     [
+      45.7,
+      32.7,
+      9
+     ],
+     [
+      41.2,
+      36.8,
+      -33
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 4,
+   "trim": [
+    2,
+    0,
+    59,
+    74
+   ]
   },
   {
    "id": "hero-rogue-dodge",
    "name": "Розбійник · Ухилення",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 12,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
+   "fps": 14,
    "note": "перекат",
    "strip": "01_Sprites_1x/02_Heroes/rogue/hero-rogue-dodge.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/rogue/hero-rogue-dodge.png",
    "frames_dir": "03_Frames/02_Heroes/rogue/hero-rogue-dodge/",
-   "group": "rogue"
+   "group": "rogue",
+   "hands": [
+    [
+     [
+      29.8,
+      45.2,
+      -59
+     ],
+     [
+      42.1,
+      45.4,
+      -64
+     ]
+    ],
+    [
+     [
+      25.9,
+      36.0,
+      -152
+     ],
+     [
+      39.9,
+      42.0,
+      -81
+     ]
+    ],
+    [
+     [
+      25.9,
+      36.0,
+      -152
+     ],
+     [
+      39.9,
+      42.0,
+      -81
+     ]
+    ],
+    [
+     [
+      25.4,
+      39.1,
+      -115
+     ],
+     [
+      43.1,
+      45.1,
+      -66
+     ]
+    ],
+    [
+     [
+      28.4,
+      42.6,
+      -59
+     ],
+     [
+      42.4,
+      41.6,
+      -55
+     ]
+    ],
+    [
+     [
+      32.5,
+      41.3,
+      -38
+     ],
+     [
+      42.4,
+      37.6,
+      -44
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    7,
+    0,
+    55,
+    74
+   ]
   },
   {
    "id": "hero-rogue-hit",
    "name": "Розбійник · Влучання",
-   "width": 24,
-   "height": 24,
+   "width": 32.0,
+   "height": 32.0,
    "frames": 2,
    "fps": 8,
    "note": "флеш і відкид",
    "strip": "01_Sprites_1x/02_Heroes/rogue/hero-rogue-hit.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/rogue/hero-rogue-hit.png",
    "frames_dir": "03_Frames/02_Heroes/rogue/hero-rogue-hit/",
-   "group": "rogue"
+   "group": "rogue",
+   "hands": [
+    [
+     [
+      25.8,
+      36.5,
+      -19
+     ],
+     [
+      42.1,
+      32.6,
+      -14
+     ]
+    ],
+    [
+     [
+      27.7,
+      37.7,
+      -24
+     ],
+     [
+      42.4,
+      34.1,
+      -24
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 2,
+   "trim": [
+    -1,
+    0,
+    58,
+    74
+   ]
   },
   {
    "id": "hero-rogue-death",
    "name": "Розбійник · Смерть",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 7,
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 10,
+   "fps": 10,
    "note": "падає на спину",
    "strip": "01_Sprites_1x/02_Heroes/rogue/hero-rogue-death.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/rogue/hero-rogue-death.png",
    "frames_dir": "03_Frames/02_Heroes/rogue/hero-rogue-death/",
-   "group": "rogue"
+   "group": "rogue",
+   "hands": [
+    [
+     [
+      57.8,
+      100.5,
+      -19
+     ],
+     [
+      74.1,
+      96.6,
+      -14
+     ]
+    ],
+    [
+     [
+      61.0,
+      102.8,
+      -16
+     ],
+     [
+      74.4,
+      100.4,
+      -26
+     ]
+    ],
+    [
+     [
+      66.2,
+      107.5,
+      -15
+     ],
+     [
+      74.6,
+      107.5,
+      -43
+     ]
+    ],
+    [
+     [
+      68.7,
+      110.2,
+      -17
+     ],
+     [
+      74.2,
+      111.3,
+      -51
+     ]
+    ],
+    [
+     [
+      68.7,
+      111.1,
+      -20
+     ],
+     [
+      74.1,
+      112.1,
+      -55
+     ]
+    ],
+    [
+     [
+      68.7,
+      111.9,
+      -24
+     ],
+     [
+      73.9,
+      113.0,
+      -58
+     ]
+    ],
+    [
+     [
+      68.7,
+      111.9,
+      -24
+     ],
+     [
+      73.9,
+      113.0,
+      -58
+     ]
+    ],
+    [
+     [
+      68.7,
+      111.9,
+      -24
+     ],
+     [
+      73.9,
+      113.0,
+      -58
+     ]
+    ],
+    [
+     [
+      68.7,
+      111.9,
+      -24
+     ],
+     [
+      73.9,
+      113.0,
+      -58
+     ]
+    ],
+    [
+     [
+      68.7,
+      111.9,
+      -24
+     ],
+     [
+      73.9,
+      113.0,
+      -58
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 10,
+   "trim": [
+    32,
+    53,
+    59,
+    85
+   ]
   },
   {
    "id": "hero-rogue-ability",
    "name": "Розбійник · Здібність",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 9,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 8,
+   "fps": 12,
    "note": "Крок тіні: залишає силуети",
    "strip": "01_Sprites_1x/02_Heroes/rogue/hero-rogue-ability.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/rogue/hero-rogue-ability.png",
    "frames_dir": "03_Frames/02_Heroes/rogue/hero-rogue-ability/",
-   "group": "rogue"
+   "group": "rogue",
+   "hands": [
+    [
+     [
+      32.5,
+      41.7,
+      -38
+     ],
+     [
+      42.4,
+      38.0,
+      -44
+     ]
+    ],
+    [
+     [
+      36.5,
+      42.5,
+      -19
+     ],
+     [
+      39.9,
+      42.5,
+      -60
+     ]
+    ],
+    [
+     [
+      33.8,
+      29.2,
+      12
+     ],
+     [
+      42.0,
+      35.5,
+      -31
+     ]
+    ],
+    [
+     [
+      27.1,
+      15.9,
+      50
+     ],
+     [
+      42.5,
+      28.0,
+      0
+     ]
+    ],
+    [
+     [
+      27.1,
+      15.9,
+      50
+     ],
+     [
+      42.5,
+      28.0,
+      0
+     ]
+    ],
+    [
+     [
+      27.1,
+      15.9,
+      50
+     ],
+     [
+      42.5,
+      28.0,
+      0
+     ]
+    ],
+    [
+     [
+      31.6,
+      28.6,
+      10
+     ],
+     [
+      43.0,
+      33.0,
+      -23
+     ]
+    ],
+    [
+     [
+      32.5,
+      41.8,
+      -39
+     ],
+     [
+      42.4,
+      38.1,
+      -45
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 8,
+   "trim": [
+    2,
+    -1,
+    56,
+    75
+   ]
   },
   {
    "id": "hero-rogue-revive",
    "name": "Розбійник · Воскресіння",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 7,
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 10,
+   "fps": 10,
    "note": "повстає з полум'я",
    "strip": "01_Sprites_1x/02_Heroes/rogue/hero-rogue-revive.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/rogue/hero-rogue-revive.png",
    "frames_dir": "03_Frames/02_Heroes/rogue/hero-rogue-revive/",
-   "group": "rogue"
+   "group": "rogue",
+   "hands": [
+    [
+     [
+      68.7,
+      111.9,
+      -24
+     ],
+     [
+      73.9,
+      113.0,
+      -58
+     ]
+    ],
+    [
+     [
+      68.7,
+      111.9,
+      -24
+     ],
+     [
+      73.9,
+      113.0,
+      -58
+     ]
+    ],
+    [
+     [
+      68.7,
+      111.9,
+      -24
+     ],
+     [
+      73.9,
+      113.0,
+      -58
+     ]
+    ],
+    [
+     [
+      68.7,
+      111.9,
+      -24
+     ],
+     [
+      73.9,
+      113.0,
+      -58
+     ]
+    ],
+    [
+     [
+      68.1,
+      103.1,
+      14
+     ],
+     [
+      74.8,
+      107.6,
+      -44
+     ]
+    ],
+    [
+     [
+      63.6,
+      88.4,
+      14
+     ],
+     [
+      75.1,
+      97.4,
+      -16
+     ]
+    ],
+    [
+     [
+      59.1,
+      79.9,
+      50
+     ],
+     [
+      74.5,
+      92.0,
+      0
+     ]
+    ],
+    [
+     [
+      59.1,
+      79.9,
+      50
+     ],
+     [
+      74.5,
+      92.0,
+      0
+     ]
+    ],
+    [
+     [
+      63.6,
+      92.6,
+      10
+     ],
+     [
+      75.0,
+      97.0,
+      -23
+     ]
+    ],
+    [
+     [
+      64.5,
+      105.8,
+      -39
+     ],
+     [
+      74.4,
+      102.1,
+      -45
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 10,
+   "trim": [
+    34,
+    18,
+    57,
+    120
+   ]
   },
   {
    "id": "hero-priest-idle",
    "name": "Жрець · Спокій",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 5,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
+   "fps": 7,
    "note": "дихає",
    "strip": "01_Sprites_1x/02_Heroes/priest/hero-priest-idle.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/priest/hero-priest-idle.png",
    "frames_dir": "03_Frames/02_Heroes/priest/hero-priest-idle/",
-   "group": "priest"
+   "group": "priest",
+   "hands": [
+    [
+     [
+      34.7,
+      37.4,
+      -15
+     ],
+     [
+      40.9,
+      36.1,
+      -37
+     ]
+    ],
+    [
+     [
+      34.7,
+      36.6,
+      -12
+     ],
+     [
+      40.9,
+      35.3,
+      -34
+     ]
+    ],
+    [
+     [
+      34.7,
+      36.3,
+      -10
+     ],
+     [
+      40.9,
+      35.0,
+      -33
+     ]
+    ],
+    [
+     [
+      34.7,
+      36.7,
+      -11
+     ],
+     [
+      40.9,
+      35.5,
+      -34
+     ]
+    ],
+    [
+     [
+      34.7,
+      37.5,
+      -13
+     ],
+     [
+      40.9,
+      36.2,
+      -36
+     ]
+    ],
+    [
+     [
+      34.7,
+      37.8,
+      -15
+     ],
+     [
+      40.9,
+      36.5,
+      -37
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    9,
+    -4,
+    48,
+    78
+   ]
   },
   {
    "id": "hero-priest-run",
    "name": "Жрець · Біг",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 10,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 8,
+   "fps": 12,
    "note": "цикл бігу вправо",
    "strip": "01_Sprites_1x/02_Heroes/priest/hero-priest-run.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/priest/hero-priest-run.png",
    "frames_dir": "03_Frames/02_Heroes/priest/hero-priest-run/",
-   "group": "priest"
+   "group": "priest",
+   "hands": [
+    [
+     [
+      24.2,
+      36.7,
+      -85
+     ],
+     [
+      42.0,
+      38.3,
+      -39
+     ]
+    ],
+    [
+     [
+      26.0,
+      36.7,
+      -71
+     ],
+     [
+      41.6,
+      37.3,
+      -42
+     ]
+    ],
+    [
+     [
+      29.8,
+      40.1,
+      -47
+     ],
+     [
+      40.5,
+      38.2,
+      -49
+     ]
+    ],
+    [
+     [
+      33.2,
+      41.8,
+      -30
+     ],
+     [
+      39.4,
+      38.9,
+      -58
+     ]
+    ],
+    [
+     [
+      34.2,
+      41.1,
+      -28
+     ],
+     [
+      39.0,
+      37.7,
+      -62
+     ]
+    ],
+    [
+     [
+      33.2,
+      39.6,
+      -30
+     ],
+     [
+      39.4,
+      36.8,
+      -58
+     ]
+    ],
+    [
+     [
+      29.8,
+      40.1,
+      -47
+     ],
+     [
+      40.5,
+      38.2,
+      -49
+     ]
+    ],
+    [
+     [
+      26.0,
+      38.9,
+      -71
+     ],
+     [
+      41.6,
+      39.4,
+      -42
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 8,
+   "trim": [
+    2,
+    -3,
+    56,
+    78
+   ]
   },
   {
    "id": "hero-priest-attack",
    "name": "Жрець · Удар",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 12,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 5,
+   "fps": 14,
    "note": "замах → удар",
    "strip": "01_Sprites_1x/02_Heroes/priest/hero-priest-attack.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/priest/hero-priest-attack.png",
    "frames_dir": "03_Frames/02_Heroes/priest/hero-priest-attack/",
-   "group": "priest"
+   "group": "priest",
+   "hands": [
+    [
+     [
+      23.4,
+      34.6,
+      -63
+     ],
+     [
+      40.8,
+      36.3,
+      -47
+     ]
+    ],
+    [
+     [
+      17.6,
+      20.1,
+      101
+     ],
+     [
+      39.7,
+      35.6,
+      -76
+     ]
+    ],
+    [
+     [
+      49.6,
+      37.8,
+      0
+     ],
+     [
+      36.1,
+      41.2,
+      -56
+     ]
+    ],
+    [
+     [
+      42.8,
+      42.2,
+      -48
+     ],
+     [
+      35.2,
+      40.4,
+      -50
+     ]
+    ],
+    [
+     [
+      38.2,
+      41.1,
+      -26
+     ],
+     [
+      41.2,
+      37.3,
+      -34
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 5,
+   "trim": [
+    1,
+    -4,
+    63,
+    78
+   ]
   },
   {
    "id": "hero-priest-shoot",
    "name": "Жрець · Стрільба",
-   "width": 24,
-   "height": 24,
+   "width": 32.0,
+   "height": 32.0,
    "frames": 4,
    "fps": 10,
    "note": "заряд → снаряд",
    "strip": "01_Sprites_1x/02_Heroes/priest/hero-priest-shoot.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/priest/hero-priest-shoot.png",
    "frames_dir": "03_Frames/02_Heroes/priest/hero-priest-shoot/",
-   "group": "priest"
+   "group": "priest",
+   "hands": [
+    [
+     [
+      45.8,
+      31.8,
+      9
+     ],
+     [
+      40.5,
+      35.9,
+      -30
+     ]
+    ],
+    [
+     [
+      35.6,
+      26.8,
+      30
+     ],
+     [
+      39.6,
+      35.0,
+      -26
+     ]
+    ],
+    [
+     [
+      40.9,
+      29.0,
+      26
+     ],
+     [
+      40.2,
+      35.4,
+      -28
+     ]
+    ],
+    [
+     [
+      45.8,
+      31.8,
+      9
+     ],
+     [
+      40.5,
+      35.9,
+      -30
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 4,
+   "trim": [
+    4,
+    -4,
+    57,
+    78
+   ]
   },
   {
    "id": "hero-priest-dodge",
    "name": "Жрець · Ухилення",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 12,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
+   "fps": 14,
    "note": "перекат",
    "strip": "01_Sprites_1x/02_Heroes/priest/hero-priest-dodge.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/priest/hero-priest-dodge.png",
    "frames_dir": "03_Frames/02_Heroes/priest/hero-priest-dodge/",
-   "group": "priest"
+   "group": "priest",
+   "hands": [
+    [
+     [
+      30.0,
+      45.1,
+      -59
+     ],
+     [
+      40.9,
+      45.3,
+      -63
+     ]
+    ],
+    [
+     [
+      26.1,
+      35.9,
+      -152
+     ],
+     [
+      39.4,
+      42.2,
+      -81
+     ]
+    ],
+    [
+     [
+      26.1,
+      35.9,
+      -152
+     ],
+     [
+      39.4,
+      42.2,
+      -81
+     ]
+    ],
+    [
+     [
+      25.6,
+      39.0,
+      -115
+     ],
+     [
+      42.3,
+      45.1,
+      -65
+     ]
+    ],
+    [
+     [
+      28.6,
+      42.6,
+      -59
+     ],
+     [
+      41.1,
+      41.5,
+      -54
+     ]
+    ],
+    [
+     [
+      35.0,
+      38.8,
+      -19
+     ],
+     [
+      41.1,
+      37.4,
+      -43
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    0,
+    -3,
+    61,
+    77
+   ]
   },
   {
    "id": "hero-priest-hit",
    "name": "Жрець · Влучання",
-   "width": 24,
-   "height": 24,
+   "width": 32.0,
+   "height": 32.0,
    "frames": 2,
    "fps": 8,
    "note": "флеш і відкид",
    "strip": "01_Sprites_1x/02_Heroes/priest/hero-priest-hit.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/priest/hero-priest-hit.png",
    "frames_dir": "03_Frames/02_Heroes/priest/hero-priest-hit/",
-   "group": "priest"
+   "group": "priest",
+   "hands": [
+    [
+     [
+      26.0,
+      36.4,
+      -19
+     ],
+     [
+      40.1,
+      32.4,
+      -6
+     ]
+    ],
+    [
+     [
+      28.4,
+      36.5,
+      -16
+     ],
+     [
+      40.5,
+      33.3,
+      -16
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 2,
+   "trim": [
+    4,
+    -3,
+    52,
+    77
+   ]
   },
   {
    "id": "hero-priest-death",
    "name": "Жрець · Смерть",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 7,
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 10,
+   "fps": 10,
    "note": "падає на спину",
    "strip": "01_Sprites_1x/02_Heroes/priest/hero-priest-death.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/priest/hero-priest-death.png",
    "frames_dir": "03_Frames/02_Heroes/priest/hero-priest-death/",
-   "group": "priest"
+   "group": "priest",
+   "hands": [
+    [
+     [
+      58.0,
+      100.4,
+      -19
+     ],
+     [
+      72.1,
+      96.4,
+      -6
+     ]
+    ],
+    [
+     [
+      61.2,
+      102.8,
+      -16
+     ],
+     [
+      72.7,
+      100.2,
+      -22
+     ]
+    ],
+    [
+     [
+      66.5,
+      107.5,
+      -15
+     ],
+     [
+      73.2,
+      107.4,
+      -42
+     ]
+    ],
+    [
+     [
+      68.9,
+      110.1,
+      -17
+     ],
+     [
+      73.1,
+      111.2,
+      -51
+     ]
+    ],
+    [
+     [
+      68.9,
+      111.0,
+      -20
+     ],
+     [
+      73.0,
+      112.0,
+      -54
+     ]
+    ],
+    [
+     [
+      68.9,
+      111.9,
+      -24
+     ],
+     [
+      72.8,
+      112.9,
+      -58
+     ]
+    ],
+    [
+     [
+      68.9,
+      111.9,
+      -24
+     ],
+     [
+      72.8,
+      112.9,
+      -58
+     ]
+    ],
+    [
+     [
+      68.9,
+      111.9,
+      -24
+     ],
+     [
+      72.8,
+      112.9,
+      -58
+     ]
+    ],
+    [
+     [
+      68.9,
+      111.9,
+      -24
+     ],
+     [
+      72.8,
+      112.9,
+      -58
+     ]
+    ],
+    [
+     [
+      68.9,
+      111.9,
+      -24
+     ],
+     [
+      72.8,
+      112.9,
+      -58
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 10,
+   "trim": [
+    34,
+    53,
+    59,
+    85
+   ]
   },
   {
    "id": "hero-priest-ability",
    "name": "Жрець · Здібність",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 9,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 8,
+   "fps": 12,
    "note": "Свята хвиля: промені й кільце",
    "strip": "01_Sprites_1x/02_Heroes/priest/hero-priest-ability.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/priest/hero-priest-ability.png",
    "frames_dir": "03_Frames/02_Heroes/priest/hero-priest-ability/",
-   "group": "priest"
+   "group": "priest",
+   "hands": [
+    [
+     [
+      35.0,
+      39.3,
+      -19
+     ],
+     [
+      41.1,
+      37.9,
+      -43
+     ]
+    ],
+    [
+     [
+      36.8,
+      42.5,
+      -19
+     ],
+     [
+      38.6,
+      42.4,
+      -60
+     ]
+    ],
+    [
+     [
+      34.1,
+      29.1,
+      12
+     ],
+     [
+      40.6,
+      35.3,
+      -26
+     ]
+    ],
+    [
+     [
+      27.3,
+      15.8,
+      50
+     ],
+     [
+      40.9,
+      27.8,
+      12
+     ]
+    ],
+    [
+     [
+      27.3,
+      15.8,
+      50
+     ],
+     [
+      40.9,
+      27.8,
+      12
+     ]
+    ],
+    [
+     [
+      27.3,
+      15.8,
+      50
+     ],
+     [
+      40.9,
+      27.8,
+      12
+     ]
+    ],
+    [
+     [
+      31.9,
+      26.4,
+      14
+     ],
+     [
+      41.2,
+      31.8,
+      -11
+     ]
+    ],
+    [
+     [
+      34.7,
+      37.2,
+      -13
+     ],
+     [
+      40.9,
+      35.9,
+      -35
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 8,
+   "trim": [
+    6,
+    -4,
+    53,
+    78
+   ]
   },
   {
    "id": "hero-priest-revive",
    "name": "Жрець · Воскресіння",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 7,
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 10,
+   "fps": 10,
    "note": "повстає з полум'я",
    "strip": "01_Sprites_1x/02_Heroes/priest/hero-priest-revive.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/priest/hero-priest-revive.png",
    "frames_dir": "03_Frames/02_Heroes/priest/hero-priest-revive/",
-   "group": "priest"
+   "group": "priest",
+   "hands": [
+    [
+     [
+      68.9,
+      111.9,
+      -24
+     ],
+     [
+      72.8,
+      112.9,
+      -58
+     ]
+    ],
+    [
+     [
+      68.9,
+      111.9,
+      -24
+     ],
+     [
+      72.8,
+      112.9,
+      -58
+     ]
+    ],
+    [
+     [
+      68.9,
+      111.9,
+      -24
+     ],
+     [
+      72.8,
+      112.9,
+      -58
+     ]
+    ],
+    [
+     [
+      68.9,
+      111.9,
+      -24
+     ],
+     [
+      72.8,
+      112.9,
+      -58
+     ]
+    ],
+    [
+     [
+      68.3,
+      103.1,
+      14
+     ],
+     [
+      73.6,
+      107.5,
+      -42
+     ]
+    ],
+    [
+     [
+      63.8,
+      88.3,
+      14
+     ],
+     [
+      73.6,
+      97.2,
+      -8
+     ]
+    ],
+    [
+     [
+      59.3,
+      79.8,
+      50
+     ],
+     [
+      72.9,
+      91.8,
+      12
+     ]
+    ],
+    [
+     [
+      59.3,
+      79.8,
+      50
+     ],
+     [
+      72.9,
+      91.8,
+      12
+     ]
+    ],
+    [
+     [
+      63.9,
+      90.4,
+      14
+     ],
+     [
+      73.2,
+      95.8,
+      -11
+     ]
+    ],
+    [
+     [
+      66.7,
+      101.2,
+      -13
+     ],
+     [
+      72.9,
+      99.9,
+      -35
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 10,
+   "trim": [
+    36,
+    18,
+    55,
+    120
+   ]
   },
   {
    "id": "hero-engineer-idle",
    "name": "Інженер · Спокій",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 5,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
+   "fps": 7,
    "note": "дихає",
    "strip": "01_Sprites_1x/02_Heroes/engineer/hero-engineer-idle.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/engineer/hero-engineer-idle.png",
    "frames_dir": "03_Frames/02_Heroes/engineer/hero-engineer-idle/",
-   "group": "engineer"
+   "group": "engineer",
+   "hands": [
+    [
+     [
+      33.1,
+      36.1,
+      -7
+     ],
+     [
+      43.8,
+      36.9,
+      -48
+     ]
+    ],
+    [
+     [
+      33.1,
+      35.8,
+      -7
+     ],
+     [
+      43.8,
+      36.6,
+      -48
+     ]
+    ],
+    [
+     [
+      33.1,
+      35.8,
+      -7
+     ],
+     [
+      43.8,
+      36.6,
+      -48
+     ]
+    ],
+    [
+     [
+      33.1,
+      36.1,
+      -7
+     ],
+     [
+      43.8,
+      36.9,
+      -48
+     ]
+    ],
+    [
+     [
+      33.1,
+      36.4,
+      -7
+     ],
+     [
+      43.8,
+      37.2,
+      -48
+     ]
+    ],
+    [
+     [
+      33.1,
+      36.4,
+      -7
+     ],
+     [
+      43.8,
+      37.2,
+      -48
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    9,
+    -2,
+    50,
+    76
+   ]
   },
   {
    "id": "hero-engineer-run",
    "name": "Інженер · Біг",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 10,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 8,
+   "fps": 12,
    "note": "цикл бігу вправо",
    "strip": "01_Sprites_1x/02_Heroes/engineer/hero-engineer-run.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/engineer/hero-engineer-run.png",
    "frames_dir": "03_Frames/02_Heroes/engineer/hero-engineer-run/",
-   "group": "engineer"
+   "group": "engineer",
+   "hands": [
+    [
+     [
+      34.1,
+      38.7,
+      -16
+     ],
+     [
+      44.6,
+      35.6,
+      -11
+     ]
+    ],
+    [
+     [
+      33.9,
+      37.7,
+      -16
+     ],
+     [
+      44.5,
+      34.7,
+      -12
+     ]
+    ],
+    [
+     [
+      33.5,
+      38.9,
+      -17
+     ],
+     [
+      44.1,
+      36.0,
+      -13
+     ]
+    ],
+    [
+     [
+      33.1,
+      39.9,
+      -17
+     ],
+     [
+      43.8,
+      37.1,
+      -15
+     ]
+    ],
+    [
+     [
+      33.0,
+      38.8,
+      -17
+     ],
+     [
+      43.6,
+      36.0,
+      -16
+     ]
+    ],
+    [
+     [
+      33.1,
+      37.8,
+      -17
+     ],
+     [
+      43.8,
+      35.0,
+      -15
+     ]
+    ],
+    [
+     [
+      33.5,
+      38.9,
+      -17
+     ],
+     [
+      44.1,
+      36.0,
+      -13
+     ]
+    ],
+    [
+     [
+      33.9,
+      39.9,
+      -16
+     ],
+     [
+      44.5,
+      36.8,
+      -12
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 8,
+   "trim": [
+    7,
+    0,
+    52,
+    75
+   ]
   },
   {
    "id": "hero-engineer-attack",
    "name": "Інженер · Удар",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 12,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 5,
+   "fps": 14,
    "note": "замах → удар",
    "strip": "01_Sprites_1x/02_Heroes/engineer/hero-engineer-attack.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/engineer/hero-engineer-attack.png",
    "frames_dir": "03_Frames/02_Heroes/engineer/hero-engineer-attack/",
-   "group": "engineer"
+   "group": "engineer",
+   "hands": [
+    [
+     [
+      32.0,
+      36.1,
+      -5
+     ],
+     [
+      42.4,
+      32.8,
+      -6
+     ]
+    ],
+    [
+     [
+      15.5,
+      21.2,
+      101
+     ],
+     [
+      29.2,
+      13.2,
+      108
+     ]
+    ],
+    [
+     [
+      36.7,
+      40.8,
+      -15
+     ],
+     [
+      47.1,
+      41.3,
+      -40
+     ]
+    ],
+    [
+     [
+      36.8,
+      39.8,
+      -11
+     ],
+     [
+      45.7,
+      43.0,
+      -59
+     ]
+    ],
+    [
+     [
+      34.6,
+      37.7,
+      -9
+     ],
+     [
+      45.0,
+      39.4,
+      -52
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 5,
+   "trim": [
+    1,
+    -1,
+    61,
+    75
+   ]
   },
   {
    "id": "hero-engineer-shoot",
    "name": "Інженер · Стрільба",
-   "width": 24,
-   "height": 24,
+   "width": 32.0,
+   "height": 32.0,
    "frames": 4,
    "fps": 10,
    "note": "заряд → снаряд",
    "strip": "01_Sprites_1x/02_Heroes/engineer/hero-engineer-shoot.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/engineer/hero-engineer-shoot.png",
    "frames_dir": "03_Frames/02_Heroes/engineer/hero-engineer-shoot/",
-   "group": "engineer"
+   "group": "engineer",
+   "hands": [
+    [
+     [
+      33.4,
+      32.5,
+      20
+     ],
+     [
+      44.2,
+      32.3,
+      -1
+     ]
+    ],
+    [
+     [
+      30.0,
+      31.0,
+      26
+     ],
+     [
+      40.4,
+      28.7,
+      45
+     ]
+    ],
+    [
+     [
+      32.6,
+      31.6,
+      25
+     ],
+     [
+      43.3,
+      30.7,
+      10
+     ]
+    ],
+    [
+     [
+      33.4,
+      32.5,
+      20
+     ],
+     [
+      44.2,
+      32.3,
+      -1
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 4,
+   "trim": [
+    7,
+    -2,
+    52,
+    76
+   ]
   },
   {
    "id": "hero-engineer-dodge",
    "name": "Інженер · Ухилення",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 12,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
+   "fps": 14,
    "note": "перекат",
    "strip": "01_Sprites_1x/02_Heroes/engineer/hero-engineer-dodge.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/engineer/hero-engineer-dodge.png",
    "frames_dir": "03_Frames/02_Heroes/engineer/hero-engineer-dodge/",
-   "group": "engineer"
+   "group": "engineer",
+   "hands": [
+    [
+     [
+      33.8,
+      45.0,
+      -29
+     ],
+     [
+      44.7,
+      42.4,
+      -17
+     ]
+    ],
+    [
+     [
+      36.5,
+      46.8,
+      -40
+     ],
+     [
+      47.8,
+      43.8,
+      -10
+     ]
+    ],
+    [
+     [
+      36.5,
+      46.8,
+      -40
+     ],
+     [
+      47.8,
+      43.8,
+      -10
+     ]
+    ],
+    [
+     [
+      35.9,
+      45.0,
+      -33
+     ],
+     [
+      46.9,
+      42.2,
+      -13
+     ]
+    ],
+    [
+     [
+      33.7,
+      41.2,
+      -21
+     ],
+     [
+      44.4,
+      38.9,
+      -21
+     ]
+    ],
+    [
+     [
+      33.3,
+      37.2,
+      -11
+     ],
+     [
+      43.9,
+      35.2,
+      -23
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    7,
+    -1,
+    55,
+    75
+   ]
   },
   {
    "id": "hero-engineer-hit",
    "name": "Інженер · Влучання",
-   "width": 24,
-   "height": 24,
+   "width": 32.0,
+   "height": 32.0,
    "frames": 2,
    "fps": 8,
    "note": "флеш і відкид",
    "strip": "01_Sprites_1x/02_Heroes/engineer/hero-engineer-hit.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/engineer/hero-engineer-hit.png",
    "frames_dir": "03_Frames/02_Heroes/engineer/hero-engineer-hit/",
-   "group": "engineer"
+   "group": "engineer",
+   "hands": [
+    [
+     [
+      30.1,
+      34.8,
+      7
+     ],
+     [
+      40.3,
+      31.2,
+      0
+     ]
+    ],
+    [
+     [
+      30.9,
+      35.2,
+      3
+     ],
+     [
+      41.1,
+      31.4,
+      3
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 2,
+   "trim": [
+    6,
+    -1,
+    50,
+    75
+   ]
   },
   {
    "id": "hero-engineer-death",
    "name": "Інженер · Смерть",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 7,
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 10,
+   "fps": 10,
    "note": "падає на спину",
    "strip": "01_Sprites_1x/02_Heroes/engineer/hero-engineer-death.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/engineer/hero-engineer-death.png",
    "frames_dir": "03_Frames/02_Heroes/engineer/hero-engineer-death/",
-   "group": "engineer"
+   "group": "engineer",
+   "hands": [
+    [
+     [
+      56.8,
+      100.7,
+      -19
+     ],
+     [
+      75.1,
+      95.3,
+      -4
+     ]
+    ],
+    [
+     [
+      60.1,
+      103.1,
+      -16
+     ],
+     [
+      75.6,
+      99.2,
+      -18
+     ]
+    ],
+    [
+     [
+      65.5,
+      107.8,
+      -15
+     ],
+     [
+      76.1,
+      106.6,
+      -38
+     ]
+    ],
+    [
+     [
+      68.0,
+      110.5,
+      -17
+     ],
+     [
+      75.9,
+      110.5,
+      -47
+     ]
+    ],
+    [
+     [
+      68.0,
+      111.4,
+      -20
+     ],
+     [
+      75.8,
+      111.5,
+      -50
+     ]
+    ],
+    [
+     [
+      68.0,
+      112.2,
+      -24
+     ],
+     [
+      75.7,
+      112.5,
+      -54
+     ]
+    ],
+    [
+     [
+      68.0,
+      112.2,
+      -24
+     ],
+     [
+      75.7,
+      112.5,
+      -54
+     ]
+    ],
+    [
+     [
+      68.0,
+      112.2,
+      -24
+     ],
+     [
+      75.7,
+      112.5,
+      -54
+     ]
+    ],
+    [
+     [
+      68.0,
+      112.2,
+      -24
+     ],
+     [
+      75.7,
+      112.5,
+      -54
+     ]
+    ],
+    [
+     [
+      68.0,
+      112.2,
+      -24
+     ],
+     [
+      75.7,
+      112.5,
+      -54
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 10,
+   "trim": [
+    35,
+    53,
+    56,
+    85
+   ]
   },
   {
    "id": "hero-engineer-ability",
    "name": "Інженер · Здібність",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 9,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 8,
+   "fps": 12,
    "note": "Розгортає міні-турель",
    "strip": "01_Sprites_1x/02_Heroes/engineer/hero-engineer-ability.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/engineer/hero-engineer-ability.png",
    "frames_dir": "03_Frames/02_Heroes/engineer/hero-engineer-ability/",
-   "group": "engineer"
+   "group": "engineer",
+   "hands": [
+    [
+     [
+      33.3,
+      38.2,
+      -14
+     ],
+     [
+      44.0,
+      37.2,
+      -38
+     ]
+    ],
+    [
+     [
+      35.8,
+      42.8,
+      -19
+     ],
+     [
+      41.6,
+      41.9,
+      -54
+     ]
+    ],
+    [
+     [
+      33.1,
+      29.5,
+      12
+     ],
+     [
+      43.5,
+      34.6,
+      -22
+     ]
+    ],
+    [
+     [
+      26.3,
+      16.1,
+      50
+     ],
+     [
+      43.7,
+      26.8,
+      9
+     ]
+    ],
+    [
+     [
+      26.3,
+      16.1,
+      50
+     ],
+     [
+      43.7,
+      26.8,
+      9
+     ]
+    ],
+    [
+     [
+      26.3,
+      16.1,
+      50
+     ],
+     [
+      43.7,
+      26.8,
+      9
+     ]
+    ],
+    [
+     [
+      30.8,
+      26.6,
+      12
+     ],
+     [
+      44.1,
+      31.3,
+      -12
+     ]
+    ],
+    [
+     [
+      33.1,
+      37.0,
+      -10
+     ],
+     [
+      43.9,
+      35.9,
+      -34
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 8,
+   "trim": [
+    6,
+    -2,
+    53,
+    76
+   ]
   },
   {
    "id": "hero-engineer-revive",
    "name": "Інженер · Воскресіння",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 7,
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 10,
+   "fps": 10,
    "note": "повстає з полум'я",
    "strip": "01_Sprites_1x/02_Heroes/engineer/hero-engineer-revive.png",
    "strip_x4": "02_Sprites_4x/02_Heroes/engineer/hero-engineer-revive.png",
    "frames_dir": "03_Frames/02_Heroes/engineer/hero-engineer-revive/",
-   "group": "engineer"
-  },
-  {
-   "id": "hero-knight-idle-bare",
-   "name": "Лицар · Спокій · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 5,
-   "note": "дихає · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-knight-idle-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-knight-idle-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-knight-idle-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-knight-run-bare",
-   "name": "Лицар · Біг · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 10,
-   "note": "цикл бігу вправо · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-knight-run-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-knight-run-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-knight-run-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-knight-attack-bare",
-   "name": "Лицар · Удар · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 12,
-   "note": "замах → удар · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-knight-attack-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-knight-attack-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-knight-attack-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-knight-shoot-bare",
-   "name": "Лицар · Стрільба · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 10,
-   "note": "заряд → снаряд · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-knight-shoot-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-knight-shoot-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-knight-shoot-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-knight-dodge-bare",
-   "name": "Лицар · Ухилення · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 12,
-   "note": "перекат · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-knight-dodge-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-knight-dodge-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-knight-dodge-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-knight-hit-bare",
-   "name": "Лицар · Влучання · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 2,
-   "fps": 8,
-   "note": "флеш і відкид · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-knight-hit-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-knight-hit-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-knight-hit-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-knight-death-bare",
-   "name": "Лицар · Смерть · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 7,
-   "note": "падає на спину · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-knight-death-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-knight-death-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-knight-death-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-knight-ability-bare",
-   "name": "Лицар · Здібність · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 9,
-   "note": "Бойовий клич: золота хвиля · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-knight-ability-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-knight-ability-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-knight-ability-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-knight-revive-bare",
-   "name": "Лицар · Воскресіння · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 7,
-   "note": "повстає з полум'я · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-knight-revive-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-knight-revive-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-knight-revive-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-mage-idle-bare",
-   "name": "Маг · Спокій · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 5,
-   "note": "дихає · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-mage-idle-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-mage-idle-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-mage-idle-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-mage-run-bare",
-   "name": "Маг · Біг · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 10,
-   "note": "цикл бігу вправо · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-mage-run-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-mage-run-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-mage-run-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-mage-attack-bare",
-   "name": "Маг · Удар · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 12,
-   "note": "замах → удар · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-mage-attack-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-mage-attack-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-mage-attack-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-mage-shoot-bare",
-   "name": "Маг · Стрільба · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 10,
-   "note": "заряд → снаряд · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-mage-shoot-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-mage-shoot-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-mage-shoot-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-mage-dodge-bare",
-   "name": "Маг · Ухилення · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 12,
-   "note": "перекат · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-mage-dodge-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-mage-dodge-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-mage-dodge-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-mage-hit-bare",
-   "name": "Маг · Влучання · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 2,
-   "fps": 8,
-   "note": "флеш і відкид · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-mage-hit-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-mage-hit-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-mage-hit-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-mage-death-bare",
-   "name": "Маг · Смерть · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 7,
-   "note": "падає на спину · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-mage-death-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-mage-death-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-mage-death-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-mage-ability-bare",
-   "name": "Маг · Здібність · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 9,
-   "note": "Арканна хвиля: руни й кільце · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-mage-ability-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-mage-ability-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-mage-ability-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-mage-revive-bare",
-   "name": "Маг · Воскресіння · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 7,
-   "note": "повстає з полум'я · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-mage-revive-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-mage-revive-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-mage-revive-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-archer-idle-bare",
-   "name": "Лучник · Спокій · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 5,
-   "note": "дихає · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-archer-idle-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-archer-idle-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-archer-idle-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-archer-run-bare",
-   "name": "Лучник · Біг · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 10,
-   "note": "цикл бігу вправо · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-archer-run-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-archer-run-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-archer-run-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-archer-attack-bare",
-   "name": "Лучник · Удар · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 12,
-   "note": "замах → удар · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-archer-attack-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-archer-attack-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-archer-attack-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-archer-shoot-bare",
-   "name": "Лучник · Стрільба · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 10,
-   "note": "заряд → снаряд · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-archer-shoot-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-archer-shoot-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-archer-shoot-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-archer-dodge-bare",
-   "name": "Лучник · Ухилення · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 12,
-   "note": "перекат · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-archer-dodge-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-archer-dodge-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-archer-dodge-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-archer-hit-bare",
-   "name": "Лучник · Влучання · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 2,
-   "fps": 8,
-   "note": "флеш і відкид · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-archer-hit-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-archer-hit-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-archer-hit-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-archer-death-bare",
-   "name": "Лучник · Смерть · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 7,
-   "note": "падає на спину · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-archer-death-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-archer-death-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-archer-death-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-archer-ability-bare",
-   "name": "Лучник · Здібність · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 9,
-   "note": "Град стріл згори · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-archer-ability-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-archer-ability-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-archer-ability-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-archer-revive-bare",
-   "name": "Лучник · Воскресіння · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 7,
-   "note": "повстає з полум'я · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-archer-revive-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-archer-revive-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-archer-revive-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-rogue-idle-bare",
-   "name": "Розбійник · Спокій · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 5,
-   "note": "дихає · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-rogue-idle-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-rogue-idle-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-rogue-idle-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-rogue-run-bare",
-   "name": "Розбійник · Біг · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 10,
-   "note": "цикл бігу вправо · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-rogue-run-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-rogue-run-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-rogue-run-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-rogue-attack-bare",
-   "name": "Розбійник · Удар · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 12,
-   "note": "замах → удар · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-rogue-attack-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-rogue-attack-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-rogue-attack-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-rogue-shoot-bare",
-   "name": "Розбійник · Стрільба · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 10,
-   "note": "заряд → снаряд · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-rogue-shoot-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-rogue-shoot-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-rogue-shoot-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-rogue-dodge-bare",
-   "name": "Розбійник · Ухилення · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 12,
-   "note": "перекат · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-rogue-dodge-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-rogue-dodge-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-rogue-dodge-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-rogue-hit-bare",
-   "name": "Розбійник · Влучання · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 2,
-   "fps": 8,
-   "note": "флеш і відкид · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-rogue-hit-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-rogue-hit-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-rogue-hit-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-rogue-death-bare",
-   "name": "Розбійник · Смерть · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 7,
-   "note": "падає на спину · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-rogue-death-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-rogue-death-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-rogue-death-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-rogue-ability-bare",
-   "name": "Розбійник · Здібність · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 9,
-   "note": "Крок тіні: залишає силуети · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-rogue-ability-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-rogue-ability-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-rogue-ability-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-rogue-revive-bare",
-   "name": "Розбійник · Воскресіння · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 7,
-   "note": "повстає з полум'я · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-rogue-revive-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-rogue-revive-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-rogue-revive-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-priest-idle-bare",
-   "name": "Жрець · Спокій · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 5,
-   "note": "дихає · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-priest-idle-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-priest-idle-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-priest-idle-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-priest-run-bare",
-   "name": "Жрець · Біг · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 10,
-   "note": "цикл бігу вправо · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-priest-run-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-priest-run-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-priest-run-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-priest-attack-bare",
-   "name": "Жрець · Удар · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 12,
-   "note": "замах → удар · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-priest-attack-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-priest-attack-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-priest-attack-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-priest-shoot-bare",
-   "name": "Жрець · Стрільба · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 10,
-   "note": "заряд → снаряд · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-priest-shoot-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-priest-shoot-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-priest-shoot-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-priest-dodge-bare",
-   "name": "Жрець · Ухилення · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 12,
-   "note": "перекат · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-priest-dodge-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-priest-dodge-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-priest-dodge-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-priest-hit-bare",
-   "name": "Жрець · Влучання · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 2,
-   "fps": 8,
-   "note": "флеш і відкид · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-priest-hit-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-priest-hit-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-priest-hit-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-priest-death-bare",
-   "name": "Жрець · Смерть · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 7,
-   "note": "падає на спину · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-priest-death-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-priest-death-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-priest-death-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-priest-ability-bare",
-   "name": "Жрець · Здібність · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 9,
-   "note": "Свята хвиля: промені й кільце · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-priest-ability-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-priest-ability-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-priest-ability-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-priest-revive-bare",
-   "name": "Жрець · Воскресіння · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 7,
-   "note": "повстає з полум'я · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-priest-revive-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-priest-revive-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-priest-revive-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-engineer-idle-bare",
-   "name": "Інженер · Спокій · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 5,
-   "note": "дихає · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-engineer-idle-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-engineer-idle-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-engineer-idle-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-engineer-run-bare",
-   "name": "Інженер · Біг · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 10,
-   "note": "цикл бігу вправо · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-engineer-run-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-engineer-run-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-engineer-run-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-engineer-attack-bare",
-   "name": "Інженер · Удар · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 12,
-   "note": "замах → удар · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-engineer-attack-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-engineer-attack-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-engineer-attack-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-engineer-shoot-bare",
-   "name": "Інженер · Стрільба · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 10,
-   "note": "заряд → снаряд · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-engineer-shoot-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-engineer-shoot-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-engineer-shoot-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-engineer-dodge-bare",
-   "name": "Інженер · Ухилення · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 12,
-   "note": "перекат · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-engineer-dodge-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-engineer-dodge-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-engineer-dodge-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-engineer-hit-bare",
-   "name": "Інженер · Влучання · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 2,
-   "fps": 8,
-   "note": "флеш і відкид · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-engineer-hit-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-engineer-hit-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-engineer-hit-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-engineer-death-bare",
-   "name": "Інженер · Смерть · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 7,
-   "note": "падає на спину · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-engineer-death-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-engineer-death-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-engineer-death-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-engineer-ability-bare",
-   "name": "Інженер · Здібність · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 9,
-   "note": "Розгортає міні-турель · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-engineer-ability-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-engineer-ability-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-engineer-ability-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-engineer-revive-bare",
-   "name": "Інженер · Воскресіння · без зброї",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 7,
-   "note": "повстає з полум'я · без зброї: рука-кулак, зброю додає гра окремим спрайтом",
-   "strip": "01_Sprites_1x/02_Heroes/bare/hero-engineer-revive-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/bare/hero-engineer-revive-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/bare/hero-engineer-revive-bare/",
-   "group": "bare"
-  },
-  {
-   "id": "hero-knight-idle-skin1-bare",
-   "name": "Золотий лицар · без зброї · idle",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 5,
-   "note": "Скін 1 (Золотий лицар): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-knight-idle-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-knight-idle-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-knight-idle-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-knight-run-skin1-bare",
-   "name": "Золотий лицар · без зброї · run",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 10,
-   "note": "Скін 1 (Золотий лицар): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-knight-run-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-knight-run-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-knight-run-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-knight-attack-skin1-bare",
-   "name": "Золотий лицар · без зброї · attack",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 12,
-   "note": "Скін 1 (Золотий лицар): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-knight-attack-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-knight-attack-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-knight-attack-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-knight-shoot-skin1-bare",
-   "name": "Золотий лицар · без зброї · shoot",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 10,
-   "note": "Скін 1 (Золотий лицар): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-knight-shoot-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-knight-shoot-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-knight-shoot-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-knight-dodge-skin1-bare",
-   "name": "Золотий лицар · без зброї · dodge",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 12,
-   "note": "Скін 1 (Золотий лицар): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-knight-dodge-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-knight-dodge-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-knight-dodge-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-knight-hit-skin1-bare",
-   "name": "Золотий лицар · без зброї · hit",
-   "width": 24,
-   "height": 24,
-   "frames": 2,
-   "fps": 8,
-   "note": "Скін 1 (Золотий лицар): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-knight-hit-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-knight-hit-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-knight-hit-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-knight-death-skin1-bare",
-   "name": "Золотий лицар · без зброї · death",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 7,
-   "note": "Скін 1 (Золотий лицар): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-knight-death-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-knight-death-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-knight-death-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-knight-ability-skin1-bare",
-   "name": "Золотий лицар · без зброї · ability",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 9,
-   "note": "Скін 1 (Золотий лицар): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-knight-ability-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-knight-ability-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-knight-ability-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-knight-revive-skin1-bare",
-   "name": "Золотий лицар · без зброї · revive",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 7,
-   "note": "Скін 1 (Золотий лицар): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-knight-revive-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-knight-revive-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-knight-revive-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-mage-idle-skin1-bare",
-   "name": "Пурпурний маг · без зброї · idle",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 5,
-   "note": "Скін 1 (Пурпурний маг): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-mage-idle-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-mage-idle-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-mage-idle-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-mage-run-skin1-bare",
-   "name": "Пурпурний маг · без зброї · run",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 10,
-   "note": "Скін 1 (Пурпурний маг): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-mage-run-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-mage-run-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-mage-run-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-mage-attack-skin1-bare",
-   "name": "Пурпурний маг · без зброї · attack",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 12,
-   "note": "Скін 1 (Пурпурний маг): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-mage-attack-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-mage-attack-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-mage-attack-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-mage-shoot-skin1-bare",
-   "name": "Пурпурний маг · без зброї · shoot",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 10,
-   "note": "Скін 1 (Пурпурний маг): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-mage-shoot-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-mage-shoot-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-mage-shoot-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-mage-dodge-skin1-bare",
-   "name": "Пурпурний маг · без зброї · dodge",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 12,
-   "note": "Скін 1 (Пурпурний маг): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-mage-dodge-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-mage-dodge-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-mage-dodge-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-mage-hit-skin1-bare",
-   "name": "Пурпурний маг · без зброї · hit",
-   "width": 24,
-   "height": 24,
-   "frames": 2,
-   "fps": 8,
-   "note": "Скін 1 (Пурпурний маг): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-mage-hit-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-mage-hit-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-mage-hit-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-mage-death-skin1-bare",
-   "name": "Пурпурний маг · без зброї · death",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 7,
-   "note": "Скін 1 (Пурпурний маг): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-mage-death-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-mage-death-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-mage-death-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-mage-ability-skin1-bare",
-   "name": "Пурпурний маг · без зброї · ability",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 9,
-   "note": "Скін 1 (Пурпурний маг): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-mage-ability-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-mage-ability-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-mage-ability-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-mage-revive-skin1-bare",
-   "name": "Пурпурний маг · без зброї · revive",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 7,
-   "note": "Скін 1 (Пурпурний маг): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-mage-revive-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-mage-revive-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-mage-revive-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-archer-idle-skin1-bare",
-   "name": "Нічна мисливиця · без зброї · idle",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 5,
-   "note": "Скін 1 (Нічна мисливиця): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-archer-idle-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-archer-idle-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-archer-idle-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-archer-run-skin1-bare",
-   "name": "Нічна мисливиця · без зброї · run",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 10,
-   "note": "Скін 1 (Нічна мисливиця): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-archer-run-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-archer-run-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-archer-run-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-archer-attack-skin1-bare",
-   "name": "Нічна мисливиця · без зброї · attack",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 12,
-   "note": "Скін 1 (Нічна мисливиця): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-archer-attack-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-archer-attack-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-archer-attack-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-archer-shoot-skin1-bare",
-   "name": "Нічна мисливиця · без зброї · shoot",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 10,
-   "note": "Скін 1 (Нічна мисливиця): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-archer-shoot-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-archer-shoot-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-archer-shoot-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-archer-dodge-skin1-bare",
-   "name": "Нічна мисливиця · без зброї · dodge",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 12,
-   "note": "Скін 1 (Нічна мисливиця): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-archer-dodge-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-archer-dodge-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-archer-dodge-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-archer-hit-skin1-bare",
-   "name": "Нічна мисливиця · без зброї · hit",
-   "width": 24,
-   "height": 24,
-   "frames": 2,
-   "fps": 8,
-   "note": "Скін 1 (Нічна мисливиця): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-archer-hit-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-archer-hit-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-archer-hit-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-archer-death-skin1-bare",
-   "name": "Нічна мисливиця · без зброї · death",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 7,
-   "note": "Скін 1 (Нічна мисливиця): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-archer-death-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-archer-death-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-archer-death-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-archer-ability-skin1-bare",
-   "name": "Нічна мисливиця · без зброї · ability",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 9,
-   "note": "Скін 1 (Нічна мисливиця): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-archer-ability-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-archer-ability-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-archer-ability-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-archer-revive-skin1-bare",
-   "name": "Нічна мисливиця · без зброї · revive",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 7,
-   "note": "Скін 1 (Нічна мисливиця): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-archer-revive-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-archer-revive-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-archer-revive-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-rogue-idle-skin1-bare",
-   "name": "Багряний тінь · без зброї · idle",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 5,
-   "note": "Скін 1 (Багряний тінь): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-rogue-idle-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-rogue-idle-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-rogue-idle-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-rogue-run-skin1-bare",
-   "name": "Багряний тінь · без зброї · run",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 10,
-   "note": "Скін 1 (Багряний тінь): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-rogue-run-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-rogue-run-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-rogue-run-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-rogue-attack-skin1-bare",
-   "name": "Багряний тінь · без зброї · attack",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 12,
-   "note": "Скін 1 (Багряний тінь): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-rogue-attack-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-rogue-attack-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-rogue-attack-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-rogue-shoot-skin1-bare",
-   "name": "Багряний тінь · без зброї · shoot",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 10,
-   "note": "Скін 1 (Багряний тінь): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-rogue-shoot-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-rogue-shoot-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-rogue-shoot-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-rogue-dodge-skin1-bare",
-   "name": "Багряний тінь · без зброї · dodge",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 12,
-   "note": "Скін 1 (Багряний тінь): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-rogue-dodge-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-rogue-dodge-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-rogue-dodge-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-rogue-hit-skin1-bare",
-   "name": "Багряний тінь · без зброї · hit",
-   "width": 24,
-   "height": 24,
-   "frames": 2,
-   "fps": 8,
-   "note": "Скін 1 (Багряний тінь): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-rogue-hit-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-rogue-hit-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-rogue-hit-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-rogue-death-skin1-bare",
-   "name": "Багряний тінь · без зброї · death",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 7,
-   "note": "Скін 1 (Багряний тінь): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-rogue-death-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-rogue-death-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-rogue-death-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-rogue-ability-skin1-bare",
-   "name": "Багряний тінь · без зброї · ability",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 9,
-   "note": "Скін 1 (Багряний тінь): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-rogue-ability-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-rogue-ability-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-rogue-ability-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-rogue-revive-skin1-bare",
-   "name": "Багряний тінь · без зброї · revive",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 7,
-   "note": "Скін 1 (Багряний тінь): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-rogue-revive-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-rogue-revive-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-rogue-revive-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-priest-idle-skin1-bare",
-   "name": "Крижаний жрець · без зброї · idle",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 5,
-   "note": "Скін 1 (Крижаний жрець): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-priest-idle-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-priest-idle-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-priest-idle-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-priest-run-skin1-bare",
-   "name": "Крижаний жрець · без зброї · run",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 10,
-   "note": "Скін 1 (Крижаний жрець): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-priest-run-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-priest-run-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-priest-run-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-priest-attack-skin1-bare",
-   "name": "Крижаний жрець · без зброї · attack",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 12,
-   "note": "Скін 1 (Крижаний жрець): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-priest-attack-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-priest-attack-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-priest-attack-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-priest-shoot-skin1-bare",
-   "name": "Крижаний жрець · без зброї · shoot",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 10,
-   "note": "Скін 1 (Крижаний жрець): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-priest-shoot-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-priest-shoot-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-priest-shoot-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-priest-dodge-skin1-bare",
-   "name": "Крижаний жрець · без зброї · dodge",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 12,
-   "note": "Скін 1 (Крижаний жрець): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-priest-dodge-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-priest-dodge-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-priest-dodge-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-priest-hit-skin1-bare",
-   "name": "Крижаний жрець · без зброї · hit",
-   "width": 24,
-   "height": 24,
-   "frames": 2,
-   "fps": 8,
-   "note": "Скін 1 (Крижаний жрець): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-priest-hit-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-priest-hit-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-priest-hit-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-priest-death-skin1-bare",
-   "name": "Крижаний жрець · без зброї · death",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 7,
-   "note": "Скін 1 (Крижаний жрець): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-priest-death-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-priest-death-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-priest-death-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-priest-ability-skin1-bare",
-   "name": "Крижаний жрець · без зброї · ability",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 9,
-   "note": "Скін 1 (Крижаний жрець): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-priest-ability-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-priest-ability-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-priest-ability-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-priest-revive-skin1-bare",
-   "name": "Крижаний жрець · без зброї · revive",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 7,
-   "note": "Скін 1 (Крижаний жрець): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-priest-revive-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-priest-revive-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-priest-revive-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-engineer-idle-skin1-bare",
-   "name": "Мідний інженер · без зброї · idle",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 5,
-   "note": "Скін 1 (Мідний інженер): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-engineer-idle-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-engineer-idle-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-engineer-idle-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-engineer-run-skin1-bare",
-   "name": "Мідний інженер · без зброї · run",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 10,
-   "note": "Скін 1 (Мідний інженер): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-engineer-run-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-engineer-run-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-engineer-run-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-engineer-attack-skin1-bare",
-   "name": "Мідний інженер · без зброї · attack",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 12,
-   "note": "Скін 1 (Мідний інженер): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-engineer-attack-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-engineer-attack-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-engineer-attack-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-engineer-shoot-skin1-bare",
-   "name": "Мідний інженер · без зброї · shoot",
-   "width": 24,
-   "height": 24,
-   "frames": 4,
-   "fps": 10,
-   "note": "Скін 1 (Мідний інженер): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-engineer-shoot-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-engineer-shoot-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-engineer-shoot-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-engineer-dodge-skin1-bare",
-   "name": "Мідний інженер · без зброї · dodge",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 12,
-   "note": "Скін 1 (Мідний інженер): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-engineer-dodge-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-engineer-dodge-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-engineer-dodge-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-engineer-hit-skin1-bare",
-   "name": "Мідний інженер · без зброї · hit",
-   "width": 24,
-   "height": 24,
-   "frames": 2,
-   "fps": 8,
-   "note": "Скін 1 (Мідний інженер): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-engineer-hit-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-engineer-hit-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-engineer-hit-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-engineer-death-skin1-bare",
-   "name": "Мідний інженер · без зброї · death",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 7,
-   "note": "Скін 1 (Мідний інженер): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-engineer-death-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-engineer-death-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-engineer-death-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-engineer-ability-skin1-bare",
-   "name": "Мідний інженер · без зброї · ability",
-   "width": 24,
-   "height": 24,
-   "frames": 6,
-   "fps": 9,
-   "note": "Скін 1 (Мідний інженер): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-engineer-ability-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-engineer-ability-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-engineer-ability-skin1-bare/",
-   "group": "skin1"
-  },
-  {
-   "id": "hero-engineer-revive-skin1-bare",
-   "name": "Мідний інженер · без зброї · revive",
-   "width": 24,
-   "height": 24,
-   "frames": 5,
-   "fps": 7,
-   "note": "Скін 1 (Мідний інженер): перефарбування, ті самі кадри.",
-   "strip": "01_Sprites_1x/02_Heroes/skin1/hero-engineer-revive-skin1-bare.png",
-   "strip_x4": "02_Sprites_4x/02_Heroes/skin1/hero-engineer-revive-skin1-bare.png",
-   "frames_dir": "03_Frames/02_Heroes/skin1/hero-engineer-revive-skin1-bare/",
-   "group": "skin1"
+   "group": "engineer",
+   "hands": [
+    [
+     [
+      68.0,
+      112.2,
+      -24
+     ],
+     [
+      75.7,
+      112.5,
+      -54
+     ]
+    ],
+    [
+     [
+      68.0,
+      112.2,
+      -24
+     ],
+     [
+      75.7,
+      112.5,
+      -54
+     ]
+    ],
+    [
+     [
+      68.0,
+      112.2,
+      -24
+     ],
+     [
+      75.7,
+      112.5,
+      -54
+     ]
+    ],
+    [
+     [
+      68.0,
+      112.2,
+      -24
+     ],
+     [
+      75.7,
+      112.5,
+      -54
+     ]
+    ],
+    [
+     [
+      67.4,
+      103.4,
+      14
+     ],
+     [
+      76.5,
+      106.8,
+      -39
+     ]
+    ],
+    [
+     [
+      62.9,
+      88.6,
+      14
+     ],
+     [
+      76.4,
+      96.3,
+      -8
+     ]
+    ],
+    [
+     [
+      58.3,
+      80.1,
+      50
+     ],
+     [
+      75.7,
+      90.8,
+      9
+     ]
+    ],
+    [
+     [
+      58.3,
+      80.1,
+      50
+     ],
+     [
+      75.7,
+      90.8,
+      9
+     ]
+    ],
+    [
+     [
+      62.8,
+      90.6,
+      12
+     ],
+     [
+      76.1,
+      95.3,
+      -12
+     ]
+    ],
+    [
+     [
+      65.1,
+      101.0,
+      -10
+     ],
+     [
+      75.9,
+      99.9,
+      -34
+     ]
+    ]
+   ],
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 10,
+   "trim": [
+    37,
+    18,
+    54,
+    120
+   ]
   }
  ]
 }

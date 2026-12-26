@@ -4,8 +4,12 @@ extends CanvasLayer
 
 signal ended
 
-const PAGES: Array[String] = ["intro-1-guardians", "intro-2-reach", "intro-3-burst", "intro-4-shards", "intro-5-forge", "intro-6-gate"]
-const PAGE_TIME := 4.0
+const PAGES: Array[String] = ["intro-0-world", "intro-1-guardians", "intro-1b-gaze", "intro-2-reach", "intro-2b-absorb",
+	"intro-3-burst", "intro-3b-sunder", "intro-3c-ruin", "intro-3d-claim", "intro-3e-refuse", "intro-3f-turn", "intro-4-shards",
+	"intro-4b-mother", "intro-5-forge", "intro-5b-throne", "intro-5c-fallen", "intro-5d-rise", "intro-6-gate"]
+## Pages that play through once and hold their last frame.
+const ONCE: Array[String] = ["intro-3f-turn"]
+const PAGE_TIME := 3.5
 const FADE := 0.35
 
 var page := 0
@@ -42,6 +46,10 @@ func _ready() -> void:
 
 func _show() -> void:
 	_left = PAGE_TIME
+	# A page is a whole screen of frames: only the one on show and the next are kept.
+	SpriteLibrary.forget()
+	if page + 1 < PAGES.size():
+		SpriteLibrary.warm([PAGES[page + 1]])
 	_picture.texture = SpriteLibrary.frame(PAGES[page])
 	_picture.modulate.a = 0.0
 	create_tween().tween_property(_picture, "modulate:a", 1.0, FADE)
@@ -49,7 +57,8 @@ func _show() -> void:
 
 func _process(delta: float) -> void:
 	var data := SpriteLibrary.entry(PAGES[page])
-	var frame := int((PAGE_TIME - _left) * float(data["fps"])) % int(data["frames"])
+	var step := int((PAGE_TIME - _left) * float(data["fps"]))
+	var frame := mini(step, int(data["frames"]) - 1) if PAGES[page] in ONCE else step % int(data["frames"])
 	_picture.texture = SpriteLibrary.frame(PAGES[page], frame)
 	_left -= delta
 	if _left <= 0:

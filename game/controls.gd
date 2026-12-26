@@ -221,7 +221,9 @@ func _dash_icon(at: Vector2) -> void:
 
 
 func _picture(id: String, at: Vector2, side: float) -> void:
-	draw_texture_rect(SpriteLibrary.frame(id), Rect2(at - Vector2(side, side) / 2, Vector2(side, side)), false)
+	var texture := SpriteLibrary.icon(id)
+	var area := texture.get_size() * (side / maxf(texture.get_width(), texture.get_height()))
+	draw_texture_rect(texture, Rect2(at - area / 2, area), false)
 
 
 ## A see-through key with a dashed rim: the weapon in the hands, tap to change.

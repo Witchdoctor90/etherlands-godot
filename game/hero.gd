@@ -140,6 +140,11 @@ var _block_wait := 0.0
 var _dodge_direction := Vector2.RIGHT
 var _sprite := AnimatedSprite2D.new()
 var _gun := Sprite2D.new()
+var _use_left := 0.0
+var _trail_wait := 0.0
+## Size of a weapon in hand against how the pack draws it, and how long its own action lasts.
+const GUN_SIZE := 0.65
+const USE_TIME := 0.4
 
 
 ## Damage taken in this run, for the statistics.
@@ -160,22 +165,20 @@ func setup(hero_id: String) -> void:
 	crit = row["crit"] + Talents.total(id, "crit") + (0.1 if ability["passive"] == "eagle" else 0.0)
 	lifesteal = Talents.total(id, "lifesteal")
 	power = 1.0 + level + Talents.total(id, "damage") + Altar.total("damage")
-	var prefix := "hero-%s-" % id
-	_sprite.sprite_frames = SpriteLibrary.animations(
-		{"idle": prefix + "idle", "run": prefix + "run", "dodge": prefix + "dodge", "death": prefix + "death", "ability": prefix + "ability",
-		"attack": prefix + "attack", "shoot": prefix + "shoot", "hit": prefix + "hit", "revive": prefix + "revive"},
-		["dodge", "death", "ability", "attack", "shoot", "hit", "revive"])
 	_sprite.position.y = -8
+	_sprite.animation_changed.connect(_stand)
+	wear_outfit()
 	_sprite.play(&"idle")
 	add_child(_sprite)
 	Rim.dress(_sprite, Rim.HERO, true)
-	wear_dye(Skins.dye(id))
+	wear_dye(Color.TRANSPARENT if Skins.outfit(id) != "" else Skins.dye(id))
+	_stand()
 	cooldown_cut = Talents.total(id, "cooldown")
 	block_time = Talents.total(id, "block")
 	regen = Talents.total(id, "regen")
 	energy_regen = 2.0 if ability["passive"] == "overflow" else 1.0
 	equip(row["weapon"])
-	_gun.scale = Vector2(0.75, 0.75)
+	_gun.scale = Vector2(GUN_SIZE, GUN_SIZE)
 	add_child(_gun)
 	_smoke.sprite_frames = SpriteLibrary.animations({"idle": "fx-spinup"})
 	_smoke.visible = false
@@ -191,6 +194,54 @@ func setup(hero_id: String) -> void:
 	collision_layer = 2
 	# Walls and ponds.
 	collision_mask = 1 | 8
+
+
+## Builds the hero's animations from what they are dressed in.
+func wear_outfit() -> void:
+	var map := {}
+	for animation: String in ["idle", "run", "dodge", "death", "ability", "attack", "shoot", "hit", "revive"]:
+		map[animation] = Skins.strip(id, animation)
+	_sprite.sprite_frames = SpriteLibrary.animations(map, ["dodge", "death", "ability", "attack", "shoot", "hit", "revive"])
+	_sprite.play(&"idle")
+
+
+## The pack draws some strips on a wider canvas than others: the feet stay where they are.
+func _stand() -> void:
+	if _sprite.sprite_frames and _sprite.sprite_frames.has_animation(_sprite.animation):
+		var frame := _sprite.sprite_frames.get_frame_texture(_sprite.animation, 0)
+		if frame:
+			_sprite.offset.y = 13.0 - frame.get_height() / 2.0
+
+
+## Where the near hand of the frame on show is, as the pack marks it.
+func _hand() -> Vector2:
+	var strip := Skins.strip(id, _sprite.animation)
+	var data := SpriteLibrary.entry(strip)
+	var hands: Array = data.get("hands", [])
+	if _sprite.frame >= hands.size():
+		return Vector2(0, -6)
+	var near: Array = hands[_sprite.frame][0]
+	var at := Vector2(near[0], near[1]) / float(data.get("density", 1.0)) - Vector2(data["width"], data["height"]) / 2.0
+	if _sprite.flip_h:
+		at.x = -at.x
+	return at + _sprite.offset + _sprite.position
+
+
+## Holds the weapon by its grip and runs its own frames: at rest, or through a shot or a swing.
+func _hold_gun(delta: float) -> void:
+	_gun.position = _hand() + aim * (2.0 - _recoil)
+	_gun.rotation = aim.angle()
+	_gun.flip_v = aim.x < 0
+	var name: String = weapon["id"]
+	_use_left -= delta
+	if _use_left > 0 and SpriteLibrary.has(name + "-use"):
+		name += "-use"
+	var data := SpriteLibrary.entry(name)
+	var count := int(data["frames"])
+	var index := int((USE_TIME - _use_left) / USE_TIME * count) if _use_left > 0 else int(Time.get_ticks_msec() / 1000.0 * data["fps"])
+	_gun.texture = SpriteLibrary.frame(name, clampi(index, 0, count - 1) if _use_left > 0 else index % maxi(count, 1))
+	var grip: Array = data.get("grip", [])
+	_gun.offset = (Vector2(data["width"], data["height"]) / 2.0 - Vector2(grip[0], grip[1]) / float(data.get("density", 1.0))) if grip.size() == 2 else Vector2.ZERO
 
 
 func equip(weapon_id: String) -> void:
@@ -605,6 +656,7 @@ func step(delta: float, direction: Vector2, enemies: Array, attacking := false) 
 		Sound.play("land")
 		landed.emit()
 	_update_aura()
+	_leave_trail(delta, direction)
 	if _dodge_left <= 0 and _cast_left <= 0 and _pose_left <= 0:
 		_sprite.play(&"run" if direction != Vector2.ZERO else &"idle")
 	# The closest foe in the open comes first, one behind a wall only if there is no other.
@@ -647,9 +699,7 @@ func step(delta: float, direction: Vector2, enemies: Array, attacking := false) 
 	elif direction != Vector2.ZERO:
 		aim = direction.normalized()
 	_sprite.flip_h = aim.x < 0
-	_gun.position = Vector2(0, -6) + aim * (8.0 - _recoil)
-	_gun.rotation = aim.angle()
-	_gun.flip_v = aim.x < 0
+	_hold_gun(delta)
 	var melee: bool = weapon["kind"] == "melee"
 	# Only a blade can strike out of a dash.
 	_spin_up(delta, attacking and _dodge_left <= 0)
@@ -671,6 +721,7 @@ func step(delta: float, direction: Vector2, enemies: Array, attacking := false) 
 		# Nobody called for this one: it struck on its own once the foe came in reach.
 		if opens and not attacking:
 			_shot_left *= OPENING_REST
+	_use_left = USE_TIME
 	dash_strike = melee and _dodge_left > 0
 	if melee and not dash_strike and weapon["combo"]:
 		combo = (combo + 1) % 3 if _combo_left > 0 else 0
@@ -694,6 +745,23 @@ func _spin_up(delta: float, firing: bool) -> void:
 	_spin = clampf(_spin + delta / SPIN_TIME * (1.0 if firing else -2.0), 0.0, 1.0) if spinning else 0.0
 	_smoke.visible = _spin >= 1.0
 	_smoke.position = _gun.position + aim * 9.0
+
+
+## An outfit leaves its own trace behind a run and a dash.
+func _leave_trail(delta: float, direction: Vector2) -> void:
+	_trail_wait -= delta
+	var sprite := Skins.effect(id, "trail")
+	if sprite == "" or _trail_wait > 0 or (direction == Vector2.ZERO and _dodge_left <= 0):
+		return
+	_trail_wait = 0.06 if _dodge_left > 0 else 0.16
+	var mark := AnimatedSprite2D.new()
+	mark.sprite_frames = SpriteLibrary.animations({"idle": sprite}, ["idle"])
+	mark.position = position + Vector2(0, -5)
+	mark.flip_h = aim.x < 0
+	mark.animation_finished.connect(mark.queue_free)
+	add_sibling(mark)
+	get_parent().move_child(mark, get_index())
+	mark.play(&"idle")
 
 
 ## Under the feet: the charge of a mastered weapon, and three pips for the hits of a combo.

@@ -6,2836 +6,6760 @@
   {
    "id": "gun-pistol",
    "name": "Іржавий пістолет",
-   "width": 16,
-   "height": 16,
-   "frames": 1,
-   "fps": 0,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
+   "fps": 8,
    "note": "",
    "strip": "01_Sprites_1x/07_Weapons/normal/gun-pistol.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/normal/gun-pistol.png",
    "frames_dir": "03_Frames/07_Weapons/normal/gun-pistol/",
-   "group": "normal"
+   "group": "normal",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    44,
+    23
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -3,
+    6,
+    60,
+    54
+   ]
   },
   {
    "id": "gun-shotgun",
    "name": "Бландербас",
-   "width": 16,
-   "height": 16,
-   "frames": 1,
-   "fps": 0,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
+   "fps": 8,
    "note": "",
    "strip": "01_Sprites_1x/07_Weapons/normal/gun-shotgun.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/normal/gun-shotgun.png",
    "frames_dir": "03_Frames/07_Weapons/normal/gun-shotgun/",
-   "group": "normal"
+   "group": "normal",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    68,
+    37
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -7,
+    15,
+    90,
+    62
+   ]
   },
   {
    "id": "gun-smg",
    "name": "Арканний ПП",
-   "width": 16,
-   "height": 16,
-   "frames": 1,
-   "fps": 0,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
+   "fps": 8,
    "note": "",
    "strip": "01_Sprites_1x/07_Weapons/normal/gun-smg.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/normal/gun-smg.png",
    "frames_dir": "03_Frames/07_Weapons/normal/gun-smg/",
-   "group": "normal"
+   "group": "normal",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    47,
+    25
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -10,
+    4,
+    70,
+    55
+   ]
   },
   {
    "id": "gun-staff",
    "name": "Кристалевий посох",
-   "width": 16,
-   "height": 16,
-   "frames": 1,
-   "fps": 0,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
+   "fps": 8,
    "note": "",
    "strip": "01_Sprites_1x/07_Weapons/normal/gun-staff.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/normal/gun-staff.png",
    "frames_dir": "03_Frames/07_Weapons/normal/gun-staff/",
-   "group": "normal"
+   "group": "normal",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    86,
+    45
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -11,
+    19,
+    110,
+    51
+   ]
   },
   {
    "id": "gun-plasma",
    "name": "Плазмова гвинтівка",
-   "width": 16,
-   "height": 16,
-   "frames": 1,
-   "fps": 0,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
+   "fps": 8,
    "note": "",
    "strip": "01_Sprites_1x/07_Weapons/normal/gun-plasma.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/normal/gun-plasma.png",
    "frames_dir": "03_Frames/07_Weapons/normal/gun-plasma/",
-   "group": "normal"
+   "group": "normal",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    74,
+    39
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -3,
+    15,
+    88,
+    62
+   ]
   },
   {
    "id": "gun-crossbow",
    "name": "Арбалет",
-   "width": 16,
-   "height": 16,
-   "frames": 1,
-   "fps": 0,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
+   "fps": 8,
    "note": "",
    "strip": "01_Sprites_1x/07_Weapons/normal/gun-crossbow.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/normal/gun-crossbow.png",
    "frames_dir": "03_Frames/07_Weapons/normal/gun-crossbow/",
-   "group": "normal"
+   "group": "normal",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    76,
+    39
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -8,
+    10,
+    94,
+    66
+   ]
   },
   {
    "id": "gun-rocket",
    "name": "Ракетниця",
-   "width": 16,
-   "height": 16,
-   "frames": 1,
-   "fps": 0,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
+   "fps": 8,
    "note": "",
    "strip": "01_Sprites_1x/07_Weapons/normal/gun-rocket.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/normal/gun-rocket.png",
    "frames_dir": "03_Frames/07_Weapons/normal/gun-rocket/",
-   "group": "normal"
+   "group": "normal",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    76,
+    39
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -9,
+    15,
+    101,
+    57
+   ]
   },
   {
    "id": "gun-sword",
    "name": "Меч душі",
-   "width": 16,
-   "height": 16,
-   "frames": 1,
-   "fps": 0,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
+   "fps": 8,
    "note": "",
    "strip": "01_Sprites_1x/07_Weapons/normal/gun-sword.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/normal/gun-sword.png",
    "frames_dir": "03_Frames/07_Weapons/normal/gun-sword/",
-   "group": "normal"
+   "group": "normal",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    58,
+    30
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -10,
+    8,
+    83,
+    48
+   ]
   },
   {
    "id": "st-01",
    "name": "Посох Аркани",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Снаряд-куля: тихо летить крізь ворогів і вибухає на кінці шляху.",
    "strip": "01_Sprites_1x/07_Weapons/staff/st-01.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/staff/st-01.png",
    "frames_dir": "03_Frames/07_Weapons/staff/st-01/",
-   "group": "staff"
+   "group": "staff",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    84,
+    45
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -10,
+    16,
+    108,
+    59
+   ]
   },
   {
    "id": "st-02",
    "name": "Кришталевий посох",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Заморожує зону навколо цілі; повільні вороги отримують більше шкоди.",
    "strip": "01_Sprites_1x/07_Weapons/staff/st-02.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/staff/st-02.png",
    "frames_dir": "03_Frames/07_Weapons/staff/st-02/",
-   "group": "staff"
+   "group": "staff",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    86,
+    45
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -10,
+    11,
+    109,
+    68
+   ]
   },
   {
    "id": "st-03",
    "name": "Посох Місячної Тіні",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Півмісяць-хвиля: широка дуга, що відкидає ворогів назад.",
    "strip": "01_Sprites_1x/07_Weapons/staff/st-03.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/staff/st-03.png",
    "frames_dir": "03_Frames/07_Weapons/staff/st-03/",
-   "group": "staff"
+   "group": "staff",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    86,
+    45
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -12,
+    15,
+    107,
+    62
+   ]
   },
   {
    "id": "st-04",
    "name": "Посох Жару",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Вогняна хвиля віялом перед гравцем, що залишає палаючу землю.",
    "strip": "01_Sprites_1x/07_Weapons/staff/st-04.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/staff/st-04.png",
    "frames_dir": "03_Frames/07_Weapons/staff/st-04/",
-   "group": "staff"
+   "group": "staff",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    82,
+    45
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -11,
+    10,
+    111,
+    62
+   ]
   },
   {
    "id": "st-05",
    "name": "Посох Крові",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Кожен вбитий ворог заряджає наступний постріл кров'ю.",
    "strip": "01_Sprites_1x/07_Weapons/staff/st-05.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/staff/st-05.png",
    "frames_dir": "03_Frames/07_Weapons/staff/st-05/",
-   "group": "staff"
+   "group": "staff",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    80,
+    45
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -10,
+    -2,
+    102,
+    97
+   ]
   },
   {
    "id": "st-06",
    "name": "Зоряний посох",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Падаючі зірки: ціль позначається, через мить на неї падає промінь.",
    "strip": "01_Sprites_1x/07_Weapons/staff/st-06.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/staff/st-06.png",
    "frames_dir": "03_Frames/07_Weapons/staff/st-06/",
-   "group": "staff"
+   "group": "staff",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    86,
+    45
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -12,
+    14,
+    114,
+    64
+   ]
   },
   {
    "id": "st-07",
    "name": "Посох Порожнечі",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Кільце-портал: втягує ворогів у центр, як чорна діра.",
    "strip": "01_Sprites_1x/07_Weapons/staff/st-07.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/staff/st-07.png",
    "frames_dir": "03_Frames/07_Weapons/staff/st-07/",
-   "group": "staff"
+   "group": "staff",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    84,
+    45
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -10,
+    10,
+    114,
+    71
+   ]
   },
   {
    "id": "st-08",
    "name": "Громовий тризуб",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Ланцюгова блискавка стрибає між ворогами, слабшаючи з кожним.",
    "strip": "01_Sprites_1x/07_Weapons/staff/st-08.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/staff/st-08.png",
    "frames_dir": "03_Frames/07_Weapons/staff/st-08/",
-   "group": "staff"
+   "group": "staff",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    86,
+    45
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -12,
+    16,
+    113,
+    61
+   ]
   },
   {
    "id": "st-09",
    "name": "Посох Кігтя",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Невидимі кігті рвуть ворога з-за спини; шанс кровотечі.",
    "strip": "01_Sprites_1x/07_Weapons/staff/st-09.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/staff/st-09.png",
    "frames_dir": "03_Frames/07_Weapons/staff/st-09/",
-   "group": "staff"
+   "group": "staff",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    84,
+    45
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -11,
+    17,
+    113,
+    59
+   ]
   },
   {
    "id": "st-10",
    "name": "Посох Гаю",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Лози обплутують ворогів на місці, потім вибухають шипами.",
    "strip": "01_Sprites_1x/07_Weapons/staff/st-10.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/staff/st-10.png",
    "frames_dir": "03_Frames/07_Weapons/staff/st-10/",
-   "group": "staff"
+   "group": "staff",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    78,
+    45
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -10,
+    1,
+    112,
+    90
+   ]
   },
   {
    "id": "st-11",
    "name": "Посох Недремного Ока",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Промінь стежить за ворогом і не промахується, але повільно заряджається.",
    "strip": "01_Sprites_1x/07_Weapons/staff/st-11.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/staff/st-11.png",
    "frames_dir": "03_Frames/07_Weapons/staff/st-11/",
-   "group": "staff"
+   "group": "staff",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    80,
+    45
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -9,
+    10,
+    108,
+    70
+   ]
   },
   {
    "id": "st-12",
    "name": "Посох Часу",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Затримує снаряди ворогів у повітрі на мить; потім відпускає разом.",
    "strip": "01_Sprites_1x/07_Weapons/staff/st-12.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/staff/st-12.png",
    "frames_dir": "03_Frames/07_Weapons/staff/st-12/",
-   "group": "staff"
+   "group": "staff",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    86,
+    45
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -11,
+    1,
+    115,
+    98
+   ]
   },
   {
    "id": "st-13",
    "name": "Посох Анх",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Лікує союзників кільцем світла, ворогів — випалює.",
    "strip": "01_Sprites_1x/07_Weapons/staff/st-13.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/staff/st-13.png",
    "frames_dir": "03_Frames/07_Weapons/staff/st-13/",
-   "group": "staff"
+   "group": "staff",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    86,
+    45
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -10,
+    16,
+    112,
+    61
+   ]
   },
   {
    "id": "st-14",
    "name": "Посох Вітру",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Пір'яні леза: швидкі снаряди, що повертаються до гравця.",
    "strip": "01_Sprites_1x/07_Weapons/staff/st-14.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/staff/st-14.png",
    "frames_dir": "03_Frames/07_Weapons/staff/st-14/",
-   "group": "staff"
+   "group": "staff",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    84,
+    45
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -10,
+    9,
+    111,
+    73
+   ]
   },
   {
    "id": "st-15",
    "name": "Посох-Ліхтар",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Привид-вогник: осередок світла, що веде вогонь на найближчого ворога.",
    "strip": "01_Sprites_1x/07_Weapons/staff/st-15.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/staff/st-15.png",
    "frames_dir": "03_Frames/07_Weapons/staff/st-15/",
-   "group": "staff"
+   "group": "staff",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    82,
+    41
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -9,
+    12,
+    108,
+    67
+   ]
   },
   {
    "id": "st-16",
    "name": "Посох-Дзвін",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Дзвінка хвиля оглушує ворогів у радіусі; ефект сильніший при критах.",
    "strip": "01_Sprites_1x/07_Weapons/staff/st-16.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/staff/st-16.png",
    "frames_dir": "03_Frames/07_Weapons/staff/st-16/",
-   "group": "staff"
+   "group": "staff",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    84,
+    47
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -10,
+    2,
+    111,
+    82
+   ]
   },
   {
    "id": "st-17",
    "name": "Пікоподібний посох",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Колючий імпульс пробиває ряд ворогів і лишає мітку.",
    "strip": "01_Sprites_1x/07_Weapons/staff/st-17.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/staff/st-17.png",
    "frames_dir": "03_Frames/07_Weapons/staff/st-17/",
-   "group": "staff"
+   "group": "staff",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    86,
+    45
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -9,
+    15,
+    109,
+    64
+   ]
   },
   {
    "id": "st-18",
    "name": "Посох-Серп",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Косить дугою; вбитий ворог лишає душу, що додає швидкості.",
    "strip": "01_Sprites_1x/07_Weapons/staff/st-18.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/staff/st-18.png",
    "frames_dir": "03_Frames/07_Weapons/staff/st-18/",
-   "group": "staff"
+   "group": "staff",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    84,
+    45
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -12,
+    15,
+    104,
+    80
+   ]
   },
   {
    "id": "st-19",
    "name": "Посох Отрути",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Краплі отрути збирають калюжі, що наносять шкоду з часом.",
    "strip": "01_Sprites_1x/07_Weapons/staff/st-19.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/staff/st-19.png",
    "frames_dir": "03_Frames/07_Weapons/staff/st-19/",
-   "group": "staff"
+   "group": "staff",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    82,
+    35
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -9,
+    8,
+    106,
+    59
+   ]
   },
   {
    "id": "st-20",
    "name": "Посох Механіка",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Прикріплює турель-шестірню, що стріляє за вами.",
    "strip": "01_Sprites_1x/07_Weapons/staff/st-20.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/staff/st-20.png",
    "frames_dir": "03_Frames/07_Weapons/staff/st-20/",
-   "group": "staff"
+   "group": "staff",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    80,
+    45
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -11,
+    10,
+    110,
+    72
+   ]
   },
   {
    "id": "st-21",
    "name": "Золотий Сфероцентр",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Метеорний ролл: котить вогняну кулю, що розганяється й давить.",
    "strip": "01_Sprites_1x/07_Weapons/staff/st-21.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/staff/st-21.png",
    "frames_dir": "03_Frames/07_Weapons/staff/st-21/",
-   "group": "staff"
+   "group": "staff",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    84,
+    45
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -12,
+    4,
+    113,
+    84
+   ]
   },
   {
    "id": "st-22",
    "name": "Грозовий Кристал",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Заряджається ударами; повний заряд б'є громом з неба.",
    "strip": "01_Sprites_1x/07_Weapons/staff/st-22.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/staff/st-22.png",
    "frames_dir": "03_Frames/07_Weapons/staff/st-22/",
-   "group": "staff"
+   "group": "staff",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    86,
+    45
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -8,
+    10,
+    108,
+    68
+   ]
   },
   {
    "id": "st-23",
    "name": "Посох Сонцепада",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Позначає колону світла: через секунду вона спалює все всередині.",
    "strip": "01_Sprites_1x/07_Weapons/staff/st-23.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/staff/st-23.png",
    "frames_dir": "03_Frames/07_Weapons/staff/st-23/",
-   "group": "staff"
+   "group": "staff",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    84,
+    45
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -12,
+    9,
+    118,
+    87
+   ]
   },
   {
    "id": "st-24",
    "name": "Посох Зловісний",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Проклін ослаблює ціль; удар по прокляті цілі завдає подвійно.",
    "strip": "01_Sprites_1x/07_Weapons/staff/st-24.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/staff/st-24.png",
    "frames_dir": "03_Frames/07_Weapons/staff/st-24/",
-   "group": "staff"
+   "group": "staff",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    84,
+    49
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -11,
+    7,
+    109,
+    64
+   ]
   },
   {
    "id": "st-25",
    "name": "Посох Крижаного Серпа",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Крижана хвиля сповільнює й залишає льодові уламки.",
    "strip": "01_Sprites_1x/07_Weapons/staff/st-25.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/staff/st-25.png",
    "frames_dir": "03_Frames/07_Weapons/staff/st-25/",
-   "group": "staff"
+   "group": "staff",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    84,
+    45
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -9,
+    2,
+    111,
+    72
+   ]
   },
   {
    "id": "st-26",
    "name": "Посох Тлінної Гнилі",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Спори розносяться ворогами при смерті, заражаючи сусідів.",
    "strip": "01_Sprites_1x/07_Weapons/staff/st-26.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/staff/st-26.png",
    "frames_dir": "03_Frames/07_Weapons/staff/st-26/",
-   "group": "staff"
+   "group": "staff",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    82,
+    39
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -10,
+    6,
+    108,
+    72
+   ]
   },
   {
    "id": "st-27",
    "name": "Посох Зорепаду",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Залп із семи малих зірок розходиться віялом.",
    "strip": "01_Sprites_1x/07_Weapons/staff/st-27.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/staff/st-27.png",
    "frames_dir": "03_Frames/07_Weapons/staff/st-27/",
-   "group": "staff"
+   "group": "staff",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    84,
+    45
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -12,
+    3,
+    116,
+    86
+   ]
   },
   {
    "id": "st-28",
    "name": "Вогняний Круговий",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Кільце вогню навколо гравця; розширюється й відкидає.",
    "strip": "01_Sprites_1x/07_Weapons/staff/st-28.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/staff/st-28.png",
    "frames_dir": "03_Frames/07_Weapons/staff/st-28/",
-   "group": "staff"
+   "group": "staff",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    86,
+    45
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -11,
+    9,
+    116,
+    72
+   ]
   },
   {
    "id": "st-29",
    "name": "Фіолетовий Тризуб",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Проводить розряд через пробиті порталами ворота між ворогами.",
    "strip": "01_Sprites_1x/07_Weapons/staff/st-29.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/staff/st-29.png",
    "frames_dir": "03_Frames/07_Weapons/staff/st-29/",
-   "group": "staff"
+   "group": "staff",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    88,
+    45
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -11,
+    4,
+    114,
+    83
+   ]
   },
   {
    "id": "st-30",
    "name": "Всевидяче Око",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Розкриває невидимих і вразливі точки; влучання в них вдвічі сильніші.",
    "strip": "01_Sprites_1x/07_Weapons/staff/st-30.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/staff/st-30.png",
    "frames_dir": "03_Frames/07_Weapons/staff/st-30/",
-   "group": "staff"
+   "group": "staff",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    82,
+    45
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -12,
+    -1,
+    115,
+    92
+   ]
   },
   {
    "id": "st-31",
    "name": "Грозовий Дзвін",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Удар дзвону викликає блискавку, що б'є за звуком.",
    "strip": "01_Sprites_1x/07_Weapons/staff/st-31.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/staff/st-31.png",
    "frames_dir": "03_Frames/07_Weapons/staff/st-31/",
-   "group": "staff"
+   "group": "staff",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    84,
+    45
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -11,
+    7,
+    111,
+    79
+   ]
   },
   {
    "id": "st-32",
    "name": "Посох Роси",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Леді краплі народжують сніжинки, що кружляють навколо гравця.",
    "strip": "01_Sprites_1x/07_Weapons/staff/st-32.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/staff/st-32.png",
    "frames_dir": "03_Frames/07_Weapons/staff/st-32/",
-   "group": "staff"
+   "group": "staff",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    84,
+    45
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -9,
+    12,
+    115,
+    74
+   ]
   },
   {
    "id": "wd-01",
    "name": "Жезл Іскри",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Швидкі зоряні кульки з малою затримкою.",
    "strip": "01_Sprites_1x/07_Weapons/wand/wd-01.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/wand/wd-01.png",
    "frames_dir": "03_Frames/07_Weapons/wand/wd-01/",
-   "group": "wand"
+   "group": "wand",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    51,
+    30
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -9,
+    6,
+    79,
+    51
+   ]
   },
   {
    "id": "wd-02",
    "name": "Жезл Самоцвіта",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Крадіжка заклять: копіює останнє закляття ворога.",
    "strip": "01_Sprites_1x/07_Weapons/wand/wd-02.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/wand/wd-02.png",
    "frames_dir": "03_Frames/07_Weapons/wand/wd-02/",
-   "group": "wand"
+   "group": "wand",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    50,
+    30
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -10,
+    7,
+    80,
+    51
+   ]
   },
   {
    "id": "wd-03",
    "name": "Жезл Вихору",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Спіральний снаряд, що закручується навколо цілі.",
    "strip": "01_Sprites_1x/07_Weapons/wand/wd-03.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/wand/wd-03.png",
    "frames_dir": "03_Frames/07_Weapons/wand/wd-03/",
-   "group": "wand"
+   "group": "wand",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    51,
+    30
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -9,
+    3,
+    79,
+    55
+   ]
   },
   {
    "id": "wd-04",
    "name": "Жезл Вогника",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Малий вогняний сплеск, швидке перезаряджання.",
    "strip": "01_Sprites_1x/07_Weapons/wand/wd-04.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/wand/wd-04.png",
    "frames_dir": "03_Frames/07_Weapons/wand/wd-04/",
-   "group": "wand"
+   "group": "wand",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    51,
+    30
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -7,
+    7,
+    71,
+    46
+   ]
   },
   {
    "id": "wd-05",
    "name": "Жезл Паросток",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Лікувальні насіння: кожне влучання зцілює трохи.",
    "strip": "01_Sprites_1x/07_Weapons/wand/wd-05.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/wand/wd-05.png",
    "frames_dir": "03_Frames/07_Weapons/wand/wd-05/",
-   "group": "wand"
+   "group": "wand",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    49,
+    30
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -10,
+    4,
+    70,
+    52
+   ]
   },
   {
    "id": "wd-06",
    "name": "Жезл Блискавка",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Миттєвий промінь, що перескакує на ближнього ворога.",
    "strip": "01_Sprites_1x/07_Weapons/wand/wd-06.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/wand/wd-06.png",
    "frames_dir": "03_Frames/07_Weapons/wand/wd-06/",
-   "group": "wand"
+   "group": "wand",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    55,
+    38
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -8,
+    6,
+    77,
+    45
+   ]
   },
   {
    "id": "wd-07",
    "name": "Жезл Сніжинка",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Снігова буря: випускає рій малих крижинок.",
    "strip": "01_Sprites_1x/07_Weapons/wand/wd-07.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/wand/wd-07.png",
    "frames_dir": "03_Frames/07_Weapons/wand/wd-07/",
-   "group": "wand"
+   "group": "wand",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    51,
+    30
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -10,
+    6,
+    76,
+    49
+   ]
   },
   {
    "id": "wd-08",
    "name": "Жезл Місяця",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Серпоподібні леза, що повертаються до власника.",
    "strip": "01_Sprites_1x/07_Weapons/wand/wd-08.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/wand/wd-08.png",
    "frames_dir": "03_Frames/07_Weapons/wand/wd-08/",
-   "group": "wand"
+   "group": "wand",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    53,
+    30
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -11,
+    5,
+    75,
+    51
+   ]
   },
   {
    "id": "wd-09",
    "name": "Жезл Плазми",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Заряджений постріл, що перегрівається, але б'є сильніше.",
    "strip": "01_Sprites_1x/07_Weapons/wand/wd-09.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/wand/wd-09.png",
    "frames_dir": "03_Frames/07_Weapons/wand/wd-09/",
-   "group": "wand"
+   "group": "wand",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    52,
+    30
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -6,
+    7,
+    71,
+    48
+   ]
   },
   {
    "id": "wd-10",
    "name": "Жезл Некроманта",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Піднімає вбитих ворогів як тимчасових призраків.",
    "strip": "01_Sprites_1x/07_Weapons/wand/wd-10.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/wand/wd-10.png",
    "frames_dir": "03_Frames/07_Weapons/wand/wd-10/",
-   "group": "wand"
+   "group": "wand",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    51,
+    30
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -10,
+    -1,
+    73,
+    55
+   ]
   },
   {
    "id": "wd-11",
    "name": "Жезл Прозріння",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Позначає ціль; усі постріли по ній самонаводяться.",
    "strip": "01_Sprites_1x/07_Weapons/wand/wd-11.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/wand/wd-11.png",
    "frames_dir": "03_Frames/07_Weapons/wand/wd-11/",
-   "group": "wand"
+   "group": "wand",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    51,
+    30
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -9,
+    6,
+    77,
+    50
+   ]
   },
   {
    "id": "wd-12",
    "name": "Жезл Жала",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Отруйні краплі накопичують стаки й вибухають.",
    "strip": "01_Sprites_1x/07_Weapons/wand/wd-12.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/wand/wd-12.png",
    "frames_dir": "03_Frames/07_Weapons/wand/wd-12/",
-   "group": "wand"
+   "group": "wand",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    54,
+    31
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -9,
+    1,
+    74,
+    50
+   ]
   },
   {
    "id": "wd-13",
    "name": "Жезл Пера",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Дуже швидкі снаряди; кожен промах зменшує перезарядку.",
    "strip": "01_Sprites_1x/07_Weapons/wand/wd-13.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/wand/wd-13.png",
    "frames_dir": "03_Frames/07_Weapons/wand/wd-13/",
-   "group": "wand"
+   "group": "wand",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    53,
+    24
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -7,
+    0,
+    79,
+    59
+   ]
   },
   {
    "id": "wd-14",
    "name": "Жезл Уламка",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Крижані уламки пробивають броню.",
    "strip": "01_Sprites_1x/07_Weapons/wand/wd-14.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/wand/wd-14.png",
    "frames_dir": "03_Frames/07_Weapons/wand/wd-14/",
-   "group": "wand"
+   "group": "wand",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    53,
+    30
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -9,
+    8,
+    78,
+    45
+   ]
   },
   {
    "id": "wd-15",
    "name": "Жезл Рози",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Шипи крові висмоктують здоров'я та лікують.",
    "strip": "01_Sprites_1x/07_Weapons/wand/wd-15.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/wand/wd-15.png",
    "frames_dir": "03_Frames/07_Weapons/wand/wd-15/",
-   "group": "wand"
+   "group": "wand",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    49,
+    30
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -9,
+    9,
+    70,
+    49
+   ]
   },
   {
    "id": "wd-16",
    "name": "Жезл-Ключ",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Відмикає порожнечу: відкриває короткий портал для пострілу.",
    "strip": "01_Sprites_1x/07_Weapons/wand/wd-16.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/wand/wd-16.png",
    "frames_dir": "03_Frames/07_Weapons/wand/wd-16/",
-   "group": "wand"
+   "group": "wand",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    53,
+    30
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -11,
+    11,
+    75,
+    45
+   ]
   },
   {
    "id": "wd-17",
    "name": "Жезл Дроту",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Електричні ланцюги, що з'єднують двох ворогів.",
    "strip": "01_Sprites_1x/07_Weapons/wand/wd-17.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/wand/wd-17.png",
    "frames_dir": "03_Frames/07_Weapons/wand/wd-17/",
-   "group": "wand"
+   "group": "wand",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    53,
+    30
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -8,
+    6,
+    74,
+    49
+   ]
   },
   {
    "id": "wd-18",
    "name": "Жезл Серця",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Лікує союзників пострілом, ворогів — зачаровує.",
    "strip": "01_Sprites_1x/07_Weapons/wand/wd-18.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/wand/wd-18.png",
    "frames_dir": "03_Frames/07_Weapons/wand/wd-18/",
-   "group": "wand"
+   "group": "wand",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    51,
+    30
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -10,
+    4,
+    75,
+    55
+   ]
   },
   {
    "id": "wd-19",
    "name": "Жезл Гака",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Гак притягує ціль ближче й оглушує на мить.",
    "strip": "01_Sprites_1x/07_Weapons/wand/wd-19.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/wand/wd-19.png",
    "frames_dir": "03_Frames/07_Weapons/wand/wd-19/",
-   "group": "wand"
+   "group": "wand",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    51,
+    34
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -10,
+    13,
+    76,
+    45
+   ]
   },
   {
    "id": "wd-20",
    "name": "Жезл Грибниці",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Спороносні гриби ростуть із влучань і стріляють самі.",
    "strip": "01_Sprites_1x/07_Weapons/wand/wd-20.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/wand/wd-20.png",
    "frames_dir": "03_Frames/07_Weapons/wand/wd-20/",
-   "group": "wand"
+   "group": "wand",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    74,
+    34
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -9,
+    -8,
+    97,
+    85
+   ]
   },
   {
    "id": "tm-01",
    "name": "Книга Рун",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Вирізає руну на землі: вороги, що наступили, вибухають.",
    "strip": "01_Sprites_1x/07_Weapons/tome/tm-01.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/tome/tm-01.png",
    "frames_dir": "03_Frames/07_Weapons/tome/tm-01/",
-   "group": "tome"
+   "group": "tome",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    32,
+    27
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    0,
+    -3,
+    57,
+    56
+   ]
   },
   {
    "id": "tm-02",
    "name": "Книга Ока",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Магічне око слідкує за кімнатою і б'є по найслабшому.",
    "strip": "01_Sprites_1x/07_Weapons/tome/tm-02.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/tome/tm-02.png",
    "frames_dir": "03_Frames/07_Weapons/tome/tm-02/",
-   "group": "tome"
+   "group": "tome",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    39,
+    27
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    2,
+    -3,
+    59,
+    64
+   ]
   },
   {
    "id": "tm-03",
    "name": "Книга Зірок",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Закликає зорі, що орбітально кружляють навколо вас.",
    "strip": "01_Sprites_1x/07_Weapons/tome/tm-03.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/tome/tm-03.png",
    "frames_dir": "03_Frames/07_Weapons/tome/tm-03/",
-   "group": "tome"
+   "group": "tome",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    32,
+    27
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -3,
+    -3,
+    66,
+    56
+   ]
   },
   {
    "id": "tm-04",
    "name": "Книга Пекла",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Вогняний стовп із землі під ворогом із затримкою.",
    "strip": "01_Sprites_1x/07_Weapons/tome/tm-04.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/tome/tm-04.png",
    "frames_dir": "03_Frames/07_Weapons/tome/tm-04/",
-   "group": "tome"
+   "group": "tome",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    33,
+    30
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    2,
+    -10,
+    59,
+    66
+   ]
   },
   {
    "id": "tm-05",
    "name": "Книга Мертвих",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Воскрешає останнього вбитого ворога як союзника.",
    "strip": "01_Sprites_1x/07_Weapons/tome/tm-05.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/tome/tm-05.png",
    "frames_dir": "03_Frames/07_Weapons/tome/tm-05/",
-   "group": "tome"
+   "group": "tome",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    32,
+    28
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -5,
+    -5,
+    61,
+    64
+   ]
   },
   {
    "id": "tm-06",
    "name": "Книга Лісу",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Пускає коріння: ворогів обплутує, героя лікує.",
    "strip": "01_Sprites_1x/07_Weapons/tome/tm-06.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/tome/tm-06.png",
    "frames_dir": "03_Frames/07_Weapons/tome/tm-06/",
-   "group": "tome"
+   "group": "tome",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    33,
+    32
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    2,
+    -9,
+    56,
+    74
+   ]
   },
   {
    "id": "tm-07",
    "name": "Книга Грози",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Три блискавки в випадкових ворогів.",
    "strip": "01_Sprites_1x/07_Weapons/tome/tm-07.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/tome/tm-07.png",
    "frames_dir": "03_Frames/07_Weapons/tome/tm-07/",
-   "group": "tome"
+   "group": "tome",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    32,
+    30
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    2,
+    -8,
+    55,
+    64
+   ]
   },
   {
    "id": "tm-08",
    "name": "Книга Місяця",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Роздвоює гравця: ілюзія повторює його постріли.",
    "strip": "01_Sprites_1x/07_Weapons/tome/tm-08.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/tome/tm-08.png",
    "frames_dir": "03_Frames/07_Weapons/tome/tm-08/",
-   "group": "tome"
+   "group": "tome",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    32,
+    28
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    1,
+    0,
+    56,
+    54
+   ]
   },
   {
    "id": "tm-09",
    "name": "Книга Вихору",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Телепортує ворога в випадкове місце кімнати.",
    "strip": "01_Sprites_1x/07_Weapons/tome/tm-09.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/tome/tm-09.png",
    "frames_dir": "03_Frames/07_Weapons/tome/tm-09/",
-   "group": "tome"
+   "group": "tome",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    33,
+    32
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    2,
+    -3,
+    58,
+    68
+   ]
   },
   {
    "id": "tm-10",
    "name": "Книга Світанку",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Сліпучий спалах: сліпить і відкидає ворогів.",
    "strip": "01_Sprites_1x/07_Weapons/tome/tm-10.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/tome/tm-10.png",
    "frames_dir": "03_Frames/07_Weapons/tome/tm-10/",
-   "group": "tome"
+   "group": "tome",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    32,
+    31
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -5,
+    -6,
+    70,
+    63
+   ]
   },
   {
    "id": "tm-11",
    "name": "Книга Механізмів",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Будує міні-турель із сторінки.",
    "strip": "01_Sprites_1x/07_Weapons/tome/tm-11.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/tome/tm-11.png",
    "frames_dir": "03_Frames/07_Weapons/tome/tm-11/",
-   "group": "tome"
+   "group": "tome",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    40,
+    30
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    1,
+    -10,
+    59,
+    68
+   ]
   },
   {
    "id": "tm-12",
    "name": "Кодекс Плазми",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Перетворює снаряди в хвилі, що розходяться кільцями.",
    "strip": "01_Sprites_1x/07_Weapons/tome/tm-12.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/tome/tm-12.png",
    "frames_dir": "03_Frames/07_Weapons/tome/tm-12/",
-   "group": "tome"
+   "group": "tome",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    32,
+    29
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    0,
+    -1,
+    58,
+    59
+   ]
   },
   {
    "id": "tm-13",
    "name": "Книга Отрути",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Розпилює хмару, що наростає з кожною секундою.",
    "strip": "01_Sprites_1x/07_Weapons/tome/tm-13.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/tome/tm-13.png",
    "frames_dir": "03_Frames/07_Weapons/tome/tm-13/",
-   "group": "tome"
+   "group": "tome",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    49,
+    17
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -1,
+    -1,
+    69,
+    64
+   ]
   },
   {
    "id": "tm-14",
    "name": "Книга Льоду",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Крижаний щит повертає частину шкоди нападнику.",
    "strip": "01_Sprites_1x/07_Weapons/tome/tm-14.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/tome/tm-14.png",
    "frames_dir": "03_Frames/07_Weapons/tome/tm-14/",
-   "group": "tome"
+   "group": "tome",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    33,
+    30
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -1,
+    -5,
+    61,
+    66
+   ]
   },
   {
    "id": "tm-15",
    "name": "Відкрита Книга Полум'я",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Читає закляття вголос: вогняний шквал за кілька секунд.",
    "strip": "01_Sprites_1x/07_Weapons/tome/tm-15.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/tome/tm-15.png",
    "frames_dir": "03_Frames/07_Weapons/tome/tm-15/",
-   "group": "tome"
+   "group": "tome",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    37,
+    27
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    0,
+    -3,
+    62,
+    61
+   ]
   },
   {
    "id": "tm-16",
    "name": "Відкрита Книга Інею",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Читання заморожує час на мить; вороги завмирають.",
    "strip": "01_Sprites_1x/07_Weapons/tome/tm-16.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/tome/tm-16.png",
    "frames_dir": "03_Frames/07_Weapons/tome/tm-16/",
-   "group": "tome"
+   "group": "tome",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    41,
+    32
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    7,
+    -11,
+    55,
+    74
+   ]
   },
   {
    "id": "tm-17",
    "name": "Відкрита Книга Порожнечі",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Відкриває чорну діру, що втягує все довкола.",
    "strip": "01_Sprites_1x/07_Weapons/tome/tm-17.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/tome/tm-17.png",
    "frames_dir": "03_Frames/07_Weapons/tome/tm-17/",
-   "group": "tome"
+   "group": "tome",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    30,
+    29
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -5,
+    1,
+    70,
+    56
+   ]
   },
   {
    "id": "tm-18",
    "name": "Книга Сузір'їв",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Ставить зоряні мітки; з'єднані мітки б'ють по лінії.",
    "strip": "01_Sprites_1x/07_Weapons/tome/tm-18.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/tome/tm-18.png",
    "frames_dir": "03_Frames/07_Weapons/tome/tm-18/",
-   "group": "tome"
+   "group": "tome",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    42,
+    32
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    1,
+    2,
+    59,
+    58
+   ]
   },
   {
    "id": "tm-19",
    "name": "Некрономікон",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Висмоктує душі: вбивства подовжують життя та силу.",
    "strip": "01_Sprites_1x/07_Weapons/tome/tm-19.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/tome/tm-19.png",
    "frames_dir": "03_Frames/07_Weapons/tome/tm-19/",
-   "group": "tome"
+   "group": "tome",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    50,
+    47
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -1,
+    0,
+    87,
+    101
+   ]
   },
   {
    "id": "tm-20",
    "name": "Книга Пророцтв",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Показує майбутній удар: ухилення без затримки.",
    "strip": "01_Sprites_1x/07_Weapons/tome/tm-20.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/tome/tm-20.png",
    "frames_dir": "03_Frames/07_Weapons/tome/tm-20/",
-   "group": "tome"
+   "group": "tome",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    55,
+    27
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    2,
+    -11,
+    86,
+    104
+   ]
   },
   {
    "id": "tm-21",
    "name": "Енциклопедія Дронів",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Випускає рій дронів-помічників.",
    "strip": "01_Sprites_1x/07_Weapons/tome/tm-21.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/tome/tm-21.png",
    "frames_dir": "03_Frames/07_Weapons/tome/tm-21/",
-   "group": "tome"
+   "group": "tome",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    47,
+    26
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    0,
+    -5,
+    56,
+    64
+   ]
   },
   {
    "id": "tm-22",
    "name": "Гербарій Гнилі",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Росте спорами: збільшує отруту з часом.",
    "strip": "01_Sprites_1x/07_Weapons/tome/tm-22.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/tome/tm-22.png",
    "frames_dir": "03_Frames/07_Weapons/tome/tm-22/",
-   "group": "tome"
+   "group": "tome",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    33,
+    35
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -1,
+    -6,
+    59,
+    67
+   ]
   },
   {
    "id": "ob-01",
    "name": "Сфера Аркани",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Метеорний ролл: котить кулю, що наростає в розмірі.",
    "strip": "01_Sprites_1x/07_Weapons/orb/ob-01.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/orb/ob-01.png",
    "frames_dir": "03_Frames/07_Weapons/orb/ob-01/",
-   "group": "orb"
+   "group": "orb",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    32,
+    23
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    2,
+    -2,
+    60,
+    50
+   ]
   },
   {
    "id": "ob-02",
    "name": "Планета-Орб",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Кільце розширюється як ударна хвиля холоду.",
    "strip": "01_Sprites_1x/07_Weapons/orb/ob-02.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/orb/ob-02.png",
    "frames_dir": "03_Frames/07_Weapons/orb/ob-02/",
-   "group": "orb"
+   "group": "orb",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    42,
+    23
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    1,
+    -4,
+    63,
+    53
+   ]
   },
   {
    "id": "ob-03",
    "name": "Кришталева Куля",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Показує приховане; ворогів на екрані вразливіше.",
    "strip": "01_Sprites_1x/07_Weapons/orb/ob-03.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/orb/ob-03.png",
    "frames_dir": "03_Frames/07_Weapons/orb/ob-03/",
-   "group": "orb"
+   "group": "orb",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    42,
+    18
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    9,
+    -5,
+    49,
+    59
+   ]
   },
   {
    "id": "ob-04",
    "name": "Флакон Лікування",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Метання зілля: лікує на місці або отруює зону.",
    "strip": "01_Sprites_1x/07_Weapons/orb/ob-04.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/orb/ob-04.png",
    "frames_dir": "03_Frames/07_Weapons/orb/ob-04/",
-   "group": "orb"
+   "group": "orb",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    33,
+    13
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    6,
+    -4,
+    50,
+    56
+   ]
   },
   {
    "id": "ob-05",
    "name": "Око-Орб",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Око слідкує й стріляє, поки ви рухаєтесь.",
    "strip": "01_Sprites_1x/07_Weapons/orb/ob-05.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/orb/ob-05.png",
    "frames_dir": "03_Frames/07_Weapons/orb/ob-05/",
-   "group": "orb"
+   "group": "orb",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    42,
+    19
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    7,
+    -12,
+    51,
+    69
+   ]
   },
   {
    "id": "ob-06",
    "name": "Сингулярність",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Чорна діра: втягує, потім вибухає.",
    "strip": "01_Sprites_1x/07_Weapons/orb/ob-06.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/orb/ob-06.png",
    "frames_dir": "03_Frames/07_Weapons/orb/ob-06/",
-   "group": "orb"
+   "group": "orb",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    60,
+    35
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    1,
+    -9,
+    97,
+    89
+   ]
   },
   {
    "id": "ob-07",
    "name": "Кластер Самоцвітів",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Три малі кулі що кружляють і б'ють уламками.",
    "strip": "01_Sprites_1x/07_Weapons/orb/ob-07.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/orb/ob-07.png",
    "frames_dir": "03_Frames/07_Weapons/orb/ob-07/",
-   "group": "orb"
+   "group": "orb",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    42,
+    22
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    5,
+    -4,
+    56,
+    53
+   ]
   },
   {
    "id": "ob-08",
    "name": "Яйце Дракона",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Розбивається й випускає дракончика-супутника.",
    "strip": "01_Sprites_1x/07_Weapons/orb/ob-08.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/orb/ob-08.png",
    "frames_dir": "03_Frames/07_Weapons/orb/ob-08/",
-   "group": "orb"
+   "group": "orb",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    65,
+    32
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    15,
+    4,
+    67,
+    86
+   ]
   },
   {
    "id": "ob-09",
    "name": "Банка з Душею",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Пастка для душі: поглинає ворога, коли той слабкий.",
    "strip": "01_Sprites_1x/07_Weapons/orb/ob-09.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/orb/ob-09.png",
    "frames_dir": "03_Frames/07_Weapons/orb/ob-09/",
-   "group": "orb"
+   "group": "orb",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    37,
+    19
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    7,
+    -5,
+    51,
+    73
+   ]
   },
   {
    "id": "ob-10",
    "name": "Заводна Куля",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Котиться, розганяючись, і вибухає при зіткненні.",
    "strip": "01_Sprites_1x/07_Weapons/orb/ob-10.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/orb/ob-10.png",
    "frames_dir": "03_Frames/07_Weapons/orb/ob-10/",
-   "group": "orb"
+   "group": "orb",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    44,
+    24
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    6,
+    -11,
+    52,
+    60
+   ]
   },
   {
    "id": "ob-11",
    "name": "Чарівна Бомба",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Липка бомба: вибухає через секунду після влучання.",
    "strip": "01_Sprites_1x/07_Weapons/orb/ob-11.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/orb/ob-11.png",
    "frames_dir": "03_Frames/07_Weapons/orb/ob-11/",
-   "group": "orb"
+   "group": "orb",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    42,
+    24
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    9,
+    -10,
+    53,
+    63
+   ]
   },
   {
    "id": "ob-12",
    "name": "Місячна Сфера",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Притягує снаряди ворогів і повертає їм.",
    "strip": "01_Sprites_1x/07_Weapons/orb/ob-12.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/orb/ob-12.png",
    "frames_dir": "03_Frames/07_Weapons/orb/ob-12/",
-   "group": "orb"
+   "group": "orb",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    42,
+    22
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    2,
+    -6,
+    60,
+    52
+   ]
   },
   {
    "id": "ob-13",
    "name": "Вогняна Куля",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Куля що палить усе на шляху й лишає смугу вогню.",
    "strip": "01_Sprites_1x/07_Weapons/orb/ob-13.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/orb/ob-13.png",
    "frames_dir": "03_Frames/07_Weapons/orb/ob-13/",
-   "group": "orb"
+   "group": "orb",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    45,
+    25
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -1,
+    -7,
+    59,
+    57
+   ]
   },
   {
    "id": "ob-14",
    "name": "Куля Грому",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Шарова блискавка: стрибає від стіни до стіни.",
    "strip": "01_Sprites_1x/07_Weapons/orb/ob-14.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/orb/ob-14.png",
    "frames_dir": "03_Frames/07_Weapons/orb/ob-14/",
-   "group": "orb"
+   "group": "orb",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    42,
+    23
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    7,
+    -10,
+    51,
+    67
+   ]
   },
   {
    "id": "ob-15",
    "name": "Токсична Куля",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Лопається хмарою отрути; хмара росте.",
    "strip": "01_Sprites_1x/07_Weapons/orb/ob-15.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/orb/ob-15.png",
    "frames_dir": "03_Frames/07_Weapons/orb/ob-15/",
-   "group": "orb"
+   "group": "orb",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    44,
+    24
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    9,
+    -11,
+    55,
+    66
+   ]
   },
   {
    "id": "ob-16",
    "name": "Плазмовий Тор",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Розкручується й б'є лазерними кільцями.",
    "strip": "01_Sprites_1x/07_Weapons/orb/ob-16.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/orb/ob-16.png",
    "frames_dir": "03_Frames/07_Weapons/orb/ob-16/",
-   "group": "orb"
+   "group": "orb",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    41,
+    23
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    3,
+    -10,
+    62,
+    66
+   ]
   },
   {
    "id": "gn-01",
    "name": "Шипована Рукавиця",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Удар кулаком відкидає ворога й лишає шипи.",
    "strip": "01_Sprites_1x/07_Weapons/gauntlet/gn-01.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/gauntlet/gn-01.png",
    "frames_dir": "03_Frames/07_Weapons/gauntlet/gn-01/",
-   "group": "gauntlet"
+   "group": "gauntlet",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    43,
+    31
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -9,
+    6,
+    65,
+    53
+   ]
   },
   {
    "id": "gn-02",
    "name": "Кігтьова Рукавиця",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Швидкі подвійні удари кігтями; кровотеча.",
    "strip": "01_Sprites_1x/07_Weapons/gauntlet/gn-02.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/gauntlet/gn-02.png",
    "frames_dir": "03_Frames/07_Weapons/gauntlet/gn-02/",
-   "group": "gauntlet"
+   "group": "gauntlet",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    47,
+    30
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -9,
+    7,
+    70,
+    46
+   ]
   },
   {
    "id": "gn-03",
    "name": "Рукавиця Світла",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Заряджає кулак; повний заряд — вибух світла.",
    "strip": "01_Sprites_1x/07_Weapons/gauntlet/gn-03.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/gauntlet/gn-03.png",
    "frames_dir": "03_Frames/07_Weapons/gauntlet/gn-03/",
-   "group": "gauntlet"
+   "group": "gauntlet",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    43,
+    31
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -10,
+    7,
+    58,
+    51
+   ]
   },
   {
    "id": "gn-04",
    "name": "Тех-Рукавиця",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Реактивний удар: ривок вперед і ударна хвиля.",
    "strip": "01_Sprites_1x/07_Weapons/gauntlet/gn-04.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/gauntlet/gn-04.png",
    "frames_dir": "03_Frames/07_Weapons/gauntlet/gn-04/",
-   "group": "gauntlet"
+   "group": "gauntlet",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    45,
+    31
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -10,
+    7,
+    60,
+    47
+   ]
   },
   {
    "id": "gn-05",
    "name": "Обсидіанова Рукавиця",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Пече ударом і лишає вогненний слід.",
    "strip": "01_Sprites_1x/07_Weapons/gauntlet/gn-05.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/gauntlet/gn-05.png",
    "frames_dir": "03_Frames/07_Weapons/gauntlet/gn-05/",
-   "group": "gauntlet"
+   "group": "gauntlet",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    43,
+    33
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -11,
+    4,
+    60,
+    52
+   ]
   },
   {
    "id": "gn-06",
    "name": "Рукавиця-Кільце",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Випускає магічне кільце, що відскакує між ворогами.",
    "strip": "01_Sprites_1x/07_Weapons/gauntlet/gn-06.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/gauntlet/gn-06.png",
    "frames_dir": "03_Frames/07_Weapons/gauntlet/gn-06/",
-   "group": "gauntlet"
+   "group": "gauntlet",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    43,
+    31
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -10,
+    5,
+    75,
+    51
+   ]
   },
   {
    "id": "gn-07",
    "name": "Крижаний Кулак",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Заморожує ціль; наступний удар розбиває лід.",
    "strip": "01_Sprites_1x/07_Weapons/gauntlet/gn-07.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/gauntlet/gn-07.png",
    "frames_dir": "03_Frames/07_Weapons/gauntlet/gn-07/",
-   "group": "gauntlet"
+   "group": "gauntlet",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    45,
+    31
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -10,
+    4,
+    63,
+    55
+   ]
   },
   {
    "id": "gn-08",
    "name": "Рукавиця Звіра",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Швидкі кігті, що лікують при влучанні.",
    "strip": "01_Sprites_1x/07_Weapons/gauntlet/gn-08.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/gauntlet/gn-08.png",
    "frames_dir": "03_Frames/07_Weapons/gauntlet/gn-08/",
-   "group": "gauntlet"
+   "group": "gauntlet",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    47,
+    30
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -10,
+    6,
+    66,
+    52
+   ]
   },
   {
    "id": "gn-09",
    "name": "Кулак Грому",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Струм проходить крізь ряд ворогів.",
    "strip": "01_Sprites_1x/07_Weapons/gauntlet/gn-09.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/gauntlet/gn-09.png",
    "frames_dir": "03_Frames/07_Weapons/gauntlet/gn-09/",
-   "group": "gauntlet"
+   "group": "gauntlet",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    45,
+    31
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -9,
+    -1,
+    61,
+    55
+   ]
   },
   {
    "id": "gn-10",
    "name": "Рукавиця Порожнечі",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Хапає ворога й тягне до себе.",
    "strip": "01_Sprites_1x/07_Weapons/gauntlet/gn-10.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/gauntlet/gn-10.png",
    "frames_dir": "03_Frames/07_Weapons/gauntlet/gn-10/",
-   "group": "gauntlet"
+   "group": "gauntlet",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    67,
+    48
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -11,
+    18,
+    101,
+    62
+   ]
   },
   {
    "id": "gn-11",
    "name": "Кривава Рукавиця",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Висмоктує життя з кожного влучання.",
    "strip": "01_Sprites_1x/07_Weapons/gauntlet/gn-11.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/gauntlet/gn-11.png",
    "frames_dir": "03_Frames/07_Weapons/gauntlet/gn-11/",
-   "group": "gauntlet"
+   "group": "gauntlet",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    45,
+    31
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -11,
+    6,
+    66,
+    53
+   ]
   },
   {
    "id": "gn-12",
    "name": "Рукавиця-Гравітація",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Притягує дрібні снаряди й предмети.",
    "strip": "01_Sprites_1x/07_Weapons/gauntlet/gn-12.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/gauntlet/gn-12.png",
    "frames_dir": "03_Frames/07_Weapons/gauntlet/gn-12/",
-   "group": "gauntlet"
+   "group": "gauntlet",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    68,
+    44
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -5,
+    15,
+    106,
+    64
+   ]
   },
   {
    "id": "bl-01",
    "name": "Меч Аркани",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Хвиля енергії летить за змахом меча.",
    "strip": "01_Sprites_1x/07_Weapons/blade/bl-01.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/blade/bl-01.png",
    "frames_dir": "03_Frames/07_Weapons/blade/bl-01/",
-   "group": "blade"
+   "group": "blade",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    58,
+    30
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -9,
+    8,
+    82,
+    47
+   ]
   },
   {
    "id": "bl-02",
    "name": "Великий Меч Жару",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Повільний, але розрубує всіх на дузі й підпалює.",
    "strip": "01_Sprites_1x/07_Weapons/blade/bl-02.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/blade/bl-02.png",
    "frames_dir": "03_Frames/07_Weapons/blade/bl-02/",
-   "group": "blade"
+   "group": "blade",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    86,
+    45
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -11,
+    20,
+    113,
+    54
+   ]
   },
   {
    "id": "bl-03",
    "name": "Рунний Меч",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Руни накопичують заряд і вибухають на третьому ударі.",
    "strip": "01_Sprites_1x/07_Weapons/blade/bl-03.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/blade/bl-03.png",
    "frames_dir": "03_Frames/07_Weapons/blade/bl-03/",
-   "group": "blade"
+   "group": "blade",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    58,
+    30
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -10,
+    7,
+    83,
+    50
+   ]
   },
   {
    "id": "bl-04",
    "name": "Кістяний Клинок",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Лишає кров'яну мітку; повторні удари завдають більше.",
    "strip": "01_Sprites_1x/07_Weapons/blade/bl-04.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/blade/bl-04.png",
    "frames_dir": "03_Frames/07_Weapons/blade/bl-04/",
-   "group": "blade"
+   "group": "blade",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    58,
+    30
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -10,
+    7,
+    82,
+    54
+   ]
   },
   {
    "id": "bl-05",
    "name": "Полум'яний Меч",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Вогняна хвиля віялом із кожного змаху.",
    "strip": "01_Sprites_1x/07_Weapons/blade/bl-05.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/blade/bl-05.png",
    "frames_dir": "03_Frames/07_Weapons/blade/bl-05/",
-   "group": "blade"
+   "group": "blade",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    90,
+    44
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -5,
+    20,
+    108,
+    54
+   ]
   },
   {
    "id": "bl-06",
    "name": "Кришталевий Меч",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Уламки льоду розлітаються при влучанні.",
    "strip": "01_Sprites_1x/07_Weapons/blade/bl-06.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/blade/bl-06.png",
    "frames_dir": "03_Frames/07_Weapons/blade/bl-06/",
-   "group": "blade"
+   "group": "blade",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    58,
+    30
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -10,
+    6,
+    82,
+    53
+   ]
   },
   {
    "id": "bl-07",
    "name": "Тіньовий Кинджал",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Ривок за спину цілі та подвійна шкода зі спини.",
    "strip": "01_Sprites_1x/07_Weapons/blade/bl-07.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/blade/bl-07.png",
    "frames_dir": "03_Frames/07_Weapons/blade/bl-07/",
-   "group": "blade"
+   "group": "blade",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    50,
+    30
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -9,
+    6,
+    72,
+    48
+   ]
   },
   {
    "id": "bl-08",
    "name": "Грозова Катана",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Блискавична рубка: невидимий кадр і розряд.",
    "strip": "01_Sprites_1x/07_Weapons/blade/bl-08.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/blade/bl-08.png",
    "frames_dir": "03_Frames/07_Weapons/blade/bl-08/",
-   "group": "blade"
+   "group": "blade",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    58,
+    30
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -10,
+    7,
+    83,
+    44
+   ]
   },
   {
    "id": "bl-09",
    "name": "Сонячний Ятаган",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Дуга світла; удар лікує союзників на лінії.",
    "strip": "01_Sprites_1x/07_Weapons/blade/bl-09.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/blade/bl-09.png",
    "frames_dir": "03_Frames/07_Weapons/blade/bl-09/",
-   "group": "blade"
+   "group": "blade",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    55,
+    18
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -11,
+    -4,
+    82,
+    58
+   ]
   },
   {
    "id": "bl-10",
    "name": "Отруйна Рапіра",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Швидкий випад накладає стаки отрути.",
    "strip": "01_Sprites_1x/07_Weapons/blade/bl-10.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/blade/bl-10.png",
    "frames_dir": "03_Frames/07_Weapons/blade/bl-10/",
-   "group": "blade"
+   "group": "blade",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    59,
+    30
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -9,
+    7,
+    81,
+    48
+   ]
   },
   {
    "id": "bl-11",
    "name": "Енергетичний Клинок",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Плазмова лінія; не затримується в тілі, ріже броню.",
    "strip": "01_Sprites_1x/07_Weapons/blade/bl-11.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/blade/bl-11.png",
    "frames_dir": "03_Frames/07_Weapons/blade/bl-11/",
-   "group": "blade"
+   "group": "blade",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    58,
+    30
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -10,
+    9,
+    82,
+    45
+   ]
   },
   {
    "id": "bl-12",
    "name": "Двійні Клинки",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Подвійна атака; кожен удар крадіжка здоров'я.",
    "strip": "01_Sprites_1x/07_Weapons/blade/bl-12.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/blade/bl-12.png",
    "frames_dir": "03_Frames/07_Weapons/blade/bl-12/",
-   "group": "blade"
+   "group": "blade",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    51,
+    30
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -10,
+    -3,
+    70,
+    68
+   ]
   },
   {
    "id": "bl-13",
    "name": "Коса Жнеця",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Широка дуга з шансом миттєвого вбивства слабких.",
    "strip": "01_Sprites_1x/07_Weapons/blade/bl-13.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/blade/bl-13.png",
    "frames_dir": "03_Frames/07_Weapons/blade/bl-13/",
-   "group": "blade"
+   "group": "blade",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    76,
+    53
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -10,
+    7,
+    105,
+    90
+   ]
   },
   {
    "id": "bl-14",
    "name": "Клинок Порожнечі",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Частина мечa зникає й з'являється позаду ворога.",
    "strip": "01_Sprites_1x/07_Weapons/blade/bl-14.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/blade/bl-14.png",
    "frames_dir": "03_Frames/07_Weapons/blade/bl-14/",
-   "group": "blade"
+   "group": "blade",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    88,
+    45
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -8,
+    20,
+    113,
+    55
+   ]
   },
   {
    "id": "bl-15",
    "name": "Крижаний Меч",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Заморожує при влучанні, вимагає перезарядки.",
    "strip": "01_Sprites_1x/07_Weapons/blade/bl-15.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/blade/bl-15.png",
    "frames_dir": "03_Frames/07_Weapons/blade/bl-15/",
-   "group": "blade"
+   "group": "blade",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    58,
+    30
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -10,
+    10,
+    83,
+    53
+   ]
   },
   {
    "id": "bl-16",
    "name": "Катана Дракона",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Дві вогняні хвилі за один змах.",
    "strip": "01_Sprites_1x/07_Weapons/blade/bl-16.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/blade/bl-16.png",
    "frames_dir": "03_Frames/07_Weapons/blade/bl-16/",
-   "group": "blade"
+   "group": "blade",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    90,
+    37
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -4,
+    18,
+    107,
+    52
+   ]
   },
   {
    "id": "bl-17",
    "name": "Зуб Змії",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Миттєві подвійні уколи; кожен лишає отруту.",
    "strip": "01_Sprites_1x/07_Weapons/blade/bl-17.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/blade/bl-17.png",
    "frames_dir": "03_Frames/07_Weapons/blade/bl-17/",
-   "group": "blade"
+   "group": "blade",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    54,
+    30
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -10,
+    11,
+    76,
+    42
+   ]
   },
   {
    "id": "bl-18",
    "name": "Промінь Світанку",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Колючий промінь пробиває ряд ворогів.",
    "strip": "01_Sprites_1x/07_Weapons/blade/bl-18.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/blade/bl-18.png",
    "frames_dir": "03_Frames/07_Weapons/blade/bl-18/",
-   "group": "blade"
+   "group": "blade",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    83,
+    45
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -10,
+    9,
+    106,
+    78
+   ]
   },
   {
    "id": "rl-01",
    "name": "Лампа Джина",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Викликає духа, що б'є за вас кілька секунд.",
    "strip": "01_Sprites_1x/07_Weapons/relic/rl-01.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/relic/rl-01.png",
    "frames_dir": "03_Frames/07_Weapons/relic/rl-01/",
-   "group": "relic"
+   "group": "relic",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    51,
+    22
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -2,
+    -10,
+    69,
+    64
+   ]
   },
   {
    "id": "rl-02",
    "name": "Кадило",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Дим кружляє навколо; ворожі снаряди сповільнюються.",
    "strip": "01_Sprites_1x/07_Weapons/relic/rl-02.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/relic/rl-02.png",
    "frames_dir": "03_Frames/07_Weapons/relic/rl-02/",
-   "group": "relic"
+   "group": "relic",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    32,
+    32
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -2,
+    -6,
+    67,
+    63
+   ]
   },
   {
    "id": "rl-03",
    "name": "Ланцюг-Гак",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Гак тягне ворога до вас і оглушує на мить.",
    "strip": "01_Sprites_1x/07_Weapons/relic/rl-03.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/relic/rl-03.png",
    "frames_dir": "03_Frames/07_Weapons/relic/rl-03/",
-   "group": "relic"
+   "group": "relic",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    51,
+    32
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -8,
+    2,
+    79,
+    64
+   ]
   },
   {
    "id": "rl-04",
    "name": "Чакрам",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Диск летить і повертається, пробиваючи ряд ворогів.",
    "strip": "01_Sprites_1x/07_Weapons/relic/rl-04.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/relic/rl-04.png",
    "frames_dir": "03_Frames/07_Weapons/relic/rl-04/",
-   "group": "relic"
+   "group": "relic",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    33,
+    31
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    5,
+    2,
+    57,
+    59
+   ]
   },
   {
    "id": "rl-05",
    "name": "Бумеранг",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Повертається по дузі; вдруге влучає вдвічі сильніше.",
    "strip": "01_Sprites_1x/07_Weapons/relic/rl-05.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/relic/rl-05.png",
    "frames_dir": "03_Frames/07_Weapons/relic/rl-05/",
-   "group": "relic"
+   "group": "relic",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    34,
+    31
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    3,
+    5,
+    62,
+    57
+   ]
   },
   {
    "id": "rl-06",
    "name": "Бойовий Ріг",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Звук рогу відкидає ворогів і додає швидкість союзникам.",
    "strip": "01_Sprites_1x/07_Weapons/relic/rl-06.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/relic/rl-06.png",
    "frames_dir": "03_Frames/07_Weapons/relic/rl-06/",
-   "group": "relic"
+   "group": "relic",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    52,
+    18
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -9,
+    -1,
+    82,
+    71
+   ]
   },
   {
    "id": "rl-07",
    "name": "Дзеркало Ілюзій",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Створює ілюзію гравця, що відволікає ворогів.",
    "strip": "01_Sprites_1x/07_Weapons/relic/rl-07.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/relic/rl-07.png",
    "frames_dir": "03_Frames/07_Weapons/relic/rl-07/",
-   "group": "relic"
+   "group": "relic",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    23,
+    18
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -3,
+    -11,
+    56,
+    71
+   ]
   },
   {
    "id": "rl-08",
    "name": "Пісковий Годинник",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Сповільнює час у зоні; ваші снаряди в ній швидші.",
    "strip": "01_Sprites_1x/07_Weapons/relic/rl-08.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/relic/rl-08.png",
    "frames_dir": "03_Frames/07_Weapons/relic/rl-08/",
-   "group": "relic"
+   "group": "relic",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    29,
+    27
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    3,
+    -5,
+    52,
+    63
+   ]
   },
   {
    "id": "rl-09",
    "name": "Ліра Спокою",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Мелодія заспокоює ворогів: вони на мить забувають про атаку.",
    "strip": "01_Sprites_1x/07_Weapons/relic/rl-09.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/relic/rl-09.png",
    "frames_dir": "03_Frames/07_Weapons/relic/rl-09/",
-   "group": "relic"
+   "group": "relic",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    39,
+    25
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    0,
+    -7,
+    70,
+    64
+   ]
   },
   {
    "id": "rl-10",
    "name": "Флейта Змій",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Приворожує змій, що б'ють за вами.",
    "strip": "01_Sprites_1x/07_Weapons/relic/rl-10.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/relic/rl-10.png",
    "frames_dir": "03_Frames/07_Weapons/relic/rl-10/",
-   "group": "relic"
+   "group": "relic",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    49,
+    28
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -9,
+    -2,
+    82,
+    54
+   ]
   },
   {
    "id": "rl-11",
    "name": "Чаша Крові",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Накопичує кров ворогів і відпускає її хвилею лікування.",
    "strip": "01_Sprites_1x/07_Weapons/relic/rl-11.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/relic/rl-11.png",
    "frames_dir": "03_Frames/07_Weapons/relic/rl-11/",
-   "group": "relic"
+   "group": "relic",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    28,
+    17
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    2,
+    1,
+    53,
+    58
+   ]
   },
   {
    "id": "rl-12",
    "name": "Тотем",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Ставиться на землі; посилює пострілів у радіусі.",
    "strip": "01_Sprites_1x/07_Weapons/relic/rl-12.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/relic/rl-12.png",
    "frames_dir": "03_Frames/07_Weapons/relic/rl-12/",
-   "group": "relic"
+   "group": "relic",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    28,
+    22
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -1,
+    -2,
+    58,
+    65
+   ]
   },
   {
    "id": "rl-13",
    "name": "Талісман",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Поглинає перший удар за кімнату й вибухає.",
    "strip": "01_Sprites_1x/07_Weapons/relic/rl-13.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/relic/rl-13.png",
    "frames_dir": "03_Frames/07_Weapons/relic/rl-13/",
-   "group": "relic"
+   "group": "relic",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    30,
+    35
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -2,
+    4,
+    61,
+    65
+   ]
   },
   {
    "id": "rl-14",
    "name": "Маска Лиходія",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Невидимість на мить після пострілу.",
    "strip": "01_Sprites_1x/07_Weapons/relic/rl-14.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/relic/rl-14.png",
    "frames_dir": "03_Frames/07_Weapons/relic/rl-14/",
-   "group": "relic"
+   "group": "relic",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    39,
+    27
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    1,
+    -9,
+    54,
+    75
+   ]
   },
   {
    "id": "rl-15",
    "name": "Міна-Пастка",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Ставить мін; вибухає при наближенні.",
    "strip": "01_Sprites_1x/07_Weapons/relic/rl-15.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/relic/rl-15.png",
    "frames_dir": "03_Frames/07_Weapons/relic/rl-15/",
-   "group": "relic"
+   "group": "relic",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    32,
+    30
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -5,
+    7,
+    74,
+    52
+   ]
   },
   {
    "id": "rl-16",
    "name": "Кишеньковий Годинник",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Відкат часу: повертає вас на позицію секунду тому.",
    "strip": "01_Sprites_1x/07_Weapons/relic/rl-16.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/relic/rl-16.png",
    "frames_dir": "03_Frames/07_Weapons/relic/rl-16/",
-   "group": "relic"
+   "group": "relic",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    32,
+    36
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -3,
+    0,
+    75,
+    66
+   ]
   },
   {
    "id": "rl-17",
    "name": "Кістка Долі",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Випадковий ефект кожного пострілу: удача керує вогнем.",
    "strip": "01_Sprites_1x/07_Weapons/relic/rl-17.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/relic/rl-17.png",
    "frames_dir": "03_Frames/07_Weapons/relic/rl-17/",
-   "group": "relic"
+   "group": "relic",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    31,
+    21
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -1,
+    -5,
+    58,
+    65
+   ]
   },
   {
    "id": "rl-18",
    "name": "Магічний Компас",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Показує слабкі місця: промені б'ють по ним точніше.",
    "strip": "01_Sprites_1x/07_Weapons/relic/rl-18.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/relic/rl-18.png",
    "frames_dir": "03_Frames/07_Weapons/relic/rl-18/",
-   "group": "relic"
+   "group": "relic",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    43,
+    32
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -7,
+    -10,
+    64,
+    69
+   ]
   },
   {
    "id": "rl-19",
    "name": "Бойовий Прапор",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Ауру сили: поруч з прапором ви б'єте сильніше.",
    "strip": "01_Sprites_1x/07_Weapons/relic/rl-19.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/relic/rl-19.png",
    "frames_dir": "03_Frames/07_Weapons/relic/rl-19/",
-   "group": "relic"
+   "group": "relic",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    37,
+    22
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    2,
+    -11,
+    64,
+    76
+   ]
   },
   {
    "id": "rl-20",
    "name": "Набір Ножів",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Три ножі віялом, повертаються до рук.",
    "strip": "01_Sprites_1x/07_Weapons/relic/rl-20.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/relic/rl-20.png",
    "frames_dir": "03_Frames/07_Weapons/relic/rl-20/",
-   "group": "relic"
+   "group": "relic",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    47,
+    30
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -4,
+    0,
+    64,
+    62
+   ]
   },
   {
    "id": "rl-21",
    "name": "Священний Дзвін",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Дзвін викликає хвилю світла, що лікує.",
    "strip": "01_Sprites_1x/07_Weapons/relic/rl-21.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/relic/rl-21.png",
    "frames_dir": "03_Frames/07_Weapons/relic/rl-21/",
-   "group": "relic"
+   "group": "relic",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    57,
+    45
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    12,
+    -9,
+    82,
+    110
+   ]
   },
   {
    "id": "sf-01",
    "name": "Плазмовий Пістолет",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Швидкий плазмовий заряд, рикошетить від стін.",
    "strip": "01_Sprites_1x/07_Weapons/scifi/sf-01.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/scifi/sf-01.png",
    "frames_dir": "03_Frames/07_Weapons/scifi/sf-01/",
-   "group": "scifi"
+   "group": "scifi",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    48,
+    22
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -6,
+    1,
+    67,
+    56
+   ]
   },
   {
    "id": "sf-02",
    "name": "Імпульсна Гвинтівка",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Стабільна автоматична стрільба, помірна шкода.",
    "strip": "01_Sprites_1x/07_Weapons/scifi/sf-02.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/scifi/sf-02.png",
    "frames_dir": "03_Frames/07_Weapons/scifi/sf-02/",
-   "group": "scifi"
+   "group": "scifi",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    78,
+    39
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -9,
+    15,
+    100,
+    57
+   ]
   },
   {
    "id": "sf-03",
    "name": "Рейкган",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Заряджається й пробиває всіх у лінії.",
    "strip": "01_Sprites_1x/07_Weapons/scifi/sf-03.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/scifi/sf-03.png",
    "frames_dir": "03_Frames/07_Weapons/scifi/sf-03/",
-   "group": "scifi"
+   "group": "scifi",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    82,
+    38
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -8,
+    11,
+    102,
+    63
+   ]
   },
   {
    "id": "sf-04",
    "name": "Тесла-Котушка",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Ланцюг електрики стрибає між ворогами.",
    "strip": "01_Sprites_1x/07_Weapons/scifi/sf-04.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/scifi/sf-04.png",
    "frames_dir": "03_Frames/07_Weapons/scifi/sf-04/",
-   "group": "scifi"
+   "group": "scifi",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    50,
+    23
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -5,
+    1,
+    67,
+    56
+   ]
   },
   {
    "id": "sf-05",
    "name": "Плазмова Гармата",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Повільний потужний заряд із вибухом.",
    "strip": "01_Sprites_1x/07_Weapons/scifi/sf-05.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/scifi/sf-05.png",
    "frames_dir": "03_Frames/07_Weapons/scifi/sf-05/",
-   "group": "scifi"
+   "group": "scifi",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    76,
+    37
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -8,
+    10,
+    99,
+    64
+   ]
   },
   {
    "id": "sf-06",
    "name": "Крижаний Ракетомет",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Ракета заморожує всіх у радіусі вибуху.",
    "strip": "01_Sprites_1x/07_Weapons/scifi/sf-06.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/scifi/sf-06.png",
    "frames_dir": "03_Frames/07_Weapons/scifi/sf-06/",
-   "group": "scifi"
+   "group": "scifi",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    68,
+    36
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -7,
+    9,
+    94,
+    64
+   ]
   },
   {
    "id": "sf-07",
    "name": "Променева Зброя",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Постійний промінь; нагрівається при тривалому вогні.",
    "strip": "01_Sprites_1x/07_Weapons/scifi/sf-07.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/scifi/sf-07.png",
    "frames_dir": "03_Frames/07_Weapons/scifi/sf-07/",
-   "group": "scifi"
+   "group": "scifi",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    47,
+    26
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -12,
+    -4,
+    75,
+    61
+   ]
   },
   {
    "id": "sf-08",
    "name": "Токсичний Пістолет-Кулемет",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Швидка стрільба; отруйні кулі накопичують стаки.",
    "strip": "01_Sprites_1x/07_Weapons/scifi/sf-08.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/scifi/sf-08.png",
    "frames_dir": "03_Frames/07_Weapons/scifi/sf-08/",
-   "group": "scifi"
+   "group": "scifi",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    48,
+    24
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -11,
+    5,
+    72,
+    55
+   ]
   },
   {
    "id": "sf-09",
    "name": "Дискомет",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Диск пролітає й повертається, пробиваючи ряд.",
    "strip": "01_Sprites_1x/07_Weapons/scifi/sf-09.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/scifi/sf-09.png",
    "frames_dir": "03_Frames/07_Weapons/scifi/sf-09/",
-   "group": "scifi"
+   "group": "scifi",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    43,
+    25
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -6,
+    -3,
+    67,
+    60
+   ]
   },
   {
    "id": "sf-10",
    "name": "Гравітаційна Гармата",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Створює чорну діру в цілі й тягне ворогів.",
    "strip": "01_Sprites_1x/07_Weapons/scifi/sf-10.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/scifi/sf-10.png",
    "frames_dir": "03_Frames/07_Weapons/scifi/sf-10/",
-   "group": "scifi"
+   "group": "scifi",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    76,
+    37
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -9,
+    5,
+    106,
+    69
+   ]
   },
   {
    "id": "sf-11",
    "name": "Кріо-Пістолет",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Повільно заморожує ціль; поспіль — повна заморозка.",
    "strip": "01_Sprites_1x/07_Weapons/scifi/sf-11.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/scifi/sf-11.png",
    "frames_dir": "03_Frames/07_Weapons/scifi/sf-11/",
-   "group": "scifi"
+   "group": "scifi",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    49,
+    25
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -2,
+    -6,
+    66,
+    63
+   ]
   },
   {
    "id": "sf-12",
    "name": "Міні-Ган",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Розкручується до високої швидкості; повільний на старті.",
    "strip": "01_Sprites_1x/07_Weapons/scifi/sf-12.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/scifi/sf-12.png",
    "frames_dir": "03_Frames/07_Weapons/scifi/sf-12/",
-   "group": "scifi"
+   "group": "scifi",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    79,
+    38
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -2,
+    10,
+    95,
+    67
+   ]
   },
   {
    "id": "sf-13",
    "name": "Снайпер Тихий",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Один потужний постріл, невидимий для ворогів.",
    "strip": "01_Sprites_1x/07_Weapons/scifi/sf-13.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/scifi/sf-13.png",
    "frames_dir": "03_Frames/07_Weapons/scifi/sf-13/",
-   "group": "scifi"
+   "group": "scifi",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    83,
+    39
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -9,
+    16,
+    105,
+    56
+   ]
   },
   {
    "id": "sf-14",
    "name": "Вогнемет",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Короткий конус вогню; палить усе на шляху.",
    "strip": "01_Sprites_1x/07_Weapons/scifi/sf-14.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/scifi/sf-14.png",
    "frames_dir": "03_Frames/07_Weapons/scifi/sf-14/",
-   "group": "scifi"
+   "group": "scifi",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    72,
+    40
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -7,
+    16,
+    93,
+    57
+   ]
   },
   {
    "id": "sf-15",
    "name": "Кібер-Рука",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Ривок уперед і ударна хвиля.",
    "strip": "01_Sprites_1x/07_Weapons/scifi/sf-15.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/scifi/sf-15.png",
    "frames_dir": "03_Frames/07_Weapons/scifi/sf-15/",
-   "group": "scifi"
+   "group": "scifi",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    51,
+    28
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -10,
+    8,
+    79,
+    46
+   ]
   },
   {
    "id": "sf-16",
    "name": "Променевий Пістолет",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Промінь фокусується на цілі й зростає в силі.",
    "strip": "01_Sprites_1x/07_Weapons/scifi/sf-16.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/scifi/sf-16.png",
    "frames_dir": "03_Frames/07_Weapons/scifi/sf-16/",
-   "group": "scifi"
+   "group": "scifi",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    79,
+    37
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -8,
+    8,
+    100,
+    71
+   ]
   },
   {
    "id": "sf-17",
    "name": "Голковий Метальник",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Шквал дрібних голок; пробиває броню.",
    "strip": "01_Sprites_1x/07_Weapons/scifi/sf-17.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/scifi/sf-17.png",
    "frames_dir": "03_Frames/07_Weapons/scifi/sf-17/",
-   "group": "scifi"
+   "group": "scifi",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    49,
+    25
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -9,
+    -4,
+    70,
+    61
+   ]
   },
   {
    "id": "sf-18",
    "name": "Орбітальний Маркер",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Позначає зону; орбіта обстрілює її через мить.",
    "strip": "01_Sprites_1x/07_Weapons/scifi/sf-18.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/scifi/sf-18.png",
    "frames_dir": "03_Frames/07_Weapons/scifi/sf-18/",
-   "group": "scifi"
+   "group": "scifi",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    45,
+    26
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -12,
+    -10,
+    69,
+    67
+   ]
   },
   {
    "id": "sf-19",
    "name": "Граната-Куля",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Відскакує й вибухає; можна втримувати.",
    "strip": "01_Sprites_1x/07_Weapons/scifi/sf-19.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/scifi/sf-19.png",
    "frames_dir": "03_Frames/07_Weapons/scifi/sf-19/",
-   "group": "scifi"
+   "group": "scifi",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    37,
+    29
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    2,
+    -1,
+    51,
+    56
+   ]
   },
   {
    "id": "sf-20",
    "name": "ЕМІ-Випромінювач",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Хвиля вимикає ворожі снаряди й щити.",
    "strip": "01_Sprites_1x/07_Weapons/scifi/sf-20.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/scifi/sf-20.png",
    "frames_dir": "03_Frames/07_Weapons/scifi/sf-20/",
-   "group": "scifi"
+   "group": "scifi",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    51,
+    25
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -6,
+    -1,
+    69,
+    58
+   ]
   },
   {
    "id": "sf-21",
    "name": "Нано-Ін'єктор",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Лікує союзників, а ворогів роз'їдає нано-ботами.",
    "strip": "01_Sprites_1x/07_Weapons/scifi/sf-21.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/scifi/sf-21.png",
    "frames_dir": "03_Frames/07_Weapons/scifi/sf-21/",
-   "group": "scifi"
+   "group": "scifi",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    51,
+    23
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -12,
+    -3,
+    75,
+    60
+   ]
   },
   {
    "id": "sf-22",
    "name": "Дугова Гармата",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Електричні дуги влучають у кількох ворогів поспіль.",
    "strip": "01_Sprites_1x/07_Weapons/scifi/sf-22.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/scifi/sf-22.png",
    "frames_dir": "03_Frames/07_Weapons/scifi/sf-22/",
-   "group": "scifi"
+   "group": "scifi",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    76,
+    37
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -8,
+    5,
+    101,
+    68
+   ]
   },
   {
    "id": "sf-23",
    "name": "Імпульсний Автомат",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Короткі потужні імпульси; змінює режим вогню.",
    "strip": "01_Sprites_1x/07_Weapons/scifi/sf-23.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/scifi/sf-23.png",
    "frames_dir": "03_Frames/07_Weapons/scifi/sf-23/",
-   "group": "scifi"
+   "group": "scifi",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    48,
+    22
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -11,
+    -3,
+    72,
+    60
+   ]
   },
   {
    "id": "sf-24",
    "name": "Звуковий Випромінювач",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Хвиля звуку оглушує й відштовхує.",
    "strip": "01_Sprites_1x/07_Weapons/scifi/sf-24.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/scifi/sf-24.png",
    "frames_dir": "03_Frames/07_Weapons/scifi/sf-24/",
-   "group": "scifi"
+   "group": "scifi",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    49,
+    24
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -8,
+    -4,
+    72,
+    61
+   ]
   },
   {
    "id": "sf-25",
    "name": "Світлова Лінія",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Промінь по лінії, що довго зберігається на землі.",
    "strip": "01_Sprites_1x/07_Weapons/scifi/sf-25.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/scifi/sf-25.png",
    "frames_dir": "03_Frames/07_Weapons/scifi/sf-25/",
-   "group": "scifi"
+   "group": "scifi",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    80,
+    40
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -8,
+    17,
+    102,
+    56
+   ]
   },
   {
    "id": "sf-26",
    "name": "Блайстер",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Класична лазерна зброя з чистим вогнем.",
    "strip": "01_Sprites_1x/07_Weapons/scifi/sf-26.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/scifi/sf-26.png",
    "frames_dir": "03_Frames/07_Weapons/scifi/sf-26/",
-   "group": "scifi"
+   "group": "scifi",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    51,
+    24
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -4,
+    0,
+    68,
+    59
+   ]
   },
   {
    "id": "sf-27",
    "name": "Дрон-Бойовик",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Літає навколо й стріляє по найближчих.",
    "strip": "01_Sprites_1x/07_Weapons/scifi/sf-27.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/scifi/sf-27.png",
    "frames_dir": "03_Frames/07_Weapons/scifi/sf-27/",
-   "group": "scifi"
+   "group": "scifi",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    47,
+    30
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -5,
+    -8,
+    72,
+    58
+   ]
   },
   {
    "id": "sf-28",
    "name": "Міна-Диск",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Ставиться під ноги; вибухає, коли хтось наступає.",
    "strip": "01_Sprites_1x/07_Weapons/scifi/sf-28.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/scifi/sf-28.png",
    "frames_dir": "03_Frames/07_Weapons/scifi/sf-28/",
-   "group": "scifi"
+   "group": "scifi",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    30,
+    39
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -4,
+    7,
+    65,
+    47
+   ]
   },
   {
    "id": "sf-29",
    "name": "Турель-Стрілець",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Розкладається в точці й стріляє, поки не зруйнована.",
    "strip": "01_Sprites_1x/07_Weapons/scifi/sf-29.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/scifi/sf-29.png",
    "frames_dir": "03_Frames/07_Weapons/scifi/sf-29/",
-   "group": "scifi"
+   "group": "scifi",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    51,
+    20
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -3,
+    -9,
+    67,
+    77
+   ]
   },
   {
    "id": "sf-30",
    "name": "Револьверний Репітер",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Шість пострілів по колу; перезарядка вручну.",
    "strip": "01_Sprites_1x/07_Weapons/scifi/sf-30.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/scifi/sf-30.png",
    "frames_dir": "03_Frames/07_Weapons/scifi/sf-30/",
-   "group": "scifi"
+   "group": "scifi",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    57,
+    23
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -3,
+    3,
+    73,
+    56
+   ]
   },
   {
    "id": "sf-31",
    "name": "Рій-Ракет",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "П'ять ракет-міні розлітаються й наводяться.",
    "strip": "01_Sprites_1x/07_Weapons/scifi/sf-31.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/scifi/sf-31.png",
    "frames_dir": "03_Frames/07_Weapons/scifi/sf-31/",
-   "group": "scifi"
+   "group": "scifi",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    65,
+    35
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -8,
+    0,
+    93,
+    73
+   ]
   },
   {
    "id": "sf-32",
    "name": "Призма-Гармата",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Розщеплює промінь на три кольори; кожен б'є по-своєму.",
    "strip": "01_Sprites_1x/07_Weapons/scifi/sf-32.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/scifi/sf-32.png",
    "frames_dir": "03_Frames/07_Weapons/scifi/sf-32/",
-   "group": "scifi"
+   "group": "scifi",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    76,
+    37
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -8,
+    2,
+    96,
+    72
+   ]
   },
   {
    "id": "sf-33",
    "name": "Сейсмічний Молот",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Хвиля землі відкидає та оглушує.",
    "strip": "01_Sprites_1x/07_Weapons/scifi/sf-33.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/scifi/sf-33.png",
    "frames_dir": "03_Frames/07_Weapons/scifi/sf-33/",
-   "group": "scifi"
+   "group": "scifi",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    72,
+    65
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -11,
+    -1,
+    100,
+    89
+   ]
   },
   {
    "id": "hb-01",
    "name": "Рунний Револьвер",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Кожен постріл — руна; шоста руна вибухає.",
    "strip": "01_Sprites_1x/07_Weapons/hybrid/hb-01.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/hybrid/hb-01.png",
    "frames_dir": "03_Frames/07_Weapons/hybrid/hb-01/",
-   "group": "hybrid"
+   "group": "hybrid",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    54,
+    22
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -3,
+    1,
+    71,
+    59
+   ]
   },
   {
    "id": "hb-02",
    "name": "Руна-Бландербас",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Широкий розкид, зменшує шкоду з відстанню.",
    "strip": "01_Sprites_1x/07_Weapons/hybrid/hb-02.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/hybrid/hb-02.png",
    "frames_dir": "03_Frames/07_Weapons/hybrid/hb-02/",
-   "group": "hybrid"
+   "group": "hybrid",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    49,
+    24
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -10,
+    -3,
+    77,
+    62
+   ]
   },
   {
    "id": "hb-03",
    "name": "Гвинтівка-Посох",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Заряджений постріл, що проходить крізь стіни.",
    "strip": "01_Sprites_1x/07_Weapons/hybrid/hb-03.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/hybrid/hb-03.png",
    "frames_dir": "03_Frames/07_Weapons/hybrid/hb-03/",
-   "group": "hybrid"
+   "group": "hybrid",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    81,
+    40
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -12,
+    13,
+    106,
+    61
+   ]
   },
   {
    "id": "hb-04",
    "name": "Метальник Орбів",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Кидає орби, що вибухають через 2 секунди.",
    "strip": "01_Sprites_1x/07_Weapons/hybrid/hb-04.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/hybrid/hb-04.png",
    "frames_dir": "03_Frames/07_Weapons/hybrid/hb-04/",
-   "group": "hybrid"
+   "group": "hybrid",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    51,
+    29
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -6,
+    -8,
+    73,
+    71
+   ]
   },
   {
    "id": "hb-05",
    "name": "Рушниця-Ліхтар",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Світлові постріли; ослаблює нежить.",
    "strip": "01_Sprites_1x/07_Weapons/hybrid/hb-05.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/hybrid/hb-05.png",
    "frames_dir": "03_Frames/07_Weapons/hybrid/hb-05/",
-   "group": "hybrid"
+   "group": "hybrid",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    53,
+    25
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -10,
+    -9,
+    77,
+    66
+   ]
   },
   {
    "id": "hb-06",
    "name": "Жезл-Пістоль",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Швидкий магічний вогонь, малий розкид.",
    "strip": "01_Sprites_1x/07_Weapons/hybrid/hb-06.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/hybrid/hb-06.png",
    "frames_dir": "03_Frames/07_Weapons/hybrid/hb-06/",
-   "group": "hybrid"
+   "group": "hybrid",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    55,
+    24
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -6,
+    4,
+    79,
+    55
+   ]
   },
   {
    "id": "hb-07",
    "name": "Книга-Гармата",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Заряджає закляття, випускає потужний залп.",
    "strip": "01_Sprites_1x/07_Weapons/hybrid/hb-07.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/hybrid/hb-07.png",
    "frames_dir": "03_Frames/07_Weapons/hybrid/hb-07/",
-   "group": "hybrid"
+   "group": "hybrid",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    51,
+    27
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -7,
+    -10,
+    73,
+    75
+   ]
   },
   {
    "id": "hb-08",
    "name": "Кристал-Гвинтівка",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Заряд заморожує; другий заряд розбиває.",
    "strip": "01_Sprites_1x/07_Weapons/hybrid/hb-08.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/hybrid/hb-08.png",
    "frames_dir": "03_Frames/07_Weapons/hybrid/hb-08/",
-   "group": "hybrid"
+   "group": "hybrid",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    81,
+    40
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -12,
+    12,
+    111,
+    62
+   ]
   },
   {
    "id": "hb-09",
    "name": "Гармата-Череп",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Череп вибухає при влучанні; уламки летять навколо.",
    "strip": "01_Sprites_1x/07_Weapons/hybrid/hb-09.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/hybrid/hb-09.png",
    "frames_dir": "03_Frames/07_Weapons/hybrid/hb-09/",
-   "group": "hybrid"
+   "group": "hybrid",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    78,
+    50
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -9,
+    -7,
+    101,
+    87
+   ]
   },
   {
    "id": "hb-10",
    "name": "Арбалет Заклять",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Болт пускає коріння в цілі при влучанні.",
    "strip": "01_Sprites_1x/07_Weapons/hybrid/hb-10.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/hybrid/hb-10.png",
    "frames_dir": "03_Frames/07_Weapons/hybrid/hb-10/",
-   "group": "hybrid"
+   "group": "hybrid",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    53,
+    30
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -10,
+    -10,
+    80,
+    82
+   ]
   },
   {
    "id": "hb-11",
    "name": "Громовий Молот",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Удар гнучко викликає грім; ударна хвиля.",
    "strip": "01_Sprites_1x/07_Weapons/hybrid/hb-11.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/hybrid/hb-11.png",
    "frames_dir": "03_Frames/07_Weapons/hybrid/hb-11/",
-   "group": "hybrid"
+   "group": "hybrid",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    58,
+    64
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -6,
+    10,
+    90,
+    70
+   ]
   },
   {
    "id": "hb-12",
    "name": "Змія-Пістолет",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Постріл-змія: ганяється за ворогом по землі.",
    "strip": "01_Sprites_1x/07_Weapons/hybrid/hb-12.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/hybrid/hb-12.png",
    "frames_dir": "03_Frames/07_Weapons/hybrid/hb-12/",
-   "group": "hybrid"
+   "group": "hybrid",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    52,
+    23
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -3,
+    2,
+    79,
+    58
+   ]
   },
   {
    "id": "bw-01",
    "name": "Магічний Лук",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Стріли-світло; у польоті розщеплюються надвоє.",
    "strip": "01_Sprites_1x/07_Weapons/hybrid/bw-01.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/hybrid/bw-01.png",
    "frames_dir": "03_Frames/07_Weapons/hybrid/bw-01/",
-   "group": "hybrid"
+   "group": "hybrid",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    53,
+    47
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    5,
+    5,
+    64,
+    88
+   ]
   },
   {
    "id": "bw-02",
    "name": "Рунний Лук",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Руни на стрілі подвоюють шкоду по позначеному.",
    "strip": "01_Sprites_1x/07_Weapons/hybrid/bw-02.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/hybrid/bw-02.png",
    "frames_dir": "03_Frames/07_Weapons/hybrid/bw-02/",
-   "group": "hybrid"
+   "group": "hybrid",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    55,
+    47
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    4,
+    2,
+    66,
+    94
+   ]
   },
   {
    "id": "bw-03",
    "name": "Кришталевий Лук",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Крижані стріли пробивають і сповільнюють.",
    "strip": "01_Sprites_1x/07_Weapons/hybrid/bw-03.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/hybrid/bw-03.png",
    "frames_dir": "03_Frames/07_Weapons/hybrid/bw-03/",
-   "group": "hybrid"
+   "group": "hybrid",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    53,
+    47
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    4,
+    6,
+    63,
+    86
+   ]
   },
   {
    "id": "bw-04",
    "name": "Вогняний Лук",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Паляча стріла лишає вогонь на землі.",
    "strip": "01_Sprites_1x/07_Weapons/hybrid/bw-04.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/hybrid/bw-04.png",
    "frames_dir": "03_Frames/07_Weapons/hybrid/bw-04/",
-   "group": "hybrid"
+   "group": "hybrid",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    53,
+    47
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    7,
+    0,
+    59,
+    94
+   ]
   },
   {
    "id": "nm-01",
    "name": "Меч",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Збалансована арка змаху.",
    "strip": "01_Sprites_1x/07_Weapons/normal/nm-01.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/normal/nm-01.png",
    "frames_dir": "03_Frames/07_Weapons/normal/nm-01/",
-   "group": "normal"
+   "group": "normal",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    58,
+    30
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -10,
+    9,
+    83,
+    45
+   ]
   },
   {
    "id": "nm-02",
    "name": "Сокира",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Повільна, але важка; ламає щити.",
    "strip": "01_Sprites_1x/07_Weapons/normal/nm-02.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/normal/nm-02.png",
    "frames_dir": "03_Frames/07_Weapons/normal/nm-02/",
-   "group": "normal"
+   "group": "normal",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    47,
+    46
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -9,
+    8,
+    80,
+    54
+   ]
   },
   {
    "id": "nm-03",
    "name": "Спис",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Довга досяжність; випад по прямій.",
    "strip": "01_Sprites_1x/07_Weapons/normal/nm-03.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/normal/nm-03.png",
    "frames_dir": "03_Frames/07_Weapons/normal/nm-03/",
-   "group": "normal"
+   "group": "normal",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    84,
+    45
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -7,
+    27,
+    107,
+    44
+   ]
   },
   {
    "id": "nm-04",
    "name": "Булава",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Оглушає при влучанні; ефективна проти броні.",
    "strip": "01_Sprites_1x/07_Weapons/normal/nm-04.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/normal/nm-04.png",
    "frames_dir": "03_Frames/07_Weapons/normal/nm-04/",
-   "group": "normal"
+   "group": "normal",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    55,
+    30
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -10,
+    8,
+    82,
+    44
+   ]
   },
   {
    "id": "nm-05",
    "name": "Лук",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Класичні стріли, потрібна точність.",
    "strip": "01_Sprites_1x/07_Weapons/normal/nm-05.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/normal/nm-05.png",
    "frames_dir": "03_Frames/07_Weapons/normal/nm-05/",
-   "group": "normal"
+   "group": "normal",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    45,
+    31
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -1,
+    -12,
+    60,
+    88
+   ]
   },
   {
    "id": "nm-06",
    "name": "Арбалет",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Повільна стрільба, велика шкода.",
    "strip": "01_Sprites_1x/07_Weapons/normal/nm-06.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/normal/nm-06.png",
    "frames_dir": "03_Frames/07_Weapons/normal/nm-06/",
-   "group": "normal"
+   "group": "normal",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    51,
+    30
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -11,
+    -4,
+    77,
+    71
+   ]
   },
   {
    "id": "nm-07",
    "name": "Кинджал",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Дуже швидкий; подвійна шкода зі спини.",
    "strip": "01_Sprites_1x/07_Weapons/normal/nm-07.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/normal/nm-07.png",
    "frames_dir": "03_Frames/07_Weapons/normal/nm-07/",
-   "group": "normal"
+   "group": "normal",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    45,
+    31
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -9,
+    13,
+    67,
+    38
+   ]
   },
   {
    "id": "nm-08",
    "name": "Молот",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Дуже повільний; ударна хвиля.",
    "strip": "01_Sprites_1x/07_Weapons/normal/nm-08.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/normal/nm-08.png",
    "frames_dir": "03_Frames/07_Weapons/normal/nm-08/",
-   "group": "normal"
+   "group": "normal",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    68,
+    61
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -5,
+    15,
+    99,
+    61
+   ]
   },
   {
    "id": "nm-09",
    "name": "Батіг",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Довгий радіус; тягне ворога.",
    "strip": "01_Sprites_1x/07_Weapons/normal/nm-09.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/normal/nm-09.png",
    "frames_dir": "03_Frames/07_Weapons/normal/nm-09/",
-   "group": "normal"
+   "group": "normal",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    88,
+    45
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -1,
+    25,
+    79,
+    51
+   ]
   },
   {
    "id": "nm-10",
    "name": "Ціп",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Кулька рухається, шкода залежить від розмаху.",
    "strip": "01_Sprites_1x/07_Weapons/normal/nm-10.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/normal/nm-10.png",
    "frames_dir": "03_Frames/07_Weapons/normal/nm-10/",
-   "group": "normal"
+   "group": "normal",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    36,
+    41
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -8,
+    11,
+    69,
+    52
+   ]
   },
   {
    "id": "nm-11",
    "name": "Алебарда",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Колота й рубана атака в довгій дузі.",
    "strip": "01_Sprites_1x/07_Weapons/normal/nm-11.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/normal/nm-11.png",
    "frames_dir": "03_Frames/07_Weapons/normal/nm-11/",
-   "group": "normal"
+   "group": "normal",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    90,
+    44
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -7,
+    16,
+    109,
+    64
+   ]
   },
   {
    "id": "nm-12",
    "name": "Праща",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
    "fps": 8,
    "note": "Камінь по дузі; обмежені боєприпаси.",
    "strip": "01_Sprites_1x/07_Weapons/normal/nm-12.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/normal/nm-12.png",
    "frames_dir": "03_Frames/07_Weapons/normal/nm-12/",
-   "group": "normal"
+   "group": "normal",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    59,
+    42
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    8,
+    30,
+    59,
+    60
+   ]
   },
   {
    "id": "nm-13",
    "name": "Метальні Ножі",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Три ножі за раз; швидкі.",
    "strip": "01_Sprites_1x/07_Weapons/normal/nm-13.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/normal/nm-13.png",
    "frames_dir": "03_Frames/07_Weapons/normal/nm-13/",
-   "group": "normal"
+   "group": "normal",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    43,
+    31
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -8,
+    2,
+    64,
+    59
+   ]
   },
   {
    "id": "nm-14",
    "name": "Дубина",
-   "width": 16,
-   "height": 16,
-   "frames": 4,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
    "fps": 8,
    "note": "Проста, але потужна; відкидає ворога.",
    "strip": "01_Sprites_1x/07_Weapons/normal/nm-14.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/normal/nm-14.png",
    "frames_dir": "03_Frames/07_Weapons/normal/nm-14/",
-   "group": "normal"
+   "group": "normal",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    55,
+    30
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -9,
+    7,
+    84,
+    48
+   ]
   },
   {
    "id": "gun-new-01",
    "name": "Двостволка",
-   "width": 16,
-   "height": 16,
-   "frames": 1,
-   "fps": 0,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
+   "fps": 8,
    "note": "16×16, націлений вправо, як інша зброя паку.",
    "strip": "01_Sprites_1x/07_Weapons/normal/gun-new-01.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/normal/gun-new-01.png",
    "frames_dir": "03_Frames/07_Weapons/normal/gun-new-01/",
-   "group": "normal"
+   "group": "normal",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    79,
+    38
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -6,
+    21,
+    98,
+    53
+   ]
   },
   {
    "id": "gun-new-02",
    "name": "Авто-дробовик",
-   "width": 16,
-   "height": 16,
-   "frames": 1,
-   "fps": 0,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
+   "fps": 8,
    "note": "16×16, націлений вправо, як інша зброя паку.",
    "strip": "01_Sprites_1x/07_Weapons/normal/gun-new-02.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/normal/gun-new-02.png",
    "frames_dir": "03_Frames/07_Weapons/normal/gun-new-02/",
-   "group": "normal"
+   "group": "normal",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    79,
+    39
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -9,
+    16,
+    101,
+    61
+   ]
   },
   {
    "id": "gun-new-03",
    "name": "Жаканник",
-   "width": 16,
-   "height": 16,
-   "frames": 1,
-   "fps": 0,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
+   "fps": 8,
    "note": "16×16, націлений вправо, як інша зброя паку.",
    "strip": "01_Sprites_1x/07_Weapons/normal/gun-new-03.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/normal/gun-new-03.png",
    "frames_dir": "03_Frames/07_Weapons/normal/gun-new-03/",
-   "group": "normal"
+   "group": "normal",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    79,
+    38
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -6,
+    18,
+    98,
+    57
+   ]
   },
   {
    "id": "gun-new-04",
    "name": "Обріз",
-   "width": 16,
-   "height": 16,
-   "frames": 1,
-   "fps": 0,
+   "width": 32.0,
+   "height": 32.0,
+   "frames": 6,
+   "fps": 8,
    "note": "16×16, націлений вправо, як інша зброя паку.",
    "strip": "01_Sprites_1x/07_Weapons/normal/gun-new-04.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/normal/gun-new-04.png",
    "frames_dir": "03_Frames/07_Weapons/normal/gun-new-04/",
-   "group": "normal"
+   "group": "normal",
+   "grip": [
+    20,
+    32
+   ],
+   "muzzle": [
+    46,
+    22
+   ],
+   "density": 2,
+   "pw": 64,
+   "ph": 64,
+   "cols": 6,
+   "trim": [
+    -4,
+    3,
+    64,
+    58
+   ]
   },
   {
    "id": "gun-new-05",
    "name": "Помпа",
-   "width": 16,
-   "height": 16,
-   "frames": 1,
-   "fps": 0,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
+   "fps": 8,
    "note": "16×16, націлений вправо, як інша зброя паку.",
    "strip": "01_Sprites_1x/07_Weapons/normal/gun-new-05.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/normal/gun-new-05.png",
    "frames_dir": "03_Frames/07_Weapons/normal/gun-new-05/",
-   "group": "normal"
+   "group": "normal",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    80,
+    37
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -7,
+    20,
+    101,
+    53
+   ]
   },
   {
    "id": "gun-new-06",
    "name": "Барабанний дробовик",
-   "width": 16,
-   "height": 16,
-   "frames": 1,
-   "fps": 0,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 6,
+   "fps": 8,
    "note": "16×16, націлений вправо, як інша зброя паку.",
    "strip": "01_Sprites_1x/07_Weapons/normal/gun-new-06.png",
    "strip_x4": "02_Sprites_4x/07_Weapons/normal/gun-new-06.png",
    "frames_dir": "03_Frames/07_Weapons/normal/gun-new-06/",
-   "group": "normal"
+   "group": "normal",
+   "grip": [
+    30,
+    48
+   ],
+   "muzzle": [
+    79,
+    33
+   ],
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 6,
+   "trim": [
+    -9,
+    13,
+    102,
+    60
+   ]
   }
  ]
 }

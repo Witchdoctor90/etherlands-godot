@@ -158,7 +158,7 @@ func _build_heroes() -> void:
 	for i in others.size():
 		var id: String = others[i]
 		var open := Meta.unlocked(id)
-		var node := _station("hero-%s-idle" % id, places[i], String(Data.heroes[id]["name"]).to_upper(), "PICK" if open else "UNLOCK",
+		var node := _station(Skins.strip(id, "idle"), places[i], String(Data.heroes[id]["name"]).to_upper(), "PICK" if open else "UNLOCK",
 			"@hero:" + id if open else "@locked:" + id, "")
 		if not open:
 			node.modulate = Color(0.5, 0.45, 0.72)
@@ -299,7 +299,7 @@ func _caption(text: String, at: Vector2, color: Color) -> Label:
 func _picture(sprite: String, at: Vector2) -> AnimatedSprite2D:
 	var node := AnimatedSprite2D.new()
 	node.sprite_frames = SpriteLibrary.animations({"idle": sprite}, [])
-	node.offset = Vector2(0, -SpriteLibrary.frame(sprite).get_height() / 2.0)
+	node.offset = Vector2(0, -SpriteLibrary.body(sprite).end.y)
 	node.position = at
 	_world.add_child(node)
 	node.play(&"idle")
@@ -341,9 +341,11 @@ var _said: Label
 ## Puts on what the wardrobe chose and says its name over the hero.
 func dressed() -> void:
 	var hero: String = SaveGame.data["hero"]
-	_hero.wear_dye(Skins.dye(hero))
-	var text := Skins.title(hero)
-	if Skins.count() == 0:
+	_hero.wear_outfit()
+	var suit := Skins.outfit(hero)
+	_hero.wear_dye(Color.TRANSPARENT if suit != "" else Skins.dye(hero))
+	var text: String = Skins.OUTFIT_NAMES[suit] if suit != "" else Skins.title(hero)
+	if suit == "" and Skins.count() == 0:
 		var row: Dictionary = Meta.achievements[Skins.ALL[Skins.closest()][2]]
 		text = "No colours yet: %s" % String(row["text"]).to_lower()
 	if is_instance_valid(_said):

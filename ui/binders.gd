@@ -159,11 +159,11 @@ func _portrait(node: Dictionary, sprite: String) -> void:
 
 
 func _hero_art(node: Dictionary, hero: String) -> void:
-	_portrait(node, "hero-%s-idle" % hero)
+	_portrait(node, Skins.strip(hero, "idle"))
 
 
 func _face(node: Dictionary, hero: String) -> void:
-	_portrait(node, "por-hero-%s" % hero)
+	_portrait(node, Skins.face(hero))
 
 
 func _images(of: Dictionary = view.tree) -> Array:
@@ -1041,8 +1041,19 @@ func _Wardrobe() -> void:
 		View.hide_node(view.first(chip))
 	var hero := _hero()
 	var on := Skins.worn(hero)
-	_portrait(_box(Rect2(52, 118, 160, 160), "rgba(0, 0, 0, 0)"), "hero-%s-idle" % hero)
-	_label(Rect2(52, 284, 160, 18), String(Data.heroes[hero]["name"]).to_upper(), 15, "rgb(174, 244, 255)")
+	_portrait(_box(Rect2(52, 80, 160, 150), "rgba(0, 0, 0, 0)"), Skins.strip(hero, "idle"))
+	_label(Rect2(52, 232, 160, 18), String(Data.heroes[hero]["name"]).to_upper(), 15, "rgb(174, 244, 255)")
+	var suit := Skins.outfit(hero)
+	var top := 256.0
+	for id: String in Skins.OUTFITS[hero]:
+		var mine := Skins.owned(id)
+		var can := mine or (Skins.sold(id) and Store.gems >= Skins.PRICE)
+		var button := _box(Rect2(46, top, 182, 40), "rgb(54, 44, 92)" if id == suit else "rgb(30, 24, 52)")
+		_label(Rect2(54, top + 5, 170, 16), Skins.OUTFIT_NAMES[id], 13, "rgb(255, 228, 94)")
+		var says := "Worn - tap to take off" if id == suit else "Wear" if mine else "%d gems" % Skins.PRICE if Skins.sold(id) else "Sold in winter"
+		_label(Rect2(54, top + 22, 170, 14), says, 11, "rgb(92, 240, 127)" if id == suit else "rgb(255, 255, 255)" if can else "rgb(154, 140, 214)")
+		View.on(button, "@outfit:" + id)
+		top += 46.0
 	var y := 76.0
 	for id: String in [""] + Skins.ALL.keys():
 		var free := id == "" or Skins.earned(id)

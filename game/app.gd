@@ -264,6 +264,10 @@ func _progress(command: String, argument: String, action: String) -> bool:
 			Sound.play("buy" if done else "error")
 		"@variant":
 			Sound.play("buy" if Variants.toggle(SaveGame.data["hero"]) else "error")
+		"@outfit":
+			Sound.play("buy" if Skins.dress(SaveGame.data["hero"], argument) else "error")
+			if lobby:
+				lobby.dressed()
 		"@wear":
 			Skins.wear(SaveGame.data["hero"], "" if argument == "own" else argument)
 			Sound.play("buy")
