@@ -11,7 +11,7 @@ signal tell(shape: Dictionary)
 signal phased(boss: Node2D, phase: int)
 
 ## How much larger than its sprite a boss is drawn, and how much wider it is to hit.
-const FEET := {"boss": 35.0, "mini": 14.0}
+const FEET := {"boss": 35.0, "mini": 12.0}
 ## The blow of a mini-boss lands this long after it starts to move, and its last raised frame.
 const MINI_SWING := 0.6
 const MINI_RAISED := 5
@@ -146,7 +146,7 @@ func setup_boss(kind: String, health: float, damage_scale: float) -> void:
 	if _boss["kind"] == "mini":
 		top = -(ground + box.position.y)
 		chest = top - box.size.y / 2.0
-		girth = clampf(box.size.x * 0.3, radius, 26.0)
+		girth = clampf(box.size.x * 0.3, radius, 20.0)
 	_status_icon.position.y = ground + box.position.y - 6.0
 	# The bubble is round the body it guards, wherever the sprite has it.
 	_box = box

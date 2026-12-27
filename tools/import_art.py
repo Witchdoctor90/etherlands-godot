@@ -13,6 +13,9 @@ ROOT = "assets/sprites/"
 MARGIN = 12
 LIMIT = 4096
 NEW_ATLAS = "22_Art"
+# Wings, tails and long backs: at the common scale these would outweigh stronger foes.
+BROAD = ["lib-book", "spider", "hoard-drake", "bat", "cave-bat", "garden-bee", "lib-ink", "wolf", "ice-wolf", "skullfly",
+         "hoard-dragon", "cave-bear", "cave-batking", "mini-cave", "mini-garden"]
 
 index = json.load(open(os.path.join(PACK, "index.json"), encoding="utf-8"))
 pack = {}
@@ -40,6 +43,10 @@ def wanted(sprite):
 
 def density(sprite, category, entry):
     width, height = entry["frame_w"], entry["frame_h"]
+    # Size means weight in this game: foes are drawn denser, so that the common ones stay below the hero.
+    if category in ("enemies", "mini") and width >= 96:
+        broad = re.match(r"(%s)(-(idle|move|windup|attack|shoot|hit|death))?$" % "|".join(BROAD), sprite)
+        return (3.5 if broad else 2.6) if category == "mini" else (4.5 if broad else 3.5)
     old = where.get(sprite, (None, None))[1]
     if old:
         if "density" in old:
@@ -56,8 +63,6 @@ def density(sprite, category, entry):
         return 2 if width >= 960 else 1
     if category == "npcs":
         return 2 if width >= 48 else 1
-    if category in ("enemies", "mini"):
-        return 2 if width >= 96 else 1
     if category == "bosses":
         return 2 if width >= 192 or sprite.endswith("proj") else 1
     return 1

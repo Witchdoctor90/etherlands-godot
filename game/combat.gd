@@ -59,7 +59,7 @@ func fire(hero: Node2D, damage: float) -> void:
 	var weapon: Dictionary = hero.weapon
 	var from: Vector2 = hero.position + Vector2(0, -6) + hero.aim * 10
 	# A foe standing right on the hero would be behind the muzzle: the shot starts at the chest.
-	if hero.target and hero.position.distance_to(hero.target.position) < hero.target.radius + 10:
+	if hero.target and hero.position.distance_to(hero.target.position) < hero.target.radius + 12:
 		from = hero.position + Vector2(0, -6)
 	var status: String = weapon["status"]
 	var chance: float = weapon["chance"]

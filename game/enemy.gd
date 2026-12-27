@@ -80,19 +80,19 @@ var is_boss := false
 ## Sprite left on the floor after death.
 var remains := ""
 var status := Status.new()
-## How far the feet of a sprite are from the bottom of its canvas, and below its place on the floor.
-const SOLE := 4.0
+## How far the feet of a sprite are from the bottom of its canvas, in its own pixels, and below its place on the floor.
+const SOLE := 8.0
 const STEP := 3.0
 ## A flier hangs this far off the floor, however high it is drawn.
-const HOVER := 6.0
+const HOVER := 5.0
 ## No shot has to be aimed higher than this, or a foe right in front could not be met.
 const HIGH := 18.0
 ## The tint of a warning; the raised arm says the rest.
 const GLOW := Color(1.35, 1.12, 0.8)
 ## A ring of shots flies at the height of the hero's chest, or it would pass overhead.
 const LOW := Vector2(0, -6)
-const SMALL := 7.0
-const LARGE := 10.0
+const SMALL := 5.0
+const LARGE := 7.5
 ## How long a blow is seen, and the least time between two flinches.
 const BLOW := 0.36
 const FLINCH := 0.2
@@ -136,8 +136,7 @@ func setup(enemy_id: String, health_scale := 1.0, damage_scale := 1.0) -> void:
 	_timer = 0.8 + randf()
 	_turn = 1.0 if randf() < 0.5 else -1.0
 	remains = _row["remains"]
-	var canvas := Vector2(SpriteLibrary.entry(id)["width"], SpriteLibrary.entry(id)["height"])
-	radius = LARGE if canvas.y >= 60 and _row["cost"] >= 6 else SMALL
+	radius = LARGE if _row["cost"] >= 6 else SMALL
 	build(strips(id), 0.0)
 	for animation: StringName in [&"windup", &"attack", &"hit"]:
 		if _sprite.sprite_frames.has_animation(animation):
@@ -162,7 +161,8 @@ static func fall(kind: String) -> String:
 
 ## Height of the middle of the canvas over the floor when the feet are where they are drawn.
 static func lift(kind: String, large := 1.0) -> float:
-	return STEP + (SOLE - float(SpriteLibrary.entry(kind)["height"]) / 2.0) * large
+	var data := SpriteLibrary.entry(kind)
+	return STEP + (SOLE / float(data.get("density", 1.0)) - float(data["height"]) / 2.0) * large
 
 
 ## Puts the sprite on its feet and measures it.
@@ -217,10 +217,11 @@ func _act_out(delta: float) -> void:
 		return
 	_sprite.speed_scale = 1.0
 	if wanted == &"move":
-		var stride := float(SpriteLibrary.entry(id.trim_suffix("-idle") + "-move").get("stride", 0.0))
+		var walk := SpriteLibrary.entry(id.trim_suffix("-idle") + "-move")
+		var stride := float(walk.get("stride", 0.0)) / float(walk.get("density", 1.0))
 		if stride > 0:
 			var turn := frames.get_frame_count(&"move") / frames.get_animation_speed(&"move")
-			_sprite.speed_scale = clampf(pace * turn / (stride / 2.0 * _sprite.scale.x), 0.4, 2.2)
+			_sprite.speed_scale = clampf(pace * turn / (stride * _sprite.scale.x), 0.4, 2.2)
 
 
 func _strike() -> void:
@@ -393,7 +394,7 @@ func step(delta: float, hero: Node2D) -> void:
 	if room and wanted != Vector2.ZERO and not room.walks(position, hero.position):
 		wanted = room.way(position, hero.position) * wanted.length()
 	# Whoever has reached the hero stands beside it, not on it.
-	if _charge_left <= 0 and position.distance_to(hero.position) < radius + 2 and wanted.dot(position.direction_to(hero.position)) > 0:
+	if _charge_left <= 0 and position.distance_to(hero.position) < radius + 4 and wanted.dot(position.direction_to(hero.position)) > 0:
 		wanted = Vector2.ZERO
 	# Whoever the wind holds cannot walk away from it.
 	velocity = (Vector2.ZERO if pull != Vector2.ZERO else wanted) + _knockback + pull + spread * pace
@@ -429,7 +430,7 @@ func step(delta: float, hero: Node2D) -> void:
 			fell = position
 			position = footing
 			_knockback = Vector2.ZERO
-	if pace > 0 and position.distance_to(hero.position) < radius + 4:
+	if pace > 0 and position.distance_to(hero.position) < radius + 6:
 		if _row["cooldown"] <= 0 and _blow_left <= -0.4 and _fuse < 0:
 			_strike()
 		hero.hurt(damage, called())

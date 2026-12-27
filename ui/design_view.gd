@@ -417,7 +417,11 @@ func _node(node: Dictionary, tint: Color) -> void:
 				index = int(_now() * float(data.get("fps", 6)) + rect.position.x / 90.0) % int(data["frames"])
 			# Foes stand on canvases made for their widest blow: a slot shows the body alone.
 			if Data.enemies.has(picture) or picture.begins_with("mini-"):
-				_fit(rect.grow(-rect.size.x * 0.06), SpriteLibrary.icon(picture), tint)
+				var body := SpriteLibrary.icon(picture)
+				var most := rect.size * 0.86
+				# All fill the slot alike, whatever their size in the game.
+				var size := body.get_size() * minf(most.x / body.get_width(), most.y / body.get_height())
+				draw_texture_rect(body, Rect2(rect.get_center() - size / 2.0, size), false, tint)
 			else:
 				_fit(rect, SpriteLibrary.icon(picture) if Data.weapons.has(picture) else SpriteLibrary.frame(picture, index), tint)
 		for i in range(shadows.size() - 1, -1, -1):
