@@ -18,6 +18,19 @@ func _check(ok: bool, what: String) -> void:
 		print("FAIL ", what)
 
 
+## Every picture, figure and sound of the story is there, and its words can be read.
+func _tell(pages: Array) -> void:
+	var Sprites: GDScript = load("res://scripts/sprite_library.gd")
+	for page: Dictionary in pages:
+		_check(not Sprites.entry(page["art"]).is_empty(), "picture " + page["id"])
+		_check(page.get("say", "").length() <= 80, "short words " + page["id"])
+		_check(page["play"] in ["loop", "once", "pingpong", "still", "turn", "burst"], "motion " + page["id"])
+		if page.has("sound"):
+			_check(root.get_node("Sound")._files.has(page["sound"]), "sound %s of %s" % [page["sound"], page["id"]])
+		for layer: Dictionary in page.get("layers", []):
+			_check(not Sprites.entry(layer["sprite"]).is_empty(), "figure %s of %s" % [layer["sprite"], page["id"]])
+
+
 func _process(_delta: float) -> bool:
 	_frame += 1
 	var save: Node = root.get_node("SaveGame")
@@ -30,6 +43,8 @@ func _process(_delta: float) -> bool:
 		20:
 			var story: CanvasLayer = _app.story
 			var pages: int = story.PAGES.size()
+			_check(pages > 20, "the whole story")
+			_tell(story.PAGES)
 			for i in pages - 1:
 				story.turn()
 			_check(story.page == pages - 1, "every picture")
@@ -39,6 +54,9 @@ func _process(_delta: float) -> bool:
 			_app.open_menu()
 			_app.act("@lobby")
 			_check(not is_instance_valid(_app.story), "told only once")
+			_app.act("@story")
+			_check(is_instance_valid(_app.story), "told again from the settings")
+			_app.story.finish()
 			_app.open_menu()
 			save.data.erase("intro_seen")
 			_app.act("@lobby")

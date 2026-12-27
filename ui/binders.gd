@@ -1446,13 +1446,12 @@ func _SettingsGraphics() -> void:
 func _SettingsAccount() -> void:
 	_settings()
 	# The run journal leaves the phone only this way, by the player's hand.
-	# No translations yet: the row that offers them goes, and the rest move up.
-	var language := _row("Language")
-	var top: float = language["rect"].position.y
-	View.hide_node(language)
-	for row: Dictionary in view.by_class("row"):
-		if row["rect"].position.y > top:
-			View.move(row, Vector2(0, -language["rect"].size.y))
+	# No translations yet: the row that would offer them shows the story again.
+	var tale := _row("Language")
+	_text("Language", "The story")
+	_text("English", "Watch again")
+	View.hide_node(view.by_class("i-down", tale)[0])
+	View.on(tale, "@story")
 	_text("Synced 2 min ago", "Copied, now paste it" if app.picked.get("copied", false) else "Runs recorded: %d" % Journal.runs())
 	_text("Cloud save", "Run log")
 	View.on(view.first("Sync now"), "@copy_log")

@@ -64,7 +64,7 @@ var result: Dictionary:
 		return _result
 ## Victories before the game asks to be rated.
 const RATE_AFTER := 3
-## The wordless story, while it is on show.
+## The story, while it is on show.
 var story: CanvasLayer
 ## Which rewarded ad is being watched.
 var _ad := ""
@@ -310,6 +310,9 @@ func _progress(command: String, argument: String, action: String) -> bool:
 			Store.restore()
 		"@privacy":
 			OS.shell_open("https://github.com/Witchdoctor90/etherlands-godot/blob/main/PRIVACY.md")
+		"@story":
+			story = Intro.new()
+			add_child(story)
 		"@credits":
 			OS.shell_open("https://github.com/Witchdoctor90/etherlands-godot/blob/main/CREDITS.md")
 		"@rate":
