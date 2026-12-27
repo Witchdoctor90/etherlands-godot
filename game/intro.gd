@@ -25,7 +25,6 @@ var _stage := Control.new()
 var _now: Page
 var _words := Label.new()
 var _band := ColorRect.new()
-var _chapter := Label.new()
 var _line := ColorRect.new()
 var _white := ColorRect.new()
 var _shake := 0.0
@@ -50,10 +49,9 @@ func _ready() -> void:
 	_words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_text(_chapter, 10, Color("ffe45e"))
 	_line.color = Color("ffe45e", 0.8)
 	add_child(_line)
-	for node: Control in [_stage, _white, _band, _words, _chapter, _line]:
+	for node: Control in [_stage, _white, _band, _words, _line]:
 		node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var skip := Button.new()
 	skip.text = "SKIP"
@@ -108,10 +106,6 @@ func _show() -> void:
 	_words.modulate.a = 0.0
 	_band.visible = _words.text != ""
 	create_tween().tween_property(_words, "modulate:a", 1.0, FADE).set_delay(0.15)
-	for back in range(page, -1, -1):
-		if PAGES[back].has("chapter"):
-			_chapter.text = PAGES[back]["chapter"]
-			break
 	if data.has("sound") and float(data.get("sound_at", 0.0)) <= 0.0:
 		Sound.play(data["sound"])
 
@@ -154,7 +148,6 @@ func _lay_out() -> void:
 	_band.size = Vector2(area.size.x, tall)
 	_words.position = _band.position + Vector2(6, 0)
 	_words.size = _band.size - Vector2(12, 2)
-	_chapter.position = area.position + Vector2(10, 8)
 	_line.position = Vector2(area.position.x, area.end.y - 2)
 	_line.size = Vector2(area.size.x * (page + clampf(1.0 - _left / _now.length, 0.0, 1.0)) / PAGES.size(), 2)
 
