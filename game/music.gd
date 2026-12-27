@@ -31,6 +31,9 @@ var level := 1.0
 var enabled := true
 ## Heard through a wall: a menu over the run, or a hero about to fall.
 var muffled := false
+## Something else plays, the story's own music: this one falls silent and comes back slowly.
+var hushed := false
+var _quiet := 1.0
 
 var _players: Array[AudioStreamPlayer] = [AudioStreamPlayer.new(), AudioStreamPlayer.new()]
 var _tracks := ["", ""]
@@ -139,6 +142,7 @@ static func rule(from: String, to: String) -> Dictionary:
 
 
 func step(delta: float) -> void:
+	_quiet = move_toward(_quiet, 0.0 if hushed else 1.0, delta / (0.5 if hushed else 2.5))
 	_filter.cutoff_hz = exp(move_toward(log(_filter.cutoff_hz), log(MUFFLED_CUTOFF if muffled else OPEN_CUTOFF), delta * 8.0))
 	if not enabled:
 		return
@@ -234,5 +238,5 @@ func _apply() -> void:
 	if fading():
 		_shut(1 - _now, WIDE_CUTOFF * pow(SHUT_CUTOFF / WIDE_CUTOFF, share))
 		_shut(_now, SHUT_CUTOFF * pow(WIDE_CUTOFF / SHUT_CUTOFF, share))
-	_players[_now].volume_db = linear_to_db(maxf(level * pow(sin(share * PI / 2), 0.7), 0.0001))
-	_players[1 - _now].volume_db = linear_to_db(maxf(level * pow(maxf(cos(share * PI / 2), 0.0), 0.7), 0.0001))
+	_players[_now].volume_db = linear_to_db(maxf(level * _quiet * pow(sin(share * PI / 2), 0.7), 0.0001))
+	_players[1 - _now].volume_db = linear_to_db(maxf(level * _quiet * pow(maxf(cos(share * PI / 2), 0.0), 0.7), 0.0001))

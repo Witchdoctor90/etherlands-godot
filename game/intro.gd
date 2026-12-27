@@ -5,6 +5,7 @@ extends CanvasLayer
 signal ended
 
 const Page := preload("res://game/story_page.gd")
+const Voices := preload("res://game/story_sound.gd")
 const STORY := "res://data/story.json"
 const FONT := preload("res://assets/fonts/pixelify-sans-latin-700-normal.woff2")
 const INK := Color("0b0816")
@@ -34,6 +35,8 @@ var _skip: Button
 var _entered := false
 var _stage := Control.new()
 var _now: Page
+var _sound := Voices.new()
+var _leapt := false
 var _words := Label.new()
 var _band := ColorRect.new()
 var _line := ColorRect.new()
@@ -76,6 +79,7 @@ func _ready() -> void:
 	skip.size = Vector2(48, 24)
 	skip.pressed.connect(finish)
 	add_child(skip)
+	Sound.add_child(_sound)
 	_show()
 
 
@@ -88,15 +92,18 @@ func _text(label: Label, size: int, color: Color) -> void:
 	add_child(label)
 
 
-## How long a page stays: as asked, but never less than its caption takes to read.
+## How long a page stays: as asked, but never less than its caption takes to read or to be told.
 static func seconds(data: Dictionary) -> float:
+	if data.has("voice"):
+		return data["seconds"]
 	var words := String(data.get("say", ""))
 	return maxf(float(data.get("seconds", 3.5)), LOOK + words.length() / LETTERS if words != "" else 0.0)
 
 
 func _show() -> void:
 	var data: Dictionary = PAGES[page]
-	_left = seconds(data)
+	# A page that ended between two frames owes the rest to the next, or the music would run ahead.
+	_left = seconds(data) + maxf(minf(_left, 0.0), -0.2)
 	_shown = 0.0
 	_hit = false
 	_shake = 0.0
@@ -105,7 +112,7 @@ func _show() -> void:
 	SpriteLibrary.forget()
 	_now = Page.new()
 	_now.data = data
-	_now.length = _left
+	_now.length = seconds(data)
 	_stage.add_child(_now)
 	if page + 1 < PAGES.size():
 		SpriteLibrary.warm(Page.sprites(PAGES[page + 1]))
@@ -118,8 +125,8 @@ func _show() -> void:
 	_words.modulate.a = 0.0
 	_band.visible = _words.text != ""
 	create_tween().tween_property(_words, "modulate:a", 1.0, FADE).set_delay(0.15)
-	if data.has("sound") and float(data.get("sound_at", 0.0)) <= 0.0:
-		Sound.play(data["sound"])
+	_sound.page(data, _leapt)
+	_leapt = false
 
 
 func _process(delta: float) -> void:
@@ -128,17 +135,9 @@ func _process(delta: float) -> void:
 			_shown += delta
 			_lay_out()
 		return
-	var before := _shown
 	_shown += delta
 	_left -= delta
 	var data: Dictionary = PAGES[page]
-	var at := float(data.get("sound_at", 0.0))
-	if data.has("sound") and at > 0.0 and before < at and _shown >= at:
-		Sound.play(data["sound"])
-	# A hammer falls again and again.
-	var again := float(data.get("sound_every", 0.0))
-	if again > 0.0 and before > at and floorf((before - at) / again) < floorf((_shown - at) / again):
-		Sound.play(data["sound"])
 	if not _hit and _shown >= float(data.get("hit", 0.0)):
 		_hit = true
 		_shake = float(data.get("shake", 0.0))
@@ -172,6 +171,7 @@ func _lay_out() -> void:
 func _on_input(event: InputEvent) -> void:
 	# A moment on each page first, so that one long press does not fly through.
 	if not _over and event is InputEventMouseButton and event.pressed and _shown > FADE:
+		_leapt = true
 		if event.position.x < get_viewport().get_visible_rect().size.x * BACK and page > 0:
 			page -= 1
 			_show()
@@ -194,6 +194,7 @@ func finish() -> void:
 		return
 	_over = true
 	var dives: bool = _entered
+	_sound.close(dives)
 	var screen := _stage.get_viewport_rect().size
 	_iris.material = ShaderMaterial.new()
 	_iris.material.shader = preload("res://game/story_iris.gdshader")
@@ -211,6 +212,12 @@ func finish() -> void:
 		way.tween_method(_window.bind(screen / 2), _far(screen / 2), 0.0, CLOSE * 0.6)
 	_window(_far(screen / 2), screen / 2)
 	way.tween_callback(_hand_over)
+
+
+func _exit_tree() -> void:
+	# Taken away in the middle: nothing may go on talking.
+	if is_instance_valid(_sound):
+		_sound.close(false)
 
 
 ## Behind the dark the story makes room for the game, which goes on while the dark opens.

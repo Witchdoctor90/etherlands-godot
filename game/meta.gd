@@ -18,7 +18,7 @@ const QUEST_XP := 140
 const DEAL_PRICE := {"rare": 100, "epic": 200, "legend": 400}
 ## Start-of-run gifts the hero can carry, by id.
 const CARRY := {"potion": "Health potion", "energy": "Energy potion", "bomb": "Bomb", "scroll": "Map scroll"}
-const DEFAULTS := {"master": 0.8, "music": 0.6, "effects": 0.9, "haptics": true, "mute_background": true,
+const DEFAULTS := {"master": 0.8, "music": 0.6, "effects": 0.9, "voice": 1.0, "haptics": true, "mute_background": true,
 	"float_stick": true, "stick_size": 0.7, "left_handed": false, "auto_aim": true, "keys": {},
 	"quality": 2, "fps": 60, "shake": true, "numbers": true, "glow": true}
 

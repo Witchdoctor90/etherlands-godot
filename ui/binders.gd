@@ -1408,9 +1408,19 @@ func _choice(label: String, key: String, options: Dictionary) -> void:
 
 func _SettingsAudio() -> void:
 	_settings()
+	# The narrator of the story has a row of its own under the effects; all of them stand closer for it.
+	var rows := ["Master", "Music", "Effects", "Haptics", "Mute in background"].map(_row)
+	var pitch: float = rows[1]["rect"].position.y - rows[0]["rect"].position.y
+	var voice: Dictionary = view.clone(rows[2], Vector2.ZERO)
+	view.set_text(view.nodes(func(n: Dictionary) -> bool: return view.text_of(n) == "Effects", voice)[0], "Narrator")
+	rows.insert(3, voice)
+	var top: float = rows[0]["rect"].position.y
+	for i in rows.size():
+		View.move(rows[i], Vector2(0, top + pitch * [0.0, 0.76, 1.52, 2.28, 3.08, 4.04][i] - rows[i]["rect"].position.y))
 	_slider("Master", "master")
 	_slider("Music", "music")
 	_slider("Effects", "effects")
+	_slider("Narrator", "voice")
 	_toggle("Haptics", "haptics")
 	_toggle("Mute in background", "mute_background")
 

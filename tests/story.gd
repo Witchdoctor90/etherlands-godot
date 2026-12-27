@@ -3,6 +3,7 @@ extends SceneTree
 
 var _frame := 0
 var _errors := 0
+var _music := 0.0
 var _app: Node
 var _coins := 0.0
 
@@ -25,8 +26,12 @@ func _tell(pages: Array) -> void:
 		_check(not Sprites.entry(page["art"]).is_empty(), "picture " + page["id"])
 		_check(page.get("say", "").length() <= 80, "short words " + page["id"])
 		_check(page["play"] in ["loop", "once", "pingpong", "still", "turn", "burst"], "motion " + page["id"])
-		if page.has("sound"):
-			_check(root.get_node("Sound")._files.has(page["sound"]), "sound %s of %s" % [page["sound"], page["id"]])
+		_check(ResourceLoader.exists("res://assets/audio/Story/%s-fx.ogg" % page["id"]), "effects of " + page["id"])
+		if page.get("say", "") != "":
+			var line: AudioStream = load("res://assets/audio/Story/%s.ogg" % page["id"])
+			_check(line and page["voice"] + line.get_length() <= page["seconds"] + 0.05, "time to tell " + page["id"])
+		_check(absf(page["music"] - _music) < 0.02, "the music goes on without a gap at " + page["id"])
+		_music = page["music"] + page["seconds"]
 		for layer: Dictionary in page.get("layers", []):
 			for sprite: String in layer.get("change", [layer.get("sprite", "")]):
 				_check(not Sprites.entry(sprite).is_empty(), "figure %s of %s" % [sprite, page["id"]])
