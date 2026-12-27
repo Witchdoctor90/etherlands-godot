@@ -232,7 +232,7 @@ func _step_orbit(combat: RefCounted, delta: float) -> void:
 		var orb: AnimatedSprite2D = orbs[i]
 		orb.position = hero.position + Vector2(0, -6) + Vector2.from_angle(_orbit["angle"] + i * TAU / orbs.size()) * ORBIT
 		for enemy: Node2D in combat.run.enemies():
-			if enemy.is_awake() and wait.get(enemy.get_instance_id(), 0.0) <= 0 and orb.position.distance_to(enemy.position + Vector2(0, -enemy.radius)) <= enemy.radius + 7:
+			if enemy.is_awake() and wait.get(enemy.get_instance_id(), 0.0) <= 0 and orb.position.distance_to(enemy.position + Vector2(0, -enemy.chest)) <= enemy.girth + 7:
 				wait[enemy.get_instance_id()] = ORBIT_AGAIN
 				_strike(combat, enemy, hero.position.direction_to(enemy.position), _orbit["hit"])
 

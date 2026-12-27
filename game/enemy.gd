@@ -68,17 +68,47 @@ var hp: float
 var damage: float
 var speed: float
 var cost: int
+## What it takes up on the floor: walls, holes and other foes meet this.
 var radius := 5.0
+## Where a shot aims, how wide it is to hit there and how tall it stands, over its place on the floor.
+var chest := 5.0
+var girth := 5.0
+var top := 10.0
+## True for one drawn off the floor: it casts a shadow.
+var _aloft := false
 var is_boss := false
 ## Sprite left on the floor after death.
 var remains := ""
 var status := Status.new()
+## How far the feet of a sprite are from the bottom of its canvas, and below its place on the floor.
+const SOLE := 4.0
+const STEP := 3.0
+## A flier hangs this far off the floor, however high it is drawn.
+const HOVER := 6.0
+## No shot has to be aimed higher than this, or a foe right in front could not be met.
+const HIGH := 18.0
+## The tint of a warning; the raised arm says the rest.
+const GLOW := Color(1.35, 1.12, 0.8)
+## A ring of shots flies at the height of the hero's chest, or it would pass overhead.
+const LOW := Vector2(0, -6)
+const SMALL := 7.0
+const LARGE := 10.0
+## How long a blow is seen, and the least time between two flinches.
+const BLOW := 0.36
+const FLINCH := 0.2
+const FLINCH_WAIT := 0.6
+## What the body is about to do or does: "windup", "attack" or nothing.
+var _doing := ""
+var _blow_left := 0.0
+var _flinch := 0.0
 ## Row of data/enemies.csv (or bosses.csv).
 var id := ""
 var _row: Dictionary = {}
 var _spawn_left := SPAWN_TIME
 var _flash := 0.0
 var _knockback := Vector2.ZERO
+## The nudge of those standing in the same place, for the next step.
+var spread := Vector2.ZERO
 ## The drag of a tornado for the next step; bosses stand their ground.
 var pull := Vector2.ZERO
 var _timer := 1.0
@@ -103,14 +133,102 @@ func setup(enemy_id: String, health_scale := 1.0, damage_scale := 1.0) -> void:
 	damage = _row["damage"] * damage_scale
 	speed = _row["speed"]
 	cost = int(_row["cost"])
-	radius = SpriteLibrary.entry(id)["width"] / 3.2
 	_timer = 0.8 + randf()
 	_turn = 1.0 if randf() < 0.5 else -1.0
 	remains = _row["remains"]
-	var animations := {"idle": id}
-	if _row["cast"] != "":
-		animations["cast"] = _row["cast"]
-	build(animations, -radius)
+	var canvas := Vector2(SpriteLibrary.entry(id)["width"], SpriteLibrary.entry(id)["height"])
+	radius = LARGE if canvas.y >= 60 and _row["cost"] >= 6 else SMALL
+	build(strips(id), 0.0)
+	for animation: StringName in [&"windup", &"attack", &"hit"]:
+		if _sprite.sprite_frames.has_animation(animation):
+			_sprite.sprite_frames.set_animation_loop(animation, false)
+	_sprite.frame = randi() % _sprite.sprite_frames.get_frame_count(&"idle")
+	_stand()
+
+
+## The sheets of a foe that stands: animation -> sprite id. Not every one can walk or strike.
+static func strips(kind: String) -> Dictionary:
+	var map := {"idle": kind}
+	for animation: String in ["move", "windup", "attack", "hit"]:
+		var sprite := "%s-%s" % [kind.trim_suffix("-idle"), animation]
+		if SpriteLibrary.has(sprite):
+			map[animation] = sprite
+	return map
+
+
+static func fall(kind: String) -> String:
+	return kind.trim_suffix("-idle") + "-death"
+
+
+## Height of the middle of the canvas over the floor when the feet are where they are drawn.
+static func lift(kind: String, large := 1.0) -> float:
+	return STEP + (SOLE - float(SpriteLibrary.entry(kind)["height"]) / 2.0) * large
+
+
+## Puts the sprite on its feet and measures it.
+func _stand() -> void:
+	var large := _sprite.scale.y
+	var body := SpriteLibrary.body(id)
+	_sprite.position.y = lift(id, large)
+	var gap := -(_sprite.position.y + body.end.y * large)
+	_aloft = gap > HOVER / 2.0
+	if gap > HOVER:
+		_sprite.position.y += gap - HOVER
+	top = -(_sprite.position.y + body.position.y * large)
+	chest = clampf(top - body.size.y * large / 2.0, radius, HIGH)
+	girth = clampf(body.size.x * large * 0.3, radius, radius * 1.7)
+	_status_icon.position.y = -top - 6.0
+
+
+## For what is not a drawn foe: a body as tall as it is wide.
+func _measure() -> void:
+	_aloft = false
+	chest = radius
+	girth = radius
+	top = radius * 2.0
+
+
+## Where its shots leave from: the place marked on the art, unless that is inside a wall.
+func muzzle() -> Vector2:
+	var data := SpriteLibrary.entry(id)
+	var centre := position + Vector2(0, -chest)
+	if not data.has("muzzle"):
+		return centre
+	var at := (Vector2(data["muzzle"][0], data["muzzle"][1]) / float(data.get("density", 1.0)) - Vector2(data["width"], data["height"]) / 2.0) * _sprite.scale
+	if _sprite.flip_h:
+		at.x = -at.x
+	if room and not room.walks(position, position + Vector2(at.x, 0)):
+		return centre
+	return position + _sprite.position + at
+
+
+## Shows what it is doing; feet keep pace with the floor.
+func _act_out(delta: float) -> void:
+	_blow_left -= delta
+	_flinch -= delta
+	var pace := velocity.length()
+	var wanted := &"attack" if _blow_left > 0 or _charge_left > 0 else &"windup" if _doing == "windup" else &"hit" if _flinch > FLINCH_WAIT - FLINCH else &"move" if pace > 5.0 else &"idle"
+	var frames := _sprite.sprite_frames
+	if not frames.has_animation(wanted):
+		wanted = &"move" if pace > 5.0 and frames.has_animation(&"move") else &"idle"
+	if _sprite.animation != wanted:
+		_sprite.play(wanted)
+	if status.total("stun") > 0:
+		return
+	_sprite.speed_scale = 1.0
+	if wanted == &"move":
+		var stride := float(SpriteLibrary.entry(id.trim_suffix("-idle") + "-move").get("stride", 0.0))
+		if stride > 0:
+			var turn := frames.get_frame_count(&"move") / frames.get_animation_speed(&"move")
+			_sprite.speed_scale = clampf(pace * turn / (stride / 2.0 * _sprite.scale.x), 0.4, 2.2)
+
+
+func _strike() -> void:
+	_blow_left = BLOW
+	_doing = ""
+	if _sprite.sprite_frames.has_animation(&"attack"):
+		_sprite.play(&"attack")
+		_sprite.set_frame_and_progress(0, 0.0)
 
 
 ## Turns a freshly set up enemy into an elite one.
@@ -122,7 +240,7 @@ func make_elite(kind: String) -> void:
 	cost += 3
 	radius *= 1.2
 	_sprite.scale = Vector2(1.25, 1.25)
-	_sprite.position.y = -radius
+	_stand()
 	match kind:
 		"shield":
 			shield = hp * ELITE_SHIELD
@@ -174,6 +292,8 @@ func hit(amount: float, push: Vector2) -> bool:
 		return false
 	var blow: float = amount * (1.0 + status.total("vulnerable"))
 	_flash = 0.08
+	if _flinch <= 0:
+		_flinch = FLINCH_WAIT
 	if shield > 0:
 		var soaked := minf(blow, shield)
 		shield -= soaked
@@ -268,27 +388,39 @@ func step(delta: float, hero: Node2D) -> void:
 	if not _wake(delta):
 		return
 	var pace := _step_status(delta)
+	_doing = ""
 	var wanted := _think(delta * pace, hero) * pace if hero.is_alive() else Vector2.ZERO
 	if room and wanted != Vector2.ZERO and not room.walks(position, hero.position):
 		wanted = room.way(position, hero.position) * wanted.length()
-	if _sprite.sprite_frames.has_animation(&"cast"):
-		_sprite.play(&"cast" if _timer < 0.45 else &"idle")
+	# Whoever has reached the hero stands beside it, not on it.
+	if _charge_left <= 0 and position.distance_to(hero.position) < radius + 2 and wanted.dot(position.direction_to(hero.position)) > 0:
+		wanted = Vector2.ZERO
 	# Whoever the wind holds cannot walk away from it.
-	velocity = (Vector2.ZERO if pull != Vector2.ZERO else wanted) + _knockback + pull
+	velocity = (Vector2.ZERO if pull != Vector2.ZERO else wanted) + _knockback + pull + spread * pace
 	var shove := (_knockback + pull).length()
 	var grounded: bool = room != null and not is_boss and not id in FLOATS
 	# Nobody steps off an edge of their own accord.
 	if grounded and shove < FALL_SPEED and not room.pit(position) and room.pit(position + velocity * delta * 2):
 		velocity = Vector2.ZERO
 	pull = Vector2.ZERO
+	spread = Vector2.ZERO
 	_knockback = _knockback.move_toward(Vector2.ZERO, delta * 500)
-	_sprite.flip_h = hero.position.x < position.x
+	# In a rush it looks where it runs, not at whoever has stepped aside.
+	_sprite.flip_h = _charge.x < 0 if _charge_left > 0 else hero.position.x < position.x
+	# A large body lets the hero behind it be seen.
+	if radius >= LARGE:
+		var offset := hero.position - position
+		var behind: bool = offset.y <= 1.0 and offset.y > 12.0 - top and absf(offset.x) < girth + 6.0
+		_sprite.self_modulate.a = move_toward(_sprite.self_modulate.a, 0.45 if behind else 1.0, delta * 4.0)
 	if _trail:
 		_trail.visible = velocity.length() > 8.0
 		_trail.flip_h = velocity.x < 0
-		_trail.position = Vector2(signf(-velocity.x) * (radius + 8), -radius)
+		_trail.position = Vector2(signf(-velocity.x) * (girth + 8), -chest)
 	var thrown := _knockback
+	var walk := velocity
 	move_and_slide()
+	velocity = walk if wanted != Vector2.ZERO else Vector2.ZERO
+	_act_out(delta)
 	_feel_slam(thrown)
 	if grounded:
 		if not room.pit(position):
@@ -297,7 +429,9 @@ func step(delta: float, hero: Node2D) -> void:
 			fell = position
 			position = footing
 			_knockback = Vector2.ZERO
-	if pace > 0 and position.distance_to(hero.position) < radius + 6:
+	if pace > 0 and position.distance_to(hero.position) < radius + 4:
+		if _row["cooldown"] <= 0 and _blow_left <= -0.4 and _fuse < 0:
+			_strike()
 		hero.hurt(damage, called())
 
 
@@ -337,22 +471,30 @@ func _think(delta: float, hero: Node2D) -> Vector2:
 	var warning: bool = _row["cooldown"] > 0 and _timer < WIND_UP
 	if ready:
 		_committed = false
+		if _row["behaviour"] != "orbit" and (_row["behaviour"] != "slam" or distance < 60):
+			_strike()
 	match _row["behaviour"]:
 		"orbit":
 			# Circles the hero and dives in at the end of every cycle.
 			if _timer < 0.9:
+				_doing = "windup"
+				if _timer < 0.9 - WIND_UP and _blow_left <= 0:
+					_strike()
 				return to_hero * speed * 1.4
 			return (to_hero.orthogonal() * _turn + to_hero * signf(distance - 55)).normalized() * speed
 		"shoot":
 			if ready:
 				# From the muzzle to the chest, or the small hitbox is never met.
-				var line := (position + Vector2(0, -radius)).direction_to(hero.position + Vector2(0, -6))
+				_sprite.flip_h = to_hero.x < 0
+				var from := muzzle()
+				var line := from.direction_to(hero.position + Vector2(0, -6))
 				if not warned:
 					warned = true
 					line = line.rotated(WARNING_SHOT * _turn)
-				_fire(line, 110.0)
+				_fire(line, 110.0, from)
 			if warning:
-				_sprite.modulate = Color(1.8, 1.2, 0.6)
+				_doing = "windup"
+				_sprite.modulate = GLOW
 				return Vector2.ZERO
 			# Off the screen it comes closer before anything else.
 			if distance > 110 or not seen:
@@ -361,9 +503,10 @@ func _think(delta: float, hero: Node2D) -> Vector2:
 		"turret":
 			if ready:
 				for i in 6:
-					_fire(Vector2.from_angle(TAU * i / 6), 70.0)
+					_fire(Vector2.from_angle(TAU * i / 6), 70.0, position + LOW)
 			if warning:
-				_sprite.modulate = Color(1.8, 1.2, 0.6)
+				_doing = "windup"
+				_sprite.modulate = GLOW
 			return Vector2.ZERO
 		"charge":
 			if ready:
@@ -376,25 +519,28 @@ func _think(delta: float, hero: Node2D) -> Vector2:
 				_charge_left -= delta
 				return _charge
 			if warning:
-				_sprite.modulate = Color(1.8, 1.2, 0.6)
+				_doing = "windup"
+				_sprite.modulate = GLOW
 				return Vector2.ZERO
 		"slam":
 			if ready and distance < 60:
 				for i in 10:
-					_fire(Vector2.from_angle(TAU * i / 10), 65.0)
+					_fire(Vector2.from_angle(TAU * i / 10), 65.0, position + LOW)
 			if warning and distance < 80:
-				_sprite.modulate = Color(1.8, 1.2, 0.6)
+				_doing = "windup"
+				_sprite.modulate = GLOW
 				return Vector2.ZERO
 		"explode":
 			if _fuse < 0 and distance < radius + 12:
 				_fuse = WIND_UP
 				Sound.play("click")
 			if _fuse >= 0:
+				_doing = "windup"
 				_fuse -= delta
 				_sprite.modulate = Color(3, 2, 1) if fmod(_fuse + 1.0, 0.12) > 0.06 else Color.WHITE
 				if _fuse <= 0:
 					for i in 8:
-						_fire(Vector2.from_angle(TAU * i / 8), 90.0)
+						_fire(Vector2.from_angle(TAU * i / 8), 90.0, position + LOW)
 					if distance < radius + 24:
 						hero.hurt(damage, called())
 					hp = 0
@@ -402,6 +548,9 @@ func _think(delta: float, hero: Node2D) -> Vector2:
 		"summon":
 			if ready:
 				summon.emit(_row["extra"], position)
+			if warning:
+				_doing = "windup"
+				return Vector2.ZERO
 			return -to_hero * speed if distance < 90 else Vector2.ZERO
 	return to_hero * speed
 
@@ -422,17 +571,21 @@ func _queue(to_hero: Vector2, distance: float) -> void:
 
 ## The element it carries, and the path of a rush that is about to happen.
 func _draw() -> void:
+	if _aloft and is_awake():
+		draw_set_transform(Vector2(0, STEP), 0.0, Vector2(1.0, 0.4))
+		draw_circle(Vector2.ZERO, girth, Color(0, 0, 0, 0.35))
+		draw_set_transform(Vector2.ZERO)
 	if elite != "" and is_awake():
 		draw_set_transform(Vector2(0, 1), 0.0, Vector2(1.0, 0.45))
 		draw_circle(Vector2.ZERO, radius + 5, Color(TRAITS[elite], 0.25))
 		draw_arc(Vector2.ZERO, radius + 5, 0, TAU, 32, TRAITS[elite], 2.0)
 		draw_set_transform(Vector2.ZERO)
 		if shield > 0:
-			var size := radius * 2.0
-			draw_texture_rect(SpriteLibrary.frame("fx-boss-shield", 0), Rect2(Vector2(-size, -radius - size), Vector2(size, size) * 2),
+			var size := maxf(top * 0.62, girth * 1.4)
+			draw_texture_rect(SpriteLibrary.frame("fx-boss-shield", 0), Rect2(Vector2(-size, -top / 2.0 - size), Vector2(size, size) * 2),
 				false, Color(1, 1, 1, 0.55))
 	if aura != "":
-		draw_texture(SpriteLibrary.frame("fx-mark-" + aura), Vector2(-radius - 8, -radius * 2 - 6))
+		draw_texture(SpriteLibrary.frame("fx-mark-" + aura), Vector2(-radius - 8, -top - 6))
 	if _aimed != Vector2.ZERO:
 		var from := Vector2(0, -radius * 0.5)
 		var length := CHARGE_SPEED * CHARGE_TIME
@@ -446,8 +599,8 @@ func _draw() -> void:
 		draw_set_transform(Vector2.ZERO)
 
 
-func _fire(direction: Vector2, shot_speed: float) -> void:
+func _fire(direction: Vector2, shot_speed: float, from := Vector2.INF) -> void:
 	if String(_row.get("projectile", "")).contains("dark"):
 		Sound.play("dark")
 	var sprite: String = _row["projectile"] if _row["projectile"] != "" else "proj-e-rock-fly"
-	shoot.emit(sprite, position + Vector2(0, -radius), direction, shot_speed, damage, _row["status"])
+	shoot.emit(sprite, from if from != Vector2.INF else position + Vector2(0, -chest), direction, shot_speed, damage, _row["status"])

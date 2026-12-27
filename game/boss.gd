@@ -11,7 +11,10 @@ signal tell(shape: Dictionary)
 signal phased(boss: Node2D, phase: int)
 
 ## How much larger than its sprite a boss is drawn, and how much wider it is to hit.
-const FEET := 35.0
+const FEET := {"boss": 35.0, "mini": 14.0}
+## The blow of a mini-boss lands this long after it starts to move, and its last raised frame.
+const MINI_SWING := 0.6
+const MINI_RAISED := 5
 const GIRTH := 1.25
 ## Where the sprite stands on the floor.
 var ground := 0.0
@@ -135,8 +138,15 @@ func setup_boss(kind: String, health: float, damage_scale: float) -> void:
 	_once()
 	# Each boss is drawn as large as it is, with its feet where the floor is.
 	var box := SpriteLibrary.body(_boss["idle"])
-	ground = -radius / GIRTH + FEET - box.end.y
+	ground = -radius / GIRTH + FEET[_boss["kind"]] - box.end.y
 	_sprite.position.y = ground
+	chest = radius
+	girth = radius
+	top = radius * 2.0
+	if _boss["kind"] == "mini":
+		top = -(ground + box.position.y)
+		chest = top - box.size.y / 2.0
+		girth = clampf(box.size.x * 0.3, radius, 26.0)
 	_status_icon.position.y = ground + box.position.y - 6.0
 	# The bubble is round the body it guards, wherever the sprite has it.
 	_box = box
@@ -151,7 +161,7 @@ static func sheets(kind: String, form: int) -> Dictionary:
 	var row: Dictionary = Data.bosses[kind]
 	var map := {}
 	if row["kind"] == "mini":
-		map = {"idle": row["idle"], "move": row["move"], "atk": row["attack"], "shoot": row["attack"], "ult": row["attack"]}
+		map = {"idle": row["idle"], "move": row["move"], "atk": row["attack"], "shoot": row["shoot"], "ult": row["shoot"]}
 		if row["hit"] != "":
 			map["hit"] = row["hit"]
 		return map
@@ -243,7 +253,7 @@ func step(delta: float, hero: Node2D) -> void:
 	_sprite.flip_h = hero.position.x < position.x
 	# Whoever stands behind it must not be lost.
 	var hidden := _box.grow_individual(-_box.size.x * 0.12, -8.0, -_box.size.x * 0.12, 0.0).has_point(hero.position - position - Vector2(0, ground + 10.0))
-	var behind: bool = _boss["kind"] == "boss" and hero.position.y <= position.y + 1.0 and hidden
+	var behind: bool = hero.position.y <= position.y + 1.0 and hidden
 	_sprite.self_modulate.a = move_toward(_sprite.self_modulate.a, 0.45 if behind else 1.0, delta * 4.0)
 	move_and_slide()
 	if enraged and not _roared:
@@ -270,6 +280,14 @@ func step(delta: float, hero: Node2D) -> void:
 
 ## A cast is started by the step that strikes; between them the body stands or walks.
 func _animate(warning: bool, attacking: bool) -> void:
+	# A mini-boss lifts its arm through the warning, so that it comes down with the strike.
+	if warning and _boss["kind"] == "mini":
+		var next := _pose_of(_moves[_attack % _moves.size()])
+		if _sprite.animation != next or not _sprite.is_playing():
+			_pose = next
+			_pose_now()
+		_sprite.speed_scale = MINI_SWING / ((RAGE_WARNING if hp < max_hp * rage_at else WARNING) + 0.1)
+		return
 	if attacking or _charge_left > 0:
 		if _sprite.animation != _pose:
 			_pose_now()
@@ -400,6 +418,11 @@ func called() -> String:
 	return title
 
 
+func _pose_of(entry: String) -> String:
+	var move := entry.get_slice(":", 0)
+	return entry.get_slice(":", 1) if ":" in entry else "atk" if move in POSES["atk"] else "shoot" if move in POSES["shoot"] else "ult"
+
+
 ## Queues the steps of the next move.
 func _act(hero: Node2D, enraged: bool) -> void:
 	var entry := _moves[_attack % _moves.size()]
@@ -408,11 +431,12 @@ func _act(hero: Node2D, enraged: bool) -> void:
 	_attack += 1
 	_enraged_attack = enraged
 	_shielding = move in SHIELDED
-	_pose = entry.get_slice(":", 1) if ":" in entry else "atk" if move in POSES["atk"] else "shoot" if move in POSES["shoot"] else "ult"
+	_pose = _pose_of(entry)
 	# The lich raises a spike under whoever it strikes at.
 	if _boss["id"] == "lich" and _pose == "atk":
 		slam.emit("boss-lich-spike", position if enraged else hero.position, radius + 30.0 if enraged else 12.0)
-	_pose_now()
+	if _boss["kind"] != "mini":
+		_pose_now()
 	Signatures.queue(self, move, enraged)
 	match move:
 		"ring":
@@ -477,7 +501,7 @@ func _act(hero: Node2D, enraged: bool) -> void:
 	# The pause lets the last volley be seen before the shield drops.
 	_waves.append([0.25, "rest", 0])
 	# A shot leaves when the arm has come forward, not when it starts to move.
-	if _waves[0][1] in ["ring", "aimed", "tome", "wall"]:
+	if _boss["kind"] != "mini" and _waves[0][1] in ["ring", "aimed", "tome", "wall"]:
 		_waves[0][0] = maxf(_waves[0][0], 0.45)
 	_wave_wait = _waves[0][0]
 
@@ -493,20 +517,22 @@ func _step_waves(delta: float, hero: Node2D) -> void:
 		_waves.clear()
 	var enraged := _enraged_attack
 	var index: int = wave[2]
-	var from := position + Vector2(0, -radius)
+	var from := position + Vector2(0, -chest)
 	var aim := from.direction_to(hero.position + Vector2(0, -6))
 	var shot := projectile()
 	# Each new strike is drawn again; a volley that follows at once rides on the same swing.
 	if not wave[1] in ["wait", "rest", "aim", "dash", "land", "mark"] and not _move in HELD \
 			and (not _sprite.is_playing() or _sprite.animation != _pose):
 		_pose_now()
+		if _boss["kind"] == "mini" and _sprite.sprite_frames.has_animation(_pose):
+			_sprite.frame = MINI_RAISED
 	match wave[1]:
 		"ring":
 			var count := 16 if enraged else 12
 			Sound.play("bossattack")
 			# Every other ring is turned half a step, so the gap has to be found again.
 			for i in count:
-				shoot.emit(shot, from, Vector2.from_angle(TAU * (i + 0.5 * (index % 2)) / count + _attack * 0.2), 85.0, damage * 0.6, "")
+				shoot.emit(shot, position + Vector2(0, -radius), Vector2.from_angle(TAU * (i + 0.5 * (index % 2)) / count + _attack * 0.2), 85.0, damage * 0.6, "")
 		"aimed":
 			var count := 5 if enraged else 3
 			Sound.play("bossattack")

@@ -91,9 +91,10 @@ func _init() -> void:
 	for id: String in enemies:
 		_sprite(id)
 		var enemy: Dictionary = enemies[id]
-		for column in ["remains", "cast"]:
-			if enemy[column] != "":
-				_sprite(enemy[column])
+		if enemy["remains"] != "":
+			_sprite(enemy["remains"])
+		for strip in ["windup", "hit", "death"]:
+			_sprite("%s-%s" % [id.trim_suffix("-idle"), strip])
 		_check(enemy["behaviour"] in ["chase", "orbit", "charge", "shoot", "turret", "slam", "explode", "summon"], "enemy %s: unknown behaviour" % id)
 		if enemy["projectile"] != "":
 			_sprite(enemy["projectile"])

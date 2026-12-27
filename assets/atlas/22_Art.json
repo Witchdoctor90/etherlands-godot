@@ -19404,6 +19404,9644 @@
     118,
     88
    ]
+  },
+  {
+   "id": "bandit-attack",
+   "name": "Розбійник · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/bandit-attack.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    25,
+    18,
+    92,
+    82
+   ]
+  },
+  {
+   "id": "bandit-death",
+   "name": "Розбійник · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/bandit-death.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    12,
+    16,
+    93,
+    88
+   ]
+  },
+  {
+   "id": "bandit-hit",
+   "name": "Розбійник · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/bandit-hit.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    20,
+    16,
+    70,
+    84
+   ]
+  },
+  {
+   "id": "bandit-move",
+   "name": "Розбійник · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/bandit-move.png",
+   "stride": 47,
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    28,
+    17,
+    70,
+    84
+   ]
+  },
+  {
+   "id": "bandit-windup",
+   "name": "Розбійник · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/bandit-windup.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    9,
+    7,
+    81,
+    93
+   ]
+  },
+  {
+   "id": "bat-attack",
+   "name": "Кажан · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/bat-attack.png",
+   "width": 64.0,
+   "height": 60.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 128,
+   "ph": 120,
+   "cols": 5,
+   "trim": [
+    11,
+    7,
+    106,
+    96
+   ]
+  },
+  {
+   "id": "bat-death",
+   "name": "Кажан · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/bat-death.png",
+   "width": 64.0,
+   "height": 60.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 128,
+   "ph": 120,
+   "cols": 8,
+   "trim": [
+    -3,
+    11,
+    108,
+    116
+   ]
+  },
+  {
+   "id": "bat-hit",
+   "name": "Кажан · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/bat-hit.png",
+   "width": 64.0,
+   "height": 60.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 128,
+   "ph": 120,
+   "cols": 2,
+   "trim": [
+    -3,
+    11,
+    95,
+    80
+   ]
+  },
+  {
+   "id": "bat-move",
+   "name": "Кажан · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/bat-move.png",
+   "width": 64.0,
+   "height": 60.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 128,
+   "ph": 120,
+   "cols": 8,
+   "trim": [
+    5,
+    -7,
+    93,
+    101
+   ]
+  },
+  {
+   "id": "bat-windup",
+   "name": "Кажан · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/bat-windup.png",
+   "width": 64.0,
+   "height": 60.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 128,
+   "ph": 120,
+   "cols": 5,
+   "trim": [
+    -5,
+    5,
+    102,
+    87
+   ]
+  },
+  {
+   "id": "beetle-death",
+   "name": "Жук-щитоносець · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/beetle-death.png",
+   "width": 80.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 160,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    4,
+    3,
+    163,
+    101
+   ]
+  },
+  {
+   "id": "beetle-hit",
+   "name": "Жук-щитоносець · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/beetle-hit.png",
+   "width": 80.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 160,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    37,
+    28,
+    88,
+    72
+   ]
+  },
+  {
+   "id": "beetle-move",
+   "name": "Жук-щитоносець · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/beetle-move.png",
+   "stride": 30,
+   "width": 80.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 160,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    36,
+    34,
+    96,
+    66
+   ]
+  },
+  {
+   "id": "beetle-windup",
+   "name": "Жук-щитоносець · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/beetle-windup.png",
+   "width": 80.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 160,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    36,
+    29,
+    100,
+    71
+   ]
+  },
+  {
+   "id": "cave-bat-attack",
+   "name": "Глибинний кажан · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/cave-bat-attack.png",
+   "width": 64.0,
+   "height": 60.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 128,
+   "ph": 120,
+   "cols": 5,
+   "trim": [
+    8,
+    6,
+    107,
+    98
+   ]
+  },
+  {
+   "id": "cave-bat-death",
+   "name": "Глибинний кажан · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/cave-bat-death.png",
+   "width": 64.0,
+   "height": 60.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 128,
+   "ph": 120,
+   "cols": 8,
+   "trim": [
+    -6,
+    15,
+    110,
+    112
+   ]
+  },
+  {
+   "id": "cave-bat-hit",
+   "name": "Глибинний кажан · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/cave-bat-hit.png",
+   "width": 64.0,
+   "height": 60.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 128,
+   "ph": 120,
+   "cols": 2,
+   "trim": [
+    -6,
+    15,
+    98,
+    78
+   ]
+  },
+  {
+   "id": "cave-bat-move",
+   "name": "Глибинний кажан · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/cave-bat-move.png",
+   "width": 64.0,
+   "height": 60.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 128,
+   "ph": 120,
+   "cols": 8,
+   "trim": [
+    2,
+    -8,
+    96,
+    103
+   ]
+  },
+  {
+   "id": "cave-bat-windup",
+   "name": "Глибинний кажан · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/cave-bat-windup.png",
+   "width": 64.0,
+   "height": 60.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 128,
+   "ph": 120,
+   "cols": 5,
+   "trim": [
+    -8,
+    10,
+    104,
+    83
+   ]
+  },
+  {
+   "id": "cave-batking-attack",
+   "name": "Король кажанів · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/cave-batking-attack.png",
+   "muzzle": [
+    124,
+    89
+   ],
+   "width": 96.0,
+   "height": 88.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 192,
+   "ph": 176,
+   "cols": 5,
+   "trim": [
+    11,
+    2,
+    133,
+    132
+   ]
+  },
+  {
+   "id": "cave-batking-death",
+   "name": "Король кажанів · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/cave-batking-death.png",
+   "width": 96.0,
+   "height": 88.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 192,
+   "ph": 176,
+   "cols": 8,
+   "trim": [
+    -3,
+    27,
+    151,
+    157
+   ]
+  },
+  {
+   "id": "cave-batking-hit",
+   "name": "Король кажанів · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/cave-batking-hit.png",
+   "width": 96.0,
+   "height": 88.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 192,
+   "ph": 176,
+   "cols": 2,
+   "trim": [
+    -4,
+    27,
+    134,
+    102
+   ]
+  },
+  {
+   "id": "cave-batking-move",
+   "name": "Король кажанів · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/cave-batking-move.png",
+   "width": 96.0,
+   "height": 88.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 192,
+   "ph": 176,
+   "cols": 8,
+   "trim": [
+    8,
+    -9,
+    130,
+    138
+   ]
+  },
+  {
+   "id": "cave-batking-windup",
+   "name": "Король кажанів · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/cave-batking-windup.png",
+   "width": 96.0,
+   "height": 88.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 192,
+   "ph": 176,
+   "cols": 5,
+   "trim": [
+    1,
+    16,
+    135,
+    111
+   ]
+  },
+  {
+   "id": "cave-bear-attack",
+   "name": "Печерний ведмідь · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/cave-bear-attack.png",
+   "width": 120.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 240,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    51,
+    22,
+    193,
+    109
+   ]
+  },
+  {
+   "id": "cave-bear-death",
+   "name": "Печерний ведмідь · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/cave-bear-death.png",
+   "width": 120.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 240,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    45,
+    24,
+    166,
+    112
+   ]
+  },
+  {
+   "id": "cave-bear-hit",
+   "name": "Печерний ведмідь · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/cave-bear-hit.png",
+   "width": 120.0,
+   "height": 64.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 240,
+   "ph": 128,
+   "cols": 2,
+   "trim": [
+    45,
+    24,
+    161,
+    108
+   ]
+  },
+  {
+   "id": "cave-bear-move",
+   "name": "Печерний ведмідь · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/cave-bear-move.png",
+   "stride": 87,
+   "width": 120.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 240,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    46,
+    24,
+    166,
+    110
+   ]
+  },
+  {
+   "id": "cave-bear-windup",
+   "name": "Печерний ведмідь · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/cave-bear-windup.png",
+   "width": 120.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 240,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    41,
+    27,
+    169,
+    106
+   ]
+  },
+  {
+   "id": "cave-crab-attack",
+   "name": "Скельний краб · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/cave-crab-attack.png",
+   "width": 72.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 144,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    35,
+    29,
+    116,
+    72
+   ]
+  },
+  {
+   "id": "cave-crab-death",
+   "name": "Скельний краб · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/cave-crab-death.png",
+   "width": 72.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 144,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    23,
+    13,
+    100,
+    87
+   ]
+  },
+  {
+   "id": "cave-crab-hit",
+   "name": "Скельний краб · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/cave-crab-hit.png",
+   "width": 72.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 144,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    28,
+    23,
+    96,
+    77
+   ]
+  },
+  {
+   "id": "cave-crab-move",
+   "name": "Скельний краб · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/cave-crab-move.png",
+   "stride": 30,
+   "width": 72.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 144,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    29,
+    27,
+    99,
+    73
+   ]
+  },
+  {
+   "id": "cave-crab-windup",
+   "name": "Скельний краб · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/cave-crab-windup.png",
+   "width": 72.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 144,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    23,
+    29,
+    104,
+    71
+   ]
+  },
+  {
+   "id": "cave-troll-attack",
+   "name": "Печерний тролль · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/cave-troll-attack.png",
+   "width": 72.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 144,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    23,
+    22,
+    127,
+    113
+   ]
+  },
+  {
+   "id": "cave-troll-death",
+   "name": "Печерний тролль · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/cave-troll-death.png",
+   "width": 72.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 144,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    8,
+    21,
+    138,
+    116
+   ]
+  },
+  {
+   "id": "cave-troll-hit",
+   "name": "Печерний тролль · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/cave-troll-hit.png",
+   "width": 72.0,
+   "height": 64.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 144,
+   "ph": 128,
+   "cols": 2,
+   "trim": [
+    26,
+    20,
+    100,
+    112
+   ]
+  },
+  {
+   "id": "cave-troll-move",
+   "name": "Печерний тролль · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/cave-troll-move.png",
+   "stride": 67,
+   "width": 72.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 144,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    31,
+    19,
+    110,
+    115
+   ]
+  },
+  {
+   "id": "cave-troll-windup",
+   "name": "Печерний тролль · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/cave-troll-windup.png",
+   "width": 72.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 144,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    25,
+    -3,
+    108,
+    135
+   ]
+  },
+  {
+   "id": "cultist-attack",
+   "name": "Культист · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/cultist-attack.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    25,
+    16,
+    69,
+    84
+   ]
+  },
+  {
+   "id": "cultist-death",
+   "name": "Культист · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/cultist-death.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    -3,
+    13,
+    113,
+    90
+   ]
+  },
+  {
+   "id": "cultist-hit",
+   "name": "Культист · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/cultist-hit.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    26,
+    13,
+    63,
+    87
+   ]
+  },
+  {
+   "id": "cultist-move",
+   "name": "Культист · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/cultist-move.png",
+   "stride": 49,
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    27,
+    15,
+    74,
+    85
+   ]
+  },
+  {
+   "id": "cultist-windup",
+   "name": "Культист · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/cultist-windup.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    26,
+    -1,
+    66,
+    101
+   ]
+  },
+  {
+   "id": "desert-mummy-attack",
+   "name": "Мумія · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/desert-mummy-attack.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    14,
+    17,
+    82,
+    83
+   ]
+  },
+  {
+   "id": "desert-mummy-death",
+   "name": "Мумія · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/desert-mummy-death.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    7,
+    14,
+    72,
+    87
+   ]
+  },
+  {
+   "id": "desert-mummy-hit",
+   "name": "Мумія · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/desert-mummy-hit.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    9,
+    14,
+    72,
+    86
+   ]
+  },
+  {
+   "id": "desert-mummy-move",
+   "name": "Мумія · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/desert-mummy-move.png",
+   "stride": 37,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    19,
+    15,
+    74,
+    86
+   ]
+  },
+  {
+   "id": "desert-mummy-windup",
+   "name": "Мумія · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/desert-mummy-windup.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    -3,
+    15,
+    91,
+    85
+   ]
+  },
+  {
+   "id": "desert-pharaoh-attack",
+   "name": "Фараон-чаклун · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/desert-pharaoh-attack.png",
+   "muzzle": [
+    97,
+    69
+   ],
+   "width": 72.0,
+   "height": 72.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 144,
+   "ph": 144,
+   "cols": 5,
+   "trim": [
+    33,
+    25,
+    87,
+    123
+   ]
+  },
+  {
+   "id": "desert-pharaoh-death",
+   "name": "Фараон-чаклун · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/desert-pharaoh-death.png",
+   "width": 72.0,
+   "height": 72.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 144,
+   "ph": 144,
+   "cols": 8,
+   "trim": [
+    -6,
+    32,
+    148,
+    122
+   ]
+  },
+  {
+   "id": "desert-pharaoh-hit",
+   "name": "Фараон-чаклун · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/desert-pharaoh-hit.png",
+   "width": 72.0,
+   "height": 72.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 144,
+   "ph": 144,
+   "cols": 2,
+   "trim": [
+    36,
+    32,
+    84,
+    116
+   ]
+  },
+  {
+   "id": "desert-pharaoh-move",
+   "name": "Фараон-чаклун · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/desert-pharaoh-move.png",
+   "stride": 67,
+   "width": 72.0,
+   "height": 72.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 144,
+   "ph": 144,
+   "cols": 8,
+   "trim": [
+    36,
+    38,
+    89,
+    110
+   ]
+  },
+  {
+   "id": "desert-pharaoh-windup",
+   "name": "Фараон-чаклун · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/desert-pharaoh-windup.png",
+   "width": 72.0,
+   "height": 72.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 144,
+   "ph": 144,
+   "cols": 5,
+   "trim": [
+    35,
+    -6,
+    79,
+    154
+   ]
+  },
+  {
+   "id": "desert-scarab-attack",
+   "name": "Скарабей · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/desert-scarab-attack.png",
+   "width": 48.0,
+   "height": 52.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 96,
+   "ph": 104,
+   "cols": 5,
+   "trim": [
+    7,
+    7,
+    93,
+    89
+   ]
+  },
+  {
+   "id": "desert-scarab-death",
+   "name": "Скарабей · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/desert-scarab-death.png",
+   "width": 48.0,
+   "height": 52.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 96,
+   "ph": 104,
+   "cols": 8,
+   "trim": [
+    -5,
+    15,
+    91,
+    95
+   ]
+  },
+  {
+   "id": "desert-scarab-hit",
+   "name": "Скарабей · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/desert-scarab-hit.png",
+   "width": 48.0,
+   "height": 52.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 96,
+   "ph": 104,
+   "cols": 2,
+   "trim": [
+    -6,
+    10,
+    89,
+    73
+   ]
+  },
+  {
+   "id": "desert-scarab-move",
+   "name": "Скарабей · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/desert-scarab-move.png",
+   "width": 48.0,
+   "height": 52.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 96,
+   "ph": 104,
+   "cols": 8,
+   "trim": [
+    2,
+    -3,
+    85,
+    88
+   ]
+  },
+  {
+   "id": "desert-scarab-windup",
+   "name": "Скарабей · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/desert-scarab-windup.png",
+   "width": 48.0,
+   "height": 52.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 96,
+   "ph": 104,
+   "cols": 5,
+   "trim": [
+    -6,
+    6,
+    92,
+    76
+   ]
+  },
+  {
+   "id": "desert-scorpion-attack",
+   "name": "Скорпіон · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/desert-scorpion-attack.png",
+   "muzzle": [
+    79,
+    60
+   ],
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    2,
+    14,
+    118,
+    86
+   ]
+  },
+  {
+   "id": "desert-scorpion-death",
+   "name": "Скорпіон · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/desert-scorpion-death.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    -7,
+    10,
+    125,
+    91
+   ]
+  },
+  {
+   "id": "desert-scorpion-hit",
+   "name": "Скорпіон · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/desert-scorpion-hit.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    3,
+    15,
+    116,
+    85
+   ]
+  },
+  {
+   "id": "desert-scorpion-move",
+   "name": "Скорпіон · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/desert-scorpion-move.png",
+   "stride": 28,
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    7,
+    13,
+    115,
+    88
+   ]
+  },
+  {
+   "id": "desert-scorpion-windup",
+   "name": "Скорпіон · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/desert-scorpion-windup.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    2,
+    14,
+    119,
+    86
+   ]
+  },
+  {
+   "id": "desert-scorpking-attack",
+   "name": "Король скорпіонів · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/desert-scorpking-attack.png",
+   "muzzle": [
+    192,
+    76
+   ],
+   "width": 120.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 240,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    63,
+    18,
+    187,
+    115
+   ]
+  },
+  {
+   "id": "desert-scorpking-death",
+   "name": "Король скорпіонів · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/desert-scorpking-death.png",
+   "width": 120.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 240,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    34,
+    13,
+    174,
+    120
+   ]
+  },
+  {
+   "id": "desert-scorpking-hit",
+   "name": "Король скорпіонів · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/desert-scorpking-hit.png",
+   "width": 120.0,
+   "height": 64.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 240,
+   "ph": 128,
+   "cols": 2,
+   "trim": [
+    49,
+    19,
+    161,
+    113
+   ]
+  },
+  {
+   "id": "desert-scorpking-move",
+   "name": "Король скорпіонів · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/desert-scorpking-move.png",
+   "stride": 41,
+   "width": 120.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 240,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    56,
+    17,
+    157,
+    116
+   ]
+  },
+  {
+   "id": "desert-scorpking-windup",
+   "name": "Король скорпіонів · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/desert-scorpking-windup.png",
+   "width": 120.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 240,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    40,
+    18,
+    172,
+    114
+   ]
+  },
+  {
+   "id": "elite-captain-attack",
+   "name": "Капітан варти · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/elite-captain-attack.png",
+   "width": 104.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 208,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    52,
+    19,
+    165,
+    113
+   ]
+  },
+  {
+   "id": "elite-captain-death",
+   "name": "Капітан варти · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/elite-captain-death.png",
+   "width": 104.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 208,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    31,
+    21,
+    143,
+    116
+   ]
+  },
+  {
+   "id": "elite-captain-hit",
+   "name": "Капітан варти · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/elite-captain-hit.png",
+   "width": 104.0,
+   "height": 64.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 208,
+   "ph": 128,
+   "cols": 2,
+   "trim": [
+    50,
+    18,
+    105,
+    114
+   ]
+  },
+  {
+   "id": "elite-captain-move",
+   "name": "Капітан варти · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/elite-captain-move.png",
+   "stride": 59,
+   "width": 104.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 208,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    64,
+    17,
+    106,
+    117
+   ]
+  },
+  {
+   "id": "elite-captain-windup",
+   "name": "Капітан варти · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/elite-captain-windup.png",
+   "width": 104.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 208,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    39,
+    17,
+    122,
+    115
+   ]
+  },
+  {
+   "id": "elite-necro-attack",
+   "name": "Некромант · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/elite-necro-attack.png",
+   "muzzle": [
+    95,
+    65
+   ],
+   "width": 72.0,
+   "height": 68.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 144,
+   "ph": 136,
+   "cols": 5,
+   "trim": [
+    31,
+    26,
+    84,
+    115
+   ]
+  },
+  {
+   "id": "elite-necro-death",
+   "name": "Некромант · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/elite-necro-death.png",
+   "width": 72.0,
+   "height": 68.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 144,
+   "ph": 136,
+   "cols": 8,
+   "trim": [
+    -5,
+    27,
+    144,
+    119
+   ]
+  },
+  {
+   "id": "elite-necro-hit",
+   "name": "Некромант · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/elite-necro-hit.png",
+   "width": 72.0,
+   "height": 68.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 144,
+   "ph": 136,
+   "cols": 2,
+   "trim": [
+    24,
+    27,
+    92,
+    113
+   ]
+  },
+  {
+   "id": "elite-necro-move",
+   "name": "Некромант · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/elite-necro-move.png",
+   "stride": 64,
+   "width": 72.0,
+   "height": 68.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 144,
+   "ph": 136,
+   "cols": 8,
+   "trim": [
+    34,
+    29,
+    89,
+    111
+   ]
+  },
+  {
+   "id": "elite-necro-windup",
+   "name": "Некромант · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/elite-necro-windup.png",
+   "width": 72.0,
+   "height": 68.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 144,
+   "ph": 136,
+   "cols": 5,
+   "trim": [
+    30,
+    -4,
+    82,
+    144
+   ]
+  },
+  {
+   "id": "eyeball-attack",
+   "name": "Літаюче око · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/eyeball-attack.png",
+   "muzzle": [
+    51,
+    44
+   ],
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    5,
+    11,
+    71,
+    83
+   ]
+  },
+  {
+   "id": "eyeball-death",
+   "name": "Літаюче око · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/eyeball-death.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    6,
+    11,
+    72,
+    90
+   ]
+  },
+  {
+   "id": "eyeball-hit",
+   "name": "Літаюче око · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/eyeball-hit.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    6,
+    11,
+    68,
+    82
+   ]
+  },
+  {
+   "id": "eyeball-move",
+   "name": "Літаюче око · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/eyeball-move.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    9,
+    9,
+    68,
+    88
+   ]
+  },
+  {
+   "id": "eyeball-windup",
+   "name": "Літаюче око · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/eyeball-windup.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    4,
+    9,
+    73,
+    85
+   ]
+  },
+  {
+   "id": "flytrap-attack",
+   "name": "Хижа квітка · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/flytrap-attack.png",
+   "muzzle": [
+    73,
+    51
+   ],
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    9,
+    7,
+    87,
+    93
+   ]
+  },
+  {
+   "id": "flytrap-death",
+   "name": "Хижа квітка · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/flytrap-death.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    4,
+    7,
+    97,
+    96
+   ]
+  },
+  {
+   "id": "flytrap-hit",
+   "name": "Хижа квітка · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/flytrap-hit.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    9,
+    0,
+    84,
+    100
+   ]
+  },
+  {
+   "id": "flytrap-windup",
+   "name": "Хижа квітка · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/flytrap-windup.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    9,
+    2,
+    90,
+    98
+   ]
+  },
+  {
+   "id": "fungal-jelly-death",
+   "name": "Спорова медуза · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/fungal-jelly-death.png",
+   "width": 72.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 144,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    -2,
+    -11,
+    145,
+    117
+   ]
+  },
+  {
+   "id": "fungal-jelly-hit",
+   "name": "Спорова медуза · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/fungal-jelly-hit.png",
+   "width": 72.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 144,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    29,
+    10,
+    77,
+    87
+   ]
+  },
+  {
+   "id": "fungal-jelly-move",
+   "name": "Спорова медуза · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/fungal-jelly-move.png",
+   "width": 72.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 144,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    34,
+    10,
+    76,
+    89
+   ]
+  },
+  {
+   "id": "fungal-jelly-windup",
+   "name": "Спорова медуза · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/fungal-jelly-windup.png",
+   "width": 72.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 144,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    24,
+    7,
+    99,
+    89
+   ]
+  },
+  {
+   "id": "fungal-queen-attack",
+   "name": "Спорова королева · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/fungal-queen-attack.png",
+   "muzzle": [
+    83,
+    87
+   ],
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    19,
+    17,
+    90,
+    117
+   ]
+  },
+  {
+   "id": "fungal-queen-death",
+   "name": "Спорова королева · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/fungal-queen-death.png",
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    16,
+    18,
+    95,
+    116
+   ]
+  },
+  {
+   "id": "fungal-queen-hit",
+   "name": "Спорова королева · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/fungal-queen-hit.png",
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 2,
+   "trim": [
+    20,
+    16,
+    80,
+    115
+   ]
+  },
+  {
+   "id": "fungal-queen-move",
+   "name": "Спорова королева · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/fungal-queen-move.png",
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    24,
+    15,
+    80,
+    119
+   ]
+  },
+  {
+   "id": "fungal-queen-windup",
+   "name": "Спорова королева · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/fungal-queen-windup.png",
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    13,
+    8,
+    97,
+    122
+   ]
+  },
+  {
+   "id": "fungal-troll-attack",
+   "name": "Грибний тролль · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/fungal-troll-attack.png",
+   "width": 80.0,
+   "height": 68.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 160,
+   "ph": 136,
+   "cols": 5,
+   "trim": [
+    33,
+    21,
+    131,
+    123
+   ]
+  },
+  {
+   "id": "fungal-troll-death",
+   "name": "Грибний тролль · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/fungal-troll-death.png",
+   "width": 80.0,
+   "height": 68.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 160,
+   "ph": 136,
+   "cols": 8,
+   "trim": [
+    31,
+    22,
+    134,
+    124
+   ]
+  },
+  {
+   "id": "fungal-troll-hit",
+   "name": "Грибний тролль · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/fungal-troll-hit.png",
+   "width": 80.0,
+   "height": 68.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 160,
+   "ph": 136,
+   "cols": 2,
+   "trim": [
+    36,
+    22,
+    89,
+    118
+   ]
+  },
+  {
+   "id": "fungal-troll-move",
+   "name": "Грибний тролль · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/fungal-troll-move.png",
+   "stride": 62,
+   "width": 80.0,
+   "height": 68.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 160,
+   "ph": 136,
+   "cols": 8,
+   "trim": [
+    40,
+    25,
+    100,
+    117
+   ]
+  },
+  {
+   "id": "fungal-troll-windup",
+   "name": "Грибний тролль · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/fungal-troll-windup.png",
+   "width": 80.0,
+   "height": 68.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 160,
+   "ph": 136,
+   "cols": 5,
+   "trim": [
+    31,
+    -5,
+    100,
+    145
+   ]
+  },
+  {
+   "id": "fungal-walker-attack",
+   "name": "Гриб-ходок · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/fungal-walker-attack.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    14,
+    19,
+    80,
+    81
+   ]
+  },
+  {
+   "id": "fungal-walker-death",
+   "name": "Гриб-ходок · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/fungal-walker-death.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    5,
+    16,
+    73,
+    85
+   ]
+  },
+  {
+   "id": "fungal-walker-hit",
+   "name": "Гриб-ходок · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/fungal-walker-hit.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    11,
+    16,
+    66,
+    84
+   ]
+  },
+  {
+   "id": "fungal-walker-move",
+   "name": "Гриб-ходок · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/fungal-walker-move.png",
+   "stride": 53,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    18,
+    18,
+    74,
+    83
+   ]
+  },
+  {
+   "id": "fungal-walker-windup",
+   "name": "Гриб-ходок · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/fungal-walker-windup.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    5,
+    17,
+    77,
+    83
+   ]
+  },
+  {
+   "id": "fungal-worm-attack",
+   "name": "Мицелієвий хробак · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/fungal-worm-attack.png",
+   "width": 80.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 160,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    24,
+    27,
+    142,
+    75
+   ]
+  },
+  {
+   "id": "fungal-worm-death",
+   "name": "Мицелієвий хробак · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/fungal-worm-death.png",
+   "width": 80.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 160,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    34,
+    16,
+    84,
+    87
+   ]
+  },
+  {
+   "id": "fungal-worm-hit",
+   "name": "Мицелієвий хробак · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/fungal-worm-hit.png",
+   "width": 80.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 160,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    32,
+    16,
+    91,
+    84
+   ]
+  },
+  {
+   "id": "fungal-worm-move",
+   "name": "Мицелієвий хробак · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/fungal-worm-move.png",
+   "width": 80.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 160,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    28,
+    24,
+    105,
+    76
+   ]
+  },
+  {
+   "id": "fungal-worm-windup",
+   "name": "Мицелієвий хробак · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/fungal-worm-windup.png",
+   "width": 80.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 160,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    28,
+    16,
+    105,
+    84
+   ]
+  },
+  {
+   "id": "garden-bee-attack",
+   "name": "Бджола-велетка · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/garden-bee-attack.png",
+   "muzzle": [
+    69,
+    89
+   ],
+   "width": 56.0,
+   "height": 52.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 112,
+   "ph": 104,
+   "cols": 5,
+   "trim": [
+    16,
+    2,
+    99,
+    107
+   ]
+  },
+  {
+   "id": "garden-bee-death",
+   "name": "Бджола-велетка · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/garden-bee-death.png",
+   "width": 56.0,
+   "height": 52.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 112,
+   "ph": 104,
+   "cols": 8,
+   "trim": [
+    2,
+    8,
+    92,
+    101
+   ]
+  },
+  {
+   "id": "garden-bee-hit",
+   "name": "Бджола-велетка · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/garden-bee-hit.png",
+   "width": 56.0,
+   "height": 52.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 112,
+   "ph": 104,
+   "cols": 2,
+   "trim": [
+    2,
+    4,
+    89,
+    93
+   ]
+  },
+  {
+   "id": "garden-bee-move",
+   "name": "Бджола-велетка · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/garden-bee-move.png",
+   "width": 56.0,
+   "height": 52.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 112,
+   "ph": 104,
+   "cols": 8,
+   "trim": [
+    11,
+    -8,
+    88,
+    105
+   ]
+  },
+  {
+   "id": "garden-bee-windup",
+   "name": "Бджола-велетка · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/garden-bee-windup.png",
+   "width": 56.0,
+   "height": 52.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 112,
+   "ph": 104,
+   "cols": 5,
+   "trim": [
+    -1,
+    -1,
+    97,
+    97
+   ]
+  },
+  {
+   "id": "garden-bush-attack",
+   "name": "Живий кущ · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/garden-bush-attack.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    12,
+    23,
+    107,
+    78
+   ]
+  },
+  {
+   "id": "garden-bush-death",
+   "name": "Живий кущ · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/garden-bush-death.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    1,
+    22,
+    102,
+    79
+   ]
+  },
+  {
+   "id": "garden-bush-hit",
+   "name": "Живий кущ · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/garden-bush-hit.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    0,
+    18,
+    91,
+    81
+   ]
+  },
+  {
+   "id": "garden-bush-move",
+   "name": "Живий кущ · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/garden-bush-move.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    6,
+    -1,
+    94,
+    101
+   ]
+  },
+  {
+   "id": "garden-bush-windup",
+   "name": "Живий кущ · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/garden-bush-windup.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    -5,
+    19,
+    101,
+    81
+   ]
+  },
+  {
+   "id": "garden-queen-attack",
+   "name": "Королева-оса · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/garden-queen-attack.png",
+   "muzzle": [
+    38,
+    91
+   ],
+   "width": 64.0,
+   "height": 68.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 128,
+   "ph": 136,
+   "cols": 5,
+   "trim": [
+    9,
+    2,
+    109,
+    117
+   ]
+  },
+  {
+   "id": "garden-queen-death",
+   "name": "Королева-оса · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/garden-queen-death.png",
+   "width": 64.0,
+   "height": 68.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 128,
+   "ph": 136,
+   "cols": 8,
+   "trim": [
+    -5,
+    15,
+    111,
+    126
+   ]
+  },
+  {
+   "id": "garden-queen-hit",
+   "name": "Королева-оса · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/garden-queen-hit.png",
+   "width": 64.0,
+   "height": 68.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 128,
+   "ph": 136,
+   "cols": 2,
+   "trim": [
+    -5,
+    7,
+    108,
+    112
+   ]
+  },
+  {
+   "id": "garden-queen-move",
+   "name": "Королева-оса · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/garden-queen-move.png",
+   "width": 64.0,
+   "height": 68.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 128,
+   "ph": 136,
+   "cols": 8,
+   "trim": [
+    6,
+    -8,
+    106,
+    127
+   ]
+  },
+  {
+   "id": "garden-queen-windup",
+   "name": "Королева-оса · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/garden-queen-windup.png",
+   "width": 64.0,
+   "height": 68.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 128,
+   "ph": 136,
+   "cols": 5,
+   "trim": [
+    -1,
+    4,
+    110,
+    114
+   ]
+  },
+  {
+   "id": "garden-statue-attack",
+   "name": "Ожила статуя · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/garden-statue-attack.png",
+   "width": 80.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 160,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    41,
+    15,
+    124,
+    86
+   ]
+  },
+  {
+   "id": "garden-statue-death",
+   "name": "Ожила статуя · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/garden-statue-death.png",
+   "width": 80.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 160,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    37,
+    11,
+    104,
+    93
+   ]
+  },
+  {
+   "id": "garden-statue-hit",
+   "name": "Ожила статуя · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/garden-statue-hit.png",
+   "width": 80.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 160,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    37,
+    11,
+    81,
+    89
+   ]
+  },
+  {
+   "id": "garden-statue-move",
+   "name": "Ожила статуя · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/garden-statue-move.png",
+   "stride": 52,
+   "width": 80.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 160,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    48,
+    14,
+    81,
+    87
+   ]
+  },
+  {
+   "id": "garden-statue-windup",
+   "name": "Ожила статуя · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/garden-statue-windup.png",
+   "width": 80.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 160,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    28,
+    13,
+    91,
+    87
+   ]
+  },
+  {
+   "id": "garden-treant-attack",
+   "name": "Старий ент · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/garden-treant-attack.png",
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    23,
+    17,
+    106,
+    119
+   ]
+  },
+  {
+   "id": "garden-treant-death",
+   "name": "Старий ент · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/garden-treant-death.png",
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    11,
+    14,
+    121,
+    122
+   ]
+  },
+  {
+   "id": "garden-treant-hit",
+   "name": "Старий ент · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/garden-treant-hit.png",
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 2,
+   "trim": [
+    11,
+    13,
+    96,
+    119
+   ]
+  },
+  {
+   "id": "garden-treant-move",
+   "name": "Старий ент · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/garden-treant-move.png",
+   "stride": 51,
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    30,
+    14,
+    92,
+    119
+   ]
+  },
+  {
+   "id": "garden-treant-windup",
+   "name": "Старий ент · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/garden-treant-windup.png",
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    13,
+    14,
+    101,
+    118
+   ]
+  },
+  {
+   "id": "ghost-attack",
+   "name": "Привид · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/ghost-attack.png",
+   "muzzle": [
+    72,
+    69
+   ],
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    19,
+    20,
+    81,
+    83
+   ]
+  },
+  {
+   "id": "ghost-death",
+   "name": "Привид · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/ghost-death.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    12,
+    18,
+    82,
+    84
+   ]
+  },
+  {
+   "id": "ghost-hit",
+   "name": "Привид · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/ghost-hit.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    16,
+    16,
+    72,
+    81
+   ]
+  },
+  {
+   "id": "ghost-move",
+   "name": "Привид · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/ghost-move.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    15,
+    16,
+    76,
+    86
+   ]
+  },
+  {
+   "id": "ghost-windup",
+   "name": "Привид · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/ghost-windup.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    14,
+    10,
+    77,
+    88
+   ]
+  },
+  {
+   "id": "goblin-attack",
+   "name": "Гоблін · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/goblin-attack.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    13,
+    20,
+    93,
+    84
+   ]
+  },
+  {
+   "id": "goblin-death",
+   "name": "Гоблін · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/goblin-death.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    -9,
+    21,
+    112,
+    84
+   ]
+  },
+  {
+   "id": "goblin-hit",
+   "name": "Гоблін · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/goblin-hit.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    9,
+    20,
+    80,
+    81
+   ]
+  },
+  {
+   "id": "goblin-move",
+   "name": "Гоблін · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/goblin-move.png",
+   "stride": 51,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    14,
+    21,
+    78,
+    81
+   ]
+  },
+  {
+   "id": "goblin-windup",
+   "name": "Гоблін · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/goblin-windup.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    -9,
+    9,
+    96,
+    92
+   ]
+  },
+  {
+   "id": "golem-attack",
+   "name": "Кришталевий голем · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/golem-attack.png",
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    17,
+    21,
+    114,
+    114
+   ]
+  },
+  {
+   "id": "golem-death",
+   "name": "Кришталевий голем · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/golem-death.png",
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    11,
+    22,
+    102,
+    112
+   ]
+  },
+  {
+   "id": "golem-hit",
+   "name": "Кришталевий голем · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/golem-hit.png",
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 2,
+   "trim": [
+    18,
+    19,
+    94,
+    113
+   ]
+  },
+  {
+   "id": "golem-move",
+   "name": "Кришталевий голем · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/golem-move.png",
+   "stride": 59,
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    25,
+    18,
+    102,
+    116
+   ]
+  },
+  {
+   "id": "golem-windup",
+   "name": "Кришталевий голем · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/golem-windup.png",
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    18,
+    2,
+    101,
+    130
+   ]
+  },
+  {
+   "id": "grave-candle-attack",
+   "name": "Череп-свічка · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/grave-candle-attack.png",
+   "muzzle": [
+    47,
+    43
+   ],
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    17,
+    0,
+    61,
+    100
+   ]
+  },
+  {
+   "id": "grave-candle-death",
+   "name": "Череп-свічка · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/grave-candle-death.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    12,
+    11,
+    76,
+    89
+   ]
+  },
+  {
+   "id": "grave-candle-hit",
+   "name": "Череп-свічка · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/grave-candle-hit.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    14,
+    11,
+    64,
+    89
+   ]
+  },
+  {
+   "id": "grave-candle-windup",
+   "name": "Череп-свічка · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/grave-candle-windup.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    17,
+    -9,
+    61,
+    109
+   ]
+  },
+  {
+   "id": "grave-dknight-attack",
+   "name": "Лицар смерті · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/grave-dknight-attack.png",
+   "width": 112.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 224,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    61,
+    17,
+    167,
+    117
+   ]
+  },
+  {
+   "id": "grave-dknight-death",
+   "name": "Лицар смерті · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/grave-dknight-death.png",
+   "width": 112.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 224,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    56,
+    10,
+    141,
+    127
+   ]
+  },
+  {
+   "id": "grave-dknight-hit",
+   "name": "Лицар смерті · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/grave-dknight-hit.png",
+   "width": 112.0,
+   "height": 64.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 224,
+   "ph": 128,
+   "cols": 2,
+   "trim": [
+    62,
+    10,
+    103,
+    122
+   ]
+  },
+  {
+   "id": "grave-dknight-move",
+   "name": "Лицар смерті · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/grave-dknight-move.png",
+   "stride": 58,
+   "width": 112.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 224,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    74,
+    15,
+    95,
+    119
+   ]
+  },
+  {
+   "id": "grave-dknight-windup",
+   "name": "Лицар смерті · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/grave-dknight-windup.png",
+   "width": 112.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 224,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    48,
+    15,
+    113,
+    117
+   ]
+  },
+  {
+   "id": "grave-ghoul-attack",
+   "name": "Гуль · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/grave-ghoul-attack.png",
+   "width": 64.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 128,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    28,
+    21,
+    101,
+    79
+   ]
+  },
+  {
+   "id": "grave-ghoul-death",
+   "name": "Гуль · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/grave-ghoul-death.png",
+   "width": 64.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 128,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    13,
+    19,
+    113,
+    84
+   ]
+  },
+  {
+   "id": "grave-ghoul-hit",
+   "name": "Гуль · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/grave-ghoul-hit.png",
+   "width": 64.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 128,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    33,
+    19,
+    74,
+    81
+   ]
+  },
+  {
+   "id": "grave-ghoul-move",
+   "name": "Гуль · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/grave-ghoul-move.png",
+   "stride": 63,
+   "width": 64.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 128,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    32,
+    20,
+    93,
+    82
+   ]
+  },
+  {
+   "id": "grave-ghoul-windup",
+   "name": "Гуль · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/grave-ghoul-windup.png",
+   "width": 64.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 128,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    20,
+    12,
+    94,
+    88
+   ]
+  },
+  {
+   "id": "grave-raven-attack",
+   "name": "Ворон · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/grave-raven-attack.png",
+   "width": 56.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 112,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    14,
+    10,
+    102,
+    107
+   ]
+  },
+  {
+   "id": "grave-raven-death",
+   "name": "Ворон · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/grave-raven-death.png",
+   "width": 56.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 112,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    2,
+    35,
+    93,
+    102
+   ]
+  },
+  {
+   "id": "grave-raven-hit",
+   "name": "Ворон · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/grave-raven-hit.png",
+   "width": 56.0,
+   "height": 64.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 112,
+   "ph": 128,
+   "cols": 2,
+   "trim": [
+    2,
+    27,
+    95,
+    74
+   ]
+  },
+  {
+   "id": "grave-raven-move",
+   "name": "Ворон · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/grave-raven-move.png",
+   "width": 56.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 112,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    10,
+    -9,
+    92,
+    113
+   ]
+  },
+  {
+   "id": "grave-raven-windup",
+   "name": "Ворон · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/grave-raven-windup.png",
+   "width": 56.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 112,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    0,
+    16,
+    101,
+    86
+   ]
+  },
+  {
+   "id": "grave-reaper-attack",
+   "name": "Жнець · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/grave-reaper-attack.png",
+   "width": 80.0,
+   "height": 72.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 160,
+   "ph": 144,
+   "cols": 5,
+   "trim": [
+    39,
+    30,
+    111,
+    124
+   ]
+  },
+  {
+   "id": "grave-reaper-death",
+   "name": "Жнець · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/grave-reaper-death.png",
+   "width": 80.0,
+   "height": 72.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 160,
+   "ph": 144,
+   "cols": 8,
+   "trim": [
+    15,
+    34,
+    154,
+    121
+   ]
+  },
+  {
+   "id": "grave-reaper-hit",
+   "name": "Жнець · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/grave-reaper-hit.png",
+   "width": 80.0,
+   "height": 72.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 160,
+   "ph": 144,
+   "cols": 2,
+   "trim": [
+    26,
+    34,
+    114,
+    113
+   ]
+  },
+  {
+   "id": "grave-reaper-move",
+   "name": "Жнець · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/grave-reaper-move.png",
+   "stride": 74,
+   "width": 80.0,
+   "height": 72.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 160,
+   "ph": 144,
+   "cols": 8,
+   "trim": [
+    41,
+    33,
+    112,
+    117
+   ]
+  },
+  {
+   "id": "grave-reaper-windup",
+   "name": "Жнець · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/grave-reaper-windup.png",
+   "width": 80.0,
+   "height": 72.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 160,
+   "ph": 144,
+   "cols": 5,
+   "trim": [
+    33,
+    -4,
+    110,
+    152
+   ]
+  },
+  {
+   "id": "hoard-dragon-attack",
+   "name": "Дракон-вартовий · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/hoard-dragon-attack.png",
+   "muzzle": [
+    133,
+    63
+   ],
+   "width": 96.0,
+   "height": 84.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 192,
+   "ph": 168,
+   "cols": 5,
+   "trim": [
+    1,
+    0,
+    161,
+    134
+   ]
+  },
+  {
+   "id": "hoard-dragon-death",
+   "name": "Дракон-вартовий · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/hoard-dragon-death.png",
+   "width": 96.0,
+   "height": 84.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 192,
+   "ph": 168,
+   "cols": 8,
+   "trim": [
+    -3,
+    20,
+    168,
+    156
+   ]
+  },
+  {
+   "id": "hoard-dragon-hit",
+   "name": "Дракон-вартовий · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/hoard-dragon-hit.png",
+   "width": 96.0,
+   "height": 84.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 192,
+   "ph": 168,
+   "cols": 2,
+   "trim": [
+    -3,
+    20,
+    160,
+    113
+   ]
+  },
+  {
+   "id": "hoard-dragon-move",
+   "name": "Дракон-вартовий · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/hoard-dragon-move.png",
+   "width": 96.0,
+   "height": 84.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 192,
+   "ph": 168,
+   "cols": 8,
+   "trim": [
+    9,
+    -7,
+    157,
+    148
+   ]
+  },
+  {
+   "id": "hoard-dragon-windup",
+   "name": "Дракон-вартовий · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/hoard-dragon-windup.png",
+   "width": 96.0,
+   "height": 84.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 192,
+   "ph": 168,
+   "cols": 5,
+   "trim": [
+    -2,
+    18,
+    166,
+    117
+   ]
+  },
+  {
+   "id": "hoard-drake-attack",
+   "name": "Дракончик · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/hoard-drake-attack.png",
+   "muzzle": [
+    91,
+    33
+   ],
+   "width": 64.0,
+   "height": 52.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 128,
+   "ph": 104,
+   "cols": 5,
+   "trim": [
+    -7,
+    -7,
+    122,
+    95
+   ]
+  },
+  {
+   "id": "hoard-drake-death",
+   "name": "Дракончик · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/hoard-drake-death.png",
+   "width": 64.0,
+   "height": 52.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 128,
+   "ph": 104,
+   "cols": 8,
+   "trim": [
+    -5,
+    0,
+    122,
+    111
+   ]
+  },
+  {
+   "id": "hoard-drake-hit",
+   "name": "Дракончик · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/hoard-drake-hit.png",
+   "width": 64.0,
+   "height": 52.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 128,
+   "ph": 104,
+   "cols": 2,
+   "trim": [
+    -5,
+    0,
+    116,
+    87
+   ]
+  },
+  {
+   "id": "hoard-drake-move",
+   "name": "Дракончик · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/hoard-drake-move.png",
+   "width": 64.0,
+   "height": 52.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 128,
+   "ph": 104,
+   "cols": 8,
+   "trim": [
+    2,
+    -10,
+    116,
+    103
+   ]
+  },
+  {
+   "id": "hoard-drake-windup",
+   "name": "Дракончик · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/hoard-drake-windup.png",
+   "width": 64.0,
+   "height": 52.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 128,
+   "ph": 104,
+   "cols": 5,
+   "trim": [
+    -4,
+    -1,
+    120,
+    89
+   ]
+  },
+  {
+   "id": "hoard-guard-attack",
+   "name": "Золотий вартовий · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/hoard-guard-attack.png",
+   "width": 72.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 144,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    35,
+    14,
+    116,
+    86
+   ]
+  },
+  {
+   "id": "hoard-guard-death",
+   "name": "Золотий вартовий · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/hoard-guard-death.png",
+   "width": 72.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 144,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    36,
+    13,
+    93,
+    91
+   ]
+  },
+  {
+   "id": "hoard-guard-hit",
+   "name": "Золотий вартовий · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/hoard-guard-hit.png",
+   "width": 72.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 144,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    41,
+    13,
+    67,
+    87
+   ]
+  },
+  {
+   "id": "hoard-guard-move",
+   "name": "Золотий вартовий · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/hoard-guard-move.png",
+   "stride": 48,
+   "width": 72.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 144,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    44,
+    14,
+    74,
+    87
+   ]
+  },
+  {
+   "id": "hoard-guard-windup",
+   "name": "Золотий вартовий · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/hoard-guard-windup.png",
+   "width": 72.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 144,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    23,
+    13,
+    87,
+    87
+   ]
+  },
+  {
+   "id": "hoard-kobold-attack",
+   "name": "Кобольд · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/hoard-kobold-attack.png",
+   "width": 64.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 128,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    29,
+    18,
+    100,
+    83
+   ]
+  },
+  {
+   "id": "hoard-kobold-death",
+   "name": "Кобольд · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/hoard-kobold-death.png",
+   "width": 64.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 128,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    14,
+    22,
+    101,
+    82
+   ]
+  },
+  {
+   "id": "hoard-kobold-hit",
+   "name": "Кобольд · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/hoard-kobold-hit.png",
+   "width": 64.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 128,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    26,
+    20,
+    73,
+    80
+   ]
+  },
+  {
+   "id": "hoard-kobold-move",
+   "name": "Кобольд · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/hoard-kobold-move.png",
+   "stride": 49,
+   "width": 64.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 128,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    28,
+    20,
+    79,
+    81
+   ]
+  },
+  {
+   "id": "hoard-kobold-windup",
+   "name": "Кобольд · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/hoard-kobold-windup.png",
+   "width": 64.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 128,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    9,
+    9,
+    90,
+    91
+   ]
+  },
+  {
+   "id": "hoard-mimic-attack",
+   "name": "Скриня-пожирач · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/hoard-mimic-attack.png",
+   "width": 104.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 208,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    55,
+    18,
+    158,
+    116
+   ]
+  },
+  {
+   "id": "hoard-mimic-death",
+   "name": "Скриня-пожирач · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/hoard-mimic-death.png",
+   "width": 104.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 208,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    5,
+    13,
+    155,
+    117
+   ]
+  },
+  {
+   "id": "hoard-mimic-hit",
+   "name": "Скриня-пожирач · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/hoard-mimic-hit.png",
+   "width": 104.0,
+   "height": 64.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 208,
+   "ph": 128,
+   "cols": 2,
+   "trim": [
+    25,
+    14,
+    139,
+    115
+   ]
+  },
+  {
+   "id": "hoard-mimic-move",
+   "name": "Скриня-пожирач · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/hoard-mimic-move.png",
+   "width": 104.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 208,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    47,
+    0,
+    122,
+    133
+   ]
+  },
+  {
+   "id": "hoard-mimic-windup",
+   "name": "Скриня-пожирач · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/hoard-mimic-windup.png",
+   "width": 104.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 208,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    31,
+    25,
+    136,
+    106
+   ]
+  },
+  {
+   "id": "ice-giant-attack",
+   "name": "Крижаний велет · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/ice-giant-attack.png",
+   "width": 80.0,
+   "height": 68.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 160,
+   "ph": 136,
+   "cols": 5,
+   "trim": [
+    34,
+    19,
+    135,
+    125
+   ]
+  },
+  {
+   "id": "ice-giant-death",
+   "name": "Крижаний велет · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/ice-giant-death.png",
+   "width": 80.0,
+   "height": 68.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 160,
+   "ph": 136,
+   "cols": 8,
+   "trim": [
+    12,
+    23,
+    136,
+    123
+   ]
+  },
+  {
+   "id": "ice-giant-hit",
+   "name": "Крижаний велет · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/ice-giant-hit.png",
+   "width": 80.0,
+   "height": 68.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 160,
+   "ph": 136,
+   "cols": 2,
+   "trim": [
+    35,
+    22,
+    94,
+    118
+   ]
+  },
+  {
+   "id": "ice-giant-move",
+   "name": "Крижаний велет · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/ice-giant-move.png",
+   "stride": 60,
+   "width": 80.0,
+   "height": 68.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 160,
+   "ph": 136,
+   "cols": 8,
+   "trim": [
+    42,
+    23,
+    97,
+    119
+   ]
+  },
+  {
+   "id": "ice-giant-windup",
+   "name": "Крижаний велет · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/ice-giant-windup.png",
+   "width": 80.0,
+   "height": 68.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 160,
+   "ph": 136,
+   "cols": 5,
+   "trim": [
+    29,
+    -7,
+    101,
+    147
+   ]
+  },
+  {
+   "id": "ice-queen-attack",
+   "name": "Морозна королева · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/ice-queen-attack.png",
+   "muzzle": [
+    125,
+    52
+   ],
+   "width": 72.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 144,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    30,
+    16,
+    116,
+    116
+   ]
+  },
+  {
+   "id": "ice-queen-death",
+   "name": "Морозна королева · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/ice-queen-death.png",
+   "width": 72.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 144,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    19,
+    20,
+    133,
+    116
+   ]
+  },
+  {
+   "id": "ice-queen-hit",
+   "name": "Морозна королева · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/ice-queen-hit.png",
+   "width": 72.0,
+   "height": 64.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 144,
+   "ph": 128,
+   "cols": 2,
+   "trim": [
+    23,
+    19,
+    95,
+    113
+   ]
+  },
+  {
+   "id": "ice-queen-move",
+   "name": "Морозна королева · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/ice-queen-move.png",
+   "stride": 61,
+   "width": 72.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 144,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    32,
+    20,
+    89,
+    112
+   ]
+  },
+  {
+   "id": "ice-queen-windup",
+   "name": "Морозна королева · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/ice-queen-windup.png",
+   "width": 72.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 144,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    24,
+    -4,
+    87,
+    136
+   ]
+  },
+  {
+   "id": "ice-slime-attack",
+   "name": "Крижаний слиз · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/ice-slime-attack.png",
+   "muzzle": [
+    101,
+    73
+   ],
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    13,
+    26,
+    104,
+    75
+   ]
+  },
+  {
+   "id": "ice-slime-death",
+   "name": "Крижаний слиз · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/ice-slime-death.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    -6,
+    25,
+    117,
+    77
+   ]
+  },
+  {
+   "id": "ice-slime-hit",
+   "name": "Крижаний слиз · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/ice-slime-hit.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    6,
+    21,
+    87,
+    78
+   ]
+  },
+  {
+   "id": "ice-slime-move",
+   "name": "Крижаний слиз · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/ice-slime-move.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    8,
+    4,
+    92,
+    96
+   ]
+  },
+  {
+   "id": "ice-slime-windup",
+   "name": "Крижаний слиз · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/ice-slime-windup.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    1,
+    22,
+    96,
+    78
+   ]
+  },
+  {
+   "id": "ice-warrior-attack",
+   "name": "Крижаний воїн · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/ice-warrior-attack.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    20,
+    15,
+    100,
+    85
+   ]
+  },
+  {
+   "id": "ice-warrior-death",
+   "name": "Крижаний воїн · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/ice-warrior-death.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    18,
+    10,
+    92,
+    93
+   ]
+  },
+  {
+   "id": "ice-warrior-hit",
+   "name": "Крижаний воїн · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/ice-warrior-hit.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    26,
+    10,
+    63,
+    90
+   ]
+  },
+  {
+   "id": "ice-warrior-move",
+   "name": "Крижаний воїн · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/ice-warrior-move.png",
+   "stride": 46,
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    28,
+    14,
+    73,
+    87
+   ]
+  },
+  {
+   "id": "ice-warrior-windup",
+   "name": "Крижаний воїн · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/ice-warrior-windup.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    10,
+    13,
+    82,
+    87
+   ]
+  },
+  {
+   "id": "ice-wolf-attack",
+   "name": "Морозний вовк · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/ice-wolf-attack.png",
+   "width": 72.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 144,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    15,
+    13,
+    139,
+    86
+   ]
+  },
+  {
+   "id": "ice-wolf-death",
+   "name": "Морозний вовк · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/ice-wolf-death.png",
+   "width": 72.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 144,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    9,
+    14,
+    123,
+    89
+   ]
+  },
+  {
+   "id": "ice-wolf-hit",
+   "name": "Морозний вовк · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/ice-wolf-hit.png",
+   "width": 72.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 144,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    9,
+    14,
+    119,
+    86
+   ]
+  },
+  {
+   "id": "ice-wolf-move",
+   "name": "Морозний вовк · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/ice-wolf-move.png",
+   "stride": 90,
+   "width": 72.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 144,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    12,
+    13,
+    123,
+    88
+   ]
+  },
+  {
+   "id": "ice-wolf-windup",
+   "name": "Морозний вовк · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/ice-wolf-windup.png",
+   "width": 72.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 144,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    6,
+    15,
+    125,
+    85
+   ]
+  },
+  {
+   "id": "imp-attack",
+   "name": "Біс · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/imp-attack.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    17,
+    -1,
+    98,
+    80
+   ]
+  },
+  {
+   "id": "imp-death",
+   "name": "Біс · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/imp-death.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    -1,
+    -5,
+    106,
+    110
+   ]
+  },
+  {
+   "id": "imp-hit",
+   "name": "Біс · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/imp-hit.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    12,
+    -5,
+    80,
+    84
+   ]
+  },
+  {
+   "id": "imp-move",
+   "name": "Біс · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/imp-move.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    16,
+    -5,
+    87,
+    84
+   ]
+  },
+  {
+   "id": "imp-windup",
+   "name": "Біс · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/imp-windup.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    4,
+    -7,
+    89,
+    86
+   ]
+  },
+  {
+   "id": "knight-attack",
+   "name": "Лицар · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/knight-attack.png",
+   "width": 72.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 144,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    35,
+    14,
+    115,
+    86
+   ]
+  },
+  {
+   "id": "knight-death",
+   "name": "Лицар · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/knight-death.png",
+   "width": 72.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 144,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    25,
+    14,
+    100,
+    90
+   ]
+  },
+  {
+   "id": "knight-hit",
+   "name": "Лицар · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/knight-hit.png",
+   "width": 72.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 144,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    41,
+    13,
+    67,
+    87
+   ]
+  },
+  {
+   "id": "knight-move",
+   "name": "Лицар · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/knight-move.png",
+   "stride": 47,
+   "width": 72.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 144,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    44,
+    13,
+    73,
+    88
+   ]
+  },
+  {
+   "id": "knight-windup",
+   "name": "Лицар · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/knight-windup.png",
+   "width": 72.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 144,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    26,
+    12,
+    82,
+    88
+   ]
+  },
+  {
+   "id": "lava-elem-attack",
+   "name": "Елементаль вогню · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/lava-elem-attack.png",
+   "muzzle": [
+    48,
+    65
+   ],
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    3,
+    2,
+    89,
+    98
+   ]
+  },
+  {
+   "id": "lava-elem-death",
+   "name": "Елементаль вогню · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/lava-elem-death.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    6,
+    9,
+    82,
+    92
+   ]
+  },
+  {
+   "id": "lava-elem-hit",
+   "name": "Елементаль вогню · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/lava-elem-hit.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    6,
+    5,
+    77,
+    95
+   ]
+  },
+  {
+   "id": "lava-elem-windup",
+   "name": "Елементаль вогню · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/lava-elem-windup.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    3,
+    -7,
+    90,
+    107
+   ]
+  },
+  {
+   "id": "lava-golem-attack",
+   "name": "Лавовий голем · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/lava-golem-attack.png",
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    16,
+    22,
+    118,
+    113
+   ]
+  },
+  {
+   "id": "lava-golem-death",
+   "name": "Лавовий голем · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/lava-golem-death.png",
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    15,
+    23,
+    99,
+    111
+   ]
+  },
+  {
+   "id": "lava-golem-hit",
+   "name": "Лавовий голем · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/lava-golem-hit.png",
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 2,
+   "trim": [
+    21,
+    20,
+    92,
+    112
+   ]
+  },
+  {
+   "id": "lava-golem-move",
+   "name": "Лавовий голем · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/lava-golem-move.png",
+   "stride": 60,
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    24,
+    18,
+    106,
+    116
+   ]
+  },
+  {
+   "id": "lava-golem-windup",
+   "name": "Лавовий голем · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/lava-golem-windup.png",
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    18,
+    -1,
+    103,
+    133
+   ]
+  },
+  {
+   "id": "lava-hound-attack",
+   "name": "Пекельний пес · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/lava-hound-attack.png",
+   "width": 96.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 192,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    19,
+    23,
+    180,
+    107
+   ]
+  },
+  {
+   "id": "lava-hound-death",
+   "name": "Пекельний пес · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/lava-hound-death.png",
+   "width": 96.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 192,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    10,
+    22,
+    160,
+    113
+   ]
+  },
+  {
+   "id": "lava-hound-hit",
+   "name": "Пекельний пес · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/lava-hound-hit.png",
+   "width": 96.0,
+   "height": 64.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 192,
+   "ph": 128,
+   "cols": 2,
+   "trim": [
+    10,
+    22,
+    156,
+    110
+   ]
+  },
+  {
+   "id": "lava-hound-move",
+   "name": "Пекельний пес · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/lava-hound-move.png",
+   "stride": 118,
+   "width": 96.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 192,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    15,
+    24,
+    159,
+    110
+   ]
+  },
+  {
+   "id": "lava-hound-windup",
+   "name": "Пекельний пес · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/lava-hound-windup.png",
+   "width": 96.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 192,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    8,
+    26,
+    161,
+    106
+   ]
+  },
+  {
+   "id": "lava-imp-attack",
+   "name": "Вогняний демон · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/lava-imp-attack.png",
+   "muzzle": [
+    86,
+    32
+   ],
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    14,
+    -6,
+    88,
+    84
+   ]
+  },
+  {
+   "id": "lava-imp-death",
+   "name": "Вогняний демон · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/lava-imp-death.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    -4,
+    -9,
+    107,
+    112
+   ]
+  },
+  {
+   "id": "lava-imp-hit",
+   "name": "Вогняний демон · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/lava-imp-hit.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    10,
+    -9,
+    78,
+    87
+   ]
+  },
+  {
+   "id": "lava-imp-move",
+   "name": "Вогняний демон · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/lava-imp-move.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    15,
+    -10,
+    88,
+    88
+   ]
+  },
+  {
+   "id": "lava-imp-windup",
+   "name": "Вогняний демон · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/lava-imp-windup.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    6,
+    -9,
+    86,
+    87
+   ]
+  },
+  {
+   "id": "lava-slime-attack",
+   "name": "Магмовий слиз · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/lava-slime-attack.png",
+   "muzzle": [
+    102,
+    73
+   ],
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    12,
+    21,
+    107,
+    80
+   ]
+  },
+  {
+   "id": "lava-slime-death",
+   "name": "Магмовий слиз · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/lava-slime-death.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    -7,
+    20,
+    119,
+    82
+   ]
+  },
+  {
+   "id": "lava-slime-hit",
+   "name": "Магмовий слиз · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/lava-slime-hit.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    5,
+    16,
+    89,
+    83
+   ]
+  },
+  {
+   "id": "lava-slime-move",
+   "name": "Магмовий слиз · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/lava-slime-move.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    7,
+    0,
+    94,
+    101
+   ]
+  },
+  {
+   "id": "lava-slime-windup",
+   "name": "Магмовий слиз · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/lava-slime-windup.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    0,
+    17,
+    98,
+    83
+   ]
+  },
+  {
+   "id": "lib-archmage-attack",
+   "name": "Архімаг · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/lib-archmage-attack.png",
+   "muzzle": [
+    112,
+    57
+   ],
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    27,
+    20,
+    105,
+    112
+   ]
+  },
+  {
+   "id": "lib-archmage-death",
+   "name": "Архімаг · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/lib-archmage-death.png",
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    -5,
+    23,
+    130,
+    113
+   ]
+  },
+  {
+   "id": "lib-archmage-hit",
+   "name": "Архімаг · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/lib-archmage-hit.png",
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 2,
+   "trim": [
+    16,
+    20,
+    88,
+    112
+   ]
+  },
+  {
+   "id": "lib-archmage-move",
+   "name": "Архімаг · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/lib-archmage-move.png",
+   "stride": 56,
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    29,
+    20,
+    87,
+    112
+   ]
+  },
+  {
+   "id": "lib-archmage-windup",
+   "name": "Архімаг · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/lib-archmage-windup.png",
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    17,
+    11,
+    89,
+    121
+   ]
+  },
+  {
+   "id": "lib-book-attack",
+   "name": "Літаюча книга · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/lib-book-attack.png",
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    16,
+    0,
+    117,
+    103
+   ]
+  },
+  {
+   "id": "lib-book-death",
+   "name": "Літаюча книга · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/lib-book-death.png",
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    7,
+    22,
+    105,
+    116
+   ]
+  },
+  {
+   "id": "lib-book-hit",
+   "name": "Літаюча книга · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/lib-book-hit.png",
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 2,
+   "trim": [
+    7,
+    0,
+    96,
+    89
+   ]
+  },
+  {
+   "id": "lib-book-move",
+   "name": "Літаюча книга · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/lib-book-move.png",
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    12,
+    -6,
+    101,
+    114
+   ]
+  },
+  {
+   "id": "lib-book-windup",
+   "name": "Літаюча книга · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/lib-book-windup.png",
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    8,
+    -6,
+    96,
+    103
+   ]
+  },
+  {
+   "id": "lib-ghost-attack",
+   "name": "Привид-бібліотекар · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/lib-ghost-attack.png",
+   "muzzle": [
+    85,
+    44
+   ],
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    23,
+    -4,
+    98,
+    88
+   ]
+  },
+  {
+   "id": "lib-ghost-death",
+   "name": "Привид-бібліотекар · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/lib-ghost-death.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    13,
+    -2,
+    97,
+    104
+   ]
+  },
+  {
+   "id": "lib-ghost-hit",
+   "name": "Привид-бібліотекар · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/lib-ghost-hit.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    9,
+    -1,
+    93,
+    82
+   ]
+  },
+  {
+   "id": "lib-ghost-move",
+   "name": "Привид-бібліотекар · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/lib-ghost-move.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    16,
+    -8,
+    89,
+    92
+   ]
+  },
+  {
+   "id": "lib-ghost-windup",
+   "name": "Привид-бібліотекар · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/lib-ghost-windup.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    11,
+    -4,
+    93,
+    85
+   ]
+  },
+  {
+   "id": "lib-golem-attack",
+   "name": "Книжковий голем · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/lib-golem-attack.png",
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    13,
+    19,
+    125,
+    115
+   ]
+  },
+  {
+   "id": "lib-golem-death",
+   "name": "Книжковий голем · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/lib-golem-death.png",
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    19,
+    17,
+    99,
+    117
+   ]
+  },
+  {
+   "id": "lib-golem-hit",
+   "name": "Книжковий голем · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/lib-golem-hit.png",
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 2,
+   "trim": [
+    20,
+    17,
+    98,
+    115
+   ]
+  },
+  {
+   "id": "lib-golem-move",
+   "name": "Книжковий голем · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/lib-golem-move.png",
+   "stride": 64,
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    21,
+    20,
+    112,
+    114
+   ]
+  },
+  {
+   "id": "lib-golem-windup",
+   "name": "Книжковий голем · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/lib-golem-windup.png",
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    16,
+    -7,
+    107,
+    139
+   ]
+  },
+  {
+   "id": "lib-ink-attack",
+   "name": "Чорнильна клякса · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/lib-ink-attack.png",
+   "muzzle": [
+    67,
+    78
+   ],
+   "width": 56.0,
+   "height": 52.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 112,
+   "ph": 104,
+   "cols": 5,
+   "trim": [
+    -3,
+    16,
+    99,
+    92
+   ]
+  },
+  {
+   "id": "lib-ink-death",
+   "name": "Чорнильна клякса · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/lib-ink-death.png",
+   "width": 56.0,
+   "height": 52.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 112,
+   "ph": 104,
+   "cols": 8,
+   "trim": [
+    -7,
+    18,
+    119,
+    92
+   ]
+  },
+  {
+   "id": "lib-ink-hit",
+   "name": "Чорнильна клякса · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/lib-ink-hit.png",
+   "width": 56.0,
+   "height": 52.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 112,
+   "ph": 104,
+   "cols": 2,
+   "trim": [
+    -1,
+    14,
+    95,
+    93
+   ]
+  },
+  {
+   "id": "lib-ink-move",
+   "name": "Чорнильна клякса · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/lib-ink-move.png",
+   "width": 56.0,
+   "height": 52.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 112,
+   "ph": 104,
+   "cols": 8,
+   "trim": [
+    7,
+    -5,
+    94,
+    114
+   ]
+  },
+  {
+   "id": "lib-ink-windup",
+   "name": "Чорнильна клякса · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/lib-ink-windup.png",
+   "width": 56.0,
+   "height": 52.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 112,
+   "ph": 104,
+   "cols": 5,
+   "trim": [
+    -3,
+    14,
+    101,
+    94
+   ]
+  },
+  {
+   "id": "mage-attack",
+   "name": "Маг · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/mage-attack.png",
+   "muzzle": [
+    84,
+    44
+   ],
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    18,
+    14,
+    83,
+    86
+   ]
+  },
+  {
+   "id": "mage-death",
+   "name": "Маг · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/mage-death.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    -7,
+    16,
+    101,
+    88
+   ]
+  },
+  {
+   "id": "mage-hit",
+   "name": "Маг · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/mage-hit.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    15,
+    14,
+    66,
+    86
+   ]
+  },
+  {
+   "id": "mage-move",
+   "name": "Маг · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/mage-move.png",
+   "stride": 44,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    20,
+    14,
+    68,
+    86
+   ]
+  },
+  {
+   "id": "mage-windup",
+   "name": "Маг · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/mage-windup.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    16,
+    7,
+    64,
+    93
+   ]
+  },
+  {
+   "id": "mimic-attack",
+   "name": "Мімік · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/mimic-attack.png",
+   "width": 80.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 160,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    41,
+    9,
+    123,
+    93
+   ]
+  },
+  {
+   "id": "mimic-hit",
+   "name": "Мімік · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/mimic-hit.png",
+   "width": 80.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 160,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    19,
+    6,
+    108,
+    93
+   ]
+  },
+  {
+   "id": "mimic-move",
+   "name": "Мімік · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/mimic-move.png",
+   "width": 80.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 160,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    35,
+    6,
+    90,
+    94
+   ]
+  },
+  {
+   "id": "mimic-windup",
+   "name": "Мімік · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/mimic-windup.png",
+   "width": 80.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 160,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    22,
+    24,
+    100,
+    76
+   ]
+  },
+  {
+   "id": "mines-beetle-death",
+   "name": "Кристальний жук · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/mines-beetle-death.png",
+   "width": 80.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 160,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    1,
+    -4,
+    167,
+    108
+   ]
+  },
+  {
+   "id": "mines-beetle-hit",
+   "name": "Кристальний жук · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/mines-beetle-hit.png",
+   "width": 80.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 160,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    35,
+    20,
+    90,
+    80
+   ]
+  },
+  {
+   "id": "mines-beetle-move",
+   "name": "Кристальний жук · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/mines-beetle-move.png",
+   "stride": 29,
+   "width": 80.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 160,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    37,
+    20,
+    92,
+    80
+   ]
+  },
+  {
+   "id": "mines-beetle-windup",
+   "name": "Кристальний жук · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/mines-beetle-windup.png",
+   "width": 80.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 160,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    36,
+    11,
+    97,
+    89
+   ]
+  },
+  {
+   "id": "mines-berserk-attack",
+   "name": "Дварф-берсерк · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/mines-berserk-attack.png",
+   "width": 88.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 176,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    42,
+    24,
+    138,
+    108
+   ]
+  },
+  {
+   "id": "mines-berserk-death",
+   "name": "Дварф-берсерк · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/mines-berserk-death.png",
+   "width": 88.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 176,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    23,
+    24,
+    120,
+    113
+   ]
+  },
+  {
+   "id": "mines-berserk-hit",
+   "name": "Дварф-берсерк · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/mines-berserk-hit.png",
+   "width": 88.0,
+   "height": 64.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 176,
+   "ph": 128,
+   "cols": 2,
+   "trim": [
+    44,
+    23,
+    102,
+    109
+   ]
+  },
+  {
+   "id": "mines-berserk-move",
+   "name": "Дварф-берсерк · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/mines-berserk-move.png",
+   "stride": 56,
+   "width": 88.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 176,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    54,
+    23,
+    109,
+    111
+   ]
+  },
+  {
+   "id": "mines-berserk-windup",
+   "name": "Дварф-берсерк · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/mines-berserk-windup.png",
+   "width": 88.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 176,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    25,
+    23,
+    130,
+    109
+   ]
+  },
+  {
+   "id": "mines-crab-attack",
+   "name": "Кристальний краб · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/mines-crab-attack.png",
+   "width": 112.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 224,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    59,
+    25,
+    170,
+    108
+   ]
+  },
+  {
+   "id": "mines-crab-death",
+   "name": "Кристальний краб · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/mines-crab-death.png",
+   "width": 112.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 224,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    46,
+    2,
+    141,
+    130
+   ]
+  },
+  {
+   "id": "mines-crab-hit",
+   "name": "Кристальний краб · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/mines-crab-hit.png",
+   "width": 112.0,
+   "height": 64.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 224,
+   "ph": 128,
+   "cols": 2,
+   "trim": [
+    51,
+    13,
+    140,
+    119
+   ]
+  },
+  {
+   "id": "mines-crab-move",
+   "name": "Кристальний краб · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/mines-crab-move.png",
+   "stride": 39,
+   "width": 112.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 224,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    49,
+    23,
+    147,
+    110
+   ]
+  },
+  {
+   "id": "mines-crab-windup",
+   "name": "Кристальний краб · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/mines-crab-windup.png",
+   "width": 112.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 224,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    45,
+    25,
+    151,
+    107
+   ]
+  },
+  {
+   "id": "mines-dwarf-attack",
+   "name": "Гном-шахтар · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/mines-dwarf-attack.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    15,
+    23,
+    90,
+    79
+   ]
+  },
+  {
+   "id": "mines-dwarf-death",
+   "name": "Гном-шахтар · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/mines-dwarf-death.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    0,
+    19,
+    92,
+    85
+   ]
+  },
+  {
+   "id": "mines-dwarf-hit",
+   "name": "Гном-шахтар · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/mines-dwarf-hit.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    16,
+    19,
+    64,
+    81
+   ]
+  },
+  {
+   "id": "mines-dwarf-move",
+   "name": "Гном-шахтар · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/mines-dwarf-move.png",
+   "stride": 40,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    21,
+    22,
+    70,
+    79
+   ]
+  },
+  {
+   "id": "mines-dwarf-windup",
+   "name": "Гном-шахтар · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/mines-dwarf-windup.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    -2,
+    16,
+    85,
+    84
+   ]
+  },
+  {
+   "id": "mines-golem-attack",
+   "name": "Голем руди · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/mines-golem-attack.png",
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    16,
+    20,
+    117,
+    115
+   ]
+  },
+  {
+   "id": "mines-golem-death",
+   "name": "Голем руди · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/mines-golem-death.png",
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    10,
+    16,
+    104,
+    120
+   ]
+  },
+  {
+   "id": "mines-golem-hit",
+   "name": "Голем руди · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/mines-golem-hit.png",
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 2,
+   "trim": [
+    17,
+    16,
+    96,
+    116
+   ]
+  },
+  {
+   "id": "mines-golem-move",
+   "name": "Голем руди · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/mines-golem-move.png",
+   "stride": 61,
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    24,
+    17,
+    105,
+    117
+   ]
+  },
+  {
+   "id": "mines-golem-windup",
+   "name": "Голем руди · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/mines-golem-windup.png",
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    16,
+    -2,
+    104,
+    134
+   ]
+  },
+  {
+   "id": "mini-cave-shoot",
+   "name": "Печерний важкоступ · лапою об землю",
+   "strip": "01_Sprites_1x/22_Art/mini/mini-cave-shoot.png",
+   "width": 112.0,
+   "height": 96.0,
+   "frames": 10,
+   "fps": 10,
+   "density": 2,
+   "pw": 224,
+   "ph": 192,
+   "cols": 10,
+   "trim": [
+    2,
+    -2,
+    224,
+    205
+   ]
+  },
+  {
+   "id": "mini-desert-shoot",
+   "name": "Страж гробниці · крутить хвостом",
+   "strip": "01_Sprites_1x/22_Art/mini/mini-desert-shoot.png",
+   "muzzle": [
+    210,
+    114
+   ],
+   "width": 168.0,
+   "height": 96.0,
+   "frames": 10,
+   "fps": 10,
+   "density": 2,
+   "pw": 336,
+   "ph": 192,
+   "cols": 10,
+   "trim": [
+    74,
+    43,
+    232,
+    153
+   ]
+  },
+  {
+   "id": "mini-dungeon-shoot",
+   "name": "Наглядач · кидає ланцюг",
+   "strip": "01_Sprites_1x/22_Art/mini/mini-dungeon-shoot.png",
+   "muzzle": [
+    286,
+    152
+   ],
+   "width": 152.0,
+   "height": 96.0,
+   "frames": 10,
+   "fps": 10,
+   "density": 2,
+   "pw": 304,
+   "ph": 192,
+   "cols": 10,
+   "trim": [
+    59,
+    32,
+    251,
+    164
+   ]
+  },
+  {
+   "id": "mini-fungal-shoot",
+   "name": "Грибна матка · випускає спори",
+   "strip": "01_Sprites_1x/22_Art/mini/mini-fungal-shoot.png",
+   "muzzle": [
+    112,
+    70
+   ],
+   "width": 112.0,
+   "height": 96.0,
+   "frames": 10,
+   "fps": 10,
+   "density": 2,
+   "pw": 224,
+   "ph": 192,
+   "cols": 10,
+   "trim": [
+    20,
+    27,
+    179,
+    169
+   ]
+  },
+  {
+   "id": "mini-garden-shoot",
+   "name": "Квітучий вепр · реве",
+   "strip": "01_Sprites_1x/22_Art/mini/mini-garden-shoot.png",
+   "muzzle": [
+    269,
+    70
+   ],
+   "width": 160.0,
+   "height": 96.0,
+   "frames": 10,
+   "fps": 10,
+   "density": 2,
+   "pw": 320,
+   "ph": 192,
+   "cols": 10,
+   "trim": [
+    52,
+    24,
+    261,
+    177
+   ]
+  },
+  {
+   "id": "mini-graveyard-shoot",
+   "name": "Гробар · піднімає мерців",
+   "strip": "01_Sprites_1x/22_Art/mini/mini-graveyard-shoot.png",
+   "muzzle": [
+    175,
+    188
+   ],
+   "width": 136.0,
+   "height": 108.0,
+   "frames": 10,
+   "fps": 10,
+   "density": 2,
+   "pw": 272,
+   "ph": 216,
+   "cols": 10,
+   "trim": [
+    74,
+    -10,
+    129,
+    230
+   ]
+  },
+  {
+   "id": "mini-hoard-shoot",
+   "name": "Золотий мисливець · струшує монети",
+   "strip": "01_Sprites_1x/22_Art/mini/mini-hoard-shoot.png",
+   "muzzle": [
+    140,
+    70
+   ],
+   "width": 144.0,
+   "height": 96.0,
+   "frames": 10,
+   "fps": 10,
+   "density": 2,
+   "pw": 288,
+   "ph": 192,
+   "cols": 10,
+   "trim": [
+    15,
+    27,
+    243,
+    169
+   ]
+  },
+  {
+   "id": "mini-ice-shoot",
+   "name": "Крижаний носоріг · плює бурульками",
+   "strip": "01_Sprites_1x/22_Art/mini/mini-ice-shoot.png",
+   "muzzle": [
+    232,
+    148
+   ],
+   "width": 128.0,
+   "height": 96.0,
+   "frames": 10,
+   "fps": 10,
+   "density": 2,
+   "pw": 256,
+   "ph": 192,
+   "cols": 10,
+   "trim": [
+    44,
+    47,
+    212,
+    149
+   ]
+  },
+  {
+   "id": "mini-lava-shoot",
+   "name": "Коваль-жар · вогняне коло",
+   "strip": "01_Sprites_1x/22_Art/mini/mini-lava-shoot.png",
+   "width": 128.0,
+   "height": 104.0,
+   "frames": 10,
+   "fps": 10,
+   "density": 2,
+   "pw": 256,
+   "ph": 208,
+   "cols": 10,
+   "trim": [
+    81,
+    -8,
+    126,
+    220
+   ]
+  },
+  {
+   "id": "mini-library-shoot",
+   "name": "Зла книга · кидає томи",
+   "strip": "01_Sprites_1x/22_Art/mini/mini-library-shoot.png",
+   "muzzle": [
+    155,
+    112
+   ],
+   "width": 120.0,
+   "height": 96.0,
+   "frames": 10,
+   "fps": 10,
+   "density": 2,
+   "pw": 240,
+   "ph": 192,
+   "cols": 10,
+   "trim": [
+    31,
+    35,
+    167,
+    161
+   ]
+  },
+  {
+   "id": "mini-mines-shoot",
+   "name": "Кристалокраб · підкидає уламки",
+   "strip": "01_Sprites_1x/22_Art/mini/mini-mines-shoot.png",
+   "muzzle": [
+    160,
+    96
+   ],
+   "width": 128.0,
+   "height": 96.0,
+   "frames": 10,
+   "fps": 10,
+   "density": 2,
+   "pw": 256,
+   "ph": 192,
+   "cols": 10,
+   "trim": [
+    48,
+    24,
+    181,
+    178
+   ]
+  },
+  {
+   "id": "mini-sunken-shoot",
+   "name": "Затонулий дзвін · дзвенить",
+   "strip": "01_Sprites_1x/22_Art/mini/mini-sunken-shoot.png",
+   "muzzle": [
+    143,
+    152
+   ],
+   "width": 112.0,
+   "height": 96.0,
+   "frames": 10,
+   "fps": 10,
+   "density": 2,
+   "pw": 224,
+   "ph": 192,
+   "cols": 10,
+   "trim": [
+    28,
+    35,
+    171,
+    162
+   ]
+  },
+  {
+   "id": "mini-swamp-shoot",
+   "name": "Болотна паща · плює отрутою",
+   "strip": "01_Sprites_1x/22_Art/mini/mini-swamp-shoot.png",
+   "muzzle": [
+    149,
+    129
+   ],
+   "width": 112.0,
+   "height": 96.0,
+   "frames": 10,
+   "fps": 10,
+   "density": 2,
+   "pw": 224,
+   "ph": 192,
+   "cols": 10,
+   "trim": [
+    20,
+    54,
+    164,
+    142
+   ]
+  },
+  {
+   "id": "mini-tech-shoot",
+   "name": "Крокуючий сейф · залп ракет",
+   "strip": "01_Sprites_1x/22_Art/mini/mini-tech-shoot.png",
+   "muzzle": [
+    114,
+    79
+   ],
+   "width": 112.0,
+   "height": 96.0,
+   "frames": 10,
+   "fps": 10,
+   "density": 2,
+   "pw": 224,
+   "ph": 192,
+   "cols": 10,
+   "trim": [
+    42,
+    41,
+    139,
+    155
+   ]
+  },
+  {
+   "id": "mini-void-shoot",
+   "name": "Око порожнечі · коло променів",
+   "strip": "01_Sprites_1x/22_Art/mini/mini-void-shoot.png",
+   "muzzle": [
+    136,
+    101
+   ],
+   "width": 112.0,
+   "height": 96.0,
+   "frames": 10,
+   "fps": 10,
+   "density": 2,
+   "pw": 224,
+   "ph": 192,
+   "cols": 10,
+   "trim": [
+    11,
+    10,
+    205,
+    176
+   ]
+  },
+  {
+   "id": "ogre-attack",
+   "name": "Огр · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/ogre-attack.png",
+   "width": 72.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 144,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    28,
+    21,
+    123,
+    115
+   ]
+  },
+  {
+   "id": "ogre-death",
+   "name": "Огр · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/ogre-death.png",
+   "width": 72.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 144,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    7,
+    23,
+    125,
+    115
+   ]
+  },
+  {
+   "id": "ogre-hit",
+   "name": "Огр · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/ogre-hit.png",
+   "width": 72.0,
+   "height": 64.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 144,
+   "ph": 128,
+   "cols": 2,
+   "trim": [
+    30,
+    21,
+    84,
+    111
+   ]
+  },
+  {
+   "id": "ogre-move",
+   "name": "Огр · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/ogre-move.png",
+   "stride": 58,
+   "width": 72.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 144,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    33,
+    20,
+    96,
+    114
+   ]
+  },
+  {
+   "id": "ogre-windup",
+   "name": "Огр · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/ogre-windup.png",
+   "width": 72.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 144,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    28,
+    -7,
+    93,
+    139
+   ]
+  },
+  {
+   "id": "rat-attack",
+   "name": "Щур · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/rat-attack.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    1,
+    44,
+    113,
+    58
+   ]
+  },
+  {
+   "id": "rat-death",
+   "name": "Щур · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/rat-death.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    -3,
+    39,
+    104,
+    63
+   ]
+  },
+  {
+   "id": "rat-hit",
+   "name": "Щур · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/rat-hit.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    -3,
+    39,
+    102,
+    61
+   ]
+  },
+  {
+   "id": "rat-move",
+   "name": "Щур · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/rat-move.png",
+   "stride": 43,
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    0,
+    39,
+    102,
+    62
+   ]
+  },
+  {
+   "id": "rat-windup",
+   "name": "Щур · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/rat-windup.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    -4,
+    40,
+    105,
+    60
+   ]
+  },
+  {
+   "id": "shroom-attack",
+   "name": "Гриб-стрілець · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/shroom-attack.png",
+   "muzzle": [
+    48,
+    36
+   ],
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    -1,
+    14,
+    98,
+    86
+   ]
+  },
+  {
+   "id": "shroom-death",
+   "name": "Гриб-стрілець · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/shroom-death.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    0,
+    17,
+    96,
+    84
+   ]
+  },
+  {
+   "id": "shroom-hit",
+   "name": "Гриб-стрілець · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/shroom-hit.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    3,
+    13,
+    86,
+    87
+   ]
+  },
+  {
+   "id": "shroom-windup",
+   "name": "Гриб-стрілець · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/shroom-windup.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    -3,
+    4,
+    100,
+    96
+   ]
+  },
+  {
+   "id": "skel-archer-attack",
+   "name": "Скелет-лучник · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/skel-archer-attack.png",
+   "muzzle": [
+    62,
+    48
+   ],
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    11,
+    16,
+    70,
+    84
+   ]
+  },
+  {
+   "id": "skel-archer-death",
+   "name": "Скелет-лучник · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/skel-archer-death.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    11,
+    15,
+    70,
+    86
+   ]
+  },
+  {
+   "id": "skel-archer-hit",
+   "name": "Скелет-лучник · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/skel-archer-hit.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    17,
+    15,
+    61,
+    85
+   ]
+  },
+  {
+   "id": "skel-archer-move",
+   "name": "Скелет-лучник · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/skel-archer-move.png",
+   "stride": 48,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    20,
+    18,
+    71,
+    83
+   ]
+  },
+  {
+   "id": "skel-archer-windup",
+   "name": "Скелет-лучник · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/skel-archer-windup.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    14,
+    17,
+    70,
+    83
+   ]
+  },
+  {
+   "id": "skeleton-attack",
+   "name": "Скелет · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/skeleton-attack.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    23,
+    17,
+    96,
+    83
+   ]
+  },
+  {
+   "id": "skeleton-death",
+   "name": "Скелет · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/skeleton-death.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    20,
+    17,
+    90,
+    86
+   ]
+  },
+  {
+   "id": "skeleton-hit",
+   "name": "Скелет · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/skeleton-hit.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    29,
+    17,
+    59,
+    83
+   ]
+  },
+  {
+   "id": "skeleton-move",
+   "name": "Скелет · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/skeleton-move.png",
+   "stride": 50,
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    27,
+    18,
+    71,
+    83
+   ]
+  },
+  {
+   "id": "skeleton-windup",
+   "name": "Скелет · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/skeleton-windup.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    4,
+    8,
+    84,
+    92
+   ]
+  },
+  {
+   "id": "skullfly-attack",
+   "name": "Череп, що палає · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/skullfly-attack.png",
+   "muzzle": [
+    72,
+    54
+   ],
+   "width": 64.0,
+   "height": 52.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 128,
+   "ph": 104,
+   "cols": 5,
+   "trim": [
+    0,
+    -1,
+    93,
+    89
+   ]
+  },
+  {
+   "id": "skullfly-death",
+   "name": "Череп, що палає · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/skullfly-death.png",
+   "width": 64.0,
+   "height": 52.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 128,
+   "ph": 104,
+   "cols": 8,
+   "trim": [
+    2,
+    1,
+    93,
+    106
+   ]
+  },
+  {
+   "id": "skullfly-hit",
+   "name": "Череп, що палає · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/skullfly-hit.png",
+   "width": 64.0,
+   "height": 52.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 128,
+   "ph": 104,
+   "cols": 2,
+   "trim": [
+    2,
+    0,
+    90,
+    88
+   ]
+  },
+  {
+   "id": "skullfly-move",
+   "name": "Череп, що палає · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/skullfly-move.png",
+   "width": 64.0,
+   "height": 52.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 128,
+   "ph": 104,
+   "cols": 8,
+   "trim": [
+    9,
+    -4,
+    85,
+    89
+   ]
+  },
+  {
+   "id": "skullfly-windup",
+   "name": "Череп, що палає · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/skullfly-windup.png",
+   "width": 64.0,
+   "height": 52.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 128,
+   "ph": 104,
+   "cols": 5,
+   "trim": [
+    -2,
+    -2,
+    96,
+    96
+   ]
+  },
+  {
+   "id": "slime-attack",
+   "name": "Слиз · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/slime-attack.png",
+   "muzzle": [
+    101,
+    73
+   ],
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    13,
+    37,
+    104,
+    64
+   ]
+  },
+  {
+   "id": "slime-death",
+   "name": "Слиз · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/slime-death.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    -6,
+    36,
+    117,
+    66
+   ]
+  },
+  {
+   "id": "slime-hit",
+   "name": "Слиз · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/slime-hit.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    6,
+    31,
+    87,
+    68
+   ]
+  },
+  {
+   "id": "slime-move",
+   "name": "Слиз · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/slime-move.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    8,
+    13,
+    92,
+    87
+   ]
+  },
+  {
+   "id": "slime-windup",
+   "name": "Слиз · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/slime-windup.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    1,
+    33,
+    96,
+    67
+   ]
+  },
+  {
+   "id": "spider-attack",
+   "name": "Павук · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/spider-attack.png",
+   "muzzle": [
+    77,
+    63
+   ],
+   "width": 64.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 128,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    0,
+    19,
+    110,
+    81
+   ]
+  },
+  {
+   "id": "spider-death",
+   "name": "Павук · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/spider-death.png",
+   "width": 64.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 128,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    -10,
+    -1,
+    119,
+    101
+   ]
+  },
+  {
+   "id": "spider-hit",
+   "name": "Павук · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/spider-hit.png",
+   "width": 64.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 128,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    -2,
+    11,
+    111,
+    89
+   ]
+  },
+  {
+   "id": "spider-move",
+   "name": "Павук · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/spider-move.png",
+   "stride": 33,
+   "width": 64.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 128,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    7,
+    14,
+    113,
+    87
+   ]
+  },
+  {
+   "id": "spider-windup",
+   "name": "Павук · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/spider-windup.png",
+   "width": 64.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 128,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    1,
+    10,
+    109,
+    90
+   ]
+  },
+  {
+   "id": "sunken-drowned-attack",
+   "name": "Утоплений скелет · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/sunken-drowned-attack.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    17,
+    19,
+    85,
+    81
+   ]
+  },
+  {
+   "id": "sunken-drowned-death",
+   "name": "Утоплений скелет · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/sunken-drowned-death.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    12,
+    17,
+    87,
+    85
+   ]
+  },
+  {
+   "id": "sunken-drowned-hit",
+   "name": "Утоплений скелет · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/sunken-drowned-hit.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    18,
+    17,
+    59,
+    83
+   ]
+  },
+  {
+   "id": "sunken-drowned-move",
+   "name": "Утоплений скелет · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/sunken-drowned-move.png",
+   "stride": 47,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    20,
+    18,
+    67,
+    83
+   ]
+  },
+  {
+   "id": "sunken-drowned-windup",
+   "name": "Утоплений скелет · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/sunken-drowned-windup.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    0,
+    13,
+    79,
+    87
+   ]
+  },
+  {
+   "id": "sunken-eel-attack",
+   "name": "Мурена · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/sunken-eel-attack.png",
+   "width": 80.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 160,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    26,
+    32,
+    139,
+    73
+   ]
+  },
+  {
+   "id": "sunken-eel-death",
+   "name": "Мурена · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/sunken-eel-death.png",
+   "width": 80.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 160,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    35,
+    22,
+    87,
+    81
+   ]
+  },
+  {
+   "id": "sunken-eel-hit",
+   "name": "Мурена · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/sunken-eel-hit.png",
+   "width": 80.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 160,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    34,
+    22,
+    95,
+    78
+   ]
+  },
+  {
+   "id": "sunken-eel-move",
+   "name": "Мурена · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/sunken-eel-move.png",
+   "width": 80.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 160,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    30,
+    29,
+    109,
+    71
+   ]
+  },
+  {
+   "id": "sunken-eel-windup",
+   "name": "Мурена · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/sunken-eel-windup.png",
+   "width": 80.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 160,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    30,
+    21,
+    108,
+    79
+   ]
+  },
+  {
+   "id": "sunken-jelly-attack",
+   "name": "Медуза · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/sunken-jelly-attack.png",
+   "muzzle": [
+    65,
+    47
+   ],
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    1,
+    12,
+    96,
+    83
+   ]
+  },
+  {
+   "id": "sunken-jelly-death",
+   "name": "Медуза · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/sunken-jelly-death.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    2,
+    13,
+    91,
+    89
+   ]
+  },
+  {
+   "id": "sunken-jelly-hit",
+   "name": "Медуза · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/sunken-jelly-hit.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    6,
+    9,
+    77,
+    88
+   ]
+  },
+  {
+   "id": "sunken-jelly-windup",
+   "name": "Медуза · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/sunken-jelly-windup.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    -1,
+    9,
+    97,
+    87
+   ]
+  },
+  {
+   "id": "sunken-kraken-attack",
+   "name": "Кракен · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/sunken-kraken-attack.png",
+   "muzzle": [
+    102,
+    101
+   ],
+   "width": 72.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 144,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    7,
+    21,
+    140,
+    115
+   ]
+  },
+  {
+   "id": "sunken-kraken-death",
+   "name": "Кракен · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/sunken-kraken-death.png",
+   "width": 72.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 144,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    5,
+    22,
+    136,
+    112
+   ]
+  },
+  {
+   "id": "sunken-kraken-hit",
+   "name": "Кракен · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/sunken-kraken-hit.png",
+   "width": 72.0,
+   "height": 64.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 144,
+   "ph": 128,
+   "cols": 2,
+   "trim": [
+    4,
+    21,
+    130,
+    111
+   ]
+  },
+  {
+   "id": "sunken-kraken-move",
+   "name": "Кракен · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/sunken-kraken-move.png",
+   "width": 72.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 144,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    5,
+    18,
+    139,
+    118
+   ]
+  },
+  {
+   "id": "sunken-kraken-windup",
+   "name": "Кракен · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/sunken-kraken-windup.png",
+   "width": 72.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 144,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    9,
+    4,
+    131,
+    131
+   ]
+  },
+  {
+   "id": "sunken-priest-attack",
+   "name": "Жрець глибин · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/sunken-priest-attack.png",
+   "muzzle": [
+    95,
+    60
+   ],
+   "width": 72.0,
+   "height": 68.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 144,
+   "ph": 136,
+   "cols": 5,
+   "trim": [
+    31,
+    25,
+    93,
+    116
+   ]
+  },
+  {
+   "id": "sunken-priest-death",
+   "name": "Жрець глибин · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/sunken-priest-death.png",
+   "width": 72.0,
+   "height": 68.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 144,
+   "ph": 136,
+   "cols": 8,
+   "trim": [
+    -5,
+    24,
+    145,
+    122
+   ]
+  },
+  {
+   "id": "sunken-priest-hit",
+   "name": "Жрець глибин · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/sunken-priest-hit.png",
+   "width": 72.0,
+   "height": 68.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 144,
+   "ph": 136,
+   "cols": 2,
+   "trim": [
+    34,
+    24,
+    83,
+    116
+   ]
+  },
+  {
+   "id": "sunken-priest-move",
+   "name": "Жрець глибин · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/sunken-priest-move.png",
+   "stride": 65,
+   "width": 72.0,
+   "height": 68.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 144,
+   "ph": 136,
+   "cols": 8,
+   "trim": [
+    34,
+    28,
+    90,
+    112
+   ]
+  },
+  {
+   "id": "sunken-priest-windup",
+   "name": "Жрець глибин · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/sunken-priest-windup.png",
+   "width": 72.0,
+   "height": 68.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 144,
+   "ph": 136,
+   "cols": 5,
+   "trim": [
+    33,
+    -6,
+    79,
+    146
+   ]
+  },
+  {
+   "id": "swamp-blob-death",
+   "name": "Токсична кляксa · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/swamp-blob-death.png",
+   "width": 80.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 160,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    -6,
+    12,
+    157,
+    92
+   ]
+  },
+  {
+   "id": "swamp-blob-hit",
+   "name": "Токсична кляксa · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/swamp-blob-hit.png",
+   "width": 80.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 160,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    30,
+    31,
+    87,
+    68
+   ]
+  },
+  {
+   "id": "swamp-blob-move",
+   "name": "Токсична кляксa · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/swamp-blob-move.png",
+   "width": 80.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 160,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    32,
+    13,
+    92,
+    87
+   ]
+  },
+  {
+   "id": "swamp-blob-windup",
+   "name": "Токсична кляксa · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/swamp-blob-windup.png",
+   "width": 80.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 160,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    27,
+    28,
+    101,
+    73
+   ]
+  },
+  {
+   "id": "swamp-croc-attack",
+   "name": "Болотний алігатор · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/swamp-croc-attack.png",
+   "width": 80.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 160,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    4,
+    69,
+    166,
+    65
+   ]
+  },
+  {
+   "id": "swamp-croc-death",
+   "name": "Болотний алігатор · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/swamp-croc-death.png",
+   "width": 80.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 160,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    -3,
+    63,
+    150,
+    71
+   ]
+  },
+  {
+   "id": "swamp-croc-hit",
+   "name": "Болотний алігатор · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/swamp-croc-hit.png",
+   "width": 80.0,
+   "height": 64.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 160,
+   "ph": 128,
+   "cols": 2,
+   "trim": [
+    3,
+    63,
+    141,
+    69
+   ]
+  },
+  {
+   "id": "swamp-croc-move",
+   "name": "Болотний алігатор · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/swamp-croc-move.png",
+   "stride": 36,
+   "width": 80.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 160,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    1,
+    71,
+    148,
+    62
+   ]
+  },
+  {
+   "id": "swamp-croc-windup",
+   "name": "Болотний алігатор · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/swamp-croc-windup.png",
+   "width": 80.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 160,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    1,
+    72,
+    147,
+    61
+   ]
+  },
+  {
+   "id": "swamp-frog-attack",
+   "name": "Болотна жаба · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/swamp-frog-attack.png",
+   "muzzle": [
+    68,
+    58
+   ],
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    -1,
+    21,
+    93,
+    79
+   ]
+  },
+  {
+   "id": "swamp-frog-death",
+   "name": "Болотна жаба · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/swamp-frog-death.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    -2,
+    24,
+    106,
+    78
+   ]
+  },
+  {
+   "id": "swamp-frog-hit",
+   "name": "Болотна жаба · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/swamp-frog-hit.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    3,
+    18,
+    88,
+    82
+   ]
+  },
+  {
+   "id": "swamp-frog-move",
+   "name": "Болотна жаба · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/swamp-frog-move.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    -8,
+    8,
+    102,
+    92
+   ]
+  },
+  {
+   "id": "swamp-frog-windup",
+   "name": "Болотна жаба · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/swamp-frog-windup.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    2,
+    19,
+    91,
+    81
+   ]
+  },
+  {
+   "id": "swamp-hag-attack",
+   "name": "Болотна відьма · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/swamp-hag-attack.png",
+   "muzzle": [
+    105,
+    73
+   ],
+   "width": 72.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 144,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    30,
+    22,
+    94,
+    112
+   ]
+  },
+  {
+   "id": "swamp-hag-death",
+   "name": "Болотна відьма · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/swamp-hag-death.png",
+   "width": 72.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 144,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    -7,
+    26,
+    142,
+    112
+   ]
+  },
+  {
+   "id": "swamp-hag-hit",
+   "name": "Болотна відьма · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/swamp-hag-hit.png",
+   "width": 72.0,
+   "height": 64.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 144,
+   "ph": 128,
+   "cols": 2,
+   "trim": [
+    29,
+    23,
+    91,
+    109
+   ]
+  },
+  {
+   "id": "swamp-hag-move",
+   "name": "Болотна відьма · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/swamp-hag-move.png",
+   "stride": 63,
+   "width": 72.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 144,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    33,
+    22,
+    92,
+    113
+   ]
+  },
+  {
+   "id": "swamp-hag-windup",
+   "name": "Болотна відьма · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/swamp-hag-windup.png",
+   "width": 72.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 144,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    32,
+    2,
+    87,
+    132
+   ]
+  },
+  {
+   "id": "swamp-zombie-attack",
+   "name": "Болотний потопельник · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/swamp-zombie-attack.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    15,
+    18,
+    78,
+    82
+   ]
+  },
+  {
+   "id": "swamp-zombie-death",
+   "name": "Болотний потопельник · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/swamp-zombie-death.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    14,
+    17,
+    63,
+    84
+   ]
+  },
+  {
+   "id": "swamp-zombie-hit",
+   "name": "Болотний потопельник · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/swamp-zombie-hit.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    18,
+    17,
+    62,
+    83
+   ]
+  },
+  {
+   "id": "swamp-zombie-move",
+   "name": "Болотний потопельник · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/swamp-zombie-move.png",
+   "stride": 34,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    21,
+    17,
+    70,
+    84
+   ]
+  },
+  {
+   "id": "swamp-zombie-windup",
+   "name": "Болотний потопельник · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/swamp-zombie-windup.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    6,
+    17,
+    80,
+    83
+   ]
+  },
+  {
+   "id": "tech-bot-attack",
+   "name": "Охоронний бот · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/tech-bot-attack.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    17,
+    18,
+    84,
+    82
+   ]
+  },
+  {
+   "id": "tech-bot-death",
+   "name": "Охоронний бот · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/tech-bot-death.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    9,
+    19,
+    88,
+    83
+   ]
+  },
+  {
+   "id": "tech-bot-hit",
+   "name": "Охоронний бот · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/tech-bot-hit.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    19,
+    17,
+    57,
+    83
+   ]
+  },
+  {
+   "id": "tech-bot-move",
+   "name": "Охоронний бот · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/tech-bot-move.png",
+   "stride": 45,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    20,
+    17,
+    67,
+    84
+   ]
+  },
+  {
+   "id": "tech-bot-windup",
+   "name": "Охоронний бот · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/tech-bot-windup.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    2,
+    17,
+    77,
+    83
+   ]
+  },
+  {
+   "id": "tech-drone-attack",
+   "name": "Дрон · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/tech-drone-attack.png",
+   "muzzle": [
+    59,
+    54
+   ],
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    -4,
+    16,
+    94,
+    55
+   ]
+  },
+  {
+   "id": "tech-drone-death",
+   "name": "Дрон · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/tech-drone-death.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    -3,
+    10,
+    95,
+    94
+   ]
+  },
+  {
+   "id": "tech-drone-hit",
+   "name": "Дрон · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/tech-drone-hit.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    -3,
+    10,
+    90,
+    60
+   ]
+  },
+  {
+   "id": "tech-drone-move",
+   "name": "Дрон · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/tech-drone-move.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    5,
+    13,
+    88,
+    63
+   ]
+  },
+  {
+   "id": "tech-drone-windup",
+   "name": "Дрон · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/tech-drone-windup.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    -2,
+    13,
+    94,
+    58
+   ]
+  },
+  {
+   "id": "tech-mech-attack",
+   "name": "Мех-руйнівник · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/tech-mech-attack.png",
+   "muzzle": [
+    113,
+    116
+   ],
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    14,
+    21,
+    121,
+    114
+   ]
+  },
+  {
+   "id": "tech-mech-death",
+   "name": "Мех-руйнівник · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/tech-mech-death.png",
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    9,
+    23,
+    108,
+    111
+   ]
+  },
+  {
+   "id": "tech-mech-hit",
+   "name": "Мех-руйнівник · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/tech-mech-hit.png",
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 2,
+   "trim": [
+    19,
+    23,
+    99,
+    109
+   ]
+  },
+  {
+   "id": "tech-mech-move",
+   "name": "Мех-руйнівник · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/tech-mech-move.png",
+   "stride": 65,
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    23,
+    19,
+    113,
+    115
+   ]
+  },
+  {
+   "id": "tech-mech-windup",
+   "name": "Мех-руйнівник · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/tech-mech-windup.png",
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    17,
+    -7,
+    109,
+    139
+   ]
+  },
+  {
+   "id": "tech-sentry-attack",
+   "name": "Око-страж · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/tech-sentry-attack.png",
+   "muzzle": [
+    98,
+    56
+   ],
+   "width": 80.0,
+   "height": 68.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 160,
+   "ph": 136,
+   "cols": 5,
+   "trim": [
+    3,
+    -4,
+    154,
+    116
+   ]
+  },
+  {
+   "id": "tech-sentry-death",
+   "name": "Око-страж · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/tech-sentry-death.png",
+   "width": 80.0,
+   "height": 68.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 160,
+   "ph": 136,
+   "cols": 8,
+   "trim": [
+    -3,
+    0,
+    146,
+    142
+   ]
+  },
+  {
+   "id": "tech-sentry-hit",
+   "name": "Око-страж · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/tech-sentry-hit.png",
+   "width": 80.0,
+   "height": 68.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 160,
+   "ph": 136,
+   "cols": 2,
+   "trim": [
+    -3,
+    4,
+    152,
+    105
+   ]
+  },
+  {
+   "id": "tech-sentry-windup",
+   "name": "Око-страж · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/tech-sentry-windup.png",
+   "width": 80.0,
+   "height": 68.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 160,
+   "ph": 136,
+   "cols": 5,
+   "trim": [
+    -1,
+    -5,
+    160,
+    116
+   ]
+  },
+  {
+   "id": "tech-spider-attack",
+   "name": "Робот-павук · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/tech-spider-attack.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    10,
+    17,
+    105,
+    84
+   ]
+  },
+  {
+   "id": "tech-spider-death",
+   "name": "Робот-павук · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/tech-spider-death.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    -9,
+    18,
+    126,
+    82
+   ]
+  },
+  {
+   "id": "tech-spider-hit",
+   "name": "Робот-павук · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/tech-spider-hit.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    6,
+    17,
+    96,
+    83
+   ]
+  },
+  {
+   "id": "tech-spider-move",
+   "name": "Робот-павук · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/tech-spider-move.png",
+   "stride": 35,
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    0,
+    15,
+    114,
+    86
+   ]
+  },
+  {
+   "id": "tech-spider-windup",
+   "name": "Робот-павук · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/tech-spider-windup.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    3,
+    16,
+    100,
+    84
+   ]
+  },
+  {
+   "id": "turret-attack",
+   "name": "Турель · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/turret-attack.png",
+   "muzzle": [
+    58,
+    58
+   ],
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    9,
+    21,
+    81,
+    79
+   ]
+  },
+  {
+   "id": "turret-death",
+   "name": "Турель · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/turret-death.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    7,
+    15,
+    84,
+    85
+   ]
+  },
+  {
+   "id": "turret-hit",
+   "name": "Турель · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/turret-hit.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    7,
+    19,
+    80,
+    81
+   ]
+  },
+  {
+   "id": "turret-windup",
+   "name": "Турель · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/turret-windup.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    6,
+    17,
+    85,
+    83
+   ]
+  },
+  {
+   "id": "void-beholder-attack",
+   "name": "Споглядач порожнечі · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/void-beholder-attack.png",
+   "muzzle": [
+    68,
+    60
+   ],
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    6,
+    7,
+    97,
+    114
+   ]
+  },
+  {
+   "id": "void-beholder-death",
+   "name": "Споглядач порожнечі · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/void-beholder-death.png",
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    7,
+    9,
+    97,
+    124
+   ]
+  },
+  {
+   "id": "void-beholder-hit",
+   "name": "Споглядач порожнечі · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/void-beholder-hit.png",
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 2,
+   "trim": [
+    7,
+    8,
+    91,
+    111
+   ]
+  },
+  {
+   "id": "void-beholder-move",
+   "name": "Споглядач порожнечі · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/void-beholder-move.png",
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    17,
+    5,
+    90,
+    119
+   ]
+  },
+  {
+   "id": "void-beholder-windup",
+   "name": "Споглядач порожнечі · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/void-beholder-windup.png",
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    8,
+    6,
+    95,
+    114
+   ]
+  },
+  {
+   "id": "void-eye-attack",
+   "name": "Астральне око · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/void-eye-attack.png",
+   "muzzle": [
+    51,
+    46
+   ],
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    2,
+    8,
+    74,
+    86
+   ]
+  },
+  {
+   "id": "void-eye-death",
+   "name": "Астральне око · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/void-eye-death.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    5,
+    10,
+    72,
+    91
+   ]
+  },
+  {
+   "id": "void-eye-hit",
+   "name": "Астральне око · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/void-eye-hit.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    5,
+    9,
+    69,
+    84
+   ]
+  },
+  {
+   "id": "void-eye-move",
+   "name": "Астральне око · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/void-eye-move.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    10,
+    7,
+    67,
+    90
+   ]
+  },
+  {
+   "id": "void-eye-windup",
+   "name": "Астральне око · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/void-eye-windup.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    5,
+    7,
+    72,
+    87
+   ]
+  },
+  {
+   "id": "void-shade-attack",
+   "name": "Тінь · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/void-shade-attack.png",
+   "muzzle": [
+    86,
+    41
+   ],
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    21,
+    -1,
+    100,
+    88
+   ]
+  },
+  {
+   "id": "void-shade-death",
+   "name": "Тінь · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/void-shade-death.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    9,
+    -2,
+    101,
+    103
+   ]
+  },
+  {
+   "id": "void-shade-hit",
+   "name": "Тінь · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/void-shade-hit.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    5,
+    -1,
+    97,
+    85
+   ]
+  },
+  {
+   "id": "void-shade-move",
+   "name": "Тінь · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/void-shade-move.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    19,
+    -4,
+    86,
+    91
+   ]
+  },
+  {
+   "id": "void-shade-windup",
+   "name": "Тінь · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/void-shade-windup.png",
+   "width": 56.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 112,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    6,
+    -1,
+    99,
+    85
+   ]
+  },
+  {
+   "id": "void-stalker-attack",
+   "name": "Розломний сталкер · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/void-stalker-attack.png",
+   "width": 80.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 160,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    39,
+    13,
+    124,
+    87
+   ]
+  },
+  {
+   "id": "void-stalker-death",
+   "name": "Розломний сталкер · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/void-stalker-death.png",
+   "width": 80.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 160,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    44,
+    11,
+    82,
+    90
+   ]
+  },
+  {
+   "id": "void-stalker-hit",
+   "name": "Розломний сталкер · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/void-stalker-hit.png",
+   "width": 80.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 160,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    47,
+    11,
+    79,
+    89
+   ]
+  },
+  {
+   "id": "void-stalker-move",
+   "name": "Розломний сталкер · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/void-stalker-move.png",
+   "stride": 71,
+   "width": 80.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 160,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    46,
+    12,
+    98,
+    90
+   ]
+  },
+  {
+   "id": "void-stalker-windup",
+   "name": "Розломний сталкер · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/void-stalker-windup.png",
+   "width": 80.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 160,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    32,
+    12,
+    100,
+    88
+   ]
+  },
+  {
+   "id": "void-walker-attack",
+   "name": "Ходок розломів · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/void-walker-attack.png",
+   "muzzle": [
+    100,
+    113
+   ],
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    25,
+    20,
+    101,
+    117
+   ]
+  },
+  {
+   "id": "void-walker-death",
+   "name": "Ходок розломів · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/void-walker-death.png",
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    12,
+    21,
+    92,
+    117
+   ]
+  },
+  {
+   "id": "void-walker-hit",
+   "name": "Ходок розломів · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/void-walker-hit.png",
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 2,
+   "trim": [
+    17,
+    18,
+    88,
+    113
+   ]
+  },
+  {
+   "id": "void-walker-move",
+   "name": "Ходок розломів · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/void-walker-move.png",
+   "stride": 65,
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 8,
+   "trim": [
+    31,
+    18,
+    95,
+    113
+   ]
+  },
+  {
+   "id": "void-walker-windup",
+   "name": "Ходок розломів · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/void-walker-windup.png",
+   "width": 64.0,
+   "height": 64.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 128,
+   "ph": 128,
+   "cols": 5,
+   "trim": [
+    18,
+    14,
+    95,
+    117
+   ]
+  },
+  {
+   "id": "wisp-attack",
+   "name": "Блукаючий вогник · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/wisp-attack.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    24,
+    13,
+    65,
+    87
+   ]
+  },
+  {
+   "id": "wisp-death",
+   "name": "Блукаючий вогник · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/wisp-death.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    16,
+    12,
+    58,
+    87
+   ]
+  },
+  {
+   "id": "wisp-hit",
+   "name": "Блукаючий вогник · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/wisp-hit.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    14,
+    12,
+    57,
+    78
+   ]
+  },
+  {
+   "id": "wisp-move",
+   "name": "Блукаючий вогник · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/wisp-move.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    20,
+    9,
+    55,
+    84
+   ]
+  },
+  {
+   "id": "wisp-windup",
+   "name": "Блукаючий вогник · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/wisp-windup.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    13,
+    10,
+    61,
+    80
+   ]
+  },
+  {
+   "id": "wolf-attack",
+   "name": "Вовк · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/wolf-attack.png",
+   "width": 72.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 144,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    17,
+    16,
+    134,
+    83
+   ]
+  },
+  {
+   "id": "wolf-death",
+   "name": "Вовк · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/wolf-death.png",
+   "width": 72.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 144,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    11,
+    16,
+    119,
+    87
+   ]
+  },
+  {
+   "id": "wolf-hit",
+   "name": "Вовк · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/wolf-hit.png",
+   "width": 72.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 144,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    11,
+    16,
+    116,
+    84
+   ]
+  },
+  {
+   "id": "wolf-move",
+   "name": "Вовк · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/wolf-move.png",
+   "stride": 86,
+   "width": 72.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 144,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    14,
+    16,
+    119,
+    85
+   ]
+  },
+  {
+   "id": "wolf-windup",
+   "name": "Вовк · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/wolf-windup.png",
+   "width": 72.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 144,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    9,
+    17,
+    120,
+    83
+   ]
+  },
+  {
+   "id": "wyrm-attack",
+   "name": "Хробак · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/wyrm-attack.png",
+   "width": 80.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 160,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    23,
+    28,
+    145,
+    75
+   ]
+  },
+  {
+   "id": "wyrm-death",
+   "name": "Хробак · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/wyrm-death.png",
+   "width": 80.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 160,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    33,
+    17,
+    87,
+    86
+   ]
+  },
+  {
+   "id": "wyrm-hit",
+   "name": "Хробак · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/wyrm-hit.png",
+   "width": 80.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 160,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    31,
+    16,
+    93,
+    84
+   ]
+  },
+  {
+   "id": "wyrm-move",
+   "name": "Хробак · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/wyrm-move.png",
+   "width": 80.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 160,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    27,
+    25,
+    107,
+    75
+   ]
+  },
+  {
+   "id": "wyrm-windup",
+   "name": "Хробак · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/wyrm-windup.png",
+   "width": 80.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 160,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    27,
+    18,
+    107,
+    82
+   ]
+  },
+  {
+   "id": "zombie-attack",
+   "name": "Зомбі · атака",
+   "strip": "01_Sprites_1x/22_Art/enemies/zombie-attack.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 14,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    15,
+    19,
+    80,
+    81
+   ]
+  },
+  {
+   "id": "zombie-death",
+   "name": "Зомбі · смерть",
+   "strip": "01_Sprites_1x/22_Art/enemies/zombie-death.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    1,
+    17,
+    100,
+    86
+   ]
+  },
+  {
+   "id": "zombie-hit",
+   "name": "Зомбі · поранення",
+   "strip": "01_Sprites_1x/22_Art/enemies/zombie-hit.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 2,
+   "fps": 10,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 2,
+   "trim": [
+    17,
+    17,
+    63,
+    83
+   ]
+  },
+  {
+   "id": "zombie-move",
+   "name": "Зомбі · хода",
+   "strip": "01_Sprites_1x/22_Art/enemies/zombie-move.png",
+   "stride": 35,
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    21,
+    17,
+    71,
+    84
+   ]
+  },
+  {
+   "id": "zombie-windup",
+   "name": "Зомбі · замах",
+   "strip": "01_Sprites_1x/22_Art/enemies/zombie-windup.png",
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 5,
+   "fps": 11,
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 5,
+   "trim": [
+    5,
+    17,
+    82,
+    83
+   ]
   }
  ]
 }

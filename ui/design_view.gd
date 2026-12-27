@@ -415,7 +415,11 @@ func _node(node: Dictionary, tint: Color) -> void:
 				var data := SpriteLibrary.entry(picture)
 				# Neighbours do not breathe in step.
 				index = int(_now() * float(data.get("fps", 6)) + rect.position.x / 90.0) % int(data["frames"])
-			_fit(rect, SpriteLibrary.icon(picture) if Data.weapons.has(picture) else SpriteLibrary.frame(picture, index), tint)
+			# Foes stand on canvases made for their widest blow: a slot shows the body alone.
+			if Data.enemies.has(picture) or picture.begins_with("mini-"):
+				_fit(rect.grow(-rect.size.x * 0.06), SpriteLibrary.icon(picture), tint)
+			else:
+				_fit(rect, SpriteLibrary.icon(picture) if Data.weapons.has(picture) else SpriteLibrary.frame(picture, index), tint)
 		for i in range(shadows.size() - 1, -1, -1):
 			if shadows[i]["inset"]:
 				_inset(rect, shadows[i], tint)

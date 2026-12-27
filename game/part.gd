@@ -41,6 +41,7 @@ func rise(of: CharacterBody2D, index: int) -> void:
 	_budget = full_hp * CAP_SHARE
 	damage = of.damage
 	radius = 9.0
+	_measure()
 	remains = ""
 	var frames := SpriteFrames.new()
 	frames.remove_animation(&"default")

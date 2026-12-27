@@ -392,7 +392,7 @@ func _melee(data: Node, hero: Node2D) -> void:
 		hero.position = Vector2(100, 140)
 		hero.aim = Vector2.RIGHT
 		# Beyond the blade, so only what is thrown can reach it.
-		var far := 92.0 if slash in ["chain", "claws"] else 150.0
+		var far := 96.0 if slash in ["chain", "claws"] else 150.0
 		if slash in ["rift", "sky"]:
 			far = 130.0
 		var foe := _dummy(Vector2(100 + far, 140))

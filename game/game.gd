@@ -608,6 +608,7 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 		# A boss behind a door is named now, so that its heavy sheets load before it is met.
 		if next in ["mini", "boss"] and not cells[cell + direction]["cleared"]:
 			_ready_boss(next)
+	_warm_foes()
 	var plan := Layouts.build(info["plan"], hash([floor_number, stage, cell, info["plan"], random.seed]))
 	var shape: Dictionary = Arena.look() if mode == "arena" else biome
 	_room.setup(info["doors"], hash([floor_number, stage, cell, shape["id"]]), shape, info["type"] in ["mini", "boss"], door_kinds, plan["walls"], plan["pits"])
@@ -995,7 +996,7 @@ func _atmosphere(delta: float) -> void:
 		_range.position = _hero.target.position
 	_mark.visible = _hero.target != null and is_instance_valid(_hero.target)
 	if _mark.visible:
-		_mark.position = _hero.target.position + Vector2(0, -_hero.target.radius)
+		_mark.position = _hero.target.position + Vector2(0, -_hero.target.chest)
 
 
 func _props(role: String) -> Array:
@@ -1355,7 +1356,7 @@ func _static_dash() -> void:
 		if not _shocked.has(enemy) and enemy.is_awake() and _hero.position.distance_to(enemy.position) < enemy.radius + 14:
 			_shocked.append(enemy)
 			combat.strike(enemy, STATIC_DAMAGE * _hero.strength() * damage_bonus, Vector2.ZERO, "", 0.0, "storm", false, false)
-			effect("fx-emp", enemy.position + Vector2(0, -enemy.radius))
+			effect("fx-emp", enemy.position + Vector2(0, -enemy.chest))
 
 ## Whoever hurt the hero pays for it, and so does everyone as close. It waits for the next
 ## frame, so that no foe dies in the middle of its own blow.
@@ -1424,8 +1425,9 @@ func _physics_process(delta: float) -> void:
 	var lesson_pace: float = _tutorial.pace if _tutorial else 1.0
 	var foe_delta := delta * (SLOWMO_PACE if _slowmo > 0 else 1.0) * lesson_pace
 	_slowmo -= delta
+	_part_crowd()
 	for enemy in _enemies.duplicate():
-		enemy.seen = screen.has_point(enemy.position + Vector2(0, -enemy.radius))
+		enemy.seen = screen.has_point(enemy.position + Vector2(0, -enemy.chest))
 		# A frozen foe still appears, it only does nothing afterwards.
 		if not (cheat_frozen and enemy.is_awake()):
 			enemy.step(foe_delta, _hero)
@@ -1680,9 +1682,11 @@ func _remove_dead() -> void:
 					_last_words(enemy)
 			_hero.energy = minf(_hero.energy + 1, _hero.max_energy)
 			xp += enemy.cost * 2
-			effect("fx-poof", enemy.position + Vector2(0, -enemy.radius))
-			effect("fx-death", enemy.position + Vector2(0, -enemy.radius))
-			effect("fx-wisp", enemy.position + Vector2(0, -enemy.radius - 8))
+			# A mini-boss bursts; an ordinary foe is seen falling.
+			if enemy.is_boss:
+				effect("fx-poof", enemy.position + Vector2(0, -enemy.chest))
+				effect("fx-death", enemy.position + Vector2(0, -enemy.chest))
+			effect("fx-wisp", enemy.position + Vector2(0, -enemy.chest - 8))
 			effect("fx-smoke", enemy.position)
 			if enemy.is_boss:
 				effect("fx-sparks", enemy.position)
@@ -1846,7 +1850,7 @@ func _send_back(from: Node2D) -> void:
 	var way: Vector2 = -from.velocity.normalized()
 	var best := INF
 	for enemy: Node2D in _enemies:
-		var offset: Vector2 = enemy.position + Vector2(0, -enemy.radius) - from.position
+		var offset: Vector2 = enemy.position + Vector2(0, -enemy.chest) - from.position
 		if enemy.is_awake() and offset.length() < best:
 			best = offset.length()
 			way = offset.normalized()
@@ -2032,7 +2036,7 @@ func _step_falls() -> void:
 			var blow: float = enemy.full_hp * PIT_SHARE
 			enemy.hit(blow, Vector2.ZERO)
 			if Meta.setting("numbers"):
-				number(enemy.position + Vector2(0, -enemy.radius * 2), blow, false)
+				number(enemy.position + Vector2(0, -enemy.top), blow, false)
 			continue
 		_sink(enemy, spot)
 		# Nothing is left of it on the floor, and its loot lands at the edge.
@@ -2045,7 +2049,8 @@ func _step_falls() -> void:
 func _sink(enemy: Node2D, where: Vector2) -> void:
 	var ghost := Sprite2D.new()
 	ghost.texture = enemy.picture()
-	ghost.position = where + Vector2(0, -8)
+	ghost.flip_h = enemy._sprite.flip_h
+	ghost.position = where + enemy._sprite.position
 	_world.add_child(ghost)
 	var tween := ghost.create_tween().set_parallel()
 	tween.tween_property(ghost, "scale", Vector2.ZERO, 0.4)
@@ -2071,7 +2076,7 @@ func _step_slams() -> void:
 		Sound.play("hit")
 		feel.shake(0.12, 2.0)
 		if Meta.setting("numbers"):
-			number(enemy.position + Vector2(0, -enemy.radius * 2), blow, false)
+			number(enemy.position + Vector2(0, -enemy.top), blow, false)
 
 
 func _on_perfect() -> void:
@@ -2110,7 +2115,7 @@ func _step_medics(delta: float) -> void:
 			if other != medic and not other.is_boss and other.hp > 0 and other.hp < other.full_hp \
 					and other.position.distance_to(medic.position) < 80:
 				other.hp = minf(other.hp + other.full_hp * 0.12, other.full_hp)
-				effect("fx-st-regen", other.position + Vector2(0, -other.radius * 2 - 4))
+				effect("fx-st-regen", other.position + Vector2(0, -other.top - 4))
 				# The thread shows who is doing the mending.
 				var span: Vector2 = other.position - medic.position
 				var thread := effect("fx-elite-heal-link", medic.position + span / 2 + Vector2(0, -8))
@@ -2215,8 +2220,8 @@ func _raise_traps(boss: Node2D) -> void:
 
 
 func _on_roar(boss: Node2D) -> void:
-	effect("boss-fx-roar", boss.position + Vector2(0, -boss.radius * 2))
-	effect("boss-fx-embers", boss.position + Vector2(0, -boss.radius))
+	effect("boss-fx-roar", boss.position + Vector2(0, -boss.top))
+	effect("boss-fx-embers", boss.position + Vector2(0, -boss.chest))
 	var aura := AnimatedSprite2D.new()
 	aura.sprite_frames = SpriteLibrary.animations({"idle": "boss-fx-aura"})
 	aura.show_behind_parent = true
@@ -2229,9 +2234,9 @@ func _drop_remains(enemy: Node2D) -> void:
 	if enemy.is_boss:
 		# A floor boss falls in its own scene; the others fall where they stand.
 		if _farewell == null and enemy._boss["death"] != "":
-			effect(enemy._boss["death"], enemy.position + Vector2(0, enemy.ground))
-	else:
-		_lay(enemy.remains, enemy.position)
+			_topple(enemy, enemy._boss["death"], enemy.ground)
+	elif enemy.remains != "":
+		_topple(enemy, Enemy.fall(enemy.id), Enemy.lift(enemy.id, enemy._sprite.scale.y))
 		var spill: String = {"dec-body-slime": "slime", "dec-body-plant": "poison", "dec-body-fungus": "acid", "dec-body-demon": "blood",
 			"dec-body-beast": "blood", "dec-body-ash": "lava", "dec-body-robot": "oil", "dec-body-crystal": "ice", "dec-body-ghost": "arcane",
 			"dec-body-shell": "water"}.get(enemy.remains, "")
@@ -2259,6 +2264,22 @@ func _drop_remains(enemy: Node2D) -> void:
 			_lay("dec-st-frost", enemy.position)
 		elif enemy.status.active.has("burn"):
 			_lay("dec-st-scorch", enemy.position)
+
+
+## The body falls where it stood and stays on the floor, darker than the living.
+func _topple(enemy: Node2D, sprite: String, height: float) -> void:
+	var body := effect(sprite, enemy.position)
+	body.animation_finished.disconnect(body.queue_free)
+	# Drawn from its place on the floor, so that the living pass in front of it.
+	body.offset.y = enemy._sprite.position.y / enemy._sprite.scale.y
+	body.scale = enemy._sprite.scale
+	body.flip_h = enemy._sprite.flip_h
+	body.set_meta(&"remains", true)
+	var falling := body.create_tween()
+	falling.tween_property(body, "offset:y", height / body.scale.y, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	body.animation_finished.connect(func() -> void:
+		body.reparent(_floor_layer)
+		body.create_tween().tween_property(body, "modulate", Color(0.55, 0.55, 0.62), 0.8))
 
 
 ## A still picture on the floor: the last frame of the sprite.
@@ -2332,6 +2353,37 @@ func _boss_choices(type: String) -> Array:
 		return Data.bosses[id]["biome"] == biome["id"] and Data.bosses[id]["kind"] == kind)
 
 
+## Foes make room for each other: bodies are wider than the feet that hold them apart.
+const ELBOW := 34.0
+
+func _part_crowd() -> void:
+	for i in _enemies.size():
+		var one: Node2D = _enemies[i]
+		if one.is_boss or one is Part or not one.is_awake():
+			continue
+		for n in range(i + 1, _enemies.size()):
+			var other: Node2D = _enemies[n]
+			if other.is_boss or other is Part or not other.is_awake():
+				continue
+			var gap: Vector2 = other.position - one.position
+			# Rows overlap less than files do: a body is taller than its shadow.
+			var room: float = one.girth + other.girth
+			var near := Vector2(gap.x, gap.y * 1.4).length()
+			if near >= room:
+				continue
+			var way := gap.normalized() if gap.length() > 0.5 else Vector2.from_angle(i * 2.4)
+			var push := way * ELBOW * (1.0 - near / room)
+			one.spread -= push
+			other.spread += push
+
+
+## The sheets of everyone who lives on this floor load in the background.
+func _warm_foes() -> void:
+	for id: String in Data.enemies:
+		if Data.enemies[id]["biome"] == biome["id"]:
+			SpriteLibrary.warm(Enemy.strips(id).values() + [Enemy.fall(id)])
+
+
 ## The boss that waits on this floor, chosen once and loaded in the background.
 func _ready_boss(type: String) -> String:
 	var key := [floor_number, stage, lap, type]
@@ -2339,6 +2391,8 @@ func _ready_boss(type: String) -> String:
 		var choices := _boss_choices(type)
 		_boss_picks[key] = choices[random.randi() % choices.size()]
 		SpriteLibrary.warm(Boss.sheets(_boss_picks[key], 1).values())
+		if type == "mini":
+			SpriteLibrary.warm([Data.bosses[_boss_picks[key]]["death"]])
 	return _boss_picks[key]
 
 

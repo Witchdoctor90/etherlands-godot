@@ -59,7 +59,7 @@ func fire(hero: Node2D, damage: float) -> void:
 	var weapon: Dictionary = hero.weapon
 	var from: Vector2 = hero.position + Vector2(0, -6) + hero.aim * 10
 	# A foe standing right on the hero would be behind the muzzle: the shot starts at the chest.
-	if hero.target and hero.position.distance_to(hero.target.position) < hero.target.radius + 12:
+	if hero.target and hero.position.distance_to(hero.target.position) < hero.target.radius + 10:
 		from = hero.position + Vector2(0, -6)
 	var status: String = weapon["status"]
 	var chance: float = weapon["chance"]
@@ -126,8 +126,8 @@ func fire(hero: Node2D, damage: float) -> void:
 					to = point
 					break
 			for enemy in run.enemies():
-				var centre: Vector2 = enemy.position + Vector2(0, -enemy.radius)
-				if enemy.is_awake() and Geometry2D.get_closest_point_to_segment(centre, from, to).distance_to(centre) < enemy.radius + 3:
+				var centre: Vector2 = enemy.position + Vector2(0, -enemy.chest)
+				if enemy.is_awake() and Geometry2D.get_closest_point_to_segment(centre, from, to).distance_to(centre) < enemy.girth + 3:
 					strike(enemy, damage, Vector2.ZERO, status, chance * weapon["proc"], weapon["element"])
 					_splash(enemy, weapon["element"], damage)
 					_hit_effect(enemy, weapon["element"])
@@ -137,7 +137,7 @@ func fire(hero: Node2D, damage: float) -> void:
 			var at := from
 			var target: Node2D = hero.target
 			while target and struck.size() <= int(weapon["pierce"]):
-				var centre: Vector2 = target.position + Vector2(0, -target.radius)
+				var centre: Vector2 = target.position + Vector2(0, -target.chest)
 				run.flash_line(at, centre, weapon["element"])
 				run.effect(weapon["projectile"], centre)
 				strike(target, damage * pow(0.7, struck.size()), Vector2.ZERO, status, chance * weapon["proc"], weapon["element"])
@@ -194,7 +194,7 @@ func strike(enemy: Node2D, damage: float, push: Vector2, status := "", chance :=
 	# A shielded boss only rings: no numbers, no stop, nothing to leech.
 	if enemy.is_boss and enemy.guarded():
 		Sound.play("clang")
-		run.effect("dec-fx-spark", enemy.position + Vector2(0, -enemy.radius))
+		run.effect("dec-fx-spark", enemy.position + Vector2(0, -enemy.chest))
 		return
 	var hero: Node2D = run.hero()
 	var frozen: bool = enemy.status.active.has("freeze")
@@ -206,7 +206,7 @@ func strike(enemy: Node2D, damage: float, push: Vector2, status := "", chance :=
 		enemy.status.active.erase("freeze")
 		dealt *= Reactions.SHATTER
 		_name_reaction("shatter", enemy)
-		run.effect("fx-react-shatter", enemy.position + Vector2(0, -enemy.radius))
+		run.effect("fx-react-shatter", enemy.position + Vector2(0, -enemy.chest))
 		Sound.play("hit")
 	var poison: int = enemy.status.active["poison"]["stacks"] if enemy.status.active.has("poison") else 0
 	var mark: String = enemy.aura
@@ -257,15 +257,15 @@ func strike(enemy: Node2D, damage: float, push: Vector2, status := "", chance :=
 		if enemy.hp <= 0 or critical:
 			run.feel.shake(0.08, 1.0)
 	if Meta.setting("numbers"):
-		run.number(enemy.position + Vector2(0, -enemy.radius * 2), dealt, critical)
-	if enemy.radius >= 10:
-		run.effect("fx-sparks", enemy.position + Vector2(0, -enemy.radius))
+		run.number(enemy.position + Vector2(0, -enemy.top), dealt, critical)
+	if enemy.radius >= 12.5:
+		run.effect("fx-sparks", enemy.position + Vector2(0, -enemy.chest))
 		run.effect("dec-fx-spark", enemy.position)
-	Sound.play("clang" if enemy.radius >= 10 else "hit")
-	run.effect("cr-x-kill" if enemy.hp <= 0 else "cr-x-crit" if critical else "cr-x-hit", enemy.position + Vector2(0, -enemy.radius))
+	Sound.play("clang" if enemy.radius >= 12.5 else "hit")
+	run.effect("cr-x-kill" if enemy.hp <= 0 else "cr-x-crit" if critical else "cr-x-hit", enemy.position + Vector2(0, -enemy.chest))
 	if critical:
 		Sound.play("crit")
-		run.effect("fx-crit", enemy.position + Vector2(0, -enemy.radius * 2))
+		run.effect("fx-crit", enemy.position + Vector2(0, -enemy.top))
 	if trick != "":
 		perks.after(trick, enemy, dealt, critical)
 	if status != "" and run.random.randf() < chance:
@@ -287,7 +287,7 @@ func strike(enemy: Node2D, damage: float, push: Vector2, status := "", chance :=
 
 ## What an element without a partner does on top of the hit.
 func _trick(element: String, enemy: Node2D, damage: float, dealt: float) -> void:
-	var centre: Vector2 = enemy.position + Vector2(0, -enemy.radius)
+	var centre: Vector2 = enemy.position + Vector2(0, -enemy.chest)
 	match element:
 		"holy":
 			if run.random.randf() < Reactions.HOLY_CHANCE:
@@ -297,7 +297,7 @@ func _trick(element: String, enemy: Node2D, damage: float, dealt: float) -> void
 				_share(enemy.position, Reactions.SMITE_REACH, damage * Reactions.SMITE)
 		"shadow":
 			if enemy.hp > 0 and not enemy.is_boss and enemy.hp < enemy.full_hp * Reactions.REAP_BELOW:
-				run.word(centre + Vector2(0, -enemy.radius - 8), "REAPED", Reactions.ELEMENT_COLORS["shadow"])
+				run.word(centre + Vector2(0, -enemy.chest - 8), "REAPED", Reactions.ELEMENT_COLORS["shadow"])
 				run.effect("fx-shadow-nova", centre)
 				strike(enemy, enemy.hp + enemy.shield, Vector2.ZERO, "", 0.0, "", false, false)
 		"arcane":
@@ -320,7 +320,7 @@ func _trick(element: String, enemy: Node2D, damage: float, dealt: float) -> void
 					break
 				struck.append(next)
 				from = next.position
-				var to: Vector2 = next.position + Vector2(0, -next.radius)
+				var to: Vector2 = next.position + Vector2(0, -next.chest)
 				run.flash_line(at, to, "plasma")
 				at = to
 				run.effect("fx-plasma-hit", to)
@@ -374,18 +374,18 @@ func _spread(from: Node2D, element: String) -> void:
 		if other != from and other.is_awake() and other.aura == "" and from.position.distance_to(other.position) <= CONTAGION_REACH + other.radius:
 			other.touch(element)
 			if other.aura == element:
-				run.flash_line(from.position + Vector2(0, -from.radius), other.position + Vector2(0, -other.radius), element)
+				run.flash_line(from.position + Vector2(0, -from.chest), other.position + Vector2(0, -other.chest), element)
 
 
 func _name_reaction(reaction: String, enemy: Node2D) -> void:
-	run.word(enemy.position + Vector2(0, -enemy.radius * 2 - 8), Reactions.NAMES[reaction], Reactions.TINTS[reaction])
+	run.word(enemy.position + Vector2(0, -enemy.top - 8), Reactions.NAMES[reaction], Reactions.TINTS[reaction])
 
 
 ## The splash of a water weapon around the one it struck.
 func _splash(centre: Node2D, element: String, damage: float) -> void:
 	if element != "water":
 		return
-	run.effect("fx-water-nova", centre.position + Vector2(0, -centre.radius))
+	run.effect("fx-water-nova", centre.position + Vector2(0, -centre.chest))
 	for other: Node2D in run.enemies():
 		if other != centre and other.is_awake() and centre.position.distance_to(other.position) <= Reactions.SPLASH_RADIUS + other.radius:
 			strike(other, damage * Reactions.SPLASH, centre.position.direction_to(other.position) * 0.3, "wet", 1.0, element, false, false)
@@ -400,7 +400,7 @@ func _blast(at: Vector2, reach: float, damage: float, status := "", chance := 0.
 
 ## What two elements on one enemy do, beyond the hit that set them off.
 func _react(reaction: String, enemy: Node2D, damage: float, poison: int, carried := "") -> void:
-	var centre: Vector2 = enemy.position + Vector2(0, -enemy.radius)
+	var centre: Vector2 = enemy.position + Vector2(0, -enemy.chest)
 	_name_reaction(reaction, enemy)
 	match reaction:
 		"freeze":
@@ -417,7 +417,7 @@ func _react(reaction: String, enemy: Node2D, damage: float, poison: int, carried
 			for other: Node2D in run.enemies():
 				if other != enemy and not (other.is_awake() and other.aura == "water" and other.position.distance_to(enemy.position) <= Reactions.CURRENT_REACH):
 					continue
-				var at: Vector2 = other.position + Vector2(0, -other.radius)
+				var at: Vector2 = other.position + Vector2(0, -other.chest)
 				if other != enemy:
 					run.flash_line(centre, at, "storm")
 				other.aura = ""
@@ -449,7 +449,7 @@ func _react(reaction: String, enemy: Node2D, damage: float, poison: int, carried
 					# The wind blows its own mark off before the carried one lands.
 					if other.aura == "air":
 						other.aura = ""
-					run.flash_line(centre, other.position + Vector2(0, -other.radius), carried)
+					run.flash_line(centre, other.position + Vector2(0, -other.chest), carried)
 					strike(other, damage * Reactions.SWIRL, Vector2.ZERO, status, 1.0 if status != "" else 0.0, carried, false, false)
 		"superconduct":
 			enemy.afflict("conduct")
@@ -490,7 +490,7 @@ func on_hit(shot: Node2D, enemy: Node2D) -> void:
 			run.effect(shot.impact_sprite(), shot.position)
 		var extra: String = {"plasma": "fx-plasmabolt", "beam": "fx-railshot", "sniper": "fx-railshot"}.get(run.hero().weapon["template"], "")
 		if extra != "":
-			run.effect(extra, enemy.position + Vector2(0, -enemy.radius))
+			run.effect(extra, enemy.position + Vector2(0, -enemy.chest))
 		return
 	shot.pierce = 0
 	Sound.play("explosion")
@@ -506,7 +506,7 @@ func on_hit(shot: Node2D, enemy: Node2D) -> void:
 	run._lay("dec-st-scorch", shot.position)
 	run.cover.hit_area(shot.position, shot.blast, shot.damage)
 	for other in run.enemies():
-		if other.is_awake() and shot.position.distance_to(other.position + Vector2(0, -other.radius)) <= shot.blast + other.radius:
+		if other.is_awake() and shot.position.distance_to(other.position + Vector2(0, -other.chest)) <= shot.blast + other.radius:
 			strike(other, shot.damage, shot.position.direction_to(other.position) * shot.force, shot.status, shot.chance, shot.element)
 	shot.blast = 0
 
@@ -526,7 +526,7 @@ func _splinter(from: Node2D, killed: Node2D) -> void:
 
 func _hit_effect(enemy: Node2D, element: String) -> void:
 	var sprite: String = Data.elements[element]["hit"] if element != "" else "fx-hit"
-	run.effect(sprite, enemy.position + Vector2(0, -enemy.radius))
+	run.effect(sprite, enemy.position + Vector2(0, -enemy.chest))
 
 
 ## The colour of each hero's ability, on the floor where it strikes.
@@ -659,7 +659,7 @@ func step(delta: float) -> void:
 		if target and _turret_wait <= 0:
 			_turret_wait = 0.4
 			var shot := Projectile.new()
-			var direction := _turret.position.direction_to(target.position + Vector2(0, -target.radius))
+			var direction := _turret.position.direction_to(target.position + Vector2(0, -target.chest))
 			shot.setup("bullet", direction, 260, _turret_damage)
 			shot.position = _turret.position
 			if _turret_suit == "":

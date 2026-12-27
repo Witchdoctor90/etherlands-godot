@@ -55,7 +55,9 @@ def density(sprite, category, entry):
     if category == "scenes":
         return 2 if width >= 960 else 1
     if category == "npcs":
-        return 2 if width >= 128 else 1
+        return 2 if width >= 48 else 1
+    if category in ("enemies", "mini"):
+        return 2 if width >= 96 else 1
     if category == "bosses":
         return 2 if width >= 192 or sprite.endswith("proj") else 1
     return 1
@@ -99,7 +101,7 @@ for sprite, (category, _) in sorted(pack.items()):
     os.makedirs(os.path.dirname(target), exist_ok=True)
     for key in ("density", "pw", "ph", "cols", "trim"):
         entry.pop(key, None)
-    for key in ("grip", "muzzle", "hands"):
+    for key in ("grip", "muzzle", "hands", "stride"):
         if key in source_entry:
             entry[key] = source_entry[key]
     entry.update(width=width / thick, height=height / thick, frames=frames, fps=source_entry.get("fps", 0))

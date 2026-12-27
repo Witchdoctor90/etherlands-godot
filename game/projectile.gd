@@ -65,7 +65,7 @@ func step(delta: float, enemies: Array, bounds: Rect2, on_hit: Callable) -> bool
 			_seek(delta, enemies)
 	position += velocity * delta
 	for enemy: Node2D in enemies:
-		if enemy.is_awake() and enemy.hp > 0 and not _hit.has(enemy) and position.distance_to(enemy.position + Vector2(0, -enemy.radius)) < enemy.radius + 5:
+		if enemy.is_awake() and enemy.hp > 0 and not _hit.has(enemy) and position.distance_to(enemy.position + Vector2(0, -enemy.chest)) < enemy.girth + 5:
 			_hit.append(enemy)
 			on_hit.call(self, enemy)
 			if pierce <= 0:
@@ -120,6 +120,6 @@ func _seek(delta: float, enemies: Array) -> void:
 			best = distance
 			target = enemy
 	if target:
-		var wanted := position.direction_to(target.position + Vector2(0, -target.radius))
+		var wanted := position.direction_to(target.position + Vector2(0, -target.chest))
 		velocity = velocity.rotated(clampf(velocity.angle_to(wanted), -homing * delta, homing * delta))
 		rotation = velocity.angle()

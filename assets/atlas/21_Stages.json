@@ -808,38 +808,78 @@
   {
    "id": "npc-bookie-act",
    "name": "Букмекер · підкидає монету",
-   "width": 24.0,
-   "height": 24.0,
-   "frames": 6,
-   "fps": 8,
-   "strip": "01_Sprites_1x/21_Stages/npcs/npc-bookie-act.png"
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 10,
+   "fps": 10,
+   "strip": "01_Sprites_1x/21_Stages/npcs/npc-bookie-act.png",
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 10,
+   "trim": [
+    22,
+    -3,
+    61,
+    103
+   ]
   },
   {
    "id": "npc-bookie-idle",
    "name": "Букмекер · idle",
-   "width": 24.0,
-   "height": 24.0,
-   "frames": 4,
-   "fps": 6,
-   "strip": "01_Sprites_1x/21_Stages/npcs/npc-bookie-idle.png"
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 7,
+   "strip": "01_Sprites_1x/21_Stages/npcs/npc-bookie-idle.png",
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    21,
+    -3,
+    63,
+    103
+   ]
   },
   {
    "id": "npc-bookie-run",
    "name": "Букмекер · біг",
-   "width": 24.0,
-   "height": 24.0,
-   "frames": 6,
-   "fps": 10,
-   "strip": "01_Sprites_1x/21_Stages/npcs/npc-bookie-run.png"
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 8,
+   "fps": 12,
+   "strip": "01_Sprites_1x/21_Stages/npcs/npc-bookie-run.png",
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 8,
+   "trim": [
+    17,
+    -1,
+    76,
+    103
+   ]
   },
   {
    "id": "npc-bookie-take",
    "name": "Букмекер · забирає ставку",
-   "width": 24.0,
-   "height": 24.0,
-   "frames": 8,
-   "fps": 8,
-   "strip": "01_Sprites_1x/21_Stages/npcs/npc-bookie-take.png"
+   "width": 48.0,
+   "height": 48.0,
+   "frames": 10,
+   "fps": 10,
+   "strip": "01_Sprites_1x/21_Stages/npcs/npc-bookie-take.png",
+   "density": 2,
+   "pw": 96,
+   "ph": 96,
+   "cols": 10,
+   "trim": [
+    21,
+    -3,
+    70,
+    104
+   ]
   },
   {
    "id": "por-bookie",

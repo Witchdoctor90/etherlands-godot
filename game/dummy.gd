@@ -13,6 +13,7 @@ func stand(at: Vector2) -> void:
 	hp = HEALTH
 	full_hp = HEALTH
 	radius = 9.0
+	_measure()
 	damage = 0.0
 	_sprite.sprite_frames = SpriteLibrary.animations({"idle": "pr-dummy-idle", "hit": "pr-dummy-hit"}, ["hit"])
 	_sprite.position.y = -SpriteLibrary.frame("pr-dummy-idle").get_height() / 2.0

@@ -90,7 +90,7 @@ func _finish(combat: RefCounted, hero: Node2D, damage: float) -> void:
 					run.effect("fx-poof", chest)
 					hero.leap(behind - hero.position, 0.3)
 				_land(combat, hero, foe, damage, hero.position.direction_to(foe.position), weapon["knock"], true)
-				_picture(combat, "fx-combo-backstab", foe.position + Vector2(0, -foe.radius), element, 1.0)
+				_picture(combat, "fx-combo-backstab", foe.position + Vector2(0, -foe.chest), element, 1.0)
 			else:
 				var stab := _shape(combat, hero, 1.2)
 				_strike_area(combat, hero, stab, aim, damage * FINISH, weapon["knock"])
@@ -138,8 +138,8 @@ func _strike_area(combat: RefCounted, hero: Node2D, shape: Dictionary, aim: Vect
 	var chest: Vector2 = hero.position + Vector2(0, -6)
 	var around: bool = shape["shape"] == "sector" and shape["half"] >= PI
 	for enemy: Node2D in combat.run.enemies():
-		var offset: Vector2 = enemy.position + Vector2(0, -enemy.radius) - chest
-		if enemy.is_awake() and Shapes.hits(shape, aim, offset, enemy.radius):
+		var offset: Vector2 = enemy.position + Vector2(0, -enemy.chest) - chest
+		if enemy.is_awake() and Shapes.hits(shape, aim, offset, enemy.girth):
 			# All around, everyone is thrown outwards.
 			_land(combat, hero, enemy, damage, offset.normalized() if around else aim, knock)
 			struck.append(enemy)

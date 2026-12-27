@@ -1618,7 +1618,7 @@ func _CollectionEntry() -> void:
 	View.move(view.first("MAGIC"), Vector2(wider, 0))
 	chip["bg"] = {"common": "rgb(176, 172, 196)", "rare": SLOT_COLORS["r3"], "epic": SLOT_COLORS["r4"], "legend": SLOT_COLORS["r5"]}[rarity]
 	chip["sh"] = view.first("MAGIC")["sh"]
-	_text("EPIC", rarity.to_upper() if tab in ["weapons", "items"] else tab.trim_suffix("es").trim_suffix("s").to_upper())
+	_text("EPIC", rarity.to_upper() if tab in ["weapons", "items"] else {"enemies": "ENEMY", "bosses": "BOSS"}[tab])
 	_text("MAGIC", kind.to_upper())
 	_text("Fires three homing sparks that orbit before striking.", about)
 	var stats := ["24", "3 EN", "1.4/s"].map(func(old: String) -> Dictionary: return view.first(old))
