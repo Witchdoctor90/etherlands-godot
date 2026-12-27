@@ -110,6 +110,9 @@ func current() -> String:
 
 
 func open(id: String) -> void:
+	if id == "Loadout":
+		# The page of weapons that holds the chosen one.
+		picked.erase("arms")
 	if SCREEN_SOUNDS.has(id):
 		Sound.play(SCREEN_SOUNDS[id])
 	assert(screens.has(id) or View.exists(LAYOUTS.get(id, id)), "Unknown screen: " + id)
@@ -182,7 +185,6 @@ func act(action: String) -> void:
 			_show()
 		"@hero":
 			SaveGame.data["hero"] = argument
-			SaveGame.data.erase("next_weapon")
 			SaveGame.save()
 			if current() != "HeroDetail":
 				stack.pop_back()
@@ -294,8 +296,7 @@ func _progress(command: String, argument: String, action: String) -> bool:
 			SaveGame.data["mode"] = argument
 			SaveGame.save()
 		"@weapon_pick":
-			SaveGame.data["next_weapon"] = argument
-			SaveGame.save()
+			Meta.choose_weapon(SaveGame.data["hero"], argument)
 		"@carry":
 			SaveGame.data["carry"] = argument
 			SaveGame.save()
@@ -331,8 +332,8 @@ func _progress(command: String, argument: String, action: String) -> bool:
 				open("CollectionEntry")
 				return true
 		"@keep_start":
-			SaveGame.data["next_weapon"] = argument
-			SaveGame.save()
+			Meta.choose_weapon(SaveGame.data["hero"], argument)
+			picked.erase("arms")
 			stack.assign(["Main", "Loadout"])
 		"@chest":
 			picked["chest"] = argument.to_int()
@@ -341,8 +342,7 @@ func _progress(command: String, argument: String, action: String) -> bool:
 			var offers: Array = _result.get("chest", [])
 			if not offers.is_empty():
 				var id: String = offers[picked.get("chest", 1)]
-				Meta.discover("weapons", id)
-				SaveGame.data["next_weapon"] = id
+				Meta.gift(id)
 				SaveGame.save()
 			_after("RunChest")
 		"@next":
@@ -651,9 +651,8 @@ func _start(saved: Dictionary, fresh := false) -> void:
 		return
 	run.checkpoint()
 	# A gifted weapon lasts for one run; a forged one stays chosen.
-	if not run.mode in ["daily", "weekly"] and not Forge.forged(SaveGame.data.get("next_weapon", "")):
-		SaveGame.data.erase("next_weapon")
-		SaveGame.save()
+	if not run.mode in ["daily", "weekly"]:
+		Meta.spend_gift(run.hero_id)
 	resume()
 
 

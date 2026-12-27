@@ -429,6 +429,14 @@ func _Loadout() -> void:
 	var slots := view.by_class("slot")
 	var weapons := Meta.start_weapons(hero)
 	var chosen := Meta.start_weapon(hero)
+	var pages := ceili(weapons.size() / 4.0)
+	var page: int = clampi(app.picked.get("arms", weapons.find(chosen) / 4), 0, pages - 1)
+	if pages > 1:
+		var more := _box(Rect2(slots[3]["rect"].end.x + 6, slots[3]["rect"].position.y, 38, slots[3]["rect"].size.y), "rgb(109, 95, 174)")
+		_label(more["rect"], ">", 20, "rgb(255, 255, 255)")
+		View.on(view.tree["kids"][-1], "@page:arms:%d" % ((page + 1) % pages))
+		_label(Rect2(more["rect"].position + Vector2(0, more["rect"].size.y - 18), Vector2(38, 14)), "%d/%d" % [page + 1, pages], 11, "rgb(216, 208, 245)")
+	weapons = weapons.slice(page * 4, page * 4 + 4)
 	for i in 4:
 		var slot: Dictionary = slots[i]
 		slot.erase("op")
@@ -442,6 +450,12 @@ func _Loadout() -> void:
 		_outline(slot, SLOT_COLORS[RARITY_SLOT[Data.weapons[weapon]["rarity"]]])
 		_select(slot, slots[0], weapon == chosen)
 		View.on(slot, "@weapon_pick:" + weapon)
+		if Meta.is_gift(hero, weapon):
+			var tag := Rect2(slot["rect"].position + Vector2(5, slot["rect"].size.y - 17), Vector2(slot["rect"].size.x - 10, 13))
+			var times := Meta.gifts().count(weapon)
+			_box(tag, "rgb(255, 228, 94)")
+			_label(tag, "%d RUN%s" % [times, "S" if times > 1 else ""], 11, "rgb(27, 19, 52)")
+			View.on(view.tree["kids"][-1], "@weapon_pick:" + weapon)
 	var carry := Meta.CARRY.keys()
 	var pictures := {"potion": "ic-potion-hp", "energy": "ic-potion-en", "bomb": "", "scroll": ""}
 	var held: String = Meta.data().get("carry", "potion")
@@ -734,7 +748,7 @@ func _Forge() -> void:
 			View.on(button, "@forge:" + id)
 			if SaveGame.data["essence"] < Forge.FORGE_PRICE[row["rarity"]]:
 				button["op"] = 0.55
-		elif SaveGame.data.get("next_weapon", "") == id:
+		elif Meta.start_weapon(_hero()) == id:
 			label["s"] = "Picked"
 			button["op"] = 0.55
 		else:
@@ -1218,7 +1232,7 @@ func _DailyDeal() -> void:
 	_picture(view.by_class("slot")[0], id)
 	var title := _text("TOME OF ASH", String(row["name"]).to_upper())
 	_tint(title, COLOR_NAMES[row["rarity"]])
-	_text("Epic · Magic · start weapon", "%s · %s · start weapon" % [String(row["rarity"]).capitalize(), String(row["template"]).capitalize()])
+	_text("Epic · Magic · start weapon", "%s · %s · for one run" % [String(row["rarity"]).capitalize(), String(row["template"]).capitalize()])
 	_text("2 600", _number(price * 2))
 	_text("1 300", _number(price))
 	_text("Ends in 07:42:10", "Ends in " + Meta.clock())
@@ -1625,8 +1639,12 @@ func _CollectionEntry() -> void:
 		if not found.is_empty():
 			View.on(button, "@entry:" + found[posmod(at + arrows[label], found.size())])
 	var start := view.first("Set as start weapon")
-	if tab == "weapons" and not found.is_empty():
+	# Seen is not owned: only what waits for the next run or is forged can be set out with.
+	if tab == "weapons" and Meta.start_weapons(_hero()).has(id):
 		View.on(start, "@keep_start:" + id)
+	elif tab == "weapons" and Meta.section("blueprints").has(id):
+		view.set_text(start, "Forge it first")
+		View.on(start, "Forge")
 	else:
 		View.hide_node(start)
 

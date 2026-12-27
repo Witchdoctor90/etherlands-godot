@@ -79,8 +79,7 @@ static func give(kind: String, amount: Variant) -> void:
 				data()["essence"] += 100
 			else:
 				var id: String = pool[randi() % pool.size()]
-				discover("weapons", id)
-				data()["next_weapon"] = id
+				gift(id)
 	save()
 
 
@@ -245,8 +244,7 @@ static func buy_deal() -> bool:
 	if daily()["deal"] or not pay(DEAL_PRICE[Data.weapons[id]["rarity"]]):
 		return false
 	daily()["deal"] = true
-	discover("weapons", id)
-	data()["next_weapon"] = id
+	gift(id)
 	save()
 	return true
 
@@ -358,22 +356,68 @@ static func unlock(hero: String) -> bool:
 	return true
 
 
-## The hero's own weapon, the one gifted for the next run and the best forged ones.
+## What the hero can set out with: the own weapon, the gifts (each for one run, the newest
+## first) and the forged ones, the best first. Choosing one never takes another away.
 static func start_weapons(hero: String) -> Array:
 	var order := ["legend", "epic", "rare", "common"]
 	var forged: Array = section("blueprints").keys().filter(func(id: String) -> bool:
 		return Data.weapons.has(id) and section("blueprints")[id])
 	forged.sort_custom(func(a: String, b: String) -> bool: return order.find(Data.weapons[a]["rarity"]) < order.find(Data.weapons[b]["rarity"]))
 	var list := [Data.heroes[hero]["weapon"]]
-	var chosen: String = data().get("next_weapon", "")
-	if Data.weapons.has(chosen) and chosen != list[0]:
-		list.append(chosen)
-	for id: String in forged:
-		if list.size() < 4 and not list.has(id):
+	var held := gifts().duplicate()
+	held.reverse()
+	for id: String in held + forged:
+		if Data.weapons.has(id) and not list.has(id):
 			list.append(id)
 	return list
 
 
+## Weapons given for one run each: they wait here until a run is begun with them.
+static func gifts() -> Array:
+	if not data().has("gifts"):
+		# An older save knew only of the last one, by the choice of it.
+		var last: String = data().get("next_weapon", "")
+		var own := Data.heroes.values().any(func(row: Dictionary) -> bool: return row["weapon"] == last)
+		data()["gifts"] = [last] if Data.weapons.has(last) and not own and not section("blueprints").get(last, false) else []
+	return data()["gifts"]
+
+
+## Lasts for one run only: not the hero's own weapon and not a forged one.
+static func is_gift(hero: String, id: String) -> bool:
+	return gifts().has(id) and id != Data.heroes[hero]["weapon"] and not section("blueprints").get(id, false)
+
+
+static func gift(id: String) -> void:
+	discover("weapons", id)
+	gifts().append(id)
+	data()["next_weapon"] = id
+
+
+static func choose_weapon(hero: String, id: String) -> bool:
+	if not start_weapons(hero).has(id):
+		return false
+	data()["next_weapon"] = id
+	# After a gift is spent the choice goes back to the last lasting weapon.
+	if not is_gift(hero, id):
+		data()["usual_weapon"] = id
+	save()
+	return true
+
+
 static func start_weapon(hero: String) -> String:
-	var chosen: String = data().get("next_weapon", "")
-	return chosen if Data.weapons.has(chosen) else Data.heroes[hero]["weapon"]
+	var list := start_weapons(hero)
+	for key: String in ["next_weapon", "usual_weapon"]:
+		if list.has(data().get(key, "")):
+			return data()[key]
+	return list[0]
+
+
+## A run has begun with the chosen weapon: a gift is used up by that.
+static func spend_gift(hero: String) -> void:
+	var id := start_weapon(hero)
+	if not is_gift(hero, id):
+		return
+	gifts().erase(id)
+	if not gifts().has(id):
+		data().erase("next_weapon")
+	save()

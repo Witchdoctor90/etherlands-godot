@@ -41,7 +41,10 @@ static func forge(id: String) -> bool:
 		return false
 	blueprints()[id] = true
 	Meta.discover("weapons", id)
-	Meta.data()["next_weapon"] = id
+	# It is the hero's from now on, but a gift waiting for the next run stays the choice.
+	Meta.data()["usual_weapon"] = id
+	if not Meta.gifts().has(Meta.data().get("next_weapon", "")):
+		Meta.data()["next_weapon"] = id
 	Meta.save()
 	return true
 
