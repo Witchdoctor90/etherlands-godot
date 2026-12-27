@@ -452,6 +452,8 @@ func _tell_story() -> void:
 	open_lobby()
 	lobby.set_active(false)
 	story = Intro.new()
+	story.focus = func() -> Vector2:
+		return lobby._hero.get_global_transform_with_canvas().origin if lobby else get_viewport().get_visible_rect().size / 2
 	story.ended.connect(func() -> void:
 		if lobby:
 			lobby.set_active(true))

@@ -50,7 +50,10 @@ func _process(_delta: float) -> bool:
 				story.turn()
 			_check(story.page == pages - 1, "every picture")
 			story.turn()
-		22:
+			_check(is_instance_valid(_app.story) and not _app.lobby.visible, "the gate is entered first")
+		100:
+			_check(_app.lobby.visible, "the hero may walk while the dark opens")
+		140:
 			_check(not is_instance_valid(_app.story) and save.data["intro_seen"], "over after the last picture")
 			_app.open_menu()
 			_app.act("@lobby")
@@ -62,7 +65,7 @@ func _process(_delta: float) -> bool:
 			save.data.erase("intro_seen")
 			_app.act("@lobby")
 			_app.back()
-		24:
+		210:
 			_check(not is_instance_valid(_app.story) and _app.lobby != null, "back skips the story")
 			var Freed: GDScript = load("res://game/freed.gd")
 			var Sprites: GDScript = load("res://scripts/sprite_library.gd")
@@ -79,7 +82,7 @@ func _process(_delta: float) -> bool:
 				var own: String = Freed.OWN.get(hero, "")
 				_check(own != "" and Freed.talk(own, hero)[0][2] != Freed.LINES[own][0], "own boss of " + hero)
 			_app.act("@run")
-		30:
+		220:
 			var run: Node = _app.run
 			run.coins = 90.0
 			run.essence = 10
@@ -95,10 +98,10 @@ func _process(_delta: float) -> bool:
 			run.cells[run.at]["type"] = "boss"
 			run._spawn_boss("boss", "knight")
 			run._boss.hp = 0.0
-		200:
+		390:
 			var run: Node = _app.run
 			_check(run._hud.talking() and run._farewell != null, "the beaten boss speaks before it falls")
-		1700:
+		1890:
 			_check(not _app.run._hud.talking(), "and falls silent")
 			_check(_app.run._farewell == null and _app.run._camera.get_parent() == _app.run.hero(), "gone, and the camera is back")
 			print("story: errors=%d" % _errors)

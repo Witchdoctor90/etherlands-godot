@@ -21,6 +21,17 @@ var page := 0
 var _left := 0.0
 var _shown := 0.0
 var _over := false
+## The way into the game: the last picture is entered through its gate, the dark closes and opens
+## again round the hero. A skipped story only closes.
+const DIVE := 1.15
+const CLOSE := 0.45
+const OPEN := 0.65
+## Asked for the spot on the screen that the dark opens from; the middle without it.
+var focus := Callable()
+var _iris := ColorRect.new()
+var _skip: Button
+## The last picture was turned, not skipped.
+var _entered := false
 var _stage := Control.new()
 var _now: Page
 var _words := Label.new()
@@ -54,6 +65,7 @@ func _ready() -> void:
 	for node: Control in [_stage, _white, _band, _words, _line]:
 		node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var skip := Button.new()
+	_skip = skip
 	skip.text = "SKIP"
 	skip.flat = true
 	skip.add_theme_font_size_override("font_size", 10)
@@ -111,6 +123,11 @@ func _show() -> void:
 
 
 func _process(delta: float) -> void:
+	if _over:
+		if _now:
+			_shown += delta
+			_lay_out()
+		return
 	var before := _shown
 	_shown += delta
 	_left -= delta
@@ -154,7 +171,7 @@ func _lay_out() -> void:
 
 func _on_input(event: InputEvent) -> void:
 	# A moment on each page first, so that one long press does not fly through.
-	if event is InputEventMouseButton and event.pressed and _shown > FADE:
+	if not _over and event is InputEventMouseButton and event.pressed and _shown > FADE:
 		if event.position.x < get_viewport().get_visible_rect().size.x * BACK and page > 0:
 			page -= 1
 			_show()
@@ -164,15 +181,59 @@ func _on_input(event: InputEvent) -> void:
 
 func turn() -> void:
 	if page + 1 >= PAGES.size():
+		_entered = true
 		finish()
 		return
 	page += 1
 	_show()
 
 
+## The end or a skip.
 func finish() -> void:
 	if _over:
 		return
 	_over = true
+	var dives: bool = _entered
+	var screen := _stage.get_viewport_rect().size
+	_iris.material = ShaderMaterial.new()
+	_iris.material.shader = preload("res://game/story_iris.gdshader")
+	_iris.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_iris)
+	_iris.material.set_shader_parameter("area", screen)
+	var way := create_tween()
+	if dives:
+		Sound.play("portal")
+		way.tween_property(_now, "dive", 1.0, DIVE).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+		for node: Control in [_words, _band, _line, _skip]:
+			way.parallel().tween_property(node, "modulate:a", 0.0, 0.2)
+		way.parallel().tween_method(_window.bind(screen / 2), _far(screen / 2), 0.0, CLOSE).set_delay(DIVE - CLOSE)
+	else:
+		way.tween_method(_window.bind(screen / 2), _far(screen / 2), 0.0, CLOSE * 0.6)
+	_window(_far(screen / 2), screen / 2)
+	way.tween_callback(_hand_over)
+
+
+## Behind the dark the story makes room for the game, which goes on while the dark opens.
+func _hand_over() -> void:
+	for node in get_children():
+		if node != _iris:
+			node.queue_free()
+	_now = null
+	SpriteLibrary.forget()
+	_iris.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ended.emit()
-	queue_free()
+	var middle: Vector2 = focus.call() if focus.is_valid() else _iris.get_viewport_rect().size / 2
+	var way := create_tween()
+	way.tween_method(_window.bind(middle), 0.0, _far(middle), OPEN).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	way.tween_callback(queue_free)
+
+
+func _window(radius: float, middle: Vector2) -> void:
+	_iris.material.set_shader_parameter("radius", radius)
+	_iris.material.set_shader_parameter("middle", middle)
+
+
+## A window so wide that nothing of the dark is left on the screen.
+func _far(middle: Vector2) -> float:
+	var screen := _stage.get_viewport_rect().size if is_instance_valid(_stage) else _iris.size
+	return middle.max(screen - middle).length() + 26.0

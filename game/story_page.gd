@@ -21,6 +21,9 @@ const SPREAD := 0.8
 var data: Dictionary
 ## How long the page stays, for the camera.
 var length := 3.5
+## 0..1: how far the eye has gone into the picture, through the gate in its middle.
+var dive := 0.0
+const GATE := Vector3(0.5, 0.44, 5.0)
 var _time := 0.0
 var _picture := Sprite2D.new()
 ## Covers the picture where a shader makes one frame out of several.
@@ -197,6 +200,8 @@ func place(area: Vector2, push: Vector2, time: float) -> void:
 	var to: Array = views[-1]
 	var zoom := lerpf(from[2], to[2], way)
 	var centre := Vector2(lerpf(from[0], to[0], way), lerpf(from[1], to[1], way))
+	zoom = lerpf(zoom, GATE.z, dive)
+	centre = centre.lerp(Vector2(GATE.x, GATE.y), minf(dive * 3.0, 1.0))
 	# The edge of the picture never comes into view.
 	var half := 0.5 / zoom
 	centre = centre.clamp(Vector2(half, half), Vector2(1.0 - half, 1.0 - half))
