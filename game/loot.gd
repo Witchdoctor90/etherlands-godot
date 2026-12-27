@@ -5,6 +5,8 @@ const Reactions := preload("res://game/reactions.gd")
 const Altar := preload("res://game/altar.gd")
 const Meta := preload("res://game/meta.gd")
 const Unlocks := preload("res://game/unlocks.gd")
+const Beacon := preload("res://game/beacon.gd")
+const RARITY := {"common": Color("d8d0f5"), "rare": Color("27d3f5"), "epic": Color("ff4fc0"), "legend": Color("ffe45e")}
 const DROP_CHANCE := 0.1
 ## Coins picked up count for this much of their face value.
 const COIN_SHARE := 0.35
@@ -93,6 +95,7 @@ func place_weapon(id: String, where: Vector2) -> void:
 		mark.position = Vector2(0, -14)
 		node.add_child(mark)
 	run._world.add_child(node)
+	Beacon.dress(node, RARITY[Data.weapons[id]["rarity"]])
 	arms.append([node, id])
 
 

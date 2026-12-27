@@ -22,22 +22,33 @@ func _process(_delta: float) -> bool:
 	var shop: RefCounted = _app.services
 	var hero: Node = run._hero
 
+	var here: Dictionary = run.cells[run.at]
+	var was: String = here["type"]
+	here["type"] = "alchemist"
 	run.coins = 0
-	_check(shop.act("potion", "") == "MerchantBroke", "no coins, no potion")
+	_check(shop.act("brew", "0") == "MerchantBroke", "no coins, no potion")
 	run.coins = 1000
 	hero.hp = 10
-	shop.act("potion", "")
-	_check(hero.hp == 35 and run.coins == 960, "potion heals 25 for 40")
-	_check(run.cells[run.at]["used"], "the alchemist sells one potion")
+	shop.act("brew", "0")
+	shop.act("brew", "0")
+	_check(hero.hp == 35 and run.coins == 960, "potion heals 25 for 40, once")
+	var most: float = hero.max_hp
+	shop.act("brew", "2")
+	_check(hero.max_hp == most + 10 and run.coins == 870, "a tonic stays")
+	hero.max_hp = most
+	run.coins = 960
+	here["type"] = was
 	hero.hp = 10
-	shop.act("heal", "")
+	shop.act("buy", "4")
 	_check(hero.hp == 10 + hero.max_hp * 0.5 and run.coins == 915, "merchant heals half")
-	shop.act("heal", "")
+	shop.act("buy", "4")
 	_check(hero.hp == 10 + hero.max_hp * 0.5 and run.coins == 915, "merchant heals only once")
 	var weapon: String = shop.offers()[0]
 	_check(shop.offers().size() == 3, "three offers")
-	_check(shop.act("inspect", weapon) == "MerchantItem" and not shop.screen("MerchantItem").is_empty(), "item card")
-	_check(shop.act("buy", "") == "MerchantBought" and hero.weapon["id"] == weapon, "bought weapon is equipped")
+	var before_buying: int = run.coins
+	_check(shop.act("buy", "0") == "" and hero.weapon["id"] == weapon and run.coins == before_buying - shop.wares()[0]["price"], "bought weapon is equipped")
+	shop.act("buy", "0")
+	_check(run.coins == before_buying - shop.wares()[0]["price"], "a weapon is sold once")
 	_check(shop.act("upgrade", "") == "SmithDone" and run.weapon_level == 1, "smith upgrades")
 	shop.act("bless", "hp")
 	_check(hero.max_hp == 78, "blessing adds health")
@@ -51,7 +62,7 @@ func _process(_delta: float) -> bool:
 	_check(run.coins == before + 80, "stash pays")
 	shop.act("take", shop.offers()[1])
 	_check(run.weapon_level == 0, "a new weapon starts unupgraded")
-	for id in ["MerchantGreet", "MerchantRoom", "SmithRoom", "AlchemistRoom", "Oracle", "Captive", "Mystic", "Secret", "FloorChest"]:
+	for id in ["SmithRoom", "Oracle", "Captive", "Mystic", "Secret", "FloorChest"]:
 		_check(not shop.screen(id).is_empty(), "screen " + id)
 
 	# Three prisoners, each freed once, each with a favour, all walking along.

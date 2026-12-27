@@ -54,7 +54,7 @@ func furnish(info: Dictionary, seed_value: int) -> void:
 	var room: Node2D = run._room
 	if info.get("cache", false) and not info.get("cache_open", false):
 		var spot: Vector2 = room.free_near(Vector2(room.SIZE.x - CACHE_SPOT.x, room.SIZE.y / 2 + CACHE_SPOT.y))
-		run._chests.append([run._sprite("it-chest-magic", spot), "magic", "locked"])
+		run._chests.append([run._large("it-chest-magic", spot), "magic", "locked"])
 	if info.get("crack", false) and not info.get("crack_open", false):
 		run.cover.crack(_crack_cell(dice))
 

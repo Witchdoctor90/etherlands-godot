@@ -483,7 +483,7 @@ func _tab_run() -> void:
 			run.cells[cell]["visited"] = true
 		run._map.show_map(run.cells, run.at))
 	_section("Open a screen")
-	for screen: String in ["MerchantGreet", "SmithRoom", "AlchemistRoom", "Oracle", "Captive", "Mystic", "Boon", "FloorChest"]:
+	for screen: String in ["SmithRoom", "Oracle", "Captive", "Mystic", "Boon", "FloorChest"]:
 		_add(screen, func() -> void:
 			_root.visible = false
 			run._controls.release()

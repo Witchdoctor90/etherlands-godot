@@ -171,12 +171,7 @@ func _stragglers() -> void:
 		if enemy.seen:
 			continue
 		var at: Vector2 = (enemy.position - centre) * run._camera.zoom.x + size / 2
-		var spot := at.clamp(inside.position, inside.end)
-		# Around the chip in the top corner and the keys in the bottom one.
-		if spot.x < 165 and spot.y < 105:
-			spot.y = 105
-		elif spot.x > size.x - 135 and spot.y > size.y - 130:
-			spot.y = size.y - 130
+		var spot := _edge(at, inside)
 		draw_set_transform(spot, (at - spot).angle())
 		var texture := SpriteLibrary.frame("ui-offscreen-arrow", int(Time.get_ticks_msec() / 125) % 4)
 		draw_texture_rect(texture, Rect2(Vector2(-12, -12), Vector2(24, 24)), false)
@@ -280,6 +275,65 @@ func _compare(hero: Node, id: String) -> void:
 		_words(area.position + Vector2(7, 99), perk, 7, GOLD)
 
 
+## What a thing on a counter does.
+func _ware(near: Dictionary) -> void:
+	var rarity: String = near["rarity"]
+	var area := Rect2((size.x - 200) / 2, size.y - 60, 200, 48)
+	_box(area)
+	var slot := Rect2(area.position + Vector2(6, 6), Vector2(36, 36))
+	draw_rect(slot, LINE)
+	draw_rect(slot, RARITY[rarity], false, 1.0)
+	_picture(near["id"], slot.position + Vector2(2, 2), 2.0)
+	_words(area.position + Vector2(50, 18), near["name"], 11, RARITY[rarity])
+	_words(area.position + Vector2(50, 34), near["text"], 9)
+
+
+## Little boxes at the edge of the screen: something to open lies that way.
+func _finds() -> void:
+	if run.fighting() or busy() or talking():
+		return
+	var centre: Vector2 = run._camera.get_screen_center_position()
+	var inside := Rect2(Vector2.ZERO, size).grow_individual(-20, -46, -20, -46)
+	var taken: Array[Rect2] = []
+	for node: AnimatedSprite2D in run.marked():
+		var at: Vector2 = (node.position + Vector2(0, -8) - centre) * run._camera.zoom.x + size / 2
+		if Rect2(Vector2.ZERO, size).grow(-6).has_point(at):
+			continue
+		var spot := _edge(at, inside)
+		# Below the pause key and the map.
+		if spot.x > size.x - 85 and spot.y < 122:
+			spot.y = 122
+		while taken.any(func(other: Rect2) -> bool: return other.has_point(spot)):
+			spot.y += 26
+		taken.append(Rect2(spot - Vector2(24, 24), Vector2(48, 48)))
+		var way := (at - spot).normalized()
+		var box := Rect2(spot - Vector2(11, 11), Vector2(22, 22))
+		draw_rect(box.grow(1), LINE)
+		draw_rect(box, GOLD)
+		draw_rect(box.grow(-1), PANEL)
+		var texture := node.sprite_frames.get_frame_texture(&"idle", 0) if node.sprite_frames.has_animation(&"idle") else null
+		if texture:
+			# The body alone, without the empty canvas round it.
+			var part: Rect2 = (texture as HiTexture).placed.grow(-4) if texture is HiTexture else Rect2(Vector2.ZERO, texture.get_size())
+			var fit := part.size * minf(18.0 / part.size.x, 18.0 / part.size.y)
+			draw_texture_rect_region(texture, Rect2(spot - fit / 2, fit), part)
+		var tip := spot + way * 21
+		var side := way.orthogonal() * 5
+		draw_colored_polygon(PackedVector2Array([tip + way * 2, tip - way * 7 + side * 1.4, tip - way * 7 - side * 1.4]), LINE)
+		draw_colored_polygon(PackedVector2Array([tip, tip - way * 6 + side, tip - way * 6 - side]), GOLD)
+
+
+## The nearest place at the edge of the screen that no button or chip covers.
+func _edge(at: Vector2, inside: Rect2) -> Vector2:
+	var spot := at.clamp(inside.position, inside.end)
+	# Around the chip in the top corner and the keys in the bottom one.
+	if spot.x < 165 and spot.y < 105:
+		spot.y = 105
+	elif spot.x > size.x - 135 and spot.y > size.y - 130:
+		spot.y = size.y - 130
+	return spot
+
+
 func _draw() -> void:
 	if not run:
 		return
@@ -328,10 +382,14 @@ func _draw() -> void:
 		var cost: float = hero.price(hero.weapons[i]) * hero.energy_scale
 		var text := String.num(cost, 1).trim_suffix(".0")
 		_words(Vector2(box.get_center().x - _width(text, 9) / 2, box.end.y + 11), text, 9, Color("aef4ff") if hero.energy >= cost else Color("ff5c6c"))
-	var near: Array = run.loot.near_arm()
+	var near: Dictionary = run.inspected()
 	if not near.is_empty():
-		_compare(hero, near[1])
+		if Data.weapons.has(near["id"]):
+			_compare(hero, near["id"])
+		else:
+			_ware(near)
 	_stragglers()
+	_finds()
 	_goals()
 	# Pause.
 	if not _pause.visible:
@@ -361,10 +419,11 @@ func _draw() -> void:
 		_picture(_banner, Vector2((size.x - texture.get_width() * 2) / 2, 58), 2.0, index)
 	if talking():
 		_draw_talk()
-	if run.hints.line != "" and not busy() and not talking():
+	# At a counter the ware and its price come first.
+	if run.hints.line != "" and not run.inspected().has("price") and not busy() and not talking():
 		var wide := _width(run.hints.line, 10) + 18
 		# Low, clear of the hero and of what stands above; over the toast's place.
-		var high: bool = not run.loot.near_arm().is_empty()
+		var high: bool = not run.inspected().is_empty()
 		var area := Rect2((size.x - wide) / 2, 66.0 if high else size.y - 64, wide, 17)
 		if not high:
 			area.position.x = _beside_dash(area)
@@ -375,7 +434,7 @@ func _draw() -> void:
 		var fade := minf(1.0, _toast_left * 2.5)
 		var wide := _width(_toast, 11) + 18
 		var low := 90 if talking() else 40
-		var area := Rect2((size.x - wide) / 2, size.y - (low if run.loot.near_arm().is_empty() else 118), wide, 18)
+		var area := Rect2((size.x - wide) / 2, size.y - (low if run.inspected().is_empty() else 118), wide, 18)
 		area.position.x = _beside_dash(area)
 		draw_rect(area.grow(2), Color(LINE, fade))
 		draw_rect(area, Color(PANEL, fade))
@@ -387,7 +446,7 @@ func _draw() -> void:
 func _draw_talk() -> void:
 	var line: Array = _talk[0]
 	var wide := 300.0
-	var area := Rect2((size.x - wide) / 2, size.y - 68 if run.loot.near_arm().is_empty() else 66.0, wide, 46)
+	var area := Rect2((size.x - wide) / 2, size.y - 68 if run.inspected().is_empty() else 66.0, wide, 46)
 	area.position.x = _beside_dash(area)
 	_box(area)
 	var face := SpriteLibrary.frame(line[0])

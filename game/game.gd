@@ -16,6 +16,8 @@ const Enemy := preload("res://game/enemy.gd")
 ## How close the camera sits: 1.5 art pixels of screen for one of the room.
 const ZOOM := 1.5
 ## The view steps back in the room of a great spirit, to take it in.
+## Far enough back for the sign of a stall to be on the screen.
+const ZOOM_STALL := 1.1
 const ZOOM_SANCTUARY := 1.2
 ## Further off where a floor boss waits: its three forms fill half of the usual view.
 const ZOOM_BOSS := 1.25
@@ -84,6 +86,8 @@ const FIGHT_ARM := 0.04
 ## Which special door leads to a room of this type.
 const Captives := preload("res://game/captives.gd")
 const Cage := preload("res://game/cage.gd")
+const Stall := preload("res://game/stall.gd")
+const Beacon := preload("res://game/beacon.gd")
 const BAG_COLUMNS := 7
 const FOLLOW_GAP := 17.0
 const DOOR_KINDS := {"mini": "boss", "boss": "boss", "chest": "iron", "mystic": "magic", "secret": "magic",
@@ -91,11 +95,9 @@ const DOOR_KINDS := {"mini": "boss", "boss": "boss", "chest": "iron", "mystic": 
 const CHEST_KINDS: Array[String] = ["wood", "iron", "gold", "magic", "cursed"]
 ## Room type -> [sprite, offset from the middle]: what stands round the one the room is for.
 const COMPOSED := {
-	"merchant": [["pr-banner-1", Vector2(-34, -34)], ["pr-banner-2", Vector2(34, -34)], ["pr-chests", Vector2(-52, 4)],
-		["pr-pot-6", Vector2(50, 6)], ["pr-candles", Vector2(-84, -10)], ["pr-candles", Vector2(84, -10)]],
+	"merchant": [["pr-candles", Vector2(-122, 22)]],
 	"smith": [["pr-banner-3", Vector2(0, -44)], ["pr-anvil", Vector2(36, 6)], ["pr-brazier", Vector2(-48, -6)], ["pr-rubble", Vector2(-70, 18)]],
-	"alchemist": [["pr-vending", Vector2(0, -46)], ["pr-banner-4", Vector2(-44, -34)], ["pr-banner-4", Vector2(44, -34)],
-		["pr-candles", Vector2(-68, -8)], ["pr-candles", Vector2(68, -8)]],
+	"alchemist": [["pr-candles", Vector2(-122, 22)], ["pr-candles", Vector2(122, 22)]],
 	"altar": [["pr-pillar-rune", Vector2(-68, -10)], ["pr-candles", Vector2(-42, -34)], ["pr-pillar-rune", Vector2(0, -48)],
 		["pr-candles", Vector2(42, -34)], ["pr-pillar-rune", Vector2(68, -10)]],
 	"chest": [["pr-pedestal", Vector2(-48, -8)], ["pr-chests", Vector2(52, 2)], ["pr-brazier", Vector2(0, -44)]],
@@ -106,8 +108,8 @@ const COMPOSED := {
 const FEATURES := {"chest": "chest", "merchant": "npc-merchant-idle", "smith": "npc-smith-idle",
 	"alchemist": "npc-alch-idle", "oracle": "npc-oracle-idle", "captive": "npc-captive-idle",
 	"mystic": "npc-orb-idle", "secret": "it-coin-gold", "altar": "pr-altar-curse"}
-const SCREENS := {"chest": "FloorChest", "merchant": "MerchantGreet", "smith": "SmithRoom",
-	"alchemist": "AlchemistRoom", "oracle": "Oracle", "captive": "Captive", "mystic": "Mystic", "secret": "Secret"}
+const SCREENS := {"chest": "FloorChest", "smith": "SmithRoom",
+	"oracle": "Oracle", "captive": "Captive", "mystic": "Mystic", "secret": "Secret"}
 
 var hero_id := "knight"
 var floor_number := 1
@@ -227,6 +229,12 @@ var _focus: Dictionary = {}
 var hints := Hints.new()
 var _buzz_free := 0
 var _prompt := Label.new()
+## Prices and what is on offer; set by the app.
+var services: RefCounted
+## The stall of the merchant or the alchemist, in their rooms only.
+var _stall: Node2D
+## Sprites that wear a beacon now.
+var _marked: Array = []
 ## What this fight has earned so far; it comes out of the chest at its end.
 var spoils: Dictionary = {}
 var _reward: AnimatedSprite2D
@@ -591,6 +599,8 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 	_chests.clear()
 	_top_door = null
 	_npc = null
+	_stall = null
+	_marked.clear()
 	_boss = null
 	_feature = null
 	_cage = null
@@ -642,13 +652,15 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 	_prompt.add_theme_color_override("font_outline_color", Color("0b0816"))
 	_prompt.add_theme_constant_override("outline_size", 3)
 	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_prompt.size = Vector2(64, 12)
+	_prompt.size = Vector2(120, 12)
 	_prompt.z_index = 20
 	_prompt.visible = false
 	_world.add_child(_prompt)
 	_add_top_door(info, cell)
+	var stand := Rect2(Vector2(Stall.TILES.position) * 16.0, Vector2(Stall.TILES.size) * 16.0).grow(24.0)
 	for item: Array in _room.decor:
-		_scenery(item[0], item[1])
+		if not info["type"] in ["merchant", "alchemist"] or not stand.has_point(item[1]):
+			_scenery(item[0], item[1])
 	_hero.sight = _room.sees
 	_hero.position = _room.free_near(_hero.position)
 	var gone: Dictionary = info.get("cleared_cover", {})
@@ -704,6 +716,13 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 			_npc.sprite_frames = SpriteLibrary.animations({"idle": picture, "act": picture.replace("-idle", "-act")}, ["act"])
 			_npc.animation_finished.connect(_npc.play.bind(&"idle"))
 			_npc.play(&"idle")
+		if type in ["merchant", "alchemist"]:
+			_stall = Stall.new()
+			_stall.kind = type
+			_stall.run = self
+			_stall.build(_feature)
+			if _room.blocked(_hero.position):
+				_hero.position = Stall.PLACE + Vector2(0, 40)
 		if type in ["mystic", "oracle"]:
 			_npc = _feature
 			# Low enough that its head is on the screen of whoever stands before it.
@@ -720,7 +739,7 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 		info["cleared"] = true
 	trials.begin(info)
 	pact.begin(info)
-	var zoom := Vector2.ONE * (ZOOM_SANCTUARY if type in ["mystic", "oracle"] else ZOOM_BOSS if type == "boss" else ZOOM)
+	var zoom := Vector2.ONE * (ZOOM_SANCTUARY if type in ["mystic", "oracle"] else ZOOM_STALL if _stall else ZOOM_BOSS if type == "boss" else ZOOM)
 	if _camera.zoom != zoom:
 		_camera.create_tween().tween_property(_camera, "zoom", zoom, 0.6).set_trans(Tween.TRANS_SINE)
 	event = HazardWeather.new()
@@ -859,13 +878,20 @@ func _add_hazards(info: Dictionary, dice: RandomNumberGenerator) -> void:
 		_world.add_child(trap)
 	if traps.size() > 1 and dice.randf() < 0.6:
 		var kind: String = ["room-lever", "room-plate", "room-button-red", "room-button-cyan"][dice.randi() % 4]
-		_lever = _sprite(kind, _room.free_near(Vector2(Room.SIZE.x - 40, Room.SIZE.y / 2 + 36)))
+		_lever = _large(kind, _room.free_near(Vector2(Room.SIZE.x - 40, Room.SIZE.y / 2 + 36)))
 		_lever.stop()
 		_lever.frame = _lever.sprite_frames.get_frame_count(&"idle") - 1 if info.get("disarmed", false) else 0
 	if dice.randf() < 0.22 and not info.get("small_chest_open", false):
 		var tier: int = clampi(floor_number - 1, 0, 4)
-		var chest := _sprite("it-chest-" + CHEST_KINDS[tier], _room.free_near(Vector2(56, Room.SIZE.y / 2 + 36)))
+		var chest := _large("it-chest-" + CHEST_KINDS[tier], _room.free_near(Vector2(56, Room.SIZE.y / 2 + 36)))
 		_chests.append([chest, CHEST_KINDS[tier]])
+
+
+## Small old art of things to be used is drawn larger, or it is lost beside the hero.
+func _large(id: String, where: Vector2) -> AnimatedSprite2D:
+	var node := _sprite(id, where)
+	node.scale = Vector2.ONE * 1.5
+	return node
 
 
 func _step_room_objects(delta: float) -> void:
@@ -1055,9 +1081,12 @@ func _compose(type: String) -> void:
 	var middle := Room.SIZE / 2
 	for piece: Array in COMPOSED[type]:
 		var where: Vector2 = middle + piece[1]
-		_sprite(piece[0], where)
+		var node := _sprite(piece[0], where)
 		if SHINING.any(func(word: String) -> bool: return word in piece[0]):
 			lights.lamp(where, 52.0, lights.flame(), 0.34)
+		else:
+			# A chest of the scenery must not pass for one that opens.
+			node.modulate = BACKDROP
 	lights.lamp(middle + Vector2(0, -8), 72.0, lights.flame(), 0.22)
 
 
@@ -1145,35 +1174,84 @@ func _dry(point: Vector2) -> Vector2:
 	return _room.free_near(point)
 
 
+## Everything here that can still be used, in reach or not.
+func _usable() -> Array:
+	var info: Dictionary = cells[at]
+	var options: Array = []
+	if _stall:
+		options.append_array(_stall.options())
+	elif _feature and not info["used"] and not (info["type"] == "altar" and _shrine_curse() == ""):
+		var word: String = {"chest": "OPEN", "smith": "FORGE", "captive": "TALK", "altar": "READ"}.get(info["type"], "USE")
+		var option := {"kind": "feature", "word": word, "at": _feature.position}
+		# The great spirits need no sign.
+		if not info["type"] in ["mystic", "oracle"]:
+			option["node"] = _feature
+		options.append(option)
+	for entry: Array in _chests:
+		options.append({"kind": "chest", "word": "UNLOCK" if entry.size() > 2 else "OPEN", "at": entry[0].position, "entry": entry, "node": entry[0]})
+	if _shrine:
+		options.append({"kind": "shrine", "word": "READ" if _shrine_kind == "curse" else "USE", "at": _shrine.position, "node": _shrine})
+	if pact.spot() != null:
+		options.append({"kind": "contract", "word": "BET", "at": pact.spot()})
+	return options
+
+
 ## Picks the closest usable thing; nothing can be used while the fight is on.
 func _update_focus() -> void:
 	_focus = {}
-	if _hero.is_alive() and not _done and not fighting():
-		var info: Dictionary = cells[at]
+	var calm := not fighting()
+	var options := _usable()
+	if _hero.is_alive() and not _done and calm:
 		var best := REACH
-		var options: Array = []
-		if _feature and not info["used"] and not (info["type"] == "altar" and _shrine_curse() == ""):
-			var word: String = {"chest": "OPEN", "merchant": "TRADE", "smith": "FORGE", "alchemist": "TRADE", "captive": "TALK", "altar": "READ"}.get(info["type"], "USE")
-			options.append({"kind": "feature", "word": word, "at": _feature.position})
-		for entry: Array in _chests:
-			options.append({"kind": "chest", "word": "UNLOCK" if entry.size() > 2 else "OPEN", "at": entry[0].position, "entry": entry})
-		if _shrine:
-			options.append({"kind": "shrine", "word": "READ" if _shrine_kind == "curse" else "USE", "at": _shrine.position})
-		if pact.spot() != null:
-			options.append({"kind": "contract", "word": "BET", "at": pact.spot()})
 		var arm := loot.near_arm()
+		var near := options.duplicate()
 		if not arm.is_empty():
-			options.append({"kind": "arm", "word": "TAKE", "at": arm[0].position, "entry": arm})
-		for option: Dictionary in options:
+			near.append({"kind": "arm", "word": "TAKE", "at": arm[0].position, "entry": arm})
+		for option: Dictionary in near:
 			var distance: float = _hero.position.distance_to(option["at"])
 			if distance < best:
 				best = distance
 				_focus = option
+	_light_up(options, calm)
+	if _stall:
+		_stall.choose(_focus.get("slot", -1))
 	_controls.set_action(_focus.get("word", ""))
 	_prompt.visible = not _focus.is_empty()
 	if not _focus.is_empty():
-		_prompt.text = _focus["word"]
-		_prompt.position = _focus["at"] + Vector2(-32, -30)
+		_prompt.text = _focus.get("say", _focus["word"])
+		_prompt.modulate = Color("ff8a94") if _focus.get("poor", false) else Color.WHITE
+		_prompt.position = _focus.get("over", _focus["at"] + Vector2(0, -18)) + Vector2(-_prompt.size.x / 2.0, -12)
+
+
+## Lights up what can be used, and puts out what no longer can.
+func _light_up(options: Array, calm: bool) -> void:
+	var lit := {}
+	for option: Dictionary in options:
+		if option.has("node"):
+			lit[option["node"]] = option["at"]
+	if _lever and not cells[at].get("disarmed", false):
+		lit[_lever] = _lever.position
+	for node: Variant in _marked:
+		if is_instance_valid(node) and not lit.has(node):
+			Beacon.strip(node)
+	_marked = lit.keys()
+	for node: Node2D in lit:
+		var mark := Beacon.dress(node, Beacon.GOLD, _focus.get("node") != node)
+		# The lever works in a fight too.
+		mark.calm = calm or node == _lever
+
+
+## Things to use that are off the screen, for the arrows at its edge.
+func marked() -> Array:
+	return _marked.filter(func(node: Variant) -> bool: return is_instance_valid(node) and node.is_inside_tree() and node != _lever)
+
+
+## What the card at the foot of the screen shows: the ware or the weapon the hero stands at.
+func inspected() -> Dictionary:
+	if _focus.get("kind", "") == "ware":
+		return _stall.ware(_focus["slot"])
+	var arm := loot.near_arm()
+	return {"id": arm[1]} if not arm.is_empty() else {}
 
 
 ## The action button: opens, talks or takes whatever is in reach.
@@ -1184,6 +1262,10 @@ func use() -> void:
 	_focus = {}
 	var info: Dictionary = cells[at]
 	match focus["kind"]:
+		"ware":
+			_stall.buy(focus["slot"])
+		"restock":
+			_stall.restock()
 		"feature":
 			_controls.release()
 			if _npc:

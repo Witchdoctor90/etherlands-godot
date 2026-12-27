@@ -50,8 +50,7 @@ var _shown := ""
 ## Screens drawn with the layout of another.
 const LAYOUTS := {"Mystic": "Captive", "Secret": "Captive", "Bets": "Oracle", "CurseOffer": "ConfirmQuit", "Forge": "Achievements", "Altar": "Achievements", "NewInPool": "HeroUnlocked", "Wardrobe": "Leaderboard", "TutorialOffer": "ConfirmQuit"}
 ## Screens that are states of one place: moving between them changes only a part.
-const FAMILIES := {"MerchantRoom": "merchant", "MerchantItem": "merchant", "MerchantBought": "merchant",
-	"SmithRoom": "smith", "SmithDone": "smith", "SettingsAudio": "settings", "SettingsGraphics": "settings",
+const FAMILIES := {"SmithRoom": "smith", "SmithDone": "smith", "SettingsAudio": "settings", "SettingsGraphics": "settings",
 	"SettingsControls": "settings", "SettingsAccount": "settings", "NewInPool": "pool", "Wardrobe": "wardrobe"}
 var _depth := 0
 var _had := 0
@@ -177,9 +176,6 @@ func act(action: String) -> void:
 			resume()
 		"@back":
 			back()
-		"@brew":
-			picked["brew"] = argument.to_int()
-			_show()
 		"@tab":
 			stack[-1] = argument
 			_show()
@@ -623,6 +619,7 @@ func start_training(mode := "training") -> void:
 	# Deferred: the run that says so is freed by the way out.
 	run.tutorial_ended.connect(open_lobby, CONNECT_DEFERRED)
 	services.run = run
+	run.services = services
 	add_child(run)
 	resume()
 
@@ -645,6 +642,7 @@ func _start(saved: Dictionary, fresh := false) -> void:
 	run.pause_requested.connect(pause)
 	run.interact.connect(_on_interact)
 	services.run = run
+	run.services = services
 	add_child(run)
 	if not saved.is_empty() and not fresh:
 		resume()
@@ -676,7 +674,7 @@ func _do(command: String, argument: String) -> void:
 		_show()
 	elif next.is_empty():
 		resume()
-	elif next in ["MerchantRoom", "MerchantBought", "SmithDone", "Boon"]:
+	elif next in ["SmithDone", "Boon"]:
 		stack.clear()
 		open(next)
 	elif next == current():

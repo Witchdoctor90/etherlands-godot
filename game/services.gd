@@ -10,6 +10,11 @@ const Forge := preload("res://game/forge.gd")
 const Difficulty := preload("res://game/difficulty.gd")
 const HEAL_PRICE := 45
 const POTION_PRICE := 40
+const POTION_HEALS := 25
+const ELIXIR_PRICE := 55
+## Lasts for the run, so it costs more than what is drunk and gone.
+const TONIC_PRICE := 90
+const TONIC_GIVES := 10
 const SMITH_PRICE := 75
 const SPIRIT_OFFERS := {"orb": ["STRANGE ORB", "Trade 20% of your health for +30% damage?"],
 	"phoenix": ["THE PHOENIX", "Rise once more when you fall."],
@@ -20,7 +25,6 @@ const WEAPON_PRICE := {"common": 90, "rare": 120, "epic": 150, "legend": 180}
 const ITEM_PRICE := {"common": 70, "rare": 100, "epic": 140, "legend": 200}
 
 var run: Node
-var _selected := ""
 var _item := ""
 ## The next tap on a power strikes it from the run instead of taking it.
 var banishing := false
@@ -115,37 +119,9 @@ func screen(id: String) -> Dictionary:
 			for boon: String in boons():
 				picks.append([Boons.ALL[boon][0], "@do:boon:" + boon])
 			return _data("THE BOSS HAS FALLEN", ["Choose one power for the rest of the run."], picks, "por-myst-oracle")
-		"MerchantGreet":
-			return _data("OLD MERCHANT", ["Rare goods, rarer prices."], [["Browse wares", "MerchantRoom"], ["Leave", "@resume"]], "por-folk-merchant")
-		"MerchantRoom":
-			var buttons := []
-			for weapon: String in offers():
-				buttons.append(["%s  %d" % [_name(weapon), _price(weapon)], "@do:inspect:" + weapon])
-			var item := item_offer()
-			if not run.cells[run.at].get("item_sold", false):
-				buttons.append(["%s (%s)  %d" % [Data.items[item]["name"], run.loot.describe(item), trade(ITEM_PRICE[Data.items[item]["rarity"]])], "@do:buyitem"])
-			if not _healed():
-				buttons.append(["Heal 50%%  %d" % trade(HEAL_PRICE), "@do:heal"])
-			if not run.cells[run.at].get("restocked", false):
-				buttons.append(["New goods  %d gems" % REROLL_GEMS, "@do:restock"])
-			buttons.append(["Leave", "@resume"])
-			return _data("MERCHANT", ["Coins: %d" % coins], buttons, "por-folk-merchant")
-		"MerchantItem":
-			if _selected.is_empty():
-				return {}
-			if Data.items.has(_selected):
-				return _data(Data.items[_selected]["name"], [run.loot.describe(_selected), "Coins: %d" % coins],
-					[["Buy  %d" % trade(ITEM_PRICE[Data.items[_selected]["rarity"]]), "@do:buyitem"], ["Back", "@back"]], _selected)
-			var row := Data.weapon(_selected)
-			var effect: String = "" if row["status"] == "" else "   inflicts " + row["status"]
-			return _data(_name(_selected), ["%s %s   damage %d x %d, %.1f per second%s" % [String(row["rarity"]).capitalize(), ("%s %s" % [row["element"], row["title"]]).strip_edges().to_lower(), int(row["damage"]), int(row["pellets"]), row["rate"], effect], "Coins: %d" % coins],
-				[["Buy  %d" % _price(_selected), "@do:buy"], ["Back", "@back"]], _selected)
 		"SmithRoom":
 			return _data("BLACKSMITH", ["%s +%d to +%d: +15%% damage" % [_name(run._hero.weapon["id"]), run.weapon_level, run.weapon_level + 1], "Coins: %d" % coins],
 				[["Upgrade  %d" % _smith_price(), "@do:upgrade"], ["Leave", "@resume"]], "por-folk-smith")
-		"AlchemistRoom":
-			return _data("ALCHEMIST", ["One potion, restores 25 HP.", "HP %d / %d   Coins: %d" % [int(run._hero.hp), int(run._hero.max_hp), coins]],
-				[["Drink  %d" % cost(POTION_PRICE), "@do:potion"], ["Leave", "@resume"]], "por-folk-alch")
 		"Oracle":
 			return _data("THE ORACLE SPEAKS", ["Choose one blessing for this run."],
 				[["+18 max HP", "@do:bless:hp"], ["+20% damage", "@do:bless:damage"], ["Reveal map", "@do:bless:map"], ["Decline", "@resume"]], "por-myst-oracle")
@@ -182,7 +158,7 @@ func act(command: String, argument: String) -> String:
 	if next != "MerchantBroke":
 		if command == "upgrade":
 			Meta.count("upgrades")
-		elif command == "potion":
+		elif command == "brew":
 			Meta.count("potions")
 		elif command in ["bless", "mystic"]:
 			Meta.count("blessings")
@@ -190,9 +166,9 @@ func act(command: String, argument: String) -> String:
 			Meta.count("captives")
 	if next == "MerchantBroke":
 		Sound.play("error")
-	elif command in ["buy", "buyitem", "heal", "upgrade"]:
+	elif command in ["buy", "upgrade"]:
 		Sound.play("buy")
-	elif command in ["potion", "elixir"]:
+	elif command == "brew":
 		Sound.play("potion")
 	elif command in ["mystic", "bless", "free", "boon"]:
 		Sound.play("curse" if command == "mystic" else "holy")
@@ -202,35 +178,38 @@ func act(command: String, argument: String) -> String:
 func _act(command: String, argument: String) -> String:
 	var hero: Node = run._hero
 	match command:
-		"inspect":
-			_selected = argument
-			return "MerchantItem"
 		"buy":
-			if not _pay(_price(_selected)):
-				return "MerchantBroke"
-			_equip(_selected)
-			run.use_feature()
-			return "MerchantBought"
+			# A slot of the merchant's counter: three weapons, an item, healing.
+			var slot := int(argument)
+			var cell: Dictionary = run.cells[run.at]
+			if slot == 4:
+				if _healed():
+					return ""
+				if not _pay(wares()[slot]["price"]):
+					return "MerchantBroke"
+				hero.heal(hero.max_hp * 0.5)
+				cell["healed"] = true
+			elif slot == 3:
+				if cell.get("item_sold", false):
+					return ""
+				if not _pay(wares()[slot]["price"]):
+					return "MerchantBroke"
+				run.loot.apply(item_offer())
+				cell["item_sold"] = true
+			else:
+				var weapon: String = offers()[slot]
+				if slot in cell.get("arms_sold", []):
+					return ""
+				if not _pay(wares()[slot]["price"]):
+					return "MerchantBroke"
+				cell["arms_sold"] = cell.get("arms_sold", []) + [slot]
+				Meta.discover("weapons", weapon)
+				# The old one goes down behind the hero, out of the way of the counter.
+				_equip(weapon, Vector2(0, 40))
 		"item":
 			Meta.count("chests")
 			run.loot.apply(item_offer())
 			run.use_feature()
-		"buyitem":
-			if run.cells[run.at].get("item_sold", false):
-				return ""
-			if not _pay(trade(ITEM_PRICE[Data.items[item_offer()]["rarity"]])):
-				return "MerchantBroke"
-			run.loot.apply(item_offer())
-			run.cells[run.at]["item_sold"] = true
-			return "MerchantRoom"
-		"heal":
-			if _healed():
-				return ""
-			if not _pay(trade(HEAL_PRICE)):
-				return "MerchantBroke"
-			hero.heal(hero.max_hp * 0.5)
-			run.cells[run.at]["healed"] = true
-			return "MerchantRoom"
 		"upgrade":
 			if not _pay(_smith_price()):
 				return "MerchantBroke"
@@ -248,16 +227,23 @@ func _act(command: String, argument: String) -> String:
 			Meta.discover("weapons", made)
 			run.use_feature()
 			run.toast("Fused: " + _name(made))
-		"elixir":
-			if not _pay(cost(55)):
+		"brew":
+			# A slot of the alchemist's counter; each is sold once.
+			var cell: Dictionary = run.cells[run.at]
+			var slot := int(argument)
+			if slot in cell.get("brews_sold", []):
+				return ""
+			if not _pay(wares()[slot]["price"]):
 				return "MerchantBroke"
-			hero.energy = hero.max_energy
-			run.use_feature()
-		"potion":
-			if not _pay(cost(POTION_PRICE)):
-				return "MerchantBroke"
-			hero.heal(25)
-			run.use_feature()
+			match slot:
+				0:
+					hero.heal(POTION_HEALS)
+				1:
+					hero.energy = hero.max_energy
+				2:
+					hero.max_hp += TONIC_GIVES
+					hero.heal(TONIC_GIVES)
+			cell["brews_sold"] = cell.get("brews_sold", []) + [slot]
 		"bless":
 			if argument == "hp":
 				hero.max_hp += 18
@@ -291,13 +277,12 @@ func _act(command: String, argument: String) -> String:
 			if not cell.get("restocked", false) and Store.spend(REROLL_GEMS):
 				cell["restocked"] = true
 				cell.erase("offers")
-				cell["item_sold"] = false
-				_selected = ""
+				cell.erase("item_sold")
+				cell.erase("arms_sold")
 				offers()
 				Sound.play("buy")
 			else:
 				Sound.play("error")
-			return "MerchantRoom"
 		"banishing":
 			banishing = not banishing and run.coins >= banish_price()
 			if not banishing and run.coins < banish_price():
@@ -377,10 +362,10 @@ func _healed() -> bool:
 	return run.cells[run.at].get("healed", false)
 
 
-func _equip(weapon: String) -> void:
+func _equip(weapon: String, aside := Vector2.ZERO) -> void:
 	var dropped: String = run._hero.give(weapon)
 	if dropped != "":
-		run.loot.drop_weapon(dropped, run._hero.position)
+		run.loot.drop_weapon(dropped, run._hero.position + aside)
 
 
 ## A price with the difficulty's markup.
@@ -409,8 +394,29 @@ func _pay(price: int) -> bool:
 	return true
 
 
-func _price(weapon: String) -> int:
-	return trade(WEAPON_PRICE[Data.weapons[weapon]["rarity"]])
+## The goods on the counter of this room, by slot: three weapons, an item and healing at the
+## merchant's, three brews at the alchemist's.
+func wares() -> Array:
+	var cell: Dictionary = run.cells[run.at]
+	var list := []
+	if cell["type"] == "alchemist":
+		var gone: Array = cell.get("brews_sold", [])
+		for brew: Array in [["it-pot-02", "Health potion", "Restores %d HP at once" % POTION_HEALS, POTION_PRICE],
+				["it-pot-05", "Energy potion", "Refills all energy at once", ELIXIR_PRICE],
+				["it-pot-13", "Vital tonic", "+%d max HP until the run ends" % TONIC_GIVES, TONIC_PRICE]]:
+			list.append({"id": brew[0], "name": brew[1], "text": brew[2], "price": cost(brew[3]), "sold": list.size() in gone,
+				"rarity": "rare" if brew[0] == "it-pot-13" else "common"})
+		return list
+	for weapon: String in offers():
+		var rarity: String = Data.weapons[weapon]["rarity"]
+		list.append({"id": weapon, "name": _name(weapon), "text": "", "price": trade(WEAPON_PRICE[rarity]),
+			"sold": list.size() in cell.get("arms_sold", []), "rarity": rarity})
+	var item: Dictionary = Data.items[item_offer()]
+	list.append({"id": item_offer(), "name": item["name"], "text": run.loot.describe(item_offer()),
+		"price": trade(ITEM_PRICE[item["rarity"]]), "sold": cell.get("item_sold", false), "rarity": item["rarity"]})
+	list.append({"id": "it-pot-03", "name": "Healing", "text": "Restores half of your health", "price": trade(HEAL_PRICE),
+		"sold": _healed(), "rarity": "common"})
+	return list
 
 
 func _smith_price() -> int:

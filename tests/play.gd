@@ -6,7 +6,7 @@ var _frame := 0
 var _errors := 0
 const Room := preload("res://game/room.gd")
 var View: GDScript
-var _rooms := ["Bets", "CurseOffer", "FloorChest", "MerchantGreet", "SmithRoom", "AlchemistRoom", "Oracle", "Captive", "Mystic", "Secret", "Boon"]
+var _rooms := ["Bets", "CurseOffer", "FloorChest", "SmithRoom", "Oracle", "Captive", "Mystic", "Secret", "Boon"]
 var _used := {}
 var _shots := {200: "run", 700: "room"}
 
@@ -143,17 +143,10 @@ func _use_room() -> void:
 	var data: Dictionary = _app.services.screen(id)
 	var target: String = data["buttons"][0][1]
 	_used[id] = true
-	if id == "MerchantGreet":
-		_app.act(target)
-		_app.act(_app.services.screen("MerchantRoom")["buttons"][0][1])
-		_app.run.coins += 500
-		_app.act("@do:buy")
+	_app.run.coins += 500
+	_app.act(target)
+	if not _app.stack.is_empty():
 		_app.act("@resume")
-	else:
-		_app.run.coins += 500
-		_app.act(target)
-		if not _app.stack.is_empty():
-			_app.act("@resume")
 
 
 ## Every tap on every design screen leads somewhere that exists, and every screen of
@@ -165,7 +158,7 @@ func _check_links() -> void:
 		# Opened from the hall and by a card too dear to unlock.
 		"Altar", "HeroLocked", "NotEnoughCoins",
 		# Opened by walking up to something in a room, or after buying there.
-		"MerchantGreet", "SmithRoom", "AlchemistRoom", "Oracle", "Captive", "Boon", "MerchantBought", "MerchantBroke", "SmithDone",
+		"SmithRoom", "Oracle", "Captive", "Boon", "MerchantBroke", "SmithDone",
 		# The chain after a run, and screens that need progress to be offered.
 		"RunChest", "NewRecord", "UpgradeConfirm", "CollectionEntry"]
 	for id: String in queue:

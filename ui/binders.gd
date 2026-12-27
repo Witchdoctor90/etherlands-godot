@@ -1735,13 +1735,6 @@ func _build(hero: Node) -> void:
 		View.on(slot, say.bind(words))
 
 
-func _MerchantGreet() -> void:
-	_portrait(_images()[0], "npc-merchant-idle")
-	_portrait(_images()[1], "npc-merchant-idle")
-	View.on(view.first("Browse wares"), "MerchantRoom")
-	View.on(view.first("Leave"), "@resume")
-
-
 ## The hero standing in a special room.
 func _room_hero() -> void:
 	for image: Dictionary in _images():
@@ -1749,132 +1742,10 @@ func _room_hero() -> void:
 			_hero_art(image, _hero())
 
 
-## The three wares on the floor, shared by the room and the item card.
-func _wares() -> void:
-	_resources()
-	View.on(view.nodes(func(n: Dictionary) -> bool: return n.get("label", "") == "Pause")[0], "@resume")
-	var cards := ["Fire sword", "Arcane orb", "Potion"].map(func(label: String) -> Dictionary:
-		return view.nodes(func(n: Dictionary) -> bool: return n.get("label", "") == label)[0])
-	if not run:
-		return
-	var offers: Array = app.services.offers()
-	var item: String = app.services.item_offer()
-	var list := [offers[0], offers[1], item]
-	var sold: bool = run.cells[run.at].get("item_sold", false)
-	var selected: String = app.services._selected
-	for i in 3:
-		var card: Dictionary = cards[i]
-		var id: String = list[i]
-		var passive: bool = i == 2
-		var rarity: String = Data.items[id]["rarity"] if passive else Data.weapons[id]["rarity"]
-		var slot: Dictionary = view.by_class("slot", card)[0]
-		_picture(slot, id)
-		_outline(slot, SLOT_COLORS[RARITY_SLOT[rarity]])
-		_select(slot, slot, id == selected)
-		var texts := view.nodes(func(n: Dictionary) -> bool: return n.has("t"), card)
-		# The outer wares stand further apart than drawn, so that long names have room.
-		View.move(card, Vector2((i - 1) * 16, 0))
-		for entry: Dictionary in texts[0].get("t", []):
-			entry["rect"] = (entry["rect"] as Rect2).grow_individual(20, 0, 20, 0)
-		texts[0]["rect"] = (texts[0]["rect"] as Rect2).grow_individual(20, 0, 20, 0)
-		view.set_text(texts[0], Data.items[id]["name"] if passive else Data.weapons[id]["name"])
-		_tint(texts[0], COLOR_NAMES[rarity])
-		view.set_text(texts[1], "SOLD" if passive and sold else str(app.services.trade(Services.ITEM_PRICE[rarity] if passive else Services.WEAPON_PRICE[rarity])))
-		if passive and sold:
-			card.erase("on")
-		else:
-			View.on(card, "@do:inspect:" + id)
-	_declutter()
-	_heal_button()
-
-
 ## The design draws a stick and a confirm key that do nothing in a shop.
 func _declutter() -> void:
 	for node: Dictionary in view.nodes(func(n: Dictionary) -> bool: return n.has("rect") and n["rect"].size.is_equal_approx(Vector2(84, 84)) and n["rect"].position.y > 250):
 		View.hide_node(node)
-
-
-func _heal_button() -> void:
-	var price: int = app.services.trade(Services.HEAL_PRICE)
-	var spent: bool = app.services._healed()
-	var box := _box(Rect2(660, 310, 164, 42), "rgb(59, 43, 112)")
-	box["op"] = 0.5 if spent or run.coins < price else 1.0
-	if not spent:
-		View.on(box, "@do:heal")
-	var words := _label(Rect2(660, 322, 164, 18), "Healed" if spent else "Heal 50%%  ·  %d" % price, 14, "rgb(92, 240, 127)")
-	words["op"] = box["op"]
-
-
-func _MerchantRoom() -> void:
-	_portrait(_images()[0], "npc-merchant-idle")
-	_room_hero()
-	_wares()
-	var hint := view.first("Walk up to an item to inspect it")
-	view.set_text(hint, "Tap a ware to inspect it")
-	if run and not run.cells[run.at].get("restocked", false):
-		var ready: bool = Store.gems >= Services.REROLL_GEMS
-		_offer_button(Rect2(36, 310, 180, 42), "New goods  %d gems" % Services.REROLL_GEMS, "@do:restock", ready)
-
-
-func _MerchantItem() -> void:
-	_portrait(_images()[0], "npc-merchant-idle")
-	_room_hero()
-	_wares()
-	if not run or app.services._selected == "":
-		return
-	var id: String = app.services._selected
-	var passive := Data.items.has(id)
-	var row: Dictionary = Data.items[id] if passive else Data.weapon(id)
-	var panel := View.above(view.first("Fires a slow orb that splits on impact."), "pn")
-	var frame: Dictionary = view.by_class("slot", panel)[0]
-	_picture(frame, id)
-	_outline(frame, SLOT_COLORS[RARITY_SLOT[row["rarity"]]])
-	var texts := view.nodes(func(n: Dictionary) -> bool: return n.has("t"), panel)
-	_shrink(texts[0], String(row["name"]), 130)
-	view.set_text(texts[0], row["name"])
-	_tint(texts[0], COLOR_NAMES[row["rarity"]])
-	var sort: String = "ITEM" if passive else String(row["template"]).to_upper()
-	if not passive and row["status"] != "":
-		sort += " · " + String(row["status"]).to_upper()
-	view.set_text(texts[1], "%s · %s" % [String(row["rarity"]).to_upper(), sort])
-	view.set_text(texts[3], str(app.services.trade((Services.ITEM_PRICE if passive else Services.WEAPON_PRICE)[row["rarity"]])))
-	View.on(view.first("Buy"), "@do:buyitem" if passive else "@do:buy")
-	if passive:
-		view.set_text(texts[2], app.run.loot.describe(id))
-	else:
-		# Against what is in the hands now.
-		View.hide_node(texts[2])
-		var held: Dictionary = Data.weapon(run.hero().weapon["id"])
-		_compare(158, "Damage", float(row["damage"]) * int(row["pellets"]), float(held["damage"]) * int(held["pellets"]), "%d")
-		_compare(176, "Attacks/s", float(row["rate"]), float(held["rate"]), "%.1f")
-	view.reveal(panel)
-
-
-func _compare(y: float, name: String, offered: float, held: float, form: String) -> void:
-	var change := offered - held
-	var words := "%s  %s" % [name, form % offered]
-	var color := "rgb(230, 224, 255)"
-	if not is_zero_approx(change):
-		words += "  (%s%s)" % ["+" if change > 0 else "-", form % absf(change)]
-		color = "rgb(92, 240, 127)" if change > 0 else "rgb(255, 93, 108)"
-	_label(Rect2(616, y, 198, 16), words, 13, color)
-
-
-func _MerchantBought() -> void:
-	_portrait(_images()[0], "npc-merchant-idle")
-	_room_hero()
-	_wares()
-	if run:
-		view.set_text(view.first("Arcane orb added to your weapons"), "%s is in your hands" % run.hero().weapon["name"])
-	View.on(view.tree, "@resume")
-
-
-func _MerchantBroke() -> void:
-	_portrait(_images()[0], "npc-merchant-idle")
-	_room_hero()
-	_wares()
-	view.set_text(view.first("Need 12 more coins"), "Not enough coins")
-	View.on(view.tree, "@back")
 
 
 func _SmithRoom() -> void:
@@ -1933,34 +1804,6 @@ func _SmithDone() -> void:
 	view.set_text(texts[1], "+%d" % run.weapon_level)
 	_text("Fire sword +3", "%s +%d" % [Data.weapons[id]["name"], run.weapon_level])
 	_text("Damage 16", "Damage %d" % roundi(Data.weapon(id)["damage"] * (1.0 + 0.15 * run.weapon_level)))
-
-
-func _AlchemistRoom() -> void:
-	_portrait(_images()[0], "npc-alch-idle")
-	_room_hero()
-	_resources()
-	_declutter()
-	View.on(view.nodes(func(n: Dictionary) -> bool: return n.get("label", "") == "Pause")[0], "@resume")
-	var brews := [["Health potion", "Restores 25 HP at once.", Services.POTION_PRICE, "@do:potion", "ic-potion-hp"],
-		["Energy potion", "Refills all energy at once.", 55, "@do:elixir", "ic-potion-en"]]
-	var chosen: int = app.picked.get("brew", 0)
-	var panel := View.above(view.first("HEALTH POTION"), "pn")
-	var texts := view.nodes(func(n: Dictionary) -> bool: return n.has("t"), panel)
-	for i in brews.size():
-		var card: Dictionary = view.nodes(func(n: Dictionary) -> bool: return n.get("label", "") == brews[i][0])[0]
-		var slot: Dictionary = view.by_class("slot", card)[0]
-		_picture(slot, brews[i][4])
-		_select(slot, slot, i == chosen)
-		View.on(card, "@brew:%d" % i)
-		# The prices drawn in the design follow the difficulty.
-		var price: int = app.services.cost(brews[i][2]) if run else brews[i][2]
-		view.set_text(view.by_class("pill", card)[0], str(price))
-	var brew: Array = brews[chosen]
-	view.set_text(texts[0], String(brew[0]).to_upper())
-	view.set_text(texts[1], brew[1])
-	view.set_text(texts[2], str(app.services.cost(brew[2]) if run else brew[2]))
-	View.on(view.first("Buy"), brew[3])
-	view.set_text(view.first("ALCHEMIST · 2 POTIONS"), "ALCHEMIST · CHOOSE ONE")
 
 
 func _Oracle() -> void:
