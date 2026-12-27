@@ -30,8 +30,9 @@ var _toast_left := 0.0
 var _banner := ""
 var _banner_time := 0.0
 var _combo_shown := 0
-## How long one line of someone's talk stays.
-const SAID_FOR := 3.5
+## How long one line of someone's talk stays: a look at the face, and then so many letters a second.
+const SAID_LOOK := 1.8
+const SAID_LETTERS := 17.0
 ## Lines still to be said: [portrait, name, words]; the first is on show.
 var _talk: Array = []
 var _talk_left := 0.0
@@ -59,7 +60,20 @@ func toast(text: String) -> void:
 ## Someone speaks, a line after a line, under the fight's own words.
 func say(lines: Array) -> void:
 	_talk = lines.duplicate()
-	_talk_left = SAID_FOR
+	_talk_left = _reading()
+
+
+func _reading() -> float:
+	return SAID_LOOK + _talk[0][2].length() / SAID_LETTERS if talking() else 0.0
+
+
+func next_line() -> void:
+	_talk.pop_front()
+	_talk_left = _reading()
+
+
+func lines_left() -> int:
+	return _talk.size()
 
 
 func talking() -> bool:
@@ -82,8 +96,7 @@ func _process(delta: float) -> void:
 	if talking():
 		_talk_left -= delta
 		if _talk_left <= 0:
-			_talk.pop_front()
-			_talk_left = SAID_FOR
+			next_line()
 	# A banner waits its turn behind the words of a trial.
 	if not (run and run.trials.notice_left > 0):
 		_banner_time += delta
@@ -453,6 +466,10 @@ func _draw_talk() -> void:
 	_picture(line[0], area.position + Vector2(5, 5), 36.0 / face.get_width())
 	_words(area.position + Vector2(47, 13), line[1], 10, GOLD)
 	draw_multiline_string(FONT, area.position + Vector2(47, 26), line[2], HORIZONTAL_ALIGNMENT_LEFT, wide - 54, 10, 2)
+	# A small arrow once a tap would turn the line.
+	if run.can_hurry():
+		var tip := area.end - Vector2(9, 40 - (1.0 if fmod(_talk_left, 0.6) < 0.3 else 0.0))
+		draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(6, 0), tip + Vector2(3, 4)]), GOLD)
 
 
 ## Where a line of text at the foot starts so that it never lies over the dash button,

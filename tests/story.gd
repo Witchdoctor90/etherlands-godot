@@ -72,11 +72,11 @@ func _process(_delta: float) -> bool:
 					var talk: Array = Freed.talk(id, hero)
 					_check(not talk.is_empty(), "a line for " + id)
 					for line: Array in talk:
-						_check(not Sprites.entry(line[0]).is_empty() and line[2] != "", "face and words " + id)
+						_check(not Sprites.entry(line[0]).is_empty() and line[2] != "" and line[2].length() <= 88, "face and words " + id)
 				_check(not Sprites.entry("boss-%s-peace-idle" % id).is_empty(), "peaceful " + id)
 			for hero: String in data.heroes:
 				var own: String = Freed.OWN.get(hero, "")
-				_check(own != "" and Freed.talk(own, hero)[0][2] != Freed.LINES[own], "own boss of " + hero)
+				_check(own != "" and Freed.talk(own, hero)[0][2] != Freed.LINES[own][0], "own boss of " + hero)
 			_app.act("@run")
 		30:
 			var run: Node = _app.run
@@ -97,7 +97,7 @@ func _process(_delta: float) -> bool:
 		200:
 			var run: Node = _app.run
 			_check(run._hud.talking() and run._farewell != null, "the beaten boss speaks before it falls")
-		1100:
+		1700:
 			_check(not _app.run._hud.talking(), "and falls silent")
 			_check(_app.run._farewell == null and _app.run._camera.get_parent() == _app.run.hero(), "gone, and the camera is back")
 			print("story: errors=%d" % _errors)

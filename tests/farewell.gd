@@ -52,16 +52,32 @@ func _process(_delta: float) -> bool:
 			_check(run._enemies.is_empty() and not run._room.locked, "the room stays open")
 			_check(run._camera.get_parent() == run.hero(), "the camera is back")
 			_kill("lich")
-		120:
+		93, 98, 103, 108, 113, 118, 123, 128, 133, 138, 143, 148, 153, 158, 163, 168, 173, 178:
+			_tap()
+			_check(run._farewell != null and run._hud._talk.size() == 2, "taps left over from the fight turn nothing")
+		200:
+			_tap()
+			_check(run._hud._talk.size() == 2, "still too soon")
+		235:
 			_clock = run._time
 			_tap()
-			_check(run._farewell != null and run._farewell_falls and not run._hud.talking(), "a tap cuts the words short")
-		130:
+			_check(run._hud._talk.size() == 1 and not run._farewell_falls, "a tap turns one line")
+			_tap()
+			_check(run._hud._talk.size() == 1, "and not two at once")
+		295:
+			_tap()
+			_check(run._farewell_falls and not run._hud.talking(), "the last line, and it falls")
+			_tap()
+			_check(run._farewell != null, "the fall is not cut by the same tap")
+		352:
 			_check(is_equal_approx(run._time, _clock), "the clock stands still")
 			_tap()
 			_check(run._farewell == null, "another one ends it")
-		140:
+		365:
 			_check(not run._room.locked and run.bosses_slain == 2, "cleared after the skip")
+			_kill("lich")
+		370:
+			_check(run._hud._talk.size() == 1, "the long story is told once")
 			print("farewell: errors=%d" % _errors)
 			quit(1 if _errors > 0 else 0)
 	return false

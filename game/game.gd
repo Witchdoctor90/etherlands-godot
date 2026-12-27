@@ -52,6 +52,10 @@ const Curses := preload("res://game/curses.gd")
 const HazardWeather := preload("res://game/hazard_weather.gd")
 const Contract := preload("res://game/contract.gd")
 const Freed := preload("res://game/freed.gd")
+## Last words of a boss: so long without a tap means that the player has left the fight,
+## and so long every line stays whatever they press.
+const QUIET := 0.45
+const LINE_LEAST := 0.9
 const Arena := preload("res://game/arena.gd")
 const Mastery := preload("res://game/mastery.gd")
 const Projectile := preload("res://game/projectile.gd")
@@ -146,6 +150,12 @@ var _farewell: AnimatedSprite2D
 var _farewell_scene: Tween
 ## True from the moment it starts to fall.
 var _farewell_falls := false
+## Seconds since the line on show (or the fall) began, and since the last tap.
+var _farewell_shown := 0.0
+var _farewell_calm := 0.0
+var _farewell_lines := 0
+## The taps of the fight have ended: from now on a tap is meant for the words.
+var _farewell_settled := false
 var _boss_picks := {}
 var _boss_taken := 0.0
 var _last_taken := 0.0
@@ -1467,6 +1477,7 @@ func _physics_process(delta: float) -> void:
 	_fit_camera()
 	if _farewell:
 		_update_hud()
+		_step_farewell(delta)
 		return
 	if _leaving.is_valid():
 		_step_leaving(delta)
@@ -1789,7 +1800,11 @@ func _remove_dead() -> void:
 
 ## The camera goes to the beaten boss, it says what it has to, falls, and is gone.
 func _last_words(boss: Node2D) -> void:
-	var talk := Freed.talk(boss.id, hero_id)
+	var story := Freed.story(boss.id, hero_id)
+	var heard: Array = SaveGame.data.get("heard", [])
+	var talk := Freed.talk(boss.id, hero_id, story in heard)
+	if not story in heard:
+		SaveGame.data["heard"] = heard + [story]
 	var row: Dictionary = boss._boss
 	var stand: String = Boss.sheets(boss.id, boss.phase)["idle"]
 	_farewell = AnimatedSprite2D.new()
@@ -1813,12 +1828,34 @@ func _last_words(boss: Node2D) -> void:
 	_camera.reparent(_world)
 	_farewell_scene = _farewell.create_tween()
 	_farewell_scene.tween_property(_camera, "global_position", _farewell.position + Vector2(0, -20), 0.6).set_trans(Tween.TRANS_SINE)
-	_farewell_scene.tween_interval(maxf(_hud.SAID_FOR * talk.size() - 0.6, 0.6))
-	_farewell_scene.tween_callback(_fall)
+	_farewell_shown = 0.0
+	_farewell_calm = 0.0
+	_farewell_lines = talk.size()
+	_farewell_settled = false
+
+
+func _step_farewell(delta: float) -> void:
+	_farewell_shown += delta
+	_farewell_calm += delta
+	if _farewell_lines != _hud.lines_left():
+		# The next line came by itself, and is new to the eye too.
+		_farewell_lines = _hud.lines_left()
+		_farewell_shown = 0.0
+	if _farewell_calm >= QUIET:
+		_farewell_settled = true
+	if not _farewell_falls and not _hud.talking() and _farewell_shown > 0.6:
+		_fall()
+
+
+## The words may be turned: the player has stopped hitting, and the line has been up for a moment.
+func can_hurry() -> bool:
+	return _farewell != null and _farewell_settled and _farewell_shown >= LINE_LEAST
 
 
 func _fall() -> void:
+	_farewell_scene.kill()
 	_farewell_falls = true
+	_farewell_shown = 0.0
 	Sound.play("rockfall")
 	_farewell.play(&"death")
 	var frames := _farewell.sprite_frames
@@ -1837,19 +1874,24 @@ func _end_farewell() -> void:
 	_farewell = null
 
 
-## A tap cuts the words short, another one the fall.
+## A tap turns the line, and after the last one cuts the fall. Taps left over from the fight do nothing.
 func _input(event: InputEvent) -> void:
 	if _farewell == null or not (event is InputEventScreenTouch or event is InputEventKey) or not event.is_pressed() or event.is_echo():
 		return
 	if event.is_action_pressed(&"ui_cancel"):
 		return
 	get_viewport().set_input_as_handled()
+	var meant := can_hurry()
+	_farewell_calm = 0.0
+	if not meant:
+		return
+	_farewell_shown = 0.0
 	if _farewell_falls:
 		_end_farewell()
 	else:
-		_farewell_scene.kill()
-		_hud.say([])
-		_fall()
+		_hud.next_line()
+		if not _hud.talking():
+			_fall()
 
 
 func _settle_farewell() -> void:
