@@ -28,7 +28,8 @@ func _tell(pages: Array) -> void:
 		if page.has("sound"):
 			_check(root.get_node("Sound")._files.has(page["sound"]), "sound %s of %s" % [page["sound"], page["id"]])
 		for layer: Dictionary in page.get("layers", []):
-			_check(not Sprites.entry(layer["sprite"]).is_empty(), "figure %s of %s" % [layer["sprite"], page["id"]])
+			for sprite: String in layer.get("change", [layer.get("sprite", "")]):
+				_check(not Sprites.entry(sprite).is_empty(), "figure %s of %s" % [sprite, page["id"]])
 
 
 func _process(_delta: float) -> bool:

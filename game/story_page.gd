@@ -5,12 +5,18 @@ extends Node2D
 ## Pictures are this large in the world, however dense they are drawn.
 const SIZE := Vector2(480, 270)
 const Turn := preload("res://game/story_turn.gd")
+const Change := preload("res://game/story_change.gd")
+const FLARE := preload("res://game/story_turn.gdshader")
 const MELT := preload("res://game/story_melt.gdshader")
 const CALM := preload("res://game/story_calm.gdshader")
 ## The blast: its frames until it is spent, and then the dust and the shards without its rings.
 const BLAST_FPS := 8.0
 const BLAST_LAST := 3
 const DUST_FPS := 6.0
+
+## "into": light swells out of one picture and leaves another behind. Seconds from "flare", radius of the light.
+const SWELL: Array[Vector2] = [Vector2(-1.0, 0), Vector2(-0.3, 80), Vector2(0.0, 130), Vector2(0.4, 330), Vector2(0.7, 300), Vector2(1.5, 0)]
+const SPREAD := 0.8
 
 var data: Dictionary
 ## How long the page stays, for the camera.
@@ -20,11 +26,17 @@ var _picture := Sprite2D.new()
 ## Covers the picture where a shader makes one frame out of several.
 var _screen: ColorRect
 var _actors: Array = []
+var _changes: Array = []
 
 
 ## Everything a page draws, to be read ahead.
 static func sprites(of: Dictionary) -> Array:
-	return [of["art"]] + of.get("layers", []).map(func(layer: Dictionary) -> String: return layer["sprite"])
+	var all: Array = [of["art"]]
+	if of.has("into"):
+		all.append(of["into"])
+	for layer: Dictionary in of.get("layers", []):
+		all.append_array(layer.get("change", [layer.get("sprite")]))
+	return all
 
 
 func _ready() -> void:
@@ -37,21 +49,27 @@ func _ready() -> void:
 		_screen = Turn.new()
 		_screen.size = SIZE
 		_screen.setup(range(8).map(func(i: int) -> Texture2D: return SpriteLibrary.frame(data["art"], i)))
-	elif play == "burst" or data.get("blend", false):
+	elif play == "burst" or data.get("blend", false) or data.has("into"):
 		_screen = ColorRect.new()
 		_screen.size = SIZE
 		_screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_screen.material = ShaderMaterial.new()
-		_screen.material.shader = CALM if play == "burst" else MELT
+		_screen.material.shader = CALM if play == "burst" else FLARE if data.has("into") else MELT
 		_screen.material.set_shader_parameter("art", (_picture.texture as HiTexture).source.size)
 	if _screen:
 		add_child(_screen)
 	for layer: Dictionary in data.get("layers", []):
+		if layer.has("change"):
+			var change := Change.new()
+			change.setup(layer)
+			add_child(change)
+			_changes.append(change)
+			continue
 		var actor := Sprite2D.new()
 		actor.scale = Vector2.ONE * float(layer.get("scale", 1.0))
 		actor.flip_h = layer.get("flip", false)
 		var dark := 1.0 - float(layer.get("dark", 0.0))
-		actor.self_modulate = Color(dark, dark, dark)
+		actor.self_modulate = (Change.PINK if layer.get("pink", false) else Color.WHITE) * Color(dark, dark, dark)
 		add_child(actor)
 		_actors.append([actor, layer])
 	_step()
@@ -82,6 +100,9 @@ func _step() -> void:
 
 
 func _move_picture() -> void:
+	if data.has("into"):
+		_flare(float(data["flare"]))
+		return
 	var frames := _range()
 	match data.get("play", "loop"):
 		"turn":
@@ -111,13 +132,38 @@ func _burst(count: int) -> void:
 	_screen.material.set_shader_parameter("calm", smoothstep(0.5, spent, _time))
 
 
-func _feed(side: String, index: int) -> void:
-	var frame := SpriteLibrary.frame(data["art"], index) as HiTexture
+## Both pictures loop; between them the new one spreads over the old one from under the light.
+func _flare(at: float) -> void:
+	var since := _time - at
+	var art: String = data["into"] if since >= SPREAD else data["art"]
+	var step := _time * float(data.get("fps", 5))
+	var spreads := since >= 0.0 and since < SPREAD
+	var next: String = data["into"] if spreads else art
+	_feed("a", int(step) % int(SpriteLibrary.entry(art)["frames"]), art)
+	_feed("b", (int(step) + (0 if spreads else 1)) % int(SpriteLibrary.entry(next)["frames"]), next)
+	var spots: Array = data["light"]
+	var spot := Vector2(spots[0][0], spots[0][1]).lerp(Vector2(spots[1][0], spots[1][1]), smoothstep(SPREAD * 0.5, SPREAD * 1.6, since))
+	_screen.material.set_shader_parameter("progress", since / SPREAD if spreads else fmod(step, 1.0))
+	_screen.material.set_shader_parameter("sweep", 2 if spreads else 0)
+	_screen.material.set_shader_parameter("field", 1000.0)
+	_screen.material.set_shader_parameter("band", 0.16)
+	_screen.material.set_shader_parameter("spark", 0.35 if spreads else 0.0)
+	_screen.material.set_shader_parameter("heart", spot * Vector2(960, 540))
+	_screen.material.set_shader_parameter("glow", Turn._at(SWELL, since))
+	_screen.material.set_shader_parameter("core", 0.4)
+	_screen.material.set_shader_parameter("gather", 1.0 if since > -1.2 and since < 0.0 else 0.0)
+	_screen.material.set_shader_parameter("clock", _time)
+
+
+func _feed(side: String, index: int, art: String = data["art"]) -> void:
+	var frame := SpriteLibrary.frame(art, index) as HiTexture
 	_screen.material.set_shader_parameter("sheet_" + side, frame.sheet)
 	_screen.material.set_shader_parameter("from_" + side, frame.source.position)
 
 
 func _move_actors() -> void:
+	for change: Node in _changes:
+		change.step(_time, SIZE)
 	for entry: Array in _actors:
 		var actor: Sprite2D = entry[0]
 		var layer: Dictionary = entry[1]
@@ -130,7 +176,7 @@ func _move_actors() -> void:
 		actor.offset = Vector2(0, -float(sheet["height"]) / 2.0)
 		var place := Vector2(layer["at"][0], layer["at"][1])
 		if layer.has("to"):
-			place = place.lerp(Vector2(layer["to"][0], layer["to"][1]), clampf(since / maxf(length - from, 0.1), 0.0, 1.0))
+			place = place.lerp(Vector2(layer["to"][0], layer["to"][1]), clampf(since / maxf(float(layer.get("by", length)) - from, 0.1), 0.0, 1.0))
 		actor.position = place * SIZE
 		# The one who comes covers the one who goes, so nobody blinks; "cut" is the same figure in another pose.
 		var soft := 0.0001 if layer.get("cut", false) else 0.3
