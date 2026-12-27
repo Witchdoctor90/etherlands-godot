@@ -1,0 +1,124 @@
+name: Google Play
+
+# A push to the branch "release" builds the signed bundle and puts it on the internal testing track.
+# What it needs and how to set it up: docs/release.md.
+on:
+  push:
+    branches: [release]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: google-play
+  cancel-in-progress: false
+
+env:
+  GODOT: "4.8"
+  PACKAGE: com.witchdoctor90.etherlands
+  TRACK: internal
+
+jobs:
+  bundle:
+    # A manual run from another branch would publish unfinished work.
+    if: github.ref == 'refs/heads/release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: google-play
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Godot and export templates
+        run: |
+          base="https://github.com/godotengine/godot/releases/download/${GODOT}-stable"
+          curl -sSfL -o godot.zip "$base/Godot_v${GODOT}-stable_linux.x86_64.zip"
+          curl -sSfL -o templates.tpz "$base/Godot_v${GODOT}-stable_export_templates.tpz"
+          unzip -q godot.zip -d "$HOME/godot"
+          mv "$HOME/godot/Godot_v${GODOT}-stable_linux.x86_64" "$HOME/godot/godot"
+          dir="$HOME/.local/share/godot/export_templates/${GODOT}.stable"
+          mkdir -p "$dir"
+          unzip -q -j templates.tpz templates/version.txt templates/android_source.zip templates/android_debug.apk templates/android_release.apk -d "$dir"
+          rm templates.tpz godot.zip
+
+      - name: Keystores
+        env:
+          KEYSTORE: ${{ secrets.PLAY_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE" ]; then
+            echo "::error::The secret PLAY_KEYSTORE_BASE64 is missing, see docs/release.md"
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          # Godot wants a debug key to be set even for a release.
+          keytool -genkeypair -keystore "$HOME/debug.keystore" -storepass android -keypass android \
+            -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+
+      - name: Editor settings
+        run: |
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-${GODOT}.tres" <<CFG
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/debug_keystore = "$HOME/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          CFG
+
+      - name: Import assets
+        run: '"$HOME/godot/godot" --headless --path . --import'
+
+      - name: Tests
+        run: tools/run_tests.sh "$HOME/godot/godot"
+
+      - name: Export the bundle
+        env:
+          GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ runner.temp }}/release.keystore
+          GODOT_ANDROID_KEYSTORE_RELEASE_USER: ${{ secrets.PLAY_KEY_ALIAS }}
+          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: ${{ secrets.PLAY_KEYSTORE_PASSWORD }}
+        run: |
+          # Google Play takes every version code once: the number of the run never repeats.
+          code=$((100 + GITHUB_RUN_NUMBER))
+          sed -i \
+            -e 's/^architectures\/x86_64=true/architectures\/x86_64=false/' \
+            -e 's/^gradle_build\/export_format=0/gradle_build\/export_format=1\ngradle_build\/target_sdk="36"/' \
+            -e "s/^version\/code=.*/version\/code=$code/" export_presets.cfg
+          grep -q '^gradle_build/export_format=1' export_presets.cfg
+          grep -q "^version/code=$code" export_presets.cfg
+          # The trainer is for debug builds only.
+          grep -q '^custom_features=""' export_presets.cfg
+          mkdir -p build
+          "$HOME/godot/godot" --headless --path . --install-android-build-template --export-release Android build/etherlands.aab
+          test -s build/etherlands.aab
+          jarsigner -verify build/etherlands.aab | grep -q "jar verified"
+
+      - name: Remove the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.keystore"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: etherlands-aab
+          path: build/etherlands.aab
+          retention-days: 30
+
+      # Without the account the bundle is only built: the very first one is uploaded by hand anyway.
+      - name: Send to Google Play
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -z "$PLAY_SERVICE_ACCOUNT_JSON" ]; then
+            echo "::warning::PLAY_SERVICE_ACCOUNT_JSON is not set: take the bundle from the artifacts and upload it by hand"
+            exit 0
+          fi
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q "google-auth==2.*" "requests==2.*"
+          "$RUNNER_TEMP/venv/bin/python" tools/play_upload.py "$PACKAGE" build/etherlands.aab "$TRACK"
