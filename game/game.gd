@@ -89,7 +89,6 @@ const Cage := preload("res://game/cage.gd")
 const Stall := preload("res://game/stall.gd")
 const Beacon := preload("res://game/beacon.gd")
 const BAG_COLUMNS := 7
-const FOLLOW_GAP := 17.0
 const DOOR_KINDS := {"mini": "boss", "boss": "boss", "chest": "iron", "mystic": "magic", "secret": "magic",
 	"oracle": "magic", "altar": "magic", "merchant": "wood", "smith": "wood", "alchemist": "wood", "captive": "iron"}
 const CHEST_KINDS: Array[String] = ["wood", "iron", "gold", "magic", "cursed"]
@@ -165,8 +164,8 @@ var weapon_level: int:
 		return _hero.levels[_hero.slot]
 	set(value):
 		_hero.levels[_hero.slot] = value
-## Prisoners set free, in the order they joined: each walks along and gives its own favour.
-var freed: Array = []
+## Freed keepers of stalls who still owe the hero a discount (captives.gd).
+var favours: Array = []
 
 var random := RandomNumberGenerator.new()
 ## Row of data/biomes.csv for the current floor.
@@ -247,7 +246,6 @@ var _ability_buffer := 0.0
 var _portal_wait := 0.0
 var _portal_armed := false
 ## The sprites of those walking along, nearest the hero first.
-var _followers: Array[Node2D] = []
 var _layer := CanvasLayer.new()
 var _weather := Weather.new()
 var _floor_layer: Node2D
@@ -307,7 +305,7 @@ var _entry: Dictionary = {}
 
 ## Plain numbers and lists of the run and of the hero that go into the file as they are.
 const KEPT: Array[String] = ["hero_id", "mode", "difficulty", "floor_number", "stage", "at", "coins", "xp", "kills", "dealt",
-	"bosses_slain", "best_combo", "_time", "keys", "damage_bonus", "freed", "second_life", "_boon_floor", "carried",
+	"bosses_slain", "best_combo", "_time", "keys", "damage_bonus", "favours", "second_life", "_boon_floor", "carried",
 	"run_id", "revived", "day", "boon_offer", "_from", "essence", "winded", "banished", "rerolls",
 	"curses", "contract", "bet", "week", "arm_floor", "arena_done", "lap"]
 const HERO_KEPT: Array[String] = ["max_hp", "hp", "max_energy", "energy", "speed", "armor", "crit", "lifesteal", "power",
@@ -554,14 +552,11 @@ func _new_stage() -> void:
 	else:
 		cells = FloorGen.arena(random, stage) if mode == "rush" else FloorGen.generate(random, stage)
 	at = Vector2i.ZERO
-	# With everyone already freed there is nobody left to lock up.
-	if Captives.waiting(freed).is_empty():
-		for cell: Vector2i in cells:
-			if cells[cell]["type"] == "captive":
-				cells[cell]["type"] = "alchemist"
-	# The freed alchemist mends the hero on the way into each new place.
-	if "alchemist" in freed:
-		_hero.heal(Captives.MEND)
+	# The freed alchemist opens on the next floor: the first room of a stranger there is hers.
+	if "alchemist" in favours and stage == 1:
+		var spare: Array = cells.keys().filter(func(cell: Vector2i) -> bool: return cells[cell]["type"] in FloorGen.SERVICES)
+		if not spare.is_empty():
+			cells[spare[0]]["type"] = "alchemist"
 	_enter(at, Vector2i.ZERO)
 
 
@@ -608,7 +603,6 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 	_reward = null
 	spoils = {"coins": 0.0, "items": [], "weapon": false}
 	_portal = null
-	_followers.clear()
 	_room = Room.new()
 	var door_kinds := {}
 	for direction: Vector2i in info["doors"]:
@@ -689,7 +683,7 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 		else:
 			_spawn_boss(type, _ready_boss(type))
 	if type == "captive" and not info.has("who"):
-		var waiting := Captives.waiting(freed)
+		var waiting := Captives.waiting(favours, floor_number == FLOORS and mode != "endless")
 		info["who"] = waiting[random.randi() % waiting.size()] if not waiting.is_empty() else ""
 	if FEATURES.has(type):
 		info["cleared"] = true
@@ -720,6 +714,10 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 			_stall = Stall.new()
 			_stall.kind = type
 			_stall.run = self
+			# A favour is paid here, and holds for this stall alone.
+			if type in favours:
+				favours.erase(type)
+				info["favour"] = true
 			_stall.build(_feature)
 			if _room.blocked(_hero.position):
 				_hero.position = Stall.PLACE + Vector2(0, 40)
@@ -752,8 +750,6 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 	_update_door()
 	if _boss:
 		_boss_entrance()
-	for who: String in freed:
-		_join(who, _hero.position + Vector2(-16.0 * (_followers.size() + 1), 0))
 	if _tutorial:
 		_map.hide()
 		_tutorial.begin(cell.x)
@@ -1591,7 +1587,6 @@ func _step_room(delta: float) -> void:
 				# A new floor arrives with a transition of its own.
 				_leave(_next_stage, ["fx-tr-iris", "fx-tr-dissolve", "fx-tr-diag", "fx-tr-bars", "fx-tr-glitch", "fx-tr-spiral"][(floor_number + 1) % 6] if stage == 2 else "fx-tr-iris")
 			return
-	_step_followers(delta)
 	if not _room.locked:
 		for direction: Vector2i in _room.doors:
 			var past := (_hero.position - Room.entrance(direction)).dot(Vector2(direction))
@@ -1716,20 +1711,19 @@ func _next_stage() -> void:
 	_new_stage()
 
 
-func _join(who: String, where: Vector2) -> void:
-	_followers.append(_sprite(Captives.ALL[who]["sprite"], where))
-
-
-## Those walking along trail the hero in single file, facing the way they go.
-func _step_followers(delta: float) -> void:
-	var leader := _hero.position + Vector2(0, 4)
-	for follower in _followers:
-		var gap := leader - follower.position
-		if gap.length() > FOLLOW_GAP:
-			follower.position = follower.position.lerp(leader - gap.normalized() * FOLLOW_GAP, minf(delta * 5, 1))
-			if absf(gap.x) > 2.0:
-				(follower as AnimatedSprite2D).flip_h = gap.x > 0
-		leader = follower.position
+## The freed one says thanks in their own way and is gone.
+func farewell_captive() -> void:
+	var free := _npc
+	if not free:
+		return
+	_npc = null
+	_feature = null
+	free.play(&"act")
+	var going := free.create_tween()
+	going.tween_interval(1.1)
+	going.tween_callback(func() -> void: effect("fx-teleport", free.position + Vector2(0, -12)))
+	going.tween_property(free, "modulate:a", 0.0, 0.35)
+	going.tween_callback(free.queue_free)
 
 
 func _remove_dead() -> void:
@@ -2629,7 +2623,7 @@ func _update_buffs() -> void:
 			icons.append("icon-st-" + from_items[effect_name])
 	if _hero.hp < _hero.max_hp * 0.3:
 		icons.append("icon-st-rage")
-	if not freed.is_empty():
+	if not favours.is_empty():
 		icons.append("icon-st-reflect")
 	if _boss:
 		for status: String in _boss.status.active:

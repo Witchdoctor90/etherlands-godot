@@ -65,23 +65,34 @@ func _process(_delta: float) -> bool:
 	for id in ["SmithRoom", "Oracle", "Captive", "Mystic", "Secret", "FloorChest"]:
 		_check(not shop.screen(id).is_empty(), "screen " + id)
 
-	# Three prisoners, each freed once, each with a favour, all walking along.
+	# Four prisoners: each pays once and nobody walks along.
 	var info: Dictionary = run.cells[run.at]
 	var dear: int = shop.trade(100)
 	var level: int = run.weapon_level
-	for who: String in ["merchant", "smith", "alchemist"]:
+	var keys: int = run.keys
+	for who: String in ["merchant", "smith", "alchemist", "scout"]:
 		info["who"] = who
+		info["used"] = false
 		_check(not shop.screen("Captive").is_empty(), "prisoner " + who)
 		shop.act("free", "")
 		shop.act("free", "")
-	_check(run.freed == ["merchant", "smith", "alchemist"] and run._followers.size() == 3, "not all walk along")
-	_check(shop.trade(100) == roundi(dear * 0.7), "the merchant gives no discount")
-	_check(run.weapon_level == level + 1, "the smith does not temper")
+	_check(run.favours == ["merchant", "alchemist"], "two owe a favour: %s" % [run.favours])
+	_check(run.weapon_level == level + 1, "the smith tempers once")
+	_check(run.keys == keys + 1, "the scout gives one key")
+	_check(shop.trade(100) == dear, "no discount away from their stalls")
 	hero.hp = 10
+	run.stage = 1
 	run._new_stage()
-	_check(hero.hp > 10 and run._followers.size() == 3, "the alchemist does not mend")
-	_check(run.cells.values().all(func(cell: Dictionary) -> bool: return cell["type"] != "captive"), "a cell with nobody in it")
-	run.freed.clear()
+	_check(hero.hp == 10, "nobody mends any more")
+	var stalls: Array = run.cells.keys().filter(func(cell: Vector2i) -> bool: return run.cells[cell]["type"] == "alchemist")
+	_check(not stalls.is_empty(), "the alchemist opens on the next floor")
+	for who: String in ["alchemist", "merchant"]:
+		run.cells[run.at].merge({"type": who, "plan": "open"}, true)
+		run._enter(run.at, Vector2i.ZERO)
+		_check(not who in run.favours and shop.trade(100) == roundi(dear * 0.7), "%s gives the discount" % who)
+		run.cells[run.at].erase("favour")
+	run._enter(run.at, Vector2i.ZERO)
+	_check(shop.trade(100) == dear, "and only once")
 
 	# Three different powers, and each one does what it says.
 	var powers: Array = shop.boons()

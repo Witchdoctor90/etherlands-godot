@@ -251,9 +251,7 @@ func _act(command: String, argument: String) -> String:
 			elif argument == "damage":
 				run.damage_bonus *= 1.2
 			else:
-				for cell: Vector2i in run.cells:
-					run.cells[cell]["visited"] = true
-				run._map.show_map(run.cells, run.at)
+				_reveal()
 			run.use_feature()
 		"boon":
 			Boons.apply(run, argument)
@@ -303,19 +301,22 @@ func _act(command: String, argument: String) -> String:
 			return "Boon"
 		"free":
 			var who := prisoner()
-			if who in run.freed:
+			if run.cells[run.at].get("used", false):
 				return ""
-			run.freed.append(who)
-			if who == "smith":
-				run.weapon_level += 1
+			match who:
+				"smith":
+					run.weapon_level += 1
+					Sound.play("block")
+				"scout":
+					run.keys += 1
+					_reveal()
+				_:
+					run.favours.append(who)
 			run.use_feature()
-			# They step out of the cage and fall in behind the hero.
-			var cell_at: Vector2 = run._feature.position if run._feature else run._hero.position
-			run._join(who, cell_at)
 			if run._cage:
 				run._cage.open()
 			run.toast(Captives.ALL[who]["thanks"])
-			_clear_feature()
+			run.farewell_captive()
 		"mystic":
 			if run._feature:
 				run.impact(run._feature.position, 96.0, Color("c9a2ff"), {"hold": 0.6}, 1.0)
@@ -351,6 +352,13 @@ func _act(command: String, argument: String) -> String:
 	return ""
 
 
+func _reveal() -> void:
+	for cell: Vector2i in run.cells:
+		run.cells[cell]["visited"] = true
+	run._map.keys = run.keys
+	run._map.show_map(run.cells, run.at)
+
+
 ## The room screens can also be opened from the test list, with nothing in the room.
 func _clear_feature() -> void:
 	if run._feature:
@@ -373,9 +381,13 @@ func cost(base: int) -> int:
 	return roundi(base * Difficulty.prices(run.difficulty if run else 0))
 
 
-## A price of the merchant's, lower once one of them owes the hero.
+## A price at a stall, lower when its keeper owes the hero a favour.
 func trade(base: int) -> int:
-	return cost(roundi(base * (1.0 - Captives.DISCOUNT)) if run and "merchant" in run.freed else base)
+	return cost(roundi(base * (1.0 - Captives.DISCOUNT)) if owed() else base)
+
+
+func owed() -> bool:
+	return run and run.cells[run.at].get("favour", false)
 
 
 ## Who is locked up in this room; the test list opens the screen with nobody there.
@@ -383,7 +395,7 @@ func prisoner() -> String:
 	var who: String = run.cells[run.at].get("who", "") if run else ""
 	if who != "":
 		return who
-	var waiting := Captives.waiting(run.freed if run else [])
+	var waiting := Captives.waiting(run.favours if run else [])
 	return waiting[0] if not waiting.is_empty() else "merchant"
 
 
@@ -404,7 +416,7 @@ func wares() -> Array:
 		for brew: Array in [["it-pot-02", "Health potion", "Restores %d HP at once" % POTION_HEALS, POTION_PRICE],
 				["it-pot-05", "Energy potion", "Refills all energy at once", ELIXIR_PRICE],
 				["it-pot-13", "Vital tonic", "+%d max HP until the run ends" % TONIC_GIVES, TONIC_PRICE]]:
-			list.append({"id": brew[0], "name": brew[1], "text": brew[2], "price": cost(brew[3]), "sold": list.size() in gone,
+			list.append({"id": brew[0], "name": brew[1], "text": brew[2], "price": trade(brew[3]), "sold": list.size() in gone,
 				"rarity": "rare" if brew[0] == "it-pot-13" else "common"})
 		return list
 	for weapon: String in offers():

@@ -4,6 +4,7 @@ extends Node2D
 
 const Beacon := preload("res://game/beacon.gd")
 const Services := preload("res://game/services.gd")
+const Captives := preload("res://game/captives.gd")
 const FONT := preload("res://assets/fonts/pixelify-sans-latin-700-normal.woff2")
 const LINE := Color("0b0816")
 const RARITY := {"common": Color("d8d0f5"), "rare": Color("27d3f5"), "epic": Color("ff4fc0"), "legend": Color("ffe45e")}
@@ -207,7 +208,15 @@ func _draw_tags() -> void:
 		_tags.draw_rect(board.grow(-1), Color("231b40"))
 		if not gone:
 			_tags.draw_texture(SpriteLibrary.frame("ic-coin"), (middle + Vector2(-(wide + icon) / 2.0, -4.5)).round())
-		_words((middle + Vector2(-(wide + icon) / 2.0 + icon, 3)).round(), text, Color("8a80b8") if gone else Color("ff5c6c") if poor else Color("ffe45e"))
+		_words((middle + Vector2(-(wide + icon) / 2.0 + icon, 3)).round(), text, Color("8a80b8") if gone else Color("ff5c6c") if poor else Color("5cf07f") if run.services.owed() else Color("ffe45e"))
+	if run.services.owed():
+		# A plate hung on the awning, for one who set the keeper free.
+		var note := "-%d%%" % roundi(Captives.DISCOUNT * 100)
+		var plate := Rect2(Vector2(48, -82 + sin(Time.get_ticks_msec() / 300.0)).round(), Vector2(34, 16))
+		_tags.draw_rect(plate.grow(1), LINE)
+		_tags.draw_rect(plate, Color("5cf07f"))
+		_tags.draw_rect(plate.grow(-1), Color("14604a"))
+		_words(plate.position + Vector2((34 - FONT.get_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x) / 2.0, 11), note, Color.WHITE)
 	if _crate:
 		var at: Vector2 = _crate.position - PLACE + Vector2(0, 14)
 		var board := Rect2(at - Vector2(13, 6), Vector2(26, 12))

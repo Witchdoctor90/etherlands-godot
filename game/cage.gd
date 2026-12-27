@@ -20,16 +20,16 @@ func open() -> void:
 
 func _draw() -> void:
 	# The floor plate stays where the cage stood.
-	_block(Rect2(-16, 1, 32, 4))
+	_block(Rect2(-22, 1, 44, 4))
 	if lift >= 1.0:
 		return
-	var rise := Vector2(0, -roundf(lift * 16.0))
+	var rise := Vector2(0, -roundf(lift * 24.0))
 	var fade := Color(1, 1, 1, clampf(1.0 - lift, 0.0, 1.0))
-	for x in [-15, -9, -3, 2, 8, 13]:
-		draw_rect(Rect2(Vector2(x, -22) + rise, Vector2(3, 23)), DARK * fade)
-		draw_rect(Rect2(Vector2(x + 1, -22) + rise, Vector2(1, 23)), SHINE * fade)
-	_block(Rect2(Vector2(-16, -25) + rise, Vector2(32, 4)), fade)
-	_block(Rect2(Vector2(-3, -6) + rise, Vector2(6, 5)), fade, LOCK)
+	for x in [-21, -13, -5, 2, 10, 18]:
+		draw_rect(Rect2(Vector2(x, -44) + rise, Vector2(3, 45)), DARK * fade)
+		draw_rect(Rect2(Vector2(x + 1, -44) + rise, Vector2(1, 45)), SHINE * fade)
+	_block(Rect2(Vector2(-22, -47) + rise, Vector2(44, 4)), fade)
+	_block(Rect2(Vector2(-3, -18) + rise, Vector2(6, 5)), fade, LOCK)
 
 
 func _block(box: Rect2, fade := Color.WHITE, face := IRON) -> void:
