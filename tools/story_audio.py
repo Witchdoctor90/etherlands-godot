@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The sound of the story: python3 tools/story_audio.py voice.mp3 music.mp3 [preview.wav]
+"""The sound of the story: python3 tools/story_audio.py voice.mp3 retakes.mp3 music.mp3 [preview.wav]
 
 Cuts the narrator's recording into data/story.json's pages, lengthens the music along its bars,
 and builds the effects of every page out of the game's own sounds and a few drawn ones.
@@ -21,8 +21,8 @@ BAR = 8 * 60 / 140
 FIRST = 5.90                      # a downbeat of the recording
 bar = lambda n: FIRST + n * BAR
 # From bar to bar of the recording: up to the drums, the drums twice, the tense part again,
-# the finale with two of its bars repeated, the last drums and the final stroke.
-PARTS = [(0.0, bar(21)), (bar(19), bar(21)), (bar(6), bar(11)), (bar(21), bar(27)), (bar(25), bar(29)), (bar(29), 117.5)]
+# and on through the finale and the last drums to the final stroke.
+PARTS = [(0.0, bar(21)), (bar(19), bar(21)), (bar(6), bar(11)), (bar(21), 117.5)]
 
 # --- the voice: page -> from, to in the recording ------------------------------------------------
 VOICE = {
@@ -30,17 +30,17 @@ VOICE = {
     "touch": (16.72, 20.4), "doubt": (20.84, 25.75), "gaze": (26.16, 30.0), "reach": (30.30, 34.05),
     "absorb": (34.40, 38.25), "sunder": (38.57, 41.4), "ruin": (41.83, 45.95), "claim": (46.24, 49.45),
     "refuse": (49.85, 55.0), "turn": (55.35, 59.9), "forge": (60.55, 66.1), "throne": (66.46, 70.6),
-    "shards": (70.95, 73.85), "love": (74.14, 77.0), "curious": (77.22, 79.05), "strong": (79.24, 81.0),
-    "forever": (81.21, 82.9), "gate-stands": (83.18, 86.7), "gate-falls": (86.93, 91.3), "taken": (91.56, 94.95),
-    "altar": (95.21, 99.0), "rise": (99.24, 104.2), "free": (104.42, 107.85), "last": (108.13, 113.5),
-    "gate": (113.71, 118.7),
+    "shards": (70.95, 73.85), "gate-stands": (83.18, 86.7), "gate-falls": (86.93, 91.3), "taken": (91.56, 94.95),
+    "altar": (95.21, 99.0), "rise": (99.24, 104.2),
 }
+# Lines told again, in the second recording.
+RETAKES = {"love": (0.0, 3.95), "curious": (4.15, 6.45), "strong": (6.78, 8.85), "forever": (9.18, 11.4), "gate": (20.15, 26.4)}
 # Seconds of a page beyond its voice, and what a picture needs in any case.
-LEAST = {"burst": 3.4, "turn": 5.4, "love": 5.6, "curious": 3.7, "strong": 3.6, "forever": 3.6,
-         "gate-falls": 5.9, "free": 4.8, "rise": 5.6}
+LEAST = {"burst": 3.4, "turn": 5.4, "love": 5.9, "curious": 3.6, "strong": 3.55, "forever": 3.55,
+         "gate-falls": 5.9, "rise": 5.6}
 LEAD = 0.45
 # These pages start on a stroke of the music (seconds of the finished track).
-ANCHORS = {"burst": bar(11), "forge": bar(19), "gate-stands": bar(21) + 7 * BAR, "": bar(21) + 19 * BAR}
+ANCHORS = {"burst": bar(11), "forge": bar(19), "gate-stands": bar(21) + 7 * BAR, "": bar(21) + 17 * BAR}
 
 
 def load(path, stereo=False):
@@ -235,18 +235,18 @@ def cues(voice):
         "forge": [(.83 + i * 1.333, level(clang(1.2) + .5 * np.pad(game("combat_17", 1.6), (0, 99999))[:int(1.2 * SR)]), .6, -.2, .55) for i in range(4)],
         "throne": [(0.0, boom(2.4, 60, 30), .7, 0, .6), (v + 2.4, heart(2, .9), .6, 0, .1), (v + 1.0, game("magic_11", 3.2), .3, 0, .7)],
         "shards": [(a, whoosh(.9, 300, 4500, .75), .45, s, .4) for a, s in ((0.1, -.6), (.9, .5), (1.7, -.1))] + [(a, boom(1.4, 80, 38), .55, s, .5) for a, s in ((.85, -.6), (1.65, .5), (2.45, -.1))],
-        "love": [(1.3, riser(.95), .35, .3, .4), (2.2, game("magic_09", 2.4), .5, .2, .6), (2.6, hit(1.2), .6, 0, .5), (3.15, level(np.tanh(3 * game("creatures_10", 2.2))), .75, .1, .55)],
-        "curious": [(0.1, level(band(game("world_traps_06_kroky".rsplit("_", 1)[0], 1.0), "high", 1200)), .16, -.4, .5), (.3, whoosh(.5, 1500, 7000), .22, -.4, .3), (1.0, game("magic_01", 2.4), .22, 0, .7), (1.75, hit(1.1), .6, 0, .5), (1.8, game("creatures_06", 1.8), .5, .2, .8)],
-        "strong": [(0.1, level(band(noise(2.6), "low", 600) * np.sin(np.pi * T(2.6) / 2.6)), .1, 0, .3), (1.0, game("magic_01", 2.8), .18, 0, .7), (1.75, boom(1.6, 70, 32), .55, 0, .5), (1.85, level(np.tanh(3 * band(game("creatures_10", 3.0), "low", 1500))), .75, 0, .6)],
-        "forever": [(0.1, level(band(noise(2.8), "high", 3500) * np.sin(np.pi * T(2.8) / 2.8)), .1, .3, .2), (1.0, game("magic_01", 2.6), .18, 0, .7), (1.75, hit(1.1), .6, 0, .5), (1.8, game("magic_10", 3.0), .6, 0, .8)],
+        "love": [(2.3, riser(.95), .35, .3, .4), (3.2, game("magic_09", 2.4), .5, .2, .6), (3.6, hit(1.2), .6, 0, .5), (4.15, level(np.tanh(3 * game("creatures_10", 2.2))), .75, .1, .55)],
+        "curious": [(.2, whoosh(.5, 1500, 7000), .18, -.4, .3), (1.35, game("magic_01", 2.4), .22, 0, .7), (2.1, hit(1.1), .6, 0, .5), (2.4, game("creatures_06", 1.8), .5, .2, .8)],
+        "strong": [(0.1, level(band(noise(2.6), "low", 600) * np.sin(np.pi * T(2.6) / 2.6)), .1, 0, .3), (1.35, game("magic_01", 2.8), .18, 0, .7), (2.1, boom(1.6, 70, 32), .55, 0, .5), (2.35, level(np.tanh(3 * band(game("creatures_10", 3.0), "low", 1500))), .75, 0, .6)],
+        "forever": [(0.1, level(band(noise(2.8), "high", 3500) * np.sin(np.pi * T(2.8) / 2.8)), .1, .3, .2), (1.35, game("magic_01", 2.6), .18, 0, .7), (2.1, hit(1.1), .6, 0, .5), (2.4, game("magic_10", 3.0), .6, 0, .8)],
         "gate-stands": [(0.0, march(4.4, BAR / 8), .7, 0, .3), (0.5, game("creatures_07", 2.4), .4, -.7, .5), (1.3, game("creatures_02", 2.8), .5, .7, .5), (v + 2.15, blade(), .4, .1, .5), (v + 2.45, blade(), .35, -.2, .5)],
         "gate-falls": [(.65, whoosh(.4, 900, 5000), .55, -.3, .2), (.88, clang(), .7, -.2, .4), (.95, shout(1.5), .7, -.2, .6), (1.35, hit(1.0), .6, -.2, .4), (1.7, shimmer(1.4, 440, True), .3, .2, .6), (1.95, riser(.95), .5, .1, .3), (2.875, boom(3.0), .95, 0, .55), (2.95, glass(1.6, 24), .35, 0, .6), (3.2, game("creatures_08", 2.4), .5, -.6, .7), (3.4, game("creatures_07", 1.8), .45, .6, .7)],
         "taken": [(0.0, heart(4, .8), .6, 0, .1), (.6, game("magic_11", 3.4), .45, 0, .7), (v + 2.0, level(np.tanh(4 * game("creatures_10", 2.6))), .8, 0, .6)],
         "altar": [(v + .2, wings(3, .55), .42, .4, .5), (v + .8, shimmer(3.0, 880), .24, 0, .8), (v + 1.9, game("magic_12", 2.0), .25, -.3, .8)],
         "rise": [(0.1, riser(1.0), .3, 0, .5), (1.0, game("magic_03", 2.6), .45, 0, .8)] + [(1.0 + i * .3, hit(.8), .4, (-1) ** i * .5, .5) for i in range(5)] + [(v + 3.3, whoosh(.8, 600, 5000, .8), .4, 0, .4), (v + 4.05, shimmer(1.5, 880), .25, 0, .8)],
-        "free": [(.2, whoosh(.35, 900, 5500), .5, -.4, .2), (.42, clang(.9), .55, -.3, .3), (.8, whoosh(.35, 900, 5500), .5, .4, .2), (1.02, clang(.9), .6, .3, .3), (1.1, level(np.tanh(3 * game("creatures_10", 1.8))), .5, .2, .6), (1.9, game("magic_12", 2.2), .3, 0, .8), (2.0, shimmer(2.8, 587.33, True), .16, 0, .8), (v + 2.5, ring([1568, 2349, 3136, 4699], 1.6, 3, 2), .4, .2, .7)],
-        "last": [(0.0, boom(2.6, 60, 28), .6, 0, .6), (v + .8, shimmer(2.2, 220), .25, 0, .6), (v + 2.8, rumble(3.4), .8, 0, .3), (v + 4.4, rocks(1.6, 7), .4, 0, .6)],
-        "gate": [(v + i * .2143, hit(1.0), .55, -.6 + i * .24, .45) for i in range(6)] + [(v + 2.25, heart(1), .8, 0, .2), (3.0, level(np.tanh(2 * game("world_traps_01", 5.0))), .4, 0, .6)],
+        "gate": [(v + i * .2143, hit(1.0), .55, -.6 + i * .24, .45) for i in range(6)] + [(v + 1.6, ring([1210, 1930, 3110, 4620], 1.6, 4, 9), .25, .4, .8), (v + 3.1, shimmer(2.4, 293.66), .24, 0, .8)],
+        # Through the gate: air rushing past, and the dark falling shut on the last stroke of the music.
+        "dive": [(0.0, whoosh(1.3, 120, 3200, .8), .6, 0, .5), (.95, boom(2.4, 70, 30), .7, 0, .8), (1.0, shimmer(2.6, 587.33), .2, 0, .9)],
     }
 
 
@@ -288,7 +288,7 @@ def under(fx, words):
 
 
 def main():
-    voice, music = load(sys.argv[1]), load(sys.argv[2], True)
+    voice, retakes, music = load(sys.argv[1]), load(sys.argv[2]), load(sys.argv[3], True)
     os.makedirs(OUT, exist_ok=True)
     # The recording ends a little before a bar and starts the next part there, both under a short blend.
     x = int(.05 * SR); bed = music[:int(PARTS[0][1] * SR)].copy()
@@ -300,7 +300,7 @@ def main():
     save("music.ogg", bed * .9, 4)
 
     path = os.path.join(ROOT, "data/story.json"); story = json.load(open(path)); pages = story["pages"]
-    ids = [p["id"] for p in pages]; spoken = {k: b - a for k, (a, b) in VOICE.items()}
+    ids = [p["id"] for p in pages]; lines = {**VOICE, **RETAKES}; spoken = {k: b - a for k, (a, b) in lines.items()}
     stops = [0.0] + [ANCHORS[k] for k in ANCHORS]; marks = [0] + [ids.index(k) for k in ANCHORS if k] + [len(ids)]
     at = 0.0; plan = {}
     for i in range(len(marks) - 1):
@@ -319,20 +319,21 @@ def main():
         p["seconds"] = round(length, 3); p["music"] = round(start, 3)
         for old in ("sound", "sound_at", "sound_every"): p.pop(old, None)
         s = int(start * SR)
-        if k in VOICE:
-            a, b = VOICE[k]; x = voice[int(a * SR):int(b * SR)].copy(); e = int(.03 * SR)
+        if k in lines:
+            a, b = lines[k]; x = (retakes if k in RETAKES else voice)[int(a * SR):int(b * SR)].copy(); e = int(.03 * SR)
             x[:e] *= np.linspace(0, 1, e); x[-4 * e:] *= np.linspace(1, 0, 4 * e)
             x = even(x)
             save(k + ".ogg", x, 4); p["voice"] = LEAD; q = s + int(LEAD * SR); mix[q:q + len(x)] += x[:, None]; talk[q:q + len(x)] = 1
         f = stem(effects[k])
-        if k in VOICE: f = under(f, x)
+        if k in lines: f = under(f, x)
         save(k + "-fx.ogg", f, 3); f = f[:len(mix) - s]; loud = .95 if k == "burst" else .5; mix[s:s + len(f)] += f * loud
+    save("dive.ogg", stem(effects["dive"]), 4)
     open(path, "w").write('{"pages": [\n' + ",\n".join("\t" + json.dumps(p, ensure_ascii=False) for p in pages) + "\n]}\n")
     print("ends at", round(stops[-1], 2), "music", round(len(bed) / SR, 2))
-    if len(sys.argv) > 3:
+    if len(sys.argv) > 4:
         duck = np.convolve(talk, np.ones(SR // 3) / (SR // 3), "same"); n = min(len(bed), len(mix))
         mix[:n] += bed[:n] * (.62 - .42 * duck[:n, None])
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", "-af", "alimiter=limit=0.9", sys.argv[3]], input=mix.astype(np.float32).tobytes(), check=True)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", "-af", "alimiter=limit=0.9", sys.argv[4]], input=mix.astype(np.float32).tobytes(), check=True)
 
 
 main()

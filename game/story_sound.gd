@@ -74,6 +74,13 @@ func close(slowly: bool) -> void:
 	if _closing >= 0.0:
 		return
 	_wait = -1.0
+	if slowly and Sound.enabled:
+		_fx_now = 1 - _fx_now
+		_fx_fade[_fx_now] = 1.0
+		_fx_gain[_fx_now] = EFFECTS
+		_fx[_fx_now].stream = load(PATH % "dive")
+		_apply()
+		_fx[_fx_now].play()
 	_closing = 2.5 if slowly else 0.4
 	_hold = 1.6 if slowly else 0.0
 

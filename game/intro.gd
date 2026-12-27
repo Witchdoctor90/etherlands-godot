@@ -203,7 +203,6 @@ func finish() -> void:
 	_iris.material.set_shader_parameter("area", screen)
 	var way := create_tween()
 	if dives:
-		Sound.play("portal")
 		way.tween_property(_now, "dive", 1.0, DIVE).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 		for node: Control in [_words, _band, _line, _skip]:
 			way.parallel().tween_property(node, "modulate:a", 0.0, 0.2)

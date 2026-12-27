@@ -1,0 +1,45 @@
+{
+ "category": "Story",
+ "folder": "23_Story",
+ "pixel_art": true,
+ "sprites": [
+  {
+   "id": "story-knight-lost",
+   "name": "story-knight-lost",
+   "width": 176.0,
+   "height": 144.0,
+   "frames": 8,
+   "fps": 7,
+   "density": 2,
+   "pw": 352,
+   "ph": 288,
+   "cols": 8,
+   "trim": [
+    59,
+    33,
+    285,
+    245
+   ],
+   "strip": "01_Sprites_1x/23_Story/story-knight-lost.png"
+  },
+  {
+   "id": "story-knight-takes",
+   "name": "story-knight-takes",
+   "width": 176.0,
+   "height": 144.0,
+   "frames": 14,
+   "fps": 9,
+   "density": 2,
+   "pw": 352,
+   "ph": 288,
+   "cols": 13,
+   "trim": [
+    46,
+    33,
+    304,
+    267
+   ],
+   "strip": "01_Sprites_1x/23_Story/story-knight-takes.png"
+  }
+ ]
+}
