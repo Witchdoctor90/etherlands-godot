@@ -1,7 +1,40 @@
 {
- "NewInPool": {"title": "NEW LOOT", "lines": [], "sprite": "", "popup": false, "buttons": [["Great", "@back"]]},
- "Altar": {"title": "Altar", "lines": [], "sprite": "", "popup": false, "buttons": [["Back", "@back"]]},
- "Forge": {"title": "Forge", "lines": [], "sprite": "", "popup": false, "buttons": [["Back", "@back"]]},
+ "NewInPool": {
+  "title": "NEW LOOT",
+  "lines": [],
+  "sprite": "",
+  "popup": false,
+  "buttons": [
+   [
+    "Great",
+    "@back"
+   ]
+  ]
+ },
+ "Altar": {
+  "title": "Altar",
+  "lines": [],
+  "sprite": "",
+  "popup": false,
+  "buttons": [
+   [
+    "Back",
+    "@back"
+   ]
+  ]
+ },
+ "Forge": {
+  "title": "Forge",
+  "lines": [],
+  "sprite": "",
+  "popup": false,
+  "buttons": [
+   [
+    "Back",
+    "@back"
+   ]
+  ]
+ },
  "Main": {
   "title": "ETHERLANDS",
   "lines": [
@@ -694,92 +727,6 @@
   "sprite": "",
   "popup": true
  },
- "MerchantGreet": {
-  "title": "OLD MERCHANT",
-  "lines": [
-   "Three wares today, friend."
-  ],
-  "buttons": [
-   [
-    "Browse wares",
-    "MerchantRoom"
-   ],
-   [
-    "Leave",
-    "@resume"
-   ]
-  ],
-  "sprite": "npc-merchant-idle",
-  "popup": false
- },
- "MerchantRoom": {
-  "title": "MERCHANT ROOM",
-  "lines": [
-   "Fire sword 90, Arcane orb 140, Potion 45"
-  ],
-  "buttons": [
-   [
-    "Inspect orb",
-    "MerchantItem"
-   ],
-   [
-    "Leave",
-    "@resume"
-   ]
-  ],
-  "sprite": "",
-  "popup": false
- },
- "MerchantItem": {
-  "title": "ARCANE ORB",
-  "lines": [
-   "Epic magic. Fires a slow orb that splits."
-  ],
-  "buttons": [
-   [
-    "Buy",
-    "MerchantBought"
-   ],
-   [
-    "Buy without coins",
-    "MerchantBroke"
-   ],
-   [
-    "Back",
-    "@back"
-   ]
-  ],
-  "sprite": "gun-staff",
-  "popup": false
- },
- "MerchantBought": {
-  "title": "SOLD",
-  "lines": [
-   "Arcane orb added to your weapons."
-  ],
-  "buttons": [
-   [
-    "Leave",
-    "@resume"
-   ]
-  ],
-  "sprite": "",
-  "popup": true
- },
- "MerchantBroke": {
-  "title": "NOT ENOUGH COINS",
-  "lines": [
-   "Need 12 more coins."
-  ],
-  "buttons": [
-   [
-    "Back",
-    "@back"
-   ]
-  ],
-  "sprite": "",
-  "popup": true
- },
  "SmithRoom": {
   "title": "BLACKSMITH",
   "lines": [
@@ -811,24 +758,6 @@
   ],
   "sprite": "",
   "popup": true
- },
- "AlchemistRoom": {
-  "title": "ALCHEMIST",
-  "lines": [
-   "Health potion 40, Energy potion 55"
-  ],
-  "buttons": [
-   [
-    "Buy",
-    "@resume"
-   ],
-   [
-    "Leave",
-    "@resume"
-   ]
-  ],
-  "sprite": "",
-  "popup": false
  },
  "Oracle": {
   "title": "THE ORACLE SPEAKS",

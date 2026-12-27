@@ -96,6 +96,16 @@ func _bot() -> void:
 		var info: Dictionary = run.cells[run.at]
 		if run._reward:
 			goal = run._reward.position
+		elif run._stall and not info["used"]:
+			# Buys one thing for good and goes on.
+			var slot: int = 0 if run._stall.kind == "merchant" else 2
+			goal = run._stall.PLACE + Vector2(run._stall._slots[slot], 14)
+			if run._focus.get("slot", -1) == slot:
+				run.coins += 500
+				run.use()
+				_used[run._stall.kind] = true
+				info["used"] = true
+				_check(run.services.wares()[slot]["sold"], "bought at the %s's" % run._stall.kind)
 		elif run._feature and not info["used"]:
 			goal = run._feature.position
 			if run._focus.get("kind") == "feature":
@@ -158,7 +168,7 @@ func _check_links() -> void:
 		# Opened from the hall and by a card too dear to unlock.
 		"Altar", "HeroLocked", "NotEnoughCoins",
 		# Opened by walking up to something in a room, or after buying there.
-		"SmithRoom", "Oracle", "Captive", "Boon", "MerchantBroke", "SmithDone",
+		"SmithRoom", "Oracle", "Captive", "Boon", "SmithDone",
 		# The chain after a run, and screens that need progress to be offered.
 		"RunChest", "NewRecord", "UpgradeConfirm", "CollectionEntry"]
 	for id: String in queue:
