@@ -9,6 +9,9 @@ const Shapes := preload("res://game/shapes.gd")
 const Swing := preload("res://game/swing.gd")
 
 const FINISH := 1.6
+## Too near for a lash or for the head of a hammer the handle still strikes, for a part of the damage,
+## so that a foe that clings to the hero in a corner is never out of harm.
+const HANDLE := 0.5
 const DASH := 1.4
 const DASH_REACH := 1.25
 ## Enemy shots one swing can cut down, before the altar adds its ranks.
@@ -142,6 +145,9 @@ func _strike_area(combat: RefCounted, hero: Node2D, shape: Dictionary, aim: Vect
 		if enemy.is_awake() and Shapes.hits(shape, aim, offset, enemy.girth):
 			# All around, everyone is thrown outwards.
 			_land(combat, hero, enemy, damage, offset.normalized() if around else aim, knock)
+			struck.append(enemy)
+		elif enemy.is_awake() and Shapes.inside(shape, aim, offset, enemy.girth):
+			_land(combat, hero, enemy, damage * HANDLE, aim, knock)
 			struck.append(enemy)
 	_guard(combat, hero, aim, shape["reach"], Shapes.spread(shape), damage)
 	return struck

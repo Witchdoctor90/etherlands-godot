@@ -421,6 +421,7 @@ func step(delta: float, hero: Node2D) -> void:
 	var walk := velocity
 	move_and_slide()
 	velocity = walk if wanted != Vector2.ZERO else Vector2.ZERO
+	_stay_in()
 	_act_out(delta)
 	_feel_slam(thrown)
 	if grounded:
@@ -434,6 +435,17 @@ func step(delta: float, hero: Node2D) -> void:
 		if _row["cooldown"] <= 0 and _blow_left <= -0.4 and _fuse < 0:
 			_strike()
 		hero.hurt(damage, called())
+
+
+## A crowd or a hard shove can press a small body into a wall, where no shot reaches it and
+## the room would stay locked for good.
+func _stay_in() -> void:
+	if room == null:
+		return
+	var area: Rect2 = room.inner().grow(-3)
+	position = position.clamp(area.position, area.end)
+	if room.blocked(position):
+		position = room.free_near(position)
 
 
 ## A wall, a crate or a barrel stops a hard shove; another body does not count.

@@ -699,7 +699,10 @@ func step(delta: float, direction: Vector2, enemies: Array, attacking := false) 
 		if held < 190.0 and _open(previous.position) == _open(target.position) and position.distance_to(target.position) > held * 0.8:
 			target = previous
 	if target and Meta.setting("auto_aim"):
-		aim = position.direction_to(target.position)
+		# From chest to body: that is where shots fly and blades land, and what hovers is hit too.
+		var line: Vector2 = target.position + Vector2(0, -target.chest) - position - Vector2(0, -6)
+		if line.length() > 1.0:
+			aim = line.normalized()
 	elif direction != Vector2.ZERO:
 		aim = direction.normalized()
 	_sprite.flip_h = aim.x < 0

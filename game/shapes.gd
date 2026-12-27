@@ -36,6 +36,19 @@ static func hits(shape: Dictionary, aim: Vector2, offset: Vector2, radius: float
 	return half >= PI or far <= radius or absf(aim.angle_to(offset)) <= half + asin(clampf(radius / far, 0.0, 1.0))
 
 
+## Whether a body stands too near for the blow: in the empty middle of a band, or between
+## the hero and a circle.
+static func inside(shape: Dictionary, aim: Vector2, offset: Vector2, radius: float) -> bool:
+	var reach: float = shape["reach"]
+	var size: float = shape["size"]
+	match shape["shape"]:
+		"band":
+			return offset.length() < reach - size - radius and hits(sector(reach, shape["half"]), aim, offset, radius)
+		"circle":
+			return not hits(shape, aim, offset, radius) and hits({"shape": "line", "reach": reach, "size": size}, aim, offset, radius)
+	return false
+
+
 ## The angle the area takes as seen from the hero, for crates, drops and enemy shots.
 static func spread(shape: Dictionary) -> float:
 	var size: float = shape["size"]

@@ -443,6 +443,13 @@ func _shapes(data: Node, hero: Node2D) -> void:
 	var line: Dictionary = shapes.of(data.weapon("nm-03"))
 	_check(not shapes.hits(line, Vector2.RIGHT, Vector2(30, 24), 5.0), "a thrust is narrow")
 	_check(shapes.hits(shapes.of(data.weapon("nm-02")), Vector2.RIGHT, Vector2(10, 30), 5.0), "an axe is wide")
+	# A foe that clings to the hero is never out of harm: the handle reaches it.
+	for id: String in data.weapons:
+		if data.weapon(id)["kind"] == "melee":
+			var area: Dictionary = shapes.of(data.weapon(id))
+			for near: float in [0.5, 6.0, 12.0, 20.0, 30.0]:
+				_check(near > area["reach"] or shapes.hits(area, Vector2.RIGHT, Vector2(near, 0), 6.0) or shapes.inside(area, Vector2.RIGHT, Vector2(near, 0), 6.0),
+					"%s harms a foe %d away" % [id, near])
 
 	_clear()
 	hero.equip("nm-03")
