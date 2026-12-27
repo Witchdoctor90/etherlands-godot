@@ -110,6 +110,8 @@ var _unshed := 0.0
 ## Full-strength damage still allowed; refills by _cap a second.
 var _budget := 0.0
 ## The bubble over the boss while it cannot be hurt.
+## What the body covers, from the middle of its sprite.
+var _box := Rect2()
 var _shield := Node2D.new()
 
 
@@ -137,6 +139,7 @@ func setup_boss(kind: String, health: float, damage_scale: float) -> void:
 	_sprite.position.y = ground
 	_status_icon.position.y = ground + box.position.y - 6.0
 	# The bubble is round the body it guards, wherever the sprite has it.
+	_box = box
 	_shield.position = Vector2(0, ground + box.get_center().y)
 	_shield.visible = false
 	_shield.draw.connect(_draw_shield)
@@ -238,6 +241,10 @@ func step(delta: float, hero: Node2D) -> void:
 	_drag_and_leap(delta, hero)
 	_room_blows(delta, hero)
 	_sprite.flip_h = hero.position.x < position.x
+	# Whoever stands behind it must not be lost.
+	var hidden := _box.grow_individual(-_box.size.x * 0.12, -8.0, -_box.size.x * 0.12, 0.0).has_point(hero.position - position - Vector2(0, ground + 10.0))
+	var behind: bool = _boss["kind"] == "boss" and hero.position.y <= position.y + 1.0 and hidden
+	_sprite.self_modulate.a = move_toward(_sprite.self_modulate.a, 0.45 if behind else 1.0, delta * 4.0)
 	move_and_slide()
 	if enraged and not _roared:
 		_roared = true
@@ -309,6 +316,7 @@ func _change_phase(enraged: bool) -> bool:
 	_enraged_attack = enraged
 	# The next form stands up where the last one was.
 	_sprite.sprite_frames = SpriteLibrary.animations(sheets(id, phase))
+	_box = SpriteLibrary.body(sheets(id, phase)["idle"])
 	_once()
 	if _sprite.sprite_frames.has_animation(&"change"):
 		_sprite.play(&"change")
@@ -317,6 +325,8 @@ func _change_phase(enraged: bool) -> bool:
 		_sprite.play(&"idle")
 	if phase < 3:
 		SpriteLibrary.warm(sheets(id, phase + 1).values())
+	else:
+		SpriteLibrary.warm([_boss["death"]])
 	Sound.play("roar")
 	phased.emit(self, phase)
 	_later.clear()
@@ -427,7 +437,7 @@ func _act(hero: Node2D, enraged: bool) -> void:
 				_waves.append([0.5, "wait", 0])
 		"smash":
 			for i in (3 if enraged else 2):
-				_waves.append([0.1 if i == 0 else 0.8, "smash", i])
+				_waves.append([0.1 if i == 0 else 1.0, "smash", i])
 			_waves.append([0.7, "wait", 0])
 		"rain":
 			for i in (7 if enraged else 5):
@@ -520,7 +530,7 @@ func _step_waves(delta: float, hero: Node2D) -> void:
 			# The ground in front of the boss, towards the hero; in the last form it quakes outwards too.
 			var reach := clampf(position.distance_to(hero.position), radius, radius + 60.0)
 			var where := position + position.direction_to(hero.position) * reach
-			tell.emit({"kind": "circle", "position": where, "radius": 46.0, "fill": 0.55, "damage": damage})
+			tell.emit({"kind": "circle", "position": where, "radius": 46.0, "fill": 0.75, "damage": damage})
 			if phase == 3 and index == 1:
 				tell.emit({"kind": "wave", "position": position, "radius": 240.0, "damage": damage * 0.6})
 		"wave":

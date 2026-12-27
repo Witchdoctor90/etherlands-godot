@@ -170,7 +170,7 @@ func _stragglers() -> void:
 	for enemy in run._enemies:
 		if enemy.seen:
 			continue
-		var at: Vector2 = (enemy.position - centre) * run.ZOOM + size / 2
+		var at: Vector2 = (enemy.position - centre) * run._camera.zoom.x + size / 2
 		var spot := at.clamp(inside.position, inside.end)
 		# Around the chip in the top corner and the keys in the bottom one.
 		if spot.x < 165 and spot.y < 105:

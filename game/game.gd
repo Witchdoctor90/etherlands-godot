@@ -17,6 +17,8 @@ const Enemy := preload("res://game/enemy.gd")
 const ZOOM := 1.5
 ## The view steps back in the room of a great spirit, to take it in.
 const ZOOM_SANCTUARY := 1.2
+## Further off where a floor boss waits: its three forms fill half of the usual view.
+const ZOOM_BOSS := 1.25
 ## How far past the room's edges the camera goes, so that a corner is not under the HUD.
 const OVERSCROLL := Vector2(72, 48)
 ## Seconds the screen takes to close behind the hero and to open on the next room.
@@ -140,6 +142,9 @@ var _last_weapon := ""
 ## Damage the hero had taken when the current boss room was entered.
 ## The boss that is saying its last: the camera is on it and nothing else moves.
 var _farewell: AnimatedSprite2D
+var _farewell_scene: Tween
+## True from the moment it starts to fall.
+var _farewell_falls := false
 var _boss_picks := {}
 var _boss_taken := 0.0
 var _last_taken := 0.0
@@ -467,6 +472,8 @@ func snapshot() -> Dictionary:
 
 ## Writes the run to disk; a dead or finished hero is written by the app instead.
 func checkpoint() -> void:
+	# Whoever leaves during the last words of a boss has beaten it all the same.
+	_settle_farewell()
 	if not mode in ["training", "tutorial"] and not _done and _hero.hp > 0:
 		RunSave.write(snapshot())
 
@@ -712,7 +719,7 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 		info["cleared"] = true
 	trials.begin(info)
 	pact.begin(info)
-	var zoom := Vector2.ONE * (ZOOM_SANCTUARY if type in ["mystic", "oracle"] else ZOOM)
+	var zoom := Vector2.ONE * (ZOOM_SANCTUARY if type in ["mystic", "oracle"] else ZOOM_BOSS if type == "boss" else ZOOM)
 	if _camera.zoom != zoom:
 		_camera.create_tween().tween_property(_camera, "zoom", zoom, 0.6).set_trans(Tween.TRANS_SINE)
 	event = HazardWeather.new()
@@ -1375,7 +1382,7 @@ func _ember_trail() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if not _done:
+	if not _done and _farewell == null:
 		_time += delta
 		_watch(delta)
 	_fit_camera()
@@ -1411,7 +1418,7 @@ func _physics_process(delta: float) -> void:
 	_thorns()
 	combat.step(delta)
 	cover.step(delta)
-	var view := get_viewport_rect().size / ZOOM
+	var view := get_viewport_rect().size / _camera.zoom
 	var screen := Rect2(_camera.get_screen_center_position() - view / 2, view).grow(-4)
 	# After a perfect dodge everyone but the hero is slow for a moment.
 	var lesson_pace: float = _tutorial.pace if _tutorial else 1.0
@@ -1620,6 +1627,8 @@ func _next_stage() -> void:
 			floor_number = 1
 			lap += 1
 			toast("Round %d: everything grows stronger" % (lap + 1))
+		# The sheets of the floor behind, its great boss among them, are let go of.
+		SpriteLibrary.forget()
 	_new_stage()
 
 
@@ -1720,25 +1729,57 @@ func _last_words(boss: Node2D) -> void:
 			other.hp = 0
 			other.create_tween().tween_property(other, "modulate:a", 0.0, 0.5)
 	_hud.say(talk)
+	_farewell_falls = false
 	_camera.reparent(_world)
+	_farewell_scene = _farewell.create_tween()
+	_farewell_scene.tween_property(_camera, "global_position", _farewell.position + Vector2(0, -20), 0.6).set_trans(Tween.TRANS_SINE)
+	_farewell_scene.tween_interval(maxf(_hud.SAID_FOR * talk.size() - 0.6, 0.6))
+	_farewell_scene.tween_callback(_fall)
+
+
+func _fall() -> void:
+	_farewell_falls = true
+	Sound.play("rockfall")
+	_farewell.play(&"death")
 	var frames := _farewell.sprite_frames
-	var fall := frames.get_frame_count(&"death") / frames.get_animation_speed(&"death")
-	var scene := _farewell.create_tween()
-	scene.tween_property(_camera, "global_position", _farewell.position, 0.6).set_trans(Tween.TRANS_SINE)
-	scene.tween_interval(maxf(_hud.SAID_FOR * talk.size() - 0.6, 0.6))
-	scene.tween_callback(func() -> void:
-		Sound.play("rockfall")
-		_farewell.play(&"death"))
-	scene.tween_interval(fall + 0.5)
-	scene.tween_property(_farewell, "modulate:a", 0.0, 0.7)
-	scene.tween_callback(_end_farewell)
+	_farewell_scene = _farewell.create_tween()
+	_farewell_scene.tween_interval(frames.get_frame_count(&"death") / frames.get_animation_speed(&"death") + 0.3)
+	_farewell_scene.tween_property(_farewell, "modulate:a", 0.0, 0.5)
+	_farewell_scene.tween_callback(_end_farewell)
 
 
 func _end_farewell() -> void:
+	_farewell_scene.kill()
 	_camera.reparent(_hero)
-	_camera.position = Vector2.ZERO
+	# The view glides back from where it was.
+	feel.lead_from(_camera.position)
 	_farewell.queue_free()
 	_farewell = null
+
+
+## A tap cuts the words short, another one the fall.
+func _input(event: InputEvent) -> void:
+	if _farewell == null or not (event is InputEventScreenTouch or event is InputEventKey) or not event.is_pressed() or event.is_echo():
+		return
+	if event.is_action_pressed(&"ui_cancel"):
+		return
+	get_viewport().set_input_as_handled()
+	if _farewell_falls:
+		_end_farewell()
+	else:
+		_farewell_scene.kill()
+		_hud.say([])
+		_fall()
+
+
+func _settle_farewell() -> void:
+	if _farewell == null:
+		return
+	_hud.say([])
+	_end_farewell()
+	_remove_dead()
+	if _enemies.is_empty() and _room.locked:
+		_on_cleared(cells[at])
 
 
 ## Clears the floor of what a fight left on it: remains, puddles, warnings.
@@ -2324,6 +2365,8 @@ func _spawn_boss(type: String, pick := "") -> void:
 	if _boss.position.distance_to(_hero.position) < 90:
 		_boss.position = Room.SIZE - _hero.position
 	_boss.position = _room.free_near(_boss.position)
+	if _boss._boss["kind"] == "boss":
+		SpriteLibrary.warm(Boss.sheets(_boss.id, 2).values())
 	_add_enemy(_boss)
 
 
@@ -2471,7 +2514,7 @@ func _update_buffs() -> void:
 
 ## Centres the room on screens wider than it.
 func _fit_camera() -> void:
-	var view := get_viewport_rect().size / ZOOM
+	var view := get_viewport_rect().size / _camera.zoom
 	var spare := Vector2(maxf(view.x - Room.SIZE.x, 0), maxf(view.y - Room.SIZE.y, 0)) / 2
 	spare += OVERSCROLL
 	_camera.limit_left = int(-spare.x)

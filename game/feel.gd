@@ -7,6 +7,7 @@ const Meta := preload("res://game/meta.gd")
 const STOP_GAP := 0.1
 const KICK_RETURN := 30.0
 const LEAD := 24.0
+const BOSS_LEAD := 64.0
 const CASINGS := 60
 const BRASS_GUNS: Array[String] = ["pistol", "smg", "shotgun", "minigun", "sniper", "double", "auto", "slug", "burst"]
 
@@ -61,6 +62,11 @@ func camera(delta: float, camera_node: Camera2D, hero: Node2D, moving: bool) -> 
 	var wanted := Vector2.ZERO
 	if hero.is_alive() and (hero.target or moving):
 		wanted = hero.aim * LEAD
+	# A great boss is kept in view whole, with its head below the bar of its health.
+	var boss: Node2D = run._boss
+	if boss and boss._boss["kind"] == "boss" and hero.is_alive():
+		var middle: Vector2 = boss.position + Vector2(0, boss.ground + boss._box.get_center().y) - hero.position
+		wanted = (middle * 0.45 + Vector2(0, -14)).limit_length(BOSS_LEAD)
 	_lead = _lead.lerp(wanted, minf(delta * 4.0, 1.0))
 	camera_node.position = _lead
 	_kick = _kick.move_toward(Vector2.ZERO, delta * KICK_RETURN)
@@ -69,6 +75,10 @@ func camera(delta: float, camera_node: Camera2D, hero: Node2D, moving: bool) -> 
 	if _shake > 0:
 		jitter = Vector2(run.random.randf_range(-_power, _power), run.random.randf_range(-_power, _power))
 	camera_node.offset = _kick + jitter if Meta.setting("shake") else Vector2.ZERO
+
+
+func lead_from(where: Vector2) -> void:
+	_lead = where
 
 
 ## A spent case flies out of the gun and stays on the floor.

@@ -695,6 +695,9 @@ func pause() -> void:
 		open_lobby(true)
 		return
 	run.checkpoint()
+	# That may have settled the last fight of the run.
+	if run.is_over():
+		return
 	run.set_active(false)
 	Sound.muffle(true)
 	stack.clear()
