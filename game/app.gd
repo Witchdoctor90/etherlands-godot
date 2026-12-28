@@ -318,7 +318,7 @@ func _progress(command: String, argument: String, action: String) -> bool:
 		"@credits":
 			OS.shell_open("https://github.com/Witchdoctor90/etherlands-godot/blob/main/CREDITS.md")
 		"@rate":
-			OS.shell_open("market://details?id=com.witchdoctor90.etherlands")
+			OS.shell_open("market://details?id=com.shadovvdev.etherlands")
 			back()
 			return true
 		"@gift_ad":

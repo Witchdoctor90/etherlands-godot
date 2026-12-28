@@ -16,7 +16,7 @@ concurrency:
 
 env:
   GODOT: "4.8"
-  PACKAGE: com.witchdoctor90.etherlands
+  PACKAGE: com.shadovvdev.etherlands
   TRACK: internal
 
 jobs:

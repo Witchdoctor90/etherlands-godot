@@ -13,7 +13,7 @@ The version code is 100 + the number of the run. The visible version is `version
 
        keytool -genkeypair -v -keystore etherlands-upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000
 
-2. Create the app `com.witchdoctor90.etherlands` in the Play Console, with Play App Signing on.
+2. Create the app `com.shadovvdev.etherlands` in the Play Console, with Play App Signing on.
 3. GitHub, Settings > Environments: create `google-play`, allow only the branch `release`, and add the secrets:
    - `PLAY_KEYSTORE_BASE64`: the file as one line (`base64 -w0 etherlands-upload.jks`)
    - `PLAY_KEYSTORE_PASSWORD`
