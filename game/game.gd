@@ -593,7 +593,8 @@ func _new_stage() -> void:
 
 ## A great spirit is met once in a run at most, and in most runs never.
 func _meets_spirit() -> bool:
-	if spirit_met or stage != 1 or random.randf() >= SANCTUARY:
+	# Nor where the freed alchemist has promised to open: there is room for one of them.
+	if spirit_met or stage != 1 or "alchemist" in favours or random.randf() >= SANCTUARY:
 		return false
 	spirit_met = true
 	return true

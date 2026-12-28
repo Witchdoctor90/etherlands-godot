@@ -93,6 +93,8 @@ func _process(_delta: float) -> bool:
 	_check(shop.trade(100) == dear, "no discount away from their stalls")
 	hero.hp = 10
 	run.stage = 1
+	run.spirit_met = false
+	_check(not range(500).any(func(_i: int) -> bool: return run._meets_spirit()), "no spirit takes the room promised to the alchemist")
 	run._new_stage()
 	_check(hero.hp == 10, "nobody mends any more")
 	var stalls: Array = run.cells.keys().filter(func(cell: Vector2i) -> bool: return run.cells[cell]["type"] == "alchemist")
