@@ -1,0 +1,452 @@
+{
+ "hit": [
+  "TrackType: SFX. A sword blade chopping into raw meat and thick leather. Short heavy thud with a crisp wet crunch, fast decay, close-mic, dry dead room.",
+  1.0,
+  5,
+  100
+ ],
+ "crit": [
+  "TrackType: SFX. A massive bone-crushing hammer blow with a sharp metal crack on the attack and a deep sub bass thump underneath. Short, punchy, fast decay, close-mic, dry.",
+  1.0,
+  5,
+  151
+ ],
+ "kill": [
+  "TrackType: SFX. A watermelon crushed in one blow, wet crunchy splat followed by a few small crumbs falling. Short, close-mic, dry.",
+  1.0,
+  5,
+  102
+ ],
+ "pain": [
+  "TrackType: SFX. A mace hitting a steel breastplate worn by a man. Dull heavy metal thud with a short rattle of armor plates, fast decay, close-mic, dry.",
+  1.0,
+  5,
+  103
+ ],
+ "sword": [
+  "TrackType: SFX. One fast sword swing through the air. Sharp thin whoosh, very short, no impact, close-mic, dry.",
+  1.0,
+  5,
+  154
+ ],
+ "pistol": [
+  "TrackType: SFX. One flintlock pistol gunshot outdoors at close range. Dry snappy crack with a small low punch, fast decay.",
+  1.0,
+  5,
+  105
+ ],
+ "roll": [
+  "TrackType: SFX. One quick cloth and leather whoosh of a man diving into a roll. Soft fast swoosh of fabric, short, close-mic, dry.",
+  1.0,
+  5,
+  156
+ ],
+ "coin": [
+  "TrackType: SFX. A single heavy gold coin dropped on a small pile of coins. Warm metallic clink, short decay, close-mic, dry.",
+  1.0,
+  5,
+  107
+ ],
+ "pickup": [
+  "TrackType: SFX. Grabbing a small leather pouch off a stone table. Soft quick rustle with a light tap, very short, close-mic, dry.",
+  1.0,
+  5,
+  158
+ ],
+ "click": [
+  "TrackType: SFX. A single soft wooden button press. Tiny muted tap, extremely short, close-mic, dry.",
+  1.0,
+  5,
+  159
+ ],
+ "step": [
+  "TrackType: SFX. A single leather boot footstep on a stone floor. Soft, quiet, short, close-mic, dry.",
+  1.0,
+  5,
+  160
+ ],
+ "bossattack": [
+  "TrackType: SFX. A giant heavy whoosh followed by an enormous slam on stone ground. Deep low boom with cracking rock and rumble, cinematic, powerful.",
+  2.0,
+  5,
+  111
+ ],
+ "block": [
+  "TrackType: SFX. A heavy steel shield stopping a strong sword blow. Solid dull metal clang, quickly damped. Close-mic, dry, short.",
+  1.0,
+  5,
+  300
+ ],
+ "clang": [
+  "TrackType: SFX. Two swords clashing once, bright hard steel hit with a short ring. Close-mic, dry, short.",
+  1.0,
+  5,
+  301
+ ],
+ "hammer": [
+  "TrackType: SFX. A giant sledgehammer smashing a stone floor once. Massive low boom with cracking rock, fast decay.",
+  1.0,
+  5,
+  302
+ ],
+ "dagger": [
+  "TrackType: SFX. One very fast knife stab, tiny sharp slice. Close-mic, dry, short.",
+  1.0,
+  5,
+  303
+ ],
+ "bow": [
+  "TrackType: SFX. A longbow releasing one arrow. Tight string twang and a quick swish. Close-mic, dry, short.",
+  1.0,
+  5,
+  304
+ ],
+ "arrow": [
+  "TrackType: SFX. One arrow hitting a wooden board. Short thunk with a brief vibration. Close-mic, dry, short.",
+  1.0,
+  5,
+  305
+ ],
+ "shotgun": [
+  "TrackType: SFX. One heavy shotgun blast at close range. Fat explosive boom, fast decay, dry.",
+  1.0,
+  5,
+  306
+ ],
+ "burst": [
+  "TrackType: SFX. A short burst of five fast mechanical crossbow shots, tight metallic clacks in a row. Dry.",
+  1.0,
+  5,
+  307
+ ],
+ "lazer": [
+  "TrackType: SFX. One energy beam shot. Buzzing glassy zap with a deep electric core, fast decay, modern sound design.",
+  1.0,
+  5,
+  308
+ ],
+ "plasma": [
+  "TrackType: SFX. One ball of plasma launched. Thick electric pop with a short warm hum tail.",
+  1.0,
+  5,
+  309
+ ],
+ "ricochet": [
+  "TrackType: SFX. One bullet ricochet off stone, short whining ping. Dry.",
+  1.0,
+  5,
+  310
+ ],
+ "grenade": [
+  "TrackType: SFX. One bomb exploding inside a stone hall. Punchy blast followed by falling rubble.",
+  2.0,
+  5,
+  311
+ ],
+ "explosion": [
+  "TrackType: SFX. One big explosion, deep boom with a burst of fire and crumbling stones, cinematic.",
+  2.0,
+  5,
+  312
+ ],
+ "shield": [
+  "TrackType: SFX. A magic barrier switching on. Quick rising glassy swell ending in a firm low thump.",
+  1.0,
+  5,
+  313
+ ],
+ "roar": [
+  "TrackType: SFX. One angry roar of a medium sized beast, raspy and close, like a growling lion.",
+  1.0,
+  5,
+  314
+ ],
+ "bossroar": [
+  "TrackType: SFX. One roar of a colossal ancient monster, layered deep growl like a lion and a bear slowed down, cavern reverb, terrifying.",
+  2.0,
+  5,
+  315
+ ],
+ "bat": [
+  "TrackType: SFX. One short screech of a big bat with a flap of leathery wings. Close-mic, dry, short.",
+  1.0,
+  5,
+  316
+ ],
+ "slime": [
+  "TrackType: SFX. One thick blob of slime bursting, wet gooey squelch. Close-mic, dry, short.",
+  1.0,
+  5,
+  317
+ ],
+ "skeleton": [
+  "TrackType: SFX. A pile of dry bones dropped on a stone floor, short hollow rattle. Dry.",
+  1.0,
+  5,
+  318
+ ],
+ "ghost": [
+  "TrackType: SFX. One cold hollow breath of wind fading away, eerie airy exhale, no words.",
+  2.0,
+  5,
+  319
+ ],
+ "zombie": [
+  "TrackType: SFX. One short rotten groan of a dying zombie, throaty and low. Close-mic, dry, short.",
+  1.0,
+  5,
+  320
+ ],
+ "herodeath": [
+  "TrackType: SFX. A man in full plate armor collapsing on a stone floor, heavy clatter of metal, then a deep fading low boom.",
+  2.0,
+  5,
+  321
+ ],
+ "magic": [
+  "TrackType: SFX. One magic spell cast. Soft crystalline swirl with a warm deep pulse, short.",
+  1.0,
+  5,
+  322
+ ],
+ "fireball": [
+  "TrackType: SFX. One fireball launched, roaring flame whoosh moving away.",
+  1.0,
+  5,
+  323
+ ],
+ "lightning": [
+  "TrackType: SFX. One lightning strike very close, sharp electric crack with a short rumble.",
+  1.0,
+  5,
+  324
+ ],
+ "ice": [
+  "TrackType: SFX. Ice freezing and snapping, brittle frosty crackle. Close-mic, short.",
+  1.0,
+  5,
+  325
+ ],
+ "poison": [
+  "TrackType: SFX. Acid splashing on metal, bubbling hiss. Close-mic, short.",
+  1.0,
+  5,
+  326
+ ],
+ "heal": [
+  "TrackType: SFX. Gentle healing magic, soft rising airy shimmer with tiny water-like sparkles, warm.",
+  1.0,
+  5,
+  327
+ ],
+ "holy": [
+  "TrackType: SFX. Holy light descending, airy shimmering pad swell with soft bells, pure and bright, fading out.",
+  2.0,
+  5,
+  328
+ ],
+ "dark": [
+  "TrackType: SFX. A wave of dark energy, reversed deep whoosh with a hollow low growl.",
+  1.0,
+  5,
+  329
+ ],
+ "curse": [
+  "TrackType: SFX. A dark curse, low dissonant drone with creaking dry wood, unsettling, short.",
+  1.0,
+  5,
+  330
+ ],
+ "summon": [
+  "TrackType: SFX. Earth rumbling and cracking open with a dark magical burst, short.",
+  1.0,
+  5,
+  331
+ ],
+ "teleport": [
+  "TrackType: SFX. Air sucked in quickly, then one soft deep pop. Short.",
+  1.0,
+  5,
+  332
+ ],
+ "portal": [
+  "TrackType: SFX. A large magic portal opening, swirling low energy whoosh with humming stone, rising then settling.",
+  2.0,
+  5,
+  333
+ ],
+ "invisible": [
+  "TrackType: SFX. A soft reversed shimmer thinning into silence, airy, short.",
+  1.0,
+  5,
+  334
+ ],
+ "timestop": [
+  "TrackType: SFX. A sound slowing down like a tape machine stopping, sinking into a deep low drone, with one heavy clock tick.",
+  2.0,
+  5,
+  335
+ ],
+ "chest": [
+  "TrackType: SFX. A heavy old wooden chest opening, iron latch click then a short creak of the lid. Close-mic, dry.",
+  1.0,
+  5,
+  336
+ ],
+ "potion": [
+  "TrackType: SFX. A cork pulled out of a small glass bottle, a clear pop, then one quick gulp. Close-mic, dry.",
+  1.0,
+  5,
+  337
+ ],
+ "buy": [
+  "TrackType: SFX. A handful of coins put down on a wooden counter, short warm clink. Close-mic, dry.",
+  1.0,
+  5,
+  338
+ ],
+ "error": [
+  "TrackType: SFX. Two quick dull muted knocks on wood, low and short. Close-mic, dry.",
+  1.0,
+  5,
+  339
+ ],
+ "scroll": [
+  "TrackType: SFX. An old parchment scroll unrolled quickly, dry paper rustle. Close-mic.",
+  1.0,
+  5,
+  340
+ ],
+ "key": [
+  "TrackType: SFX. An iron key turning in an old lock, two clear mechanical clicks. Close-mic, dry.",
+  1.0,
+  5,
+  341
+ ],
+ "levelup": [
+  "TrackType: SFX. A rising warm energy surge that ends with one deep triumphant gong hit with a bright shimmer.",
+  2.0,
+  5,
+  342
+ ],
+ "achievement": [
+  "TrackType: SFX. One bronze gong hit with a bright shimmering tail, proud and short.",
+  2.0,
+  5,
+  343
+ ],
+ "quest": [
+  "TrackType: SFX. A heavy stone lock releasing with a thud, followed by one calm resonant bell.",
+  2.0,
+  5,
+  344
+ ],
+ "menu": [
+  "TrackType: SFX. A leather-bound book opened quickly, soft page movement. Close-mic, dry.",
+  1.0,
+  5,
+  345
+ ],
+ "hover": [
+  "TrackType: SFX. One very quiet soft tick on wood, extremely short. Close-mic, dry.",
+  1.0,
+  5,
+  346
+ ],
+ "door": [
+  "TrackType: SFX. A heavy stone door sliding shut, short grinding and a final deep thud.",
+  1.0,
+  5,
+  347
+ ],
+ "spikes": [
+  "TrackType: SFX. Iron spikes shooting out of the floor, one fast metallic scrape and stop. Close-mic, dry.",
+  1.0,
+  5,
+  348
+ ],
+ "saw": [
+  "TrackType: SFX. A large rusty circular saw blade spinning past, metallic grinding.",
+  1.0,
+  5,
+  349
+ ],
+ "snap": [
+  "TrackType: SFX. A steel bear trap snapping shut once, violent metal clamp. Close-mic, dry.",
+  1.0,
+  5,
+  350
+ ],
+ "electric": [
+  "TrackType: SFX. One short electric arc discharge, crackling and sharp. Close-mic, dry.",
+  1.0,
+  5,
+  351
+ ],
+ "lava": [
+  "TrackType: SFX. Thick mud bubbling with one slow heavy burst, hot and dense. Close-mic.",
+  1.0,
+  5,
+  352
+ ],
+ "water": [
+  "TrackType: SFX. One boot stepping into shallow water, short natural splash. Close-mic.",
+  1.0,
+  5,
+  353
+ ],
+ "fall": [
+  "TrackType: SFX. Air rushing past a falling body, then one distant dull thud far below.",
+  2.0,
+  5,
+  354
+ ],
+ "rockfall": [
+  "TrackType: SFX. Big rocks crashing onto a stone floor, heavy low impact with debris.",
+  2.0,
+  5,
+  355
+ ],
+ "torch": [
+  "TrackType: SFX. A torch catching fire, soft whoosh then a warm crackle. Close-mic.",
+  1.0,
+  5,
+  356
+ ],
+ "jump": [
+  "TrackType: SFX. One powerful heavy push off the ground with a rush of air, low and short.",
+  1.0,
+  5,
+  357
+ ],
+ "land": [
+  "TrackType: SFX. One heavy body landing on stone, compact deep thump with dust. Short, dry.",
+  1.0,
+  5,
+  358
+ ],
+ "bossfree": [
+  "TrackType: SFX. Rising glassy tension, then a bright crystal shatter, then a calm soft exhale of air fading away.",
+  3.0,
+  5,
+  359
+ ],
+ "bosslight": [
+  "TrackType: SFX. Thousands of tiny soft glass chimes floating upwards, gentle airy shimmer fading to silence.",
+  2.0,
+  5,
+  360
+ ],
+ "bosswarn": [
+  "TrackType: SFX. A low growling energy swelling up quickly and stopping abruptly, ominous warning, short.",
+  1.0,
+  5,
+  361
+ ],
+ "ringburn": [
+  "TrackType: SFX. Meat sizzling on a hot iron with a harsh electric edge, short burst. Close-mic.",
+  1.0,
+  5,
+  362
+ ]
+}
