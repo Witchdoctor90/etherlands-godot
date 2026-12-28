@@ -78,7 +78,8 @@ const HEAD_OFF: Array[String] = ["roots", "tentacles", "laser", "chain", "lunge"
 ## Shapes whose warning grows shorter as the boss grows quicker; the others last as long as they last.
 const WARNED: Array[String] = ["circle", "cone", "line", "ring", "beam", "breath", "suck"]
 ## What every floor below the first adds to a boss: its quickness, and the weight of its blows.
-const QUICKER := 0.08
+const QUICKER := 0.13
+const QUICKEST := 1.65
 const HEAVIER := 0.05
 
 ## How deep the fight is, from 0 on the first floor.
@@ -150,7 +151,7 @@ var _shield := Node2D.new()
 ## Makes it a boss of a deeper floor: quicker, heavier, and with more blows to every attack.
 func deepen(floors: int) -> void:
 	depth = maxi(floors, 0)
-	tempo = 1.0 + QUICKER * depth
+	tempo = minf(1.0 + QUICKER * depth, QUICKEST)
 	damage *= 1.0 + HEAVIER * depth
 
 

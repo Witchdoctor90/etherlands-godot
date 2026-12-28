@@ -1753,7 +1753,7 @@ func _next_stage() -> void:
 	_controls.release()
 	# Coins of a chest left shut are not lost.
 	if cells[at].has("reward"):
-		coins += cells[at]["reward"]["coins"]
+		coins += cells[at]["reward"]["coins"] * loot.thrift()
 	# The rooms of the last stage are gone with what lies in them.
 	loot.arms.clear()
 	Sound.play("portal")
@@ -2299,8 +2299,8 @@ func _reward_combo() -> void:
 		return
 	match (combo / COMBO_STEP - 1) % 3:
 		0:
-			coins += 5
-			toast("Combo x%d: +5 coins" % combo)
+			coins += 2
+			toast("Combo x%d: +2 coins" % combo)
 		1:
 			_hero.energy = minf(_hero.energy + 20, _hero.max_energy)
 			toast("Combo x%d: +20 energy" % combo)

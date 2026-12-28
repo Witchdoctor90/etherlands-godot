@@ -63,7 +63,7 @@ func _process(_delta: float) -> bool:
 			_app.act("@back")
 		_check(_app.current() == "Main" and _app.run == null, "back to menu")
 		return _finish("victory")
-	if _frame > 120000:
+	if _frame > 160000:
 		print("stuck at ", _app.run.stats() if _app.run else {}, " screen ", _app.current())
 		if _app.run:
 			print(_app.run.hero().position, " ", _app.run.hero().weapon["id"], " ", _app.run.cells[_app.run.at]["type"], " enemies ",

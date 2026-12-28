@@ -172,7 +172,7 @@ func setup(hero_id: String) -> void:
 	hp = max_hp
 	max_energy = row["energy"] * (1.0 + Talents.total(id, "energy") + Altar.total("energy"))
 	energy = max_energy
-	speed = row["speed"] * (1.0 + Talents.total(id, "speed"))
+	speed = row["speed"] * (1.0 + level + Talents.total(id, "speed"))
 	armor = row["armor"] + Talents.total(id, "armor") + Altar.total("armor")
 	crit = row["crit"] + Talents.total(id, "crit") + (0.1 if ability["passive"] == "eagle" else 0.0)
 	lifesteal = Talents.total(id, "lifesteal")

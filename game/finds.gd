@@ -39,7 +39,7 @@ func promise(info: Dictionary, reward: Dictionary) -> void:
 		"health":
 			reward["items"].append_array([loot.pick(["potion"]), loot.pick(["food"])])
 		"coins":
-			reward["coins"] += 8.0 + 3.0 * run.floor_number
+			reward["coins"] += 5.0 + 1.0 * run.floor_number
 		"risk":
 			reward["items"].append(loot.roll_passive(run.floor_number))
 			reward["items"].append_array([loot.pick(["gem"]), loot.pick(["gem"])])

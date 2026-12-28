@@ -9,7 +9,7 @@ const Save := preload("res://autoload/save_game.gd")
 const SEASON_STEP := 1000
 const PRO_PRICE := 600
 ## Heroes beyond the first, in the order they are meant to be opened; essence.
-const HERO_PRICE := {"mage": 500, "archer": 1500, "rogue": 3000, "priest": 5000, "engineer": 8000}
+const HERO_PRICE := {"mage": 1200, "archer": 2500, "rogue": 4500, "priest": 7000, "engineer": 10000}
 ## Free and PRO reward of every season level: kind, amount.
 const SEASON_FREE := [["essence", 40], ["essence", 60], ["gems", 2], ["essence", 70], ["essence", 100], ["gems", 3], ["weapon", "rare"]]
 const SEASON_PRO := [["gems", 5], ["essence", 150], ["gems", 8], ["essence", 200], ["weapon", "epic"], ["gems", 10], ["gems", 100]]

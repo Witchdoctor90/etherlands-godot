@@ -5,9 +5,9 @@ The run model is measured on the play bot (a full win: 40 fight rooms, 5 mini-bo
 5 bosses, about 25 minutes of a person). Win rates and death depth are assumptions."""
 import random
 
-ROOM = {"fight": 3, "mini": 8, "boss": 20}          # game/altar.gd
+ROOM = {"fight": 5, "mini": 12, "boss": 30}         # game/altar.gd
 ALTAR = [150, 250, 400, 650, 1000] * 8               # game/altar.gd
-HEROES = [500, 1500, 3000, 5000, 8000]               # game/meta.gd
+HEROES = [1200, 2500, 4500, 7000, 10000]              # game/meta.gd
 MASTERY = [300, 500, 800, 1200, 1700] * 6            # game/talents.gd
 RUN_MINUTES = 25.0
 FULL = 40 * ROOM["fight"] + 5 * ROOM["mini"] + 5 * ROOM["boss"]
@@ -30,7 +30,7 @@ def play(seed):
         if won:
             first_win = first_win or hours
             if level > cleared:
-                earned += 300 + 100 * level
+                earned += 150 + 100 * level
                 cleared = level
                 level = min(10, level + 1)
         essence += int(earned)

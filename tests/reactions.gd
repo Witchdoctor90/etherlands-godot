@@ -1092,7 +1092,7 @@ func _depth(hero: Node2D) -> void:
 	_run.combo = _run.COMBO_STEP
 	var coins: float = _run.coins
 	_run._reward_combo()
-	_check(_run.coins == coins + 5, "the fifth kill of a combo pays")
+	_check(_run.coins == coins + 2, "the fifth kill of a combo pays")
 	var script: GDScript = load("res://game/enemy.gd")
 	var foe: Node2D = script.new()
 	foe.setup("slime")

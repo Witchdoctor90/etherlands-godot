@@ -86,7 +86,7 @@ func _process(_delta: float) -> bool:
 			var most: float = hero.max_hp
 			_stand(2)
 			run.use()
-			_check(hero.max_hp == most + 10 and run.coins == 910, "a tonic")
+			_check(hero.max_hp == most + 8 and run.coins == 910, "a tonic")
 			hero.energy = 0.0
 			_stand(1)
 			run.use()

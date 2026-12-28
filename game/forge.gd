@@ -5,7 +5,7 @@ extends RefCounted
 const Meta := preload("res://game/meta.gd")
 const RANKS: Array[String] = ["common", "rare", "epic", "legend"]
 const FORGE_PRICE := {"rare": 300, "epic": 700, "legend": 1500}
-const FUSE_PRICE := {"rare": 80, "epic": 140, "legend": 220}
+const FUSE_PRICE := {"rare": 120, "epic": 200, "legend": 320}
 
 
 ## id -> true once forged.

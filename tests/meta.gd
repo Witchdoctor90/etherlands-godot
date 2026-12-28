@@ -36,8 +36,8 @@ func _process(_delta: float) -> bool:
 	var strong: Node = Hero.new()
 	root.add_child(strong)
 	strong.setup("knight")
-	_check(strong.max_hp == roundf(plain.max_hp * 1.2) and strong.armor == plain.armor, "of a pair one works: %s %s" % [strong.max_hp, strong.armor])
-	_check(Altar.choose("armor") and Altar.total("armor") == 10.0 and Altar.total("hp") == 0.0, "the pair is switched for free")
+	_check(strong.max_hp == roundf(plain.max_hp * 1.5) and strong.armor == plain.armor, "of a pair one works: %s %s" % [strong.max_hp, strong.armor])
+	_check(Altar.choose("armor") and Altar.total("armor") == 25.0 and Altar.total("hp") == 0.0, "the pair is switched for free")
 	_check(Altar.total("damage") > 0 and Altar.total("wind") == 0.0 and Altar.total("guard") > 0, "other pairs keep their own choice")
 	_check(Altar.choose("hp") and Altar.total("hp") > 0, "and switched back")
 	_check(Talents.points("knight") == 0, "no points without mastery")
@@ -55,7 +55,7 @@ func _process(_delta: float) -> bool:
 	save.data["cleared"] = 0
 	for id: String in Meta.HERO_PRICE:
 		_check(Meta.unlock(id), "unlocked " + id)
-	_check(before - save.data["essence"] == 18000, "heroes cost 18 000")
+	_check(before - save.data["essence"] == 25200, "heroes cost 25 200")
 	print("meta: errors=%d" % _errors)
 	quit(_errors)
 	return true

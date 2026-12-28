@@ -31,10 +31,10 @@ func _process(_delta: float) -> bool:
 	hero.hp = 10
 	shop.act("brew", "0")
 	shop.act("brew", "0")
-	_check(hero.hp == 35 and run.coins == 960, "potion heals 25 for 40, once")
+	_check(hero.hp == 28 and run.coins == 960, "potion heals 18 for 40, once")
 	var most: float = hero.max_hp
 	shop.act("brew", "2")
-	_check(hero.max_hp == most + 10 and run.coins == 870, "a tonic stays")
+	_check(hero.max_hp == most + 8 and run.coins == 870, "a tonic stays")
 	hero.max_hp = most
 	run.coins = 960
 	here["type"] = was
@@ -51,10 +51,10 @@ func _process(_delta: float) -> bool:
 	_check(run.coins == before_buying - shop.wares()[0]["price"], "a weapon is sold once")
 	_check(shop.act("upgrade", "") == "SmithDone" and run.weapon_level == 1, "smith upgrades")
 	shop.act("bless", "hp")
-	_check(hero.max_hp == 120, "blessing adds health")
+	_check(hero.max_hp == 84, "blessing adds health")
 	shop.act("bless", "damage")
 	shop.act("mystic", "")
-	_check(is_equal_approx(run.damage_bonus, 1.5 * 2.0) and hero.max_hp == 80, "damage bonuses stack")
+	_check(is_equal_approx(run.damage_bonus, 1.5 * 2.0) and hero.max_hp == 56, "damage bonuses stack")
 	shop.act("bless", "weapon")
 	_check(run.loot.arms.size() == 1 and root.get_node("Data").weapons[run.loot.arms[0][1]]["rarity"] == "legend", "the oracle gives a legendary weapon")
 	run.loot.discard_arms()
@@ -70,7 +70,7 @@ func _process(_delta: float) -> bool:
 	run.cells[run.at].erase("offers")
 	var before: float = run.coins
 	shop.act("secret", "")
-	_check(run.coins == before + 80, "stash pays")
+	_check(run.coins == before + 40, "stash pays")
 	shop.act("take", shop.offers()[1])
 	_check(run.weapon_level == 0, "a new weapon starts unupgraded")
 	for id in ["SmithRoom", "Oracle", "Captive", "Mystic", "Secret", "FloorChest"]:
@@ -111,7 +111,7 @@ func _process(_delta: float) -> bool:
 	var Boons := load("res://game/boons.gd")
 	var health: float = hero.max_hp
 	Boons.apply(run, "skin")
-	_check(hero.max_hp == health + 24 and hero.hp == hero.max_hp, "stone skin")
+	_check(hero.max_hp == health + 17 and hero.hp == hero.max_hp, "stone skin")
 	Boons.apply(run, "siphon")
 	_check(hero.energy_scale == 0.5, "siphon halves the cost")
 	var bonus: float = run.damage_bonus

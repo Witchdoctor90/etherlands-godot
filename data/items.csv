@@ -1,17 +1,17 @@
 id,name,kind,effect,value,rarity
 it-eq-01,Iron Helm,equip,armor,8,common
 it-eq-02,Golden Helm,equip,armor,14,epic
-it-eq-03,Bone Helm,equip,hp,9,rare
+it-eq-03,Bone Helm,equip,hp,7,rare
 it-eq-04,Plate Cuirass,equip,armor,20,epic
 it-eq-05,Mithril Armor,equip,armor,30,legend
-it-eq-06,Leather Armor,equip,hp,7,common
+it-eq-06,Leather Armor,equip,hp,5,common
 it-eq-07,Boots,equip,speed,0.08,common
 it-eq-08,Iron Boots,equip,armor,6,common
 it-eq-09,Gold Ring,equip,greed,0.2,rare
 it-eq-10,Magic Ring,equip,damage,0.1,rare
-it-eq-11,Amulet,equip,hp,12,rare
+it-eq-11,Amulet,equip,hp,9,rare
 it-eq-12,Bone Amulet,equip,lifesteal,0.02,epic
-it-eq-13,Belt,equip,hp,6,common
+it-eq-13,Belt,equip,hp,4,common
 it-eq-14,Mage Cloak,equip,energy,18,rare
 it-eq-15,Shadow Cloak,equip,cooldown,0.15,epic
 it-eq-16,Gloves,equip,rate,0.08,common
@@ -25,7 +25,7 @@ it-eq-23,Bracer,equip,crit,0.05,common
 it-eq-24,Magic Bracer,equip,rate,0.15,epic
 it-rel-clover,Four-leaf Clover,relic,crit,0.08,rare
 it-rel-horseshoe,Horseshoe,relic,greed,0.3,rare
-it-rel-heartc,Heart Container,relic,hp,18,epic
+it-rel-heartc,Heart Container,relic,hp,13,epic
 it-rel-eye,Seer Eye,relic,crit,0.12,epic
 it-rel-feather,Wind Feather,relic,speed,0.12,rare
 it-rel-hourglass,Hourglass Charm,relic,cooldown,0.2,epic
@@ -42,7 +42,7 @@ it-rel-candle,Candle,relic,regen,0.5,rare
 it-rel-wing,Wing,relic,speed,0.1,common
 it-rel-fang,Fang,relic,damage,0.15,epic
 it-rel-coinc,Lucky Coin,relic,greed,0.25,rare
-it-rel-pawn,Pawn,relic,hp,5,common
+it-rel-pawn,Pawn,relic,hp,4,common
 it-rel-flame,Eternal Flame,relic,regen,1,legend
 it-rel-star,Falling Star,relic,damage,0.25,legend
 it-pot-01,Small Health Potion,potion,heal,0.15,common

@@ -10,11 +10,11 @@ const Forge := preload("res://game/forge.gd")
 const Difficulty := preload("res://game/difficulty.gd")
 const HEAL_PRICE := 45
 const POTION_PRICE := 40
-const POTION_HEALS := 25
+const POTION_HEALS := 18
 const ELIXIR_PRICE := 55
 ## Lasts for the run, so it costs more than what is drunk and gone.
 const TONIC_PRICE := 90
-const TONIC_GIVES := 10
+const TONIC_GIVES := 8
 const SMITH_PRICE := 75
 const SPIRIT_OFFERS := {"orb": ["STRANGE ORB", "Give me a third of your max HP, and strike twice as hard."],
 	"phoenix": ["THE PHOENIX", "When you fall: rise at full health, burn all foes, +50% damage."],
@@ -23,8 +23,8 @@ const SPIRIT_OFFERS := {"orb": ["STRANGE ORB", "Give me a third of your max HP, 
 	"seraph": ["THE SERAPH", "A blessed shield blocks a hit every 5 s."]}
 ## The only spirit that takes something, and so the only one that can be refused.
 const ASKING := ["orb"]
-const WEAPON_PRICE := {"common": 90, "rare": 120, "epic": 150, "legend": 180}
-const ITEM_PRICE := {"common": 70, "rare": 100, "epic": 140, "legend": 200}
+const WEAPON_PRICE := {"common": 240, "rare": 300, "epic": 380, "legend": 500}
+const ITEM_PRICE := {"common": 120, "rare": 160, "epic": 220, "legend": 300}
 
 var run: Node
 var _item := ""
@@ -129,7 +129,7 @@ func screen(id: String) -> Dictionary:
 				[["Upgrade  %d" % _smith_price(), "@do:upgrade"], ["Leave", "@resume"]], "por-folk-smith")
 		"Oracle":
 			return _data("THE ORACLE SPEAKS", ["Choose one blessing for this run."],
-				[["+60 max HP", "@do:bless:hp"], ["+50% damage", "@do:bless:damage"], ["Legendary weapon", "@do:bless:weapon"]], "por-myst-oracle")
+				[["+42 max HP", "@do:bless:hp"], ["+50% damage", "@do:bless:damage"], ["Legendary weapon", "@do:bless:weapon"]], "por-myst-oracle")
 		"Captive":
 			var held: Dictionary = Captives.ALL[prisoner()]
 			return _data(held["title"], [held["plea"]], [["Set free", "@do:free"], ["Leave", "@resume"]], held["portrait"])
@@ -145,7 +145,7 @@ func screen(id: String) -> Dictionary:
 		"CurseOffer":
 			return _data("CURSE", ["A gift with a price."], [["Accept", "@do:curse"], ["Decline", "@resume"]], "ic-curse-01")
 		"Secret":
-			return _data("SECRET STASH", ["A pile of forgotten coins."], [["Take 80 coins", "@do:secret"]], "it-coin-gold")
+			return _data("SECRET STASH", ["A pile of forgotten coins."], [["Take 40 coins", "@do:secret"]], "it-coin-gold")
 		"FloorChest":
 			var buttons := []
 			for weapon: String in offers():
@@ -251,8 +251,8 @@ func _act(command: String, argument: String) -> String:
 			cell["brews_sold"] = cell.get("brews_sold", []) + [slot]
 		"bless":
 			if argument == "hp":
-				hero.max_hp += 60
-				hero.heal(60)
+				hero.max_hp += 42
+				hero.heal(42)
 			elif argument == "damage":
 				run.damage_bonus *= 1.5
 			else:
@@ -350,7 +350,7 @@ func _act(command: String, argument: String) -> String:
 		"curse":
 			run.accept_curse()
 		"secret":
-			run.coins += 80
+			run.coins += 40
 			run.use_feature()
 			_clear_feature()
 		"take":

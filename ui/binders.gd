@@ -1828,7 +1828,7 @@ func _Oracle() -> void:
 		View.on(View.above(view.first(label), "pn"), "@do:bless:" + cards[label])
 	_text("Storm touch", "Battle fury")
 	_text("Attacks chain lightning", "+50% damage")
-	_text("+30 max HP", "+60 max HP")
+	_text("+30 max HP", "+42 max HP")
 	_text("Far sight", "Fated arm")
 	_text("Reveal the whole map", "A legendary weapon")
 	_picture(view.by_class("ic")[2], "bl-13")
@@ -1910,7 +1910,7 @@ func _Mystic() -> void:
 
 
 func _Secret() -> void:
-	_dialog("it-coin-gold", "it-coin-gold", "SECRET STASH", "A pile of forgotten coins.", "Take 80 coins", "@do:secret", false)
+	_dialog("it-coin-gold", "it-coin-gold", "SECRET STASH", "A pile of forgotten coins.", "Take 40 coins", "@do:secret", false)
 
 
 ## The bookie's three bets, on the oracle's three cards.

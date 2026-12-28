@@ -9,7 +9,9 @@ const Beacon := preload("res://game/beacon.gd")
 const RARITY := {"common": Color("d8d0f5"), "rare": Color("27d3f5"), "epic": Color("ff4fc0"), "legend": Color("ffe45e")}
 const DROP_CHANCE := 0.06
 ## Coins picked up count for this much of their face value.
-const COIN_SHARE := 0.2
+const COIN_SHARE := 0.1
+## Coins a foe leaves for every point of what it cost to place.
+const COIN_OF_FOE := 0.14
 const ENERGY_CHANCE := 0.2
 const BOOST_TIME := 10.0
 ## Fresh loot lies for a moment, so that it is seen before it is taken.
@@ -161,7 +163,7 @@ func mote(sprite: String, where: Vector2) -> void:
 
 ## In a fight only energy falls; the rest waits for the chest that closes it.
 func drop_from_enemy(enemy: Node2D) -> void:
-	run.spoils["coins"] += enemy.cost * 0.3
+	run.spoils["coins"] += enemy.cost * COIN_OF_FOE
 	if enemy.is_boss:
 		return
 	if run.random.randf() < ENERGY_CHANCE * (2.0 if run.boons.has("scavenger") else 1.0):
@@ -170,6 +172,11 @@ func drop_from_enemy(enemy: Node2D) -> void:
 		var roll: float = run.random.randf()
 		var kinds: Array = ["food", "potion"] if roll < 0.55 else ["orb"] if roll < 0.8 else ["loot"] if roll < 0.97 else ["scroll"]
 		run.spoils["items"].append(pick(kinds))
+
+
+## Deeper floors hold more foes, not more gold: any floor pays for about half a weapon.
+func thrift() -> float:
+	return float(Data.floors["1"]["budget"]) / float(Data.floors[str(clampi(run.floor_number, 1, Data.floors.size()))]["budget"])
 
 
 func hero_weapons() -> Array:
@@ -288,7 +295,7 @@ func apply(id: String, coins := -1.0) -> void:
 		return
 	match item["effect"]:
 		"coins":
-			run.coins += (value if coins < 0 else coins) * COIN_SHARE * (1.0 + hero.greed)
+			run.coins += (value if coins < 0 else coins) * COIN_SHARE * thrift() * (1.0 + hero.greed)
 		"heal":
 			hero.heal(hero.max_hp * value, "found")
 			run.feedback("fb-heal")

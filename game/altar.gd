@@ -9,18 +9,18 @@ const COSTS: Array[int] = [150, 250, 400, 650, 1000]
 const NODES := {
 	"damage": ["Might", "+2% damage", 0.02, "sword"],
 	"wind": ["Second wind", "Rise once with +5% HP", 0.05, "leaf"],
-	"hp": ["Vigour", "+4% max HP", 0.04, "heart"],
-	"armor": ["Bulwark", "+2 armor", 2.0, "armor"],
+	"hp": ["Vigour", "+10% max HP", 0.1, "heart"],
+	"armor": ["Bulwark", "+5 armor", 5.0, "armor"],
 	"energy": ["Focus", "+6% energy", 0.06, "bolt"],
 	"healing": ["Mending", "+8% healing", 0.08, "potion"],
-	"coins": ["Purse", "+25 start coins", 25.0, "coin"],
+	"coins": ["Purse", "+15 start coins", 15.0, "coin"],
 	"luck": ["Fortune", "+4% rarer weapons", 0.04, "star"],
 	"guard": ["Blade guard", "+1 shot cut per swing", 1.0, "shieldp"],
 }
 ## Only one node of a pair works at a time; both can be owned, and switching is free.
 const PAIRS: Array[Array] = [["damage", "wind"], ["hp", "armor"], ["energy", "healing"], ["coins", "luck"]]
 ## Essence for a cleared room; a level of difficulty adds a tenth.
-const ROOM := {"fight": 3, "mini": 8, "boss": 20}
+const ROOM := {"fight": 5, "mini": 12, "boss": 30}
 const PER_LEVEL := 0.1
 
 
@@ -100,4 +100,4 @@ static func room_essence(type: String, level: int) -> int:
 
 ## Paid once, for the first victory on a level of difficulty.
 static func first_win(level: int) -> int:
-	return 300 + 100 * level
+	return 150 + 100 * level

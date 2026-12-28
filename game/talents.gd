@@ -80,7 +80,7 @@ static func total(hero: String, effect: String) -> float:
 	return result
 
 
-## Levels add 1% health and damage each, up to 10%.
+## Levels add 1% health, damage and speed each, up to 10%.
 static func level_bonus() -> float:
 	return minf(0.01 * (Save.level_for(SaveGame.data["xp"]) - 1), 0.1)
 
