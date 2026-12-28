@@ -17,7 +17,7 @@
  "quest": "p",
  "menu": "p",
  "door": "p",
- "magic": "p",
+ "magic": "l",
  "lightning": "p",
  "electric": "l",
  "torch": "l",
