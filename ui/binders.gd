@@ -236,6 +236,7 @@ func _Main() -> void:
 	var start: Dictionary = view.first("Start run")
 	while not start.has("on") and not start["up"].is_empty():
 		start = start["up"]
+	view.set_text(view.first("Start run"), "Start")
 	View.on(start, "@lobby")
 	var waiting := Meta.todays_quests().filter(func(id: String) -> bool: return Meta.quest_claimable(id)).size() + int(Meta.login_ready())
 	var counts := {"Daily quests": waiting, "Mail": Meta.unread(), "Achievements": Meta.unclaimed()}
@@ -2165,4 +2166,6 @@ func _NewRecord() -> void:
 	_text("Deepest floor: 5-1", "Deepest floor: " + values.get("floor", "1-1"))
 	var before: int = values.get("best_before", 0)
 	_text("Previous best: 4-3", "Previous best: %d-%d" % [before / 10, before % 10] if before > 0 else "Your first record")
-	View.on(view.first("Back to menu"), "@menu")
+	var home := view.first("Back to menu")
+	view.set_text(home, "Continue")
+	View.on(home, "@home")

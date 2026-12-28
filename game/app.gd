@@ -173,6 +173,8 @@ func act(action: String) -> void:
 			open_menu()
 		"@lobby":
 			open_lobby()
+		"@home":
+			come_home()
 		"@resume":
 			resume()
 		"@back":
@@ -372,7 +374,7 @@ func _after(id: String) -> void:
 		"RunChest":
 			next = "NewRecord" if _result.get("depth", 0) > _result.get("best_before", 0) else ""
 	if next.is_empty():
-		open_menu()
+		come_home()
 	else:
 		open(next)
 
@@ -416,6 +418,20 @@ func open_menu() -> void:
 	Sound.muffle(false)
 	stack = ["Main"]
 	_show()
+	_tell_news()
+
+
+## After a run the hero stands in the hall again, by the way down, and not in the main menu.
+func come_home() -> void:
+	_leave_hall()
+	open_lobby()
+	_tell_news()
+	# What there is to tell covers the hall; closing it leads back there.
+	if not stack.is_empty():
+		lobby.set_active(false)
+
+
+func _tell_news() -> void:
 	# Asked once, when the game has been won often enough to have an opinion on.
 	if int(SaveGame.data["wins"]) >= RATE_AFTER and not SaveGame.data.get("rated", false):
 		SaveGame.data["rated"] = true
@@ -430,7 +446,7 @@ func _on_offline() -> void:
 		open("ConnectionLost")
 
 
-## A toast for achievements completed since the last visit to the menu.
+## A toast for achievements completed since the last visit to the menu or the hall.
 func _announce() -> void:
 	var steps := Unlocks.fresh()
 	if not steps.is_empty():

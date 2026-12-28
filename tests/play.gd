@@ -55,13 +55,13 @@ func _process(_delta: float) -> bool:
 		for i in 12:
 			var id: String = _app.current()
 			steps.append(id)
-			if id in ["Main", "AchievementToast"]:
+			if id in ["", "Main", "NewInPool", "RateGame", "AchievementToast"]:
 				break
-			_app.act({"RunVictory": "RunStats", "RunStats": "RunRewards", "RunChest": "@take_reward", "NewRecord": "@menu"}.get(id, "@next"))
+			_app.act({"RunVictory": "RunStats", "RunStats": "RunRewards", "RunChest": "@take_reward", "NewRecord": "@home"}.get(id, "@next"))
 		print("after the run: ", steps)
-		if _app.current() == "AchievementToast":
+		if _app.current() != "":
 			_app.act("@back")
-		_check(_app.current() == "Main" and _app.run == null, "back to menu")
+		_check(_app.current() == "" and _app.lobby != null and _app.lobby.visible and _app.run == null, "back in the hall: " + _app.current())
 		return _finish("victory")
 	if _frame > 160000:
 		print("stuck at ", _app.run.stats() if _app.run else {}, " screen ", _app.current())
