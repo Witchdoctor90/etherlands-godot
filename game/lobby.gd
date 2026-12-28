@@ -158,7 +158,7 @@ func _build_heroes() -> void:
 	for i in others.size():
 		var id: String = others[i]
 		var open := Meta.unlocked(id)
-		var node := _station(Skins.strip(id, "idle"), places[i], String(Data.heroes[id]["name"]).to_upper(), "PICK" if open else "UNLOCK",
+		var node := _station(Skins.strip(id, "idle"), places[i], String(Data.heroes[id]["name"]).to_upper(), "PICK" if open else "UNLOCK" if Meta.heroes_open() else "LOCKED",
 			"@hero:" + id if open else "@locked:" + id, "")
 		node.scale = Vector2.ONE * 4.0 / 3.0
 		if not open:
@@ -230,7 +230,7 @@ static func _waits(action: String) -> bool:
 		"@tutorial":
 			return not SaveGame.data.get("tutorial_seen", false)
 		"@room:heroes":
-			return Meta.HERO_PRICE.keys().any(func(id: String) -> bool: return not Meta.unlocked(id) and Meta.HERO_PRICE[id] <= essence)
+			return Meta.heroes_open() and Meta.HERO_PRICE.keys().any(func(id: String) -> bool: return not Meta.unlocked(id) and Meta.HERO_PRICE[id] <= essence)
 	return false
 
 

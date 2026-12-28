@@ -355,6 +355,12 @@ func _HeroLocked() -> void:
 	_stats(hero)
 	var button: Dictionary = view.first("Unlock")
 	View.on(button, "@unlock" if have >= price else "NotEnoughCoins")
+	if not Meta.heroes_open():
+		_text("Pay with essence from your runs.", "Finish the dungeon as the Knight first.")
+		_text("ESSENCE", "THE DUNGEON")
+		_text("%s / %s" % [_number(mini(have, price)), _number(price)], "0 / 1")
+		view.set_bar(_bars()[-1], 0.0)
+		View.hide_node(button)
 
 
 func _HeroUnlocked() -> void:

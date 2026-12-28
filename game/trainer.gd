@@ -539,6 +539,9 @@ func _tab_account() -> void:
 	_add("Good ending: " + ("seen" if SaveGame.data.get("good_ending", false) else "not seen"), func() -> void:
 		SaveGame.data["good_ending"] = not SaveGame.data.get("good_ending", false)
 		SaveGame.save())
+	_add("Heroes: " + ("for sale" if Meta.heroes_open() else "shut until the first win"), func() -> void:
+		SaveGame.data["cleared"] = -1 if Meta.heroes_open() else 0
+		SaveGame.save())
 	_add("Unlock all heroes", func() -> void:
 		for id: String in Data.heroes:
 			Meta.section("heroes")[id] = true

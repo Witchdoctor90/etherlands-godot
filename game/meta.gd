@@ -348,8 +348,13 @@ static func unlocked(hero: String) -> bool:
 	return not HERO_PRICE.has(hero) or section("heroes").has(hero)
 
 
+## The others can be won over only after the first passage of the dungeon, when the knight has taken the throne.
+static func heroes_open() -> bool:
+	return int(SaveGame.data.get("cleared", -1)) >= 0
+
+
 static func unlock(hero: String) -> bool:
-	if unlocked(hero) or not pay(HERO_PRICE[hero]):
+	if unlocked(hero) or not heroes_open() or not pay(HERO_PRICE[hero]):
 		return false
 	section("heroes")[hero] = true
 	save()

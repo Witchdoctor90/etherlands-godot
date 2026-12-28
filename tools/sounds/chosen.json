@@ -71,7 +71,7 @@
  "water": "e",
  "block": "c",
  "clang": "c",
- "ghost": "c",
+ "ghost": "1",
  "herodeath": "c",
  "teleport": "c"
 }

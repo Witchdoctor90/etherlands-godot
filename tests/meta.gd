@@ -50,6 +50,9 @@ func _process(_delta: float) -> bool:
 			_check(Talents.learn("knight", row["id"]), "learnt " + row["id"])
 	_check(Talents.points("knight") == 0, "18 points buy the whole tree")
 	before = save.data["essence"]
+	save.data["cleared"] = -1
+	_check(not Meta.unlock("mage") and not Meta.unlocked("mage") and save.data["essence"] == before, "no other hero before the first win")
+	save.data["cleared"] = 0
 	for id: String in Meta.HERO_PRICE:
 		_check(Meta.unlock(id), "unlocked " + id)
 	_check(before - save.data["essence"] == 18000, "heroes cost 18 000")
