@@ -20,7 +20,7 @@ static func queue(boss: Node2D, move: String, enraged: bool) -> bool:
 		return false
 	match move:
 		"shards":
-			for i in (6 if enraged else 4):
+			for i in boss.times(6 if enraged else 5):
 				_add(boss, 0.15 if i == 0 else 0.3, "shard", i)
 			_add(boss, 1.0, "wait")
 		"souls":
@@ -28,23 +28,23 @@ static func queue(boss: Node2D, move: String, enraged: bool) -> bool:
 				_add(boss, 0.2 if i == 0 else 1.3, "wall", i)
 			_add(boss, 1.0, "wait")
 		"scythe":
-			for i in (3 if enraged else 2):
+			for i in boss.times(3 if enraged else 2):
 				_add(boss, 0.15 if i == 0 else 0.35, "scythe", i)
 				_add(boss, 0.8, "blink", i)
 		"spit":
-			for i in (5 if enraged else 3):
+			for i in boss.times(5 if enraged else 3):
 				_add(boss, 0.15 if i == 0 else 0.45, "spit", i)
 			_add(boss, 0.7, "wait")
 		"vortex":
 			_add(boss, 0.2, "vortex")
 			_add(boss, 1.6, "wait")
 		"ram":
-			for i in (4 if enraged else 3):
+			for i in boss.times(4 if enraged else 3):
 				_add(boss, 0.15 if i == 0 else 0.25, "sight_far", i)
 				_add(boss, 0.7, "thrust_far", i)
 				_add(boss, 0.95, "wait")
 		"stomp":
-			for i in (5 if enraged else 4):
+			for i in boss.times(5 if enraged else 4):
 				_add(boss, 0.2 if i == 0 else 0.5, "stomp", i)
 			_add(boss, 1.0, "wait")
 		"spears":
@@ -69,7 +69,7 @@ static func queue(boss: Node2D, move: String, enraged: bool) -> bool:
 			_add(boss, 3.8 if enraged else 3.1, "wait")
 		"spores":
 			_add(boss, 0.15, "spores")
-			for i in (6 if enraged else 4):
+			for i in boss.times(6 if enraged else 5):
 				_add(boss, 0.3, "shroom", i)
 			_add(boss, 1.2, "wait")
 		"goldrain":
@@ -77,8 +77,8 @@ static func queue(boss: Node2D, move: String, enraged: bool) -> bool:
 				_add(boss, 0.15 if i == 0 else 0.12, "gold", i)
 			_add(boss, 1.0, "wait")
 		"tentacles":
-			for i in (4 if enraged else 3):
-				_add(boss, 0.15 if i == 0 else 0.75, "tentacle", i)
+			for i in boss.times(4 if enraged else 3):
+				_add(boss, 0.15 if i == 0 else 0.6, "tentacle", i)
 			_add(boss, 0.9, "wait")
 		"eyes":
 			for i in (3 if enraged else 2):
@@ -99,7 +99,7 @@ static func play(boss: Node2D, hero: Node2D, what: String, index: int) -> void:
 	var toward: Vector2 = at.direction_to(hero.position)
 	match what:
 		"shard":
-			var spot: Vector2 = boss.ahead(hero, 0.8) if index % 2 == 0 else _scattered(hero.position, 0.0, 50.0)
+			var spot: Vector2 = hero.position
 			boss.tell.emit({"kind": "circle", "position": spot, "radius": 24.0, "fill": 0.9, "damage": damage * 0.8})
 			# The crystal stays where it fell; from the second phase on it bursts later.
 			if index % 2 == 0:
@@ -114,11 +114,11 @@ static func play(boss: Node2D, hero: Node2D, what: String, index: int) -> void:
 			while y <= 248.0:
 				if absf(y - gap) > 22.0:
 					boss.shoot.emit(boss.projectile(), Vector2(458.0 if right else 22.0, y),
-						Vector2.LEFT if right else Vector2.RIGHT, 95.0, damage * 0.6, "")
+						Vector2.LEFT if right else Vector2.RIGHT, 95.0 * boss.tempo, damage * 0.6, "")
 				y += 14.0
 		"scythe":
 			Sound.play("sword")
-			boss.tell.emit({"kind": "cone", "position": at, "radius": 165.0, "half": 1.25, "direction": boss.lead(hero, 0.6), "fill": 0.75, "damage": damage})
+			boss.tell.emit({"kind": "cone", "position": at, "radius": 165.0, "half": 1.25, "direction": toward, "fill": 0.75, "damage": damage})
 		"blink":
 			Sound.play("teleport")
 			var behind: Vector2 = hero.position + toward * 60.0
@@ -127,8 +127,7 @@ static func play(boss: Node2D, hero: Node2D, what: String, index: int) -> void:
 			boss.position = behind
 		"spit":
 			Sound.play("bossattack")
-			var turns := [-0.6, 0.0, 0.6, -0.3, 0.3]
-			var way: Vector2 = boss.lead(hero, 0.5).rotated(turns[index % turns.size()])
+			var way := toward
 			boss.tell.emit({"kind": "cone", "position": at, "radius": 150.0, "half": 0.3, "direction": way, "fill": 0.6, "damage": damage * 0.8})
 			_later(boss, {"kind": "puddle", "position": at + way * 100.0, "radius": 24.0, "fill": 6.0, "harm": damage * 0.4,
 				"sprite": "dec-pud-acid"}, 0.62)
@@ -138,7 +137,6 @@ static func play(boss: Node2D, hero: Node2D, what: String, index: int) -> void:
 				boss.tell.emit({"kind": "chaser", "position": at + Vector2.from_angle(TAU * i / 3.0) * 30.0, "radius": 18.0,
 					"speed": 48.0 + 8.0 * i, "fill": 4.5, "harm": damage * 0.6, "sprite": "fx-tornado"})
 		"sight_far":
-			toward = boss.lead(hero, 0.7)
 			boss._aimed_lunge = toward
 			boss.tell.emit({"kind": "line", "position": at, "direction": toward, "length": _to_wall(at, toward), "width": 36.0,
 				"fill": 0.7, "damage": damage})
@@ -166,7 +164,7 @@ static func play(boss: Node2D, hero: Node2D, what: String, index: int) -> void:
 			var from := at + Vector2(0, -boss.radius)
 			for arm in (3 if enraged else 2):
 				boss.shoot.emit(boss.projectile(), from, Vector2.from_angle(index * 0.27 + TAU * arm / (3 if enraged else 2)),
-					80.0, damage * 0.5, "")
+					80.0 * boss.tempo, damage * 0.5, "")
 		"breath":
 			Sound.play("roar")
 			var side := 1.0 if index == 0 else -1.0
@@ -190,15 +188,16 @@ static func play(boss: Node2D, hero: Node2D, what: String, index: int) -> void:
 				boss.tell.emit({"kind": "chaser", "position": at + Vector2.from_angle(TAU * i / 3.0) * 34.0, "radius": 26.0,
 					"speed": 24.0 + 6.0 * i, "fill": 5.0, "harm": damage * 0.4, "sprite": "fx-wx-spore"})
 		"shroom":
-			boss.tell.emit({"kind": "circle", "position": boss.ahead(hero, 1.0) if index % 2 == 0 else _scattered(hero.position, 0.0, 60.0),
+			boss.tell.emit({"kind": "circle", "position": hero.position,
 				"radius": 30.0, "fill": 1.1, "damage": damage * 0.8})
 		"gold":
-			var spot: Vector2 = boss.ahead(hero, 0.85) if index % 4 == 0 else hero.position if index % 4 == 2 else Vector2(randf_range(30.0, 450.0), randf_range(32.0, 244.0))
+			# Every other coin is meant for the hero, the rest fill the room.
+			var spot: Vector2 = hero.position if index % 2 == 0 else Vector2(randf_range(30.0, 450.0), randf_range(32.0, 244.0))
 			boss.tell.emit({"kind": "circle", "position": spot, "radius": 24.0, "fill": 0.85, "damage": damage * 0.7})
 		"tentacle":
 			Sound.play("bossattack")
-			# Two arms from the walls, crossing where the hero will be.
-			var cross: Vector2 = boss.ahead(hero, 0.65)
+			# Two arms from the walls, crossing under the hero.
+			var cross: Vector2 = hero.position
 			var first := randf() * TAU
 			for i in 2:
 				var way := Vector2.from_angle(first + i * 1.6)
@@ -211,7 +210,7 @@ static func play(boss: Node2D, hero: Node2D, what: String, index: int) -> void:
 			for i in (4 if enraged else 3):
 				var eye: Vector2 = (hero.position + Vector2.from_angle(first + TAU * i / (4 if enraged else 3)) * 120.0) \
 					.clamp(Vector2(30, 32), Vector2(450, 244))
-				boss.tell.emit({"kind": "beam", "position": eye, "direction": eye.direction_to(boss.ahead(hero, 0.9 if i % 2 == 0 else 0.0)), "length": 300.0,
+				boss.tell.emit({"kind": "beam", "position": eye, "direction": eye.direction_to(hero.position), "length": 300.0,
 					"width": 12.0, "spin": 0.3, "fill": 1.0, "life": 0.7, "damage": damage * 0.8, "sprite": "void-eye"})
 
 
@@ -274,14 +273,12 @@ static func ambient(boss: Node2D, hero: Node2D) -> void:
 			var corner: Vector2 = CORNERS[boss._blows % CORNERS.size()]
 			boss.tell.emit({"kind": "wave", "position": corner, "radius": 520.0, "speed": 90.0, "damage": damage * 0.5})
 		"mammoth":
-			for i in 2:
-				var spot: Vector2 = boss.ahead(hero, 0.9) if i == 0 else _scattered(hero.position, 20.0, 70.0)
-				boss.tell.emit({"kind": "circle", "position": spot, "radius": 22.0, "fill": 1.0, "damage": damage * 0.5})
+			boss.tell.emit({"kind": "circle", "position": hero.position, "radius": 22.0, "fill": 1.0, "damage": damage * 0.5})
 		"archivist":
 			_shelves(boss)
 		"mech":
 			var corner: Vector2 = CORNERS[boss._blows % CORNERS.size()]
-			boss.shoot.emit(boss.projectile(), corner, corner.direction_to(boss.ahead(hero, corner.distance_to(hero.position) / 120.0 * 0.8)), 120.0, damage * 0.5, "")
+			boss.shoot.emit(boss.projectile(), corner, corner.direction_to(boss.ahead(hero, corner.distance_to(hero.position) / 120.0 * 0.8)), 120.0 * boss.tempo, damage * 0.5, "")
 
 
 ## Shelves that stand for a while, then turn up somewhere else.
@@ -297,11 +294,6 @@ static func _shelves(boss: Node2D) -> void:
 static func _later(boss: Node2D, shape: Dictionary, delay: float) -> void:
 	var phase: int = boss.phase
 	boss._later.append([delay, shape, phase])
-
-
-static func _scattered(around: Vector2, near: float, far: float) -> Vector2:
-	var spot := around + Vector2.from_angle(randf() * TAU) * randf_range(near, far)
-	return spot.clamp(Vector2(26, 28), Vector2(454, 248))
 
 
 ## How far it is to the wall in a direction.

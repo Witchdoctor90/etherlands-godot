@@ -44,8 +44,8 @@ const OTHER_NAMES := {
 	"slime": [{"atk": "jump", "shoot": "spit", "ult": "split"}, {"atk": "rjump", "shoot": "rspit", "ult": "rburst"}, {}],
 }
 ## How a move is drawn: a blow at the ground, something thrown, or a great cast. "move:pose" in the table says otherwise.
-const POSES := {"atk": ["paws", "smash", "lunge", "charge", "ram", "stomp", "scythe", "hops", "tentacles"],
-	"shoot": ["aimed", "tomes", "spit", "breath", "laser", "eyes", "souls", "shards"]}
+const POSES := {"atk": ["paws", "smash", "lunge", "charge", "ram", "stomp", "scythe", "hops", "tentacles", "halves", "crawl", "pounce"],
+	"shoot": ["aimed", "tomes", "spit", "breath", "laser", "eyes", "souls", "shards", "snipe"]}
 ## Moves that go on for a while: the body holds the middle of its cast until they are over.
 const HELD: Array[String] = ["laser", "breath", "tomes"]
 ## Brushing against it costs less than being struck.
@@ -65,15 +65,26 @@ const DASH_PAUSE := 0.3
 ## Share of the health taken off for every orb of energy it sheds.
 const SHED_SHARE := {"boss": 0.035, "mini": 0.09}
 
-## How far from the hero each move works best: nearest and farthest.
-const REACHES := {"paws": [0, 95], "smash": [0, 100], "scythe": [0, 150], "stomp": [0, 140], "wave": [0, 150], "ring": [0, 170],
-	"hops": [50, 170], "breath": [30, 170], "spit": [40, 150], "roots": [60, 300], "lunge": [60, 190], "pull": [70, 260], "chain": [70, 260],
-	"charge": [90, 260], "ram": [110, 420], "aimed": [90, 420], "laser": [100, 420], "tomes": [90, 420], "souls": [90, 420],
-	"rain": [80, 420], "shards": [80, 420], "goldrain": [80, 420], "eyes": [80, 420], "spears": [60, 420], "tentacles": [80, 420]}
+## How far from the hero each move can strike: nearest and farthest. Out of these it is not used at all.
+const REACHES := {"paws": [0, 95], "halves": [0, 120], "smash": [0, 145], "scythe": [0, 155], "stomp": [0, 230], "wave": [0, 220],
+	"ring": [0, 230], "hops": [40, 420], "breath": [0, 180], "spit": [0, 145], "roots": [40, 330], "lunge": [40, 200], "pull": [60, 420],
+	"chain": [50, 420], "charge": [80, 240], "ram": [90, 420], "aimed": [60, 420], "laser": [60, 420], "tomes": [60, 420],
+	"souls": [60, 420], "snipe": [90, 420], "crawl": [70, 420], "pounce": [90, 420]}
+## The steps that strike only round the body: when the hero has walked out of them the rest of the move is dropped.
+const CLOSE_STEPS := {"paw": 105.0, "half": 140.0, "smash": 160.0, "scythe": 170.0, "spit": 155.0}
 ## Moves that catch one who stands, and moves that cut the way of one who runs.
-const PIN: Array[String] = ["smash", "rain", "goldrain", "eyes", "aimed", "breath", "shards"]
-const HEAD_OFF: Array[String] = ["roots", "tentacles", "laser", "chain", "lunge", "ram", "ring", "tomes", "pull"]
+const PIN: Array[String] = ["smash", "rain", "goldrain", "eyes", "aimed", "breath", "shards", "snipe", "cross"]
+const HEAD_OFF: Array[String] = ["roots", "tentacles", "laser", "chain", "lunge", "ram", "ring", "tomes", "pull", "snare", "crawl", "pounce"]
+## Shapes whose warning grows shorter as the boss grows quicker; the others last as long as they last.
+const WARNED: Array[String] = ["circle", "cone", "line", "ring", "beam", "breath", "suck"]
+## What every floor below the first adds to a boss: its quickness, and the weight of its blows.
+const QUICKER := 0.08
+const HEAVIER := 0.05
 
+## How deep the fight is, from 0 on the first floor.
+var depth := 0
+## The speed of its attacks: warnings, volleys, leaps and rests all run by it.
+var tempo := 1.0
 ## Off, the moves simply follow one another as they are listed.
 var planned := true
 ## The move decided on when the warning began, and how many moves ago each one was used.
@@ -134,6 +145,25 @@ var _budget := 0.0
 ## What the body covers, from the middle of its sprite.
 var _box := Rect2()
 var _shield := Node2D.new()
+
+
+## Makes it a boss of a deeper floor: quicker, heavier, and with more blows to every attack.
+func deepen(floors: int) -> void:
+	depth = maxi(floors, 0)
+	tempo = 1.0 + QUICKER * depth
+	damage *= 1.0 + HEAVIER * depth
+
+
+## So many blows on the first floor, one more on the third and the fifth.
+func times(blows: int) -> int:
+	return blows + mini(depth / 2, 3)
+
+
+## A warning as this boss gives it.
+func hastened(shape: Dictionary) -> Dictionary:
+	if tempo != 1.0 and shape["kind"] in WARNED and shape["fill"] != INF:
+		shape["fill"] /= tempo
+	return shape
 
 
 func setup_boss(kind: String, health: float, damage_scale: float) -> void:
@@ -249,9 +279,9 @@ func step(delta: float, hero: Node2D) -> void:
 	var enraged := hp < max_hp * rage_at
 	var attacking := not _waves.is_empty()
 	if attacking:
-		_step_waves(delta, hero)
+		_step_waves(delta * tempo, hero)
 	else:
-		_timer -= delta
+		_timer -= delta * tempo
 	var warning := not attacking and _timer < (RAGE_WARNING if enraged else WARNING)
 	_heading = _heading.lerp(hero.velocity.limit_length(hero.speed), 1.0 - exp(-delta * 6.0))
 	if warning and _next == "":
@@ -262,16 +292,16 @@ func step(delta: float, hero: Node2D) -> void:
 	elif guarded() and _flash <= 0:
 		_sprite.modulate = Color(0.65, 0.8, 1.6)
 	if _charge_left > 0:
-		_charge_left -= delta
-		velocity = _charge
+		_charge_left -= delta * tempo
+		velocity = _charge * tempo
 	elif warning or attacking or not hero.is_alive():
 		velocity = Vector2.ZERO
 	else:
 		var toward: Vector2 = position.direction_to(hero.position) if not room or room.walks(position, hero.position) else room.way(position, hero.position)
 		velocity = toward * speed * (1.5 if enraged else 1.0)
 	velocity *= pace
-	_drag_and_leap(delta, hero)
-	_room_blows(delta, hero)
+	_drag_and_leap(delta * tempo, hero)
+	_room_blows(delta * tempo, hero)
 	_sprite.flip_h = hero.position.x < position.x
 	# Whoever stands behind it must not be lost.
 	var hidden := _box.grow_individual(-_box.size.x * 0.12, -8.0, -_box.size.x * 0.12, 0.0).has_point(hero.position - position - Vector2(0, ground + 10.0))
@@ -308,7 +338,7 @@ func _animate(warning: bool, attacking: bool) -> void:
 		if _sprite.animation != next or not _sprite.is_playing():
 			_pose = next
 			_pose_now()
-		_sprite.speed_scale = MINI_SWING / ((RAGE_WARNING if hp < max_hp * rage_at else WARNING) + 0.1)
+		_sprite.speed_scale = MINI_SWING / ((RAGE_WARNING if hp < max_hp * rage_at else WARNING) + 0.1) * tempo
 		return
 	if attacking or _charge_left > 0:
 		if _sprite.animation != _pose:
@@ -353,7 +383,7 @@ func _change_phase(enraged: bool) -> bool:
 	_next = ""
 	_shielding = true
 	_waves = [[PHASE_PAUSE, "rest", 0]]
-	_wave_wait = PHASE_PAUSE
+	_wave_wait = PHASE_PAUSE * tempo
 	_enraged_attack = enraged
 	# The next form stands up where the last one was.
 	_sprite.sprite_frames = SpriteLibrary.animations(sheets(id, phase))
@@ -401,8 +431,7 @@ func _room_blows(delta: float, hero: Node2D) -> void:
 	if Signatures.AMBIENT.has(_boss["id"]):
 		Signatures.ambient(self, hero)
 	elif _boss["id"] == "bear":
-		var at: Vector2 = ahead(hero, randf_range(0.0, 1.0)) + Vector2.from_angle(randf() * TAU) * randf_range(0.0, 30.0)
-		tell.emit({"kind": "circle", "position": at, "radius": 22.0, "fill": 1.0, "damage": damage * 0.6})
+		tell.emit({"kind": "circle", "position": hero.position, "radius": 22.0, "fill": 1.0, "damage": damage * 0.6})
 	else:
 		tell.emit({"kind": "ring", "position": position, "radius": 260.0, "inner": 70.0, "fill": 1.6, "damage": damage * 0.8})
 
@@ -470,7 +499,8 @@ func _choose(hero: Node2D) -> String:
 		var move := entry.get_slice(":", 0)
 		var reach: Array = REACHES.get(move, [0, 420])
 		var off := maxf(maxf(reach[0] - away, away - reach[1]), 0.0)
-		var worth := 1.0 - minf(off / 90.0, 1.0)
+		# A blow that cannot land is not struck, unless there is nothing else at all.
+		var worth := 1.0 if off <= 0.0 else -10.0 - off / 90.0
 		if move in (HEAD_OFF if running else PIN):
 			worth += 0.4
 		# What has not been seen for long grows on it; what was just done does not come again.
@@ -504,10 +534,10 @@ func _act(hero: Node2D, enraged: bool) -> void:
 	Signatures.queue(self, move, enraged)
 	match move:
 		"ring":
-			for i in (4 if enraged else 3):
+			for i in times(4 if enraged else 3):
 				_waves.append([0.15 if i == 0 else 0.34, "ring", i])
 		"aimed":
-			for i in (5 if enraged else 4):
+			for i in times(5 if enraged else 4):
 				_waves.append([0.15 if i == 0 else 0.24, "aimed", i])
 		"charge":
 			for i in (3 if enraged else 2):
@@ -524,31 +554,31 @@ func _act(hero: Node2D, enraged: bool) -> void:
 			else:
 				_waves.append([0.5, "wait", 0])
 		"smash":
-			for i in (3 if enraged else 2):
-				_waves.append([0.1 if i == 0 else 1.0, "smash", i])
+			for i in times(4 if enraged else 3):
+				_waves.append([0.1 if i == 0 else 0.75, "smash", i])
 			_waves.append([0.7, "wait", 0])
 		"rain":
-			for i in (7 if enraged else 5):
-				_waves.append([0.15 if i == 0 else 0.28, "rain", i])
+			for i in times(9 if enraged else 7) + depth / 2:
+				_waves.append([0.15 if i == 0 else 0.3, "rain", i])
 			_waves.append([0.8, "wait", 0])
 		"wave":
 			for i in (3 if enraged else 2):
 				_waves.append([0.2 if i == 0 else 0.6, "wave", i])
 			_waves.append([0.9, "wait", 0])
 		"paws":
-			for i in (4 if enraged else 3):
-				_waves.append([0.15 if i == 0 else 0.6, "paw", i])
+			for i in times(4 if enraged else 3):
+				_waves.append([0.15 if i == 0 else 0.5, "paw", i])
 			_waves.append([0.6, "wait", 0])
 		"roots":
-			for i in (3 if enraged else 2):
+			for i in times(3 if enraged else 2):
 				_waves.append([0.15 if i == 0 else 0.7, "root", i])
 			_waves.append([0.8, "wait", 0])
 		"hops":
-			for i in (4 if enraged else 3):
+			for i in times(4 if enraged else 3):
 				_waves.append([0.15 if i == 0 else 0.2, "hop", i])
 				_waves.append([HOP_TIME, "land", i])
 		"lunge":
-			for i in (3 if enraged else 2):
+			for i in times(3 if enraged else 2):
 				_waves.append([0.15 if i == 0 else 0.3, "sight", i])
 				_waves.append([0.55, "thrust", i])
 				_waves.append([CHARGE_TIME, "spin", i])
@@ -558,6 +588,31 @@ func _act(hero: Node2D, enraged: bool) -> void:
 				for i in 6:
 					_waves.append([0.15 if i == 0 else 0.13, "link", side * 10 + i])
 			_waves.append([0.7, "wait", 0])
+		"halves":
+			for i in times(4 if enraged else 3):
+				_waves.append([0.15 if i == 0 else 0.7, "half", i])
+			_waves.append([0.8, "wait", 0])
+		"cross":
+			for i in times(4 if enraged else 3):
+				_waves.append([0.15 if i == 0 else 0.6, "cross", i])
+			_waves.append([0.8, "wait", 0])
+		"snare":
+			for i in times(2):
+				_waves.append([0.15 if i == 0 else 0.7, "snare", i])
+				_waves.append([0.6, "rain", i])
+			_waves.append([0.8, "wait", 0])
+		"snipe":
+			for i in times(5 if enraged else 4):
+				_waves.append([0.15 if i == 0 else 0.38, "snipe", i])
+			_waves.append([0.5, "wait", 0])
+		"crawl":
+			for i in times(10 if enraged else 8) + depth:
+				_waves.append([0.15 if i == 0 else 0.17, "crawl", i])
+			_waves.append([0.6, "wait", 0])
+		"pounce":
+			for i in times(3 if enraged else 2):
+				_waves.append([0.15 if i == 0 else 0.25, "mark", i])
+				_waves.append([LEAP_TIME, "land", i])
 		"pull":
 			_waves.append([0.1, "pull", 0])
 			_waves.append([PULL_TIME, "mark", 0])
@@ -579,11 +634,16 @@ func _step_waves(delta: float, hero: Node2D) -> void:
 		_wave_wait = _waves[0][0]
 	if not hero.is_alive():
 		_waves.clear()
+	# The hero has walked out from under the blows: enough of this, something that reaches.
+	if planned and position.distance_to(hero.position) > CLOSE_STEPS.get(wave[1], INF):
+		_waves.clear()
+		_timer = WARNING * 0.7
+		return
 	var enraged := _enraged_attack
 	var index: int = wave[2]
 	var from := position + Vector2(0, -chest)
 	# A volley flies to where the hero is going, every other one to where it is.
-	var flight := from.distance_to(hero.position) / 140.0 if index % 2 == 0 else 0.0
+	var flight := from.distance_to(hero.position) / (140.0 * tempo) if index % 2 == 0 else 0.0
 	var aim := from.direction_to(ahead(hero, flight) + Vector2(0, -6))
 	var shot := projectile()
 	# Each new strike is drawn again; a volley that follows at once rides on the same swing.
@@ -598,28 +658,26 @@ func _step_waves(delta: float, hero: Node2D) -> void:
 			Sound.play("bossattack")
 			# Every other ring is turned half a step, so the gap has to be found again.
 			for i in count:
-				shoot.emit(shot, position + Vector2(0, -radius), Vector2.from_angle(TAU * (i + 0.5 * (index % 2)) / count + _attack * 0.2), 85.0, damage * 0.6, "")
+				shoot.emit(shot, position + Vector2(0, -radius), Vector2.from_angle(TAU * (i + 0.5 * (index % 2)) / count + _attack * 0.2), 85.0 * tempo, damage * 0.6, "")
 		"aimed":
 			var count := 5 if enraged else 3
 			Sound.play("bossattack")
 			for i in count:
-				shoot.emit(shot, from, aim.rotated((i - (count - 1) / 2.0) * 0.24), 140.0, damage * 0.7, "")
+				shoot.emit(shot, from, aim.rotated((i - (count - 1) / 2.0) * 0.24), 140.0 * tempo, damage * 0.7, "")
 		"aim":
-			_aimed = lead(hero, DASH_PAUSE + position.distance_to(hero.position) / CHARGE_SPEED * 0.6)
+			_aimed = position.direction_to(hero.position)
 		"dash":
 			Sound.play("bossattack")
 			_charge = _aimed * CHARGE_SPEED
 			_charge_left = CHARGE_TIME
 			_aimed = Vector2.ZERO
 		"rain":
-			# On the way of the hero, under its feet, and beside both, so that neither running on nor standing is safe.
-			var at := ahead(hero, 0.8) if index % 3 == 0 else hero.position if index % 3 == 1 \
-				else ahead(hero, 0.4) + Vector2.from_angle(randf() * TAU) * randf_range(20.0, 44.0)
-			tell.emit({"kind": "circle", "position": at, "radius": 26.0, "fill": 0.8, "damage": damage * 0.8})
+			# Right under the feet, wherever they are by now.
+			tell.emit({"kind": "circle", "position": hero.position, "radius": 28.0, "fill": 0.8, "damage": damage * 0.8})
 		"smash":
 			Sound.play("rockfall")
 			# The ground in front of the boss, towards the hero; in the last form it quakes outwards too.
-			var goal := ahead(hero, 0.6)
+			var goal := hero.position
 			var reach := clampf(position.distance_to(goal), radius, radius + 90.0)
 			var where := position + position.direction_to(goal) * reach
 			tell.emit({"kind": "circle", "position": where, "radius": 46.0, "fill": 0.75, "damage": damage})
@@ -634,7 +692,7 @@ func _step_waves(delta: float, hero: Node2D) -> void:
 			tell.emit({"kind": "suck", "position": position, "radius": 96.0, "fill": PULL_TIME})
 		"mark":
 			_leap_from = position
-			_leap_to = room.free_near(ahead(hero, LEAP_TIME * 0.7)) if room else hero.position
+			_leap_to = room.free_near(hero.position) if room else hero.position
 			_leap_time = LEAP_TIME
 			_leaping = LEAP_TIME
 			Sound.play("jump")
@@ -648,7 +706,7 @@ func _step_waves(delta: float, hero: Node2D) -> void:
 				tell.emit({"kind": "puddle", "position": position, "radius": 24.0, "fill": 7.0})
 		"hop":
 			_leap_from = position
-			var toward: Vector2 = _leap_from + (ahead(hero, HOP_TIME * 0.8) - _leap_from).limit_length(120.0)
+			var toward: Vector2 = _leap_from + (hero.position - _leap_from).limit_length(150.0)
 			_leap_to = room.free_near(toward) if room else toward
 			_leap_time = HOP_TIME
 			_leaping = HOP_TIME
@@ -657,17 +715,17 @@ func _step_waves(delta: float, hero: Node2D) -> void:
 		"paw":
 			Sound.play("bossattack")
 			tell.emit({"kind": "cone", "position": position, "radius": 110.0 if enraged else 90.0, "half": 0.6,
-				"direction": lead(hero, 0.45), "fill": 0.55, "damage": damage})
+				"direction": position.direction_to(hero.position), "fill": 0.55, "damage": damage})
 		"root":
 			Sound.play("bossattack")
-			# Every other volley fills the gaps of the one before.
+			# The middle one goes through the hero each time.
 			var lines := 5 if enraged else 3
-			var way := lead(hero, 0.7).rotated(0.22 * (index % 2))
+			var way := position.direction_to(hero.position)
 			for i in lines:
 				tell.emit({"kind": "line", "position": position, "direction": way.rotated((i - (lines - 1) / 2.0) * 0.44),
 					"length": 340.0, "width": 18.0, "fill": 0.8, "damage": damage * 0.8})
 		"sight":
-			_aimed_lunge = lead(hero, 0.55)
+			_aimed_lunge = position.direction_to(hero.position)
 			tell.emit({"kind": "line", "position": position, "direction": _aimed_lunge, "length": LUNGE_SPEED * CHARGE_TIME,
 				"width": 28.0, "fill": 0.55, "damage": damage})
 		"thrust":
@@ -681,8 +739,37 @@ func _step_waves(delta: float, hero: Node2D) -> void:
 			if index % 10 == 0:
 				_chain_from = position
 				var side := 0.0 if index < 10 else 0.5
-				_chain_step = lead(hero, 0.8).rotated(side) * maxf(position.distance_to(hero.position) / 4.0, 30.0)
+				_chain_step = position.direction_to(hero.position).rotated(side) * maxf(position.distance_to(hero.position) / 4.0, 30.0)
 			tell.emit({"kind": "circle", "position": _chain_from + _chain_step * (index % 10 + 1), "radius": 20.0, "fill": 0.6, "damage": damage * 0.8})
+		"half":
+			Sound.play("bossattack")
+			# The whole side of it that the hero is on.
+			tell.emit({"kind": "cone", "position": position, "radius": 135.0, "half": PI / 2, "direction": position.direction_to(hero.position),
+				"fill": 0.8, "damage": damage})
+		"cross":
+			Sound.play("bossattack")
+			# Two lines from wall to wall that meet under the hero, upright and then aslant.
+			for i in 2:
+				var way := Vector2.from_angle(PI / 2 * i + (PI / 4 if index % 2 else 0.0))
+				var root: Vector2 = hero.position - way * Signatures._to_wall(hero.position, -way)
+				tell.emit({"kind": "line", "position": root, "direction": way, "length": Signatures._to_wall(root, way), "width": 20.0,
+					"fill": 0.75, "damage": damage * 0.8})
+		"snare":
+			Sound.play("summon")
+			# Stay in the middle; and then do not.
+			tell.emit({"kind": "ring", "position": hero.position, "radius": 100.0, "inner": 26.0, "fill": 0.8, "damage": damage * 0.8})
+		"snipe":
+			Sound.play("bossattack")
+			var way := position.direction_to(hero.position)
+			tell.emit({"kind": "line", "position": position, "direction": way, "length": Signatures._to_wall(position, way), "width": 16.0,
+				"fill": 0.6, "damage": damage * 0.8})
+		"crawl":
+			# The ground breaks open towards the hero and turns whenever the hero does.
+			if index == 0:
+				Sound.play("rockfall")
+				_chain_from = position
+			_chain_from = _chain_from.move_toward(hero.position, 38.0)
+			tell.emit({"kind": "circle", "position": _chain_from, "radius": 22.0, "fill": 0.6, "damage": damage * 0.8})
 		"summon":
 			Sound.play("summon")
 			for side in [-40.0, 40.0]:

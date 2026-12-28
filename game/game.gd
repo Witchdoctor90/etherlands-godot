@@ -2612,11 +2612,12 @@ func _spawn_boss(type: String, pick := "") -> void:
 	var harder := Arena.hardness(arena.wave()) if mode == "arena" else Endless.hardness(lap) if mode == "endless" else 1.0
 	_boss.setup_boss(pick if pick != "" else choices[random.randi() % choices.size()], row["boss_hp" if type == "boss" else "miniboss_hp"] * _toughness() * harder,
 		row["dmg"] * Difficulty.damage(difficulty) * harder)
+	_boss.deepen(floor_number - 1 + (mini(lap, 3) if mode == "endless" else 0) + mini(difficulty, 2))
 	_boss.rage_at = 1.1 if rule("fury") else 0.6 if mode == "endless" else Difficulty.rage_at(difficulty)
 	_boss.roared.connect(_on_roar)
 	_boss.slam.connect(_on_slam)
 	var look := Strikes.style_of(_boss._boss["id"])
-	_boss.tell.connect(func(shape: Dictionary) -> void: add_tell(shape.merged({"style": look})))
+	_boss.tell.connect(func(shape: Dictionary) -> void: add_tell(_boss.hastened(shape.merged({"style": look}))))
 	_boss.phased.connect(_on_phase)
 	_boss.crowd = func() -> int: return _enemies.size() - 1 - _boss.parts if _boss else 0
 	# Energy shaken out of the boss: it falls towards the hero, so that a fight never runs dry.

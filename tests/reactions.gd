@@ -771,6 +771,8 @@ func _bosses(hero: Node2D) -> void:
 	_run._on_phase(boss, 2)
 	_check(_run._tells.is_empty() and not _run.traps.is_empty(), "a new phase clears the floor and raises traps: %d" % _run.traps.size())
 	_cunning(hero)
+	_aimed_blows(hero)
+	_deeper(hero)
 	_signatures(hero)
 	_minis_and_elites(hero)
 	_depth(hero)
@@ -790,7 +792,7 @@ func _cunning(hero: Node2D) -> void:
 	var near := {}
 	var far := {}
 	for i in 60:
-		for place: Array in [[Vector2(280, 140), near], [Vector2(440, 140), far]]:
+		for place: Array in [[Vector2(270, 140), near], [Vector2(440, 140), far]]:
 			hero.position = place[0]
 			boss._used.clear()
 			var move: String = boss._choose(hero)
@@ -841,6 +843,93 @@ func _cunning(hero: Node2D) -> void:
 	chest.free()
 
 
+## Every blow falls where the hero is at that moment, and one that cannot reach is not struck.
+func _aimed_blows(hero: Node2D) -> void:
+	var data: Node = root.get_node("Data")
+	var script: GDScript = load("res://game/boss.gd")
+	for move: String in ["rain", "smash", "paws", "halves", "cross", "snare", "snipe", "roots", "tentacles", "shards", "spit", "scythe", "pounce", "hops", "lunge", "ram"]:
+		_clear()
+		var boss: Node2D = script.new()
+		boss.setup_boss("knight", 1000.0, 1.0)
+		_run._add_enemy(boss)
+		boss._spawn_left = 0
+		boss.seen = true
+		boss.planned = false
+		boss.position = Vector2(240, 140)
+		boss._moves = PackedStringArray([move])
+		# The frames in which something is struck, and those in which it is struck at the hero.
+		var blows := {}
+		var struck := {}
+		var now := [0]
+		boss.tell.connect(func(shape: Dictionary) -> void:
+			if shape["kind"] in ["cover", "puddle", "wave"]:
+				return
+			var tell: Node2D = load("res://game/telegraph.gd").new()
+			for key: String in shape:
+				tell.set(key, shape[key])
+			# A snare is empty in its middle, and that is where the hero is; the whirl after a lunge is round the boss.
+			var on: bool = tell.position == hero.position if shape["kind"] == "ring" else tell.contains(hero.position)
+			tell.free()
+			if move == "lunge" and shape["kind"] == "circle":
+				return
+			blows[now[0]] = true
+			if on:
+				struck[now[0]] = true)
+		boss._act(hero, false)
+		while not boss._waves.is_empty() and now[0] < 900:
+			# The hero circles close by all the while.
+			hero.position = boss.position + Vector2.from_angle(now[0] * 0.02) * 60.0
+			hero.hp = hero.max_hp
+			boss.step(1.0 / 60, hero)
+			hero.drag = Vector2.ZERO
+			now[0] += 1
+		_check(blows.size() >= 2 and blows.size() == struck.size(), "%s: %d of %d blows fall on the hero" % [move, struck.size(), blows.size()])
+	_clear()
+	for id: String in data.bosses:
+		for column: String in ["moves", "moves2", "moves3"]:
+			var moves := String(data.bosses[id][column])
+			if moves == "":
+				continue
+			for away in [20, 60, 110, 170, 260, 380]:
+				var fit := Array(moves.split("|")).filter(func(entry: String) -> bool:
+					var reach: Array = script.REACHES.get(entry.get_slice(":", 0), [0, 420])
+					return entry != "summon" and away >= reach[0] and away <= reach[1])
+				_check(fit.size() >= 2, "%s %s: %s at %d away" % [id, column, fit, away])
+	# One who walks out from under the claws is not clawed at any longer.
+	var bear: Node2D = script.new()
+	bear.setup_boss("bear", 1000.0, 1.0)
+	_run._add_enemy(bear)
+	bear._spawn_left = 0
+	bear.position = Vector2(100, 140)
+	hero.position = Vector2(150, 140)
+	bear._moves = PackedStringArray(["paws", "rain"])
+	bear._next = "paws"
+	bear._act(hero, false)
+	hero.position = Vector2(400, 140)
+	for i in 15:
+		bear.step(1.0 / 60, hero)
+	_check(bear._waves.is_empty() and bear._timer > 0, "it gives up a blow that cannot land")
+	_clear()
+
+
+## Every floor makes a boss quicker, heavier and denser.
+func _deeper(hero: Node2D) -> void:
+	var script: GDScript = load("res://game/boss.gd")
+	var last := [0.0, 0.0, 0, 0.0]
+	for floors in [0, 2, 4]:
+		var boss: Node2D = script.new()
+		boss.setup_boss("knight", 1000.0, 1.0)
+		boss.deepen(floors)
+		boss._moves = PackedStringArray(["rain"])
+		boss._act(hero, false)
+		var warned: float = 1.0 / boss.hastened({"kind": "circle", "fill": 1.0})["fill"]
+		var now := [boss.tempo, boss.damage, boss._waves.size(), warned]
+		for i in 4:
+			_check(now[i] > last[i], "floor %d is harder than the one before: %s, %s" % [floors + 1, now, last])
+		last = now
+		boss.free()
+
+
 ## Each boss of the first floor plays its own moves and lays its own arena.
 func _signatures(hero: Node2D) -> void:
 	var data: Node = root.get_node("Data")
@@ -863,6 +952,7 @@ func _signatures(hero: Node2D) -> void:
 				boss.position = Vector2(300, 140)
 				boss._spawn_left = 0
 				boss.seen = true
+				boss.planned = false
 				boss._moves = PackedStringArray([move])
 				hero.position = Vector2(150, 140)
 				hero.hp = hero.max_hp
@@ -937,6 +1027,7 @@ func _minis_and_elites(hero: Node2D) -> void:
 			boss.position = Vector2(300, 140)
 			boss._spawn_left = 0
 			boss.seen = true
+			boss.planned = false
 			boss._moves = PackedStringArray([move])
 			hero.position = Vector2(150, 140)
 			hero.hp = hero.max_hp
