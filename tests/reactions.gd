@@ -201,6 +201,20 @@ func _process(_delta: float) -> bool:
 	_hit(first, "storm")
 	_check(near.hp < near_hp and near.aura == "" and dry.hp == dry_hp and far.hp == far_hp and far.aura == "water", "the current takes the wet ones near")
 
+	# Blows give health back only so fast, however wide they are; food is not held back.
+	hero.lifesteal = 0.05
+	hero._drain = hero.DRAIN_STORE
+	hero.hp = hero.max_hp * 0.3
+	for i in 60:
+		hero.drain(20.0, "lifesteal")
+		hero._drain = minf(hero._drain + hero.DRAIN_PACE / 60.0, hero.DRAIN_STORE)
+	var gained: float = hero.hp / hero.max_hp - 0.3
+	_check(gained > 0.05 and gained < 0.09, "a second of lifesteal gives back a little: %s" % gained)
+	hero.heal(hero.max_hp * 0.3, "found")
+	_check(hero.hp > hero.max_hp * 0.6 and _run.stats()["healed"].has("found"), "food heals in full and is counted")
+	hero.lifesteal = 0.0
+	hero.hp = hero.max_hp
+
 	# The fire mark burns a little while it lasts, and does not add to a real burn.
 	for burning: bool in [false, true]:
 		_clear()

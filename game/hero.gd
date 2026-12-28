@@ -63,6 +63,13 @@ var slot := 0
 var energy_scale := 1.0
 ## Share of every healing that gets through.
 var heal_scale := 1.0
+## What blows and time give back in a fight, as shares of full health: so much a second, and so
+## much saved up for a burst. Without this a wide weapon with lifesteal could not be killed.
+const DRAIN_PACE := 0.02
+const DRAIN_STORE := 0.06
+var _drain := DRAIN_STORE
+## Health given back in this run by where it came from, for the journal.
+var healed := {}
 ## Tells whether a straight line is free; set by the room.
 var sight := Callable()
 var ability: Dictionary
@@ -581,8 +588,19 @@ func revive() -> void:
 	Sound.play("levelup")
 
 
-func heal(amount: float) -> void:
+func heal(amount: float, from := "other") -> void:
+	var before := hp
 	hp = minf(hp + amount * heal_scale, max_hp)
+	healed[from] = healed.get(from, 0.0) + hp - before
+
+
+## Healing earned by striking and by time; it runs dry when there is too much of it.
+func drain(amount: float, from: String) -> void:
+	var given := minf(amount, minf(_drain * max_hp, max_hp - hp))
+	if given <= 0:
+		return
+	_drain -= given / max_hp
+	heal(given, from)
 
 
 func _open(point: Vector2) -> bool:
@@ -626,7 +644,8 @@ func step(delta: float, direction: Vector2, enemies: Array, attacking := false) 
 	_boost_left -= delta
 	_shield_left -= delta
 	energy = minf(energy + delta * energy_regen, max_energy)
-	heal(regen * delta)
+	_drain = minf(_drain + DRAIN_PACE * delta, DRAIN_STORE)
+	drain(regen * delta, "regen")
 	_dodge_buffer -= delta
 	if _dodge_buffer > 0 and _cooldown <= 0:
 		dodge(direction if direction != Vector2.ZERO else _buffer_direction)

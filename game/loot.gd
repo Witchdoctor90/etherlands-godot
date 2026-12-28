@@ -290,7 +290,7 @@ func apply(id: String, coins := -1.0) -> void:
 		"coins":
 			run.coins += (value if coins < 0 else coins) * COIN_SHARE * (1.0 + hero.greed)
 		"heal":
-			hero.heal(hero.max_hp * value)
+			hero.heal(hero.max_hp * value, "found")
 			run.feedback("fb-heal")
 			Sound.play("heal")
 			run.effect("fx-heal", hero.position + Vector2(0, -10))

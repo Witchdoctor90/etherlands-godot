@@ -127,6 +127,8 @@ func _process(_delta: float) -> void:
 	hero.cheat_invincible = god
 	hero.cheat_damage = damage_times
 	hero.cheat_speed = speed_times
+	if is_open() or god or frozen or endless_energy or no_cooldowns or [damage_times, speed_times, foe_health] != [1.0, 1.0, 1.0]:
+		run.trained = true
 	if endless_energy:
 		hero.energy = hero.max_energy
 	if no_cooldowns:

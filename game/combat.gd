@@ -273,7 +273,7 @@ func strike(enemy: Node2D, damage: float, push: Vector2, status := "", chance :=
 	if run.boons.has("fire") and run.random.randf() < 0.3:
 		enemy.afflict("burn")
 	if hero.lifesteal > 0:
-		hero.heal(dealt * hero.lifesteal)
+		hero.drain(dealt * hero.lifesteal, "lifesteal")
 	if reaction != "":
 		_react(reaction, enemy, damage * catalyst, poison, mark if element == "air" else element)
 		if run.boons.has("contagion"):
@@ -293,7 +293,7 @@ func _trick(element: String, enemy: Node2D, damage: float, dealt: float) -> void
 			if run.random.randf() < Reactions.HOLY_CHANCE:
 				run.effect("fx-strike-light", enemy.position + Vector2(0, -44))
 				run.effect("fx-holy-nova", centre)
-				run.hero().heal(Reactions.SMITE_HEAL)
+				run.hero().drain(Reactions.SMITE_HEAL, "holy")
 				_share(enemy.position, Reactions.SMITE_REACH, damage * Reactions.SMITE)
 		"shadow":
 			if enemy.hp > 0 and not enemy.is_boss and enemy.hp < enemy.full_hp * Reactions.REAP_BELOW:
@@ -331,7 +331,7 @@ func _trick(element: String, enemy: Node2D, damage: float, dealt: float) -> void
 			if enemy.hp <= 0:
 				run.effect("fx-blood-nova", centre)
 				run.feel.shake(0.1, 2.0)
-				run.hero().heal(Reactions.GORE_HEAL)
+				run.hero().drain(Reactions.GORE_HEAL, "blood")
 				_share(enemy.position, Reactions.GORE_REACH, damage * Reactions.GORE, "bleed")
 
 

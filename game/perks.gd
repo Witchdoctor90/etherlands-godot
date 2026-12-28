@@ -95,7 +95,7 @@ func after(id: String, enemy: Node2D, dealt: float, critical: bool) -> void:
 		"st-21":
 			if run._time - _mended >= 1.0 and hero.hp < hero.max_hp:
 				_mended = run._time
-				hero.heal(1.0)
+				hero.drain(1.0, "perk")
 				run.effect("fx-heal", hero.position + Vector2(0, -10))
 		"st-23":
 			if _every(5):

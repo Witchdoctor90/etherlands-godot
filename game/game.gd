@@ -273,6 +273,8 @@ var _done := false
 ## Set by the trainer of debug builds only; never saved.
 var cheat_frozen := false
 var cheat_foe_health := 1.0
+## The trainer was opened in this run, so its numbers say nothing about the balance.
+var trained := false
 ## Set before the run enters the tree to take it up where it stood; empty starts anew.
 var resume_data: Dictionary = {}
 var run_id := ""
@@ -317,10 +319,10 @@ var _entry: Dictionary = {}
 const KEPT: Array[String] = ["hero_id", "mode", "difficulty", "floor_number", "stage", "at", "coins", "xp", "kills", "dealt",
 	"bosses_slain", "best_combo", "_time", "keys", "damage_bonus", "favours", "second_life", "_boon_floor", "carried",
 	"run_id", "revived", "day", "boon_offer", "_from", "essence", "winded", "banished", "rerolls",
-	"curses", "contract", "bet", "week", "arm_floor", "arena_done", "lap"]
+	"curses", "contract", "bet", "week", "arm_floor", "arena_done", "lap", "trained"]
 const HERO_KEPT: Array[String] = ["max_hp", "hp", "max_energy", "energy", "speed", "armor", "crit", "lifesteal", "power",
 	"greed", "rate_bonus", "cooldown_cut", "block_time", "regen", "energy_regen", "magnet", "energy_scale", "heal_scale",
-	"slot", "taken", "dash_scale"]
+	"slot", "taken", "dash_scale", "healed"]
 
 
 func _ready() -> void:
@@ -508,7 +510,7 @@ func _restore(data: Dictionary) -> void:
 	_hero.levels.assign(hero["levels"])
 	_hero.items.assign(hero["items"])
 	for key: String in HERO_KEPT:
-		_hero.set(key, hero[key])
+		_hero.set(key, hero.get(key, _hero.get(key)))
 	_hero.equip(_hero.weapons[_hero.slot])
 	_enter(at, _from)
 	for item: Array in data["floor_items"]:
@@ -2790,6 +2792,15 @@ func boss() -> Node:
 	return _boss
 
 
+## Health given back by source, in whole points.
+func healed_whole() -> Dictionary:
+	var whole := {}
+	for from: String in _hero.healed:
+		if _hero.healed[from] >= 1.0:
+			whole[from] = int(_hero.healed[from])
+	return whole
+
+
 func stats() -> Dictionary:
 	return {"run_id": run_id, "seconds": int(_time), "dealt": int(dealt), "taken": int(_hero.taken), "bosses": bosses_slain, "wave": arena_done,
 		"best_combo": best_combo, "floor": "wave %d" % (arena_done + 1) if mode == "arena" else "%d-%d" % [floor_shown(), stage],
@@ -2797,7 +2808,9 @@ func stats() -> Dictionary:
 		"run_coins": int(coins), "essence": essence - pact.debt(contract, bet, essence), "xp": xp, "time": "%02d:%02d" % [int(_time) / 60, int(_time) % 60],
 		# For the journal: who played and where the run stopped.
 		"hero": hero_id, "room": cells[at]["type"] if cells.has(at) else "", "boons": boons.duplicate(), "weapon": _hero.weapon["id"],
-		"boss": _boss.id if is_instance_valid(_boss) else "", "blame": _hero.last_blow}
+		"boss": _boss.id if is_instance_valid(_boss) else "", "blame": _hero.last_blow,
+		"items": Array(_hero.items), "curses": Array(curses), "max_hp": int(_hero.max_hp), "armor": int(_hero.armor),
+		"healed": healed_whole(), "trained": trained}
 
 
 func revive() -> void:
