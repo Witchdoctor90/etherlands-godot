@@ -259,6 +259,8 @@ var services: RefCounted
 var _stall: Node2D
 ## Sprites that wear a beacon now.
 var _marked: Array = []
+## Those of them that cannot be opened for want of a key.
+var _shut: Array = []
 ## What this fight has earned so far; it comes out of the chest at its end.
 var spoils: Dictionary = {}
 var _reward: AnimatedSprite2D
@@ -1232,7 +1234,8 @@ func _usable() -> Array:
 			option["node"] = _feature
 		options.append(option)
 	for entry: Array in _chests:
-		options.append({"kind": "chest", "word": "UNLOCK" if entry.size() > 2 else "OPEN", "at": entry[0].position, "entry": entry, "node": entry[0]})
+		options.append({"kind": "chest", "word": "UNLOCK" if entry.size() > 2 else "OPEN", "at": entry[0].position, "entry": entry, "node": entry[0],
+			"shut": entry.size() > 2 and keys <= 0})
 	if _shrine:
 		options.append({"kind": "shrine", "word": "READ" if _shrine_kind == "curse" else "USE", "at": _shrine.position, "node": _shrine})
 	if pact.spot() != null:
@@ -1270,9 +1273,13 @@ func _update_focus() -> void:
 ## Lights up what can be used, and puts out what no longer can.
 func _light_up(options: Array, calm: bool) -> void:
 	var lit := {}
+	# What no key is at hand for cannot be opened, and so it is not pointed at.
+	_shut.clear()
 	for option: Dictionary in options:
 		if option.has("node"):
 			lit[option["node"]] = option["at"]
+			if option.get("shut", false):
+				_shut.append(option["node"])
 	if _lever and not cells[at].get("disarmed", false):
 		lit[_lever] = _lever.position
 	for node: Variant in _marked:
@@ -1282,15 +1289,15 @@ func _light_up(options: Array, calm: bool) -> void:
 	for node: Node2D in lit:
 		var mark := Beacon.dress(node, Beacon.GOLD, _focus.get("node") != node)
 		# The lever works in a fight too.
-		mark.calm = calm or node == _lever
+		mark.calm = (calm and not _room.locked and not node in _shut) or node == _lever
 
 
 ## Things to use that are off the screen, for the arrows at its edge.
 func marked() -> Array:
 	# While the fight is on nothing opens, so nothing is pointed at.
-	if fighting():
+	if fighting() or _room.locked:
 		return []
-	return _marked.filter(func(node: Variant) -> bool: return is_instance_valid(node) and node.is_inside_tree() and node != _lever)
+	return _marked.filter(func(node: Variant) -> bool: return is_instance_valid(node) and node.is_inside_tree() and node != _lever and not node in _shut)
 
 
 ## What the card at the foot of the screen shows: the ware or the weapon the hero stands at.

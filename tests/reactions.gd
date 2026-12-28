@@ -821,6 +821,24 @@ func _cunning(hero: Node2D) -> void:
 	hero._hurt_left = 0.0
 	hero.hp = hero.max_hp
 	edge.free()
+	_clear()
+	# Nothing points at a chest that cannot be opened: for want of a key, or while the doors are shut.
+	var chest: Node2D = _run._large("it-chest-magic", Vector2(330, 110))
+	_run._chests.append([chest, "magic", "locked"])
+	var barred: bool = _run._room.locked
+	var waves: int = _run._waves_left
+	_run._waves_left = 0
+	hero.position = Vector2(100, 200)
+	for state: Array in [[0, false, false], [1, false, true], [1, true, false]]:
+		_run.keys = state[0]
+		_run._room.locked = state[1]
+		_run._update_focus()
+		_check(chest.get_meta(&"beacon").calm == state[2] and _run.marked().has(chest) == state[2], "chest with %d keys, doors shut %s" % [state[0], state[1]])
+	_run._room.locked = barred
+	_run._waves_left = waves
+	_run.keys = 0
+	_run._chests.pop_back()
+	chest.free()
 
 
 ## Each boss of the first floor plays its own moves and lays its own arena.
