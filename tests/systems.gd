@@ -208,7 +208,7 @@ func _finish(data: Node) -> void:
 	_app.open_menu()
 	_app.act("@run")
 	var hero: Node2D = _app.run.hero()
-	_check(hero.max_hp == 65 and hero.armor == 20 and hero.power > 1.2, "hero gets talents: %s %s %s" % [hero.max_hp, hero.armor, hero.power])
+	_check(hero.max_hp == 56 and hero.armor == 20 and hero.power > 1.2, "hero gets talents: %s %s %s" % [hero.max_hp, hero.armor, hero.power])
 	hero.hurt(50)
 	_check(hero.hp == hero.max_hp, "block takes the first hit")
 	hero._hurt_left = 0
@@ -234,7 +234,7 @@ func _finish(data: Node) -> void:
 		_app.run.enemies().erase(enemy)
 		enemy.free()
 	var archers: Array = []
-	for i in 3:
+	for i in 4:
 		var archer: Node2D = Enemy.new()
 		archer.setup("skel-archer")
 		archer.position = hero.position + Vector2(60 + i * 10, 0)
@@ -243,7 +243,7 @@ func _finish(data: Node) -> void:
 		archer._timer = 0.4
 		archer._think(0.01, hero)
 		archers.append(archer)
-	_check(archers[0].busy() and archers[1].busy() and not archers[2].busy(), "only two shooters attack at once")
+	_check(archers[0].busy() and archers[1].busy() and archers[2].busy() and not archers[3].busy(), "only three shooters attack at once")
 	archers[0].hit(archers[0].full_hp * 0.98, Vector2.ZERO)
 	_check(archers[0].hp == 0.0, "a sliver of health is finished off")
 	# Nothing opens in a fight; after it the chest opens at a touch.

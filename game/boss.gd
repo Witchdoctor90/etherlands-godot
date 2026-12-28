@@ -21,8 +21,8 @@ var ground := 0.0
 const WARNING := 0.6
 const RAGE_WARNING := 0.45
 ## Seconds between attacks, when the boss can be hurt and nothing new flies.
-const REST := 0.65
-const RAGE_REST := 0.4
+const REST := 0.45
+const RAGE_REST := 0.25
 ## Damage a second that counts in full is this share of the health: no gun melts a boss.
 const CAP_SHARE := {"boss": 1.0 / 45.0, "mini": 1.0 / 25.0}
 ## What is left of the damage above the cap.
@@ -80,7 +80,9 @@ const WARNED: Array[String] = ["circle", "cone", "line", "ring", "beam", "breath
 ## What every floor below the first adds to a boss: its quickness, and the weight of its blows.
 const QUICKER := 0.13
 const QUICKEST := 1.65
-const HEAVIER := 0.05
+## The first floor is where bosses are learnt; the last is where they are met.
+const WEIGHT: Array[float] = [0.64, 0.68, 0.85, 1.05, 1.18]
+const HEAVIER := 0.1
 
 ## How deep the fight is, from 0 on the first floor.
 var depth := 0
@@ -152,7 +154,7 @@ var _shield := Node2D.new()
 func deepen(floors: int) -> void:
 	depth = maxi(floors, 0)
 	tempo = minf(1.0 + QUICKER * depth, QUICKEST)
-	damage *= 1.0 + HEAVIER * depth
+	damage *= WEIGHT[mini(depth, 4)] + HEAVIER * clampi(depth - 4, 0, 3)
 
 
 ## So many blows on the first floor, one more on the third and the fifth.
@@ -482,6 +484,18 @@ func ahead(hero: Node2D, time: float) -> Vector2:
 	return spot.clamp(room.inner().position + Vector2(8, 8), room.inner().end - Vector2(8, 8)) if room else spot
 
 
+## Where a blow with a warning of this length will find the hero. One that comes in a volley takes
+## turns: the even ones fall where the hero stands, the odd ones where it is running to.
+const SIGHT := 0.85
+func meet(hero: Node2D, warned: float, turn := 1) -> Vector2:
+	return hero.position if turn % 2 == 0 else ahead(hero, warned * SIGHT / tempo)
+
+
+func toward(hero: Node2D, warned: float, turn := 1) -> Vector2:
+	var way := position.direction_to(meet(hero, warned, turn))
+	return way if way != Vector2.ZERO else position.direction_to(hero.position)
+
+
 ## The way to where the hero will be.
 func lead(hero: Node2D, time: float) -> Vector2:
 	var way := position.direction_to(ahead(hero, time))
@@ -644,7 +658,7 @@ func _step_waves(delta: float, hero: Node2D) -> void:
 	var index: int = wave[2]
 	var from := position + Vector2(0, -chest)
 	# A volley flies to where the hero is going, every other one to where it is.
-	var flight := from.distance_to(hero.position) / (140.0 * tempo) if index % 2 == 0 else 0.0
+	var flight := from.distance_to(hero.position) / (140.0 * tempo) if index % 3 != 2 else 0.0
 	var aim := from.direction_to(ahead(hero, flight) + Vector2(0, -6))
 	var shot := projectile()
 	# Each new strike is drawn again; a volley that follows at once rides on the same swing.
@@ -666,19 +680,19 @@ func _step_waves(delta: float, hero: Node2D) -> void:
 			for i in count:
 				shoot.emit(shot, from, aim.rotated((i - (count - 1) / 2.0) * 0.24), 140.0 * tempo, damage * 0.7, "")
 		"aim":
-			_aimed = position.direction_to(hero.position)
+			_aimed = lead(hero, (DASH_PAUSE + position.distance_to(hero.position) / CHARGE_SPEED * 0.6) / tempo)
 		"dash":
 			Sound.play("bossattack")
 			_charge = _aimed * CHARGE_SPEED
 			_charge_left = CHARGE_TIME
 			_aimed = Vector2.ZERO
 		"rain":
-			# Right under the feet, wherever they are by now.
-			tell.emit({"kind": "circle", "position": hero.position, "radius": 28.0, "fill": 0.8, "damage": damage * 0.8})
+			# Under the feet, then where they are running to, and under them again.
+			tell.emit({"kind": "circle", "position": meet(hero, 0.8, index), "radius": 28.0, "fill": 0.8, "damage": damage * 0.8})
 		"smash":
 			Sound.play("rockfall")
 			# The ground in front of the boss, towards the hero; in the last form it quakes outwards too.
-			var goal := hero.position
+			var goal := meet(hero, 0.75, index)
 			var reach := clampf(position.distance_to(goal), radius, radius + 90.0)
 			var where := position + position.direction_to(goal) * reach
 			tell.emit({"kind": "circle", "position": where, "radius": 46.0, "fill": 0.75, "damage": damage})
@@ -693,7 +707,8 @@ func _step_waves(delta: float, hero: Node2D) -> void:
 			tell.emit({"kind": "suck", "position": position, "radius": 96.0, "fill": PULL_TIME})
 		"mark":
 			_leap_from = position
-			_leap_to = room.free_near(hero.position) if room else hero.position
+			var goal := meet(hero, LEAP_TIME, index + 1)
+			_leap_to = room.free_near(goal) if room else goal
 			_leap_time = LEAP_TIME
 			_leaping = LEAP_TIME
 			Sound.play("jump")
@@ -707,8 +722,8 @@ func _step_waves(delta: float, hero: Node2D) -> void:
 				tell.emit({"kind": "puddle", "position": position, "radius": 24.0, "fill": 7.0})
 		"hop":
 			_leap_from = position
-			var toward: Vector2 = _leap_from + (hero.position - _leap_from).limit_length(150.0)
-			_leap_to = room.free_near(toward) if room else toward
+			var goal: Vector2 = _leap_from + (meet(hero, HOP_TIME, index + 1) - _leap_from).limit_length(150.0)
+			_leap_to = room.free_near(goal) if room else goal
 			_leap_time = HOP_TIME
 			_leaping = HOP_TIME
 			Sound.play("jump")
@@ -716,17 +731,17 @@ func _step_waves(delta: float, hero: Node2D) -> void:
 		"paw":
 			Sound.play("bossattack")
 			tell.emit({"kind": "cone", "position": position, "radius": 110.0 if enraged else 90.0, "half": 0.6,
-				"direction": position.direction_to(hero.position), "fill": 0.55, "damage": damage})
+				"direction": toward(hero, 0.55, index), "fill": 0.55, "damage": damage})
 		"root":
 			Sound.play("bossattack")
-			# The middle one goes through the hero each time.
+			# The middle one goes for the hero each time.
 			var lines := 5 if enraged else 3
-			var way := position.direction_to(hero.position)
+			var way := toward(hero, 0.8, index + 1)
 			for i in lines:
 				tell.emit({"kind": "line", "position": position, "direction": way.rotated((i - (lines - 1) / 2.0) * 0.44),
 					"length": 340.0, "width": 18.0, "fill": 0.8, "damage": damage * 0.8})
 		"sight":
-			_aimed_lunge = position.direction_to(hero.position)
+			_aimed_lunge = toward(hero, 0.7)
 			tell.emit({"kind": "line", "position": position, "direction": _aimed_lunge, "length": LUNGE_SPEED * CHARGE_TIME,
 				"width": 28.0, "fill": 0.55, "damage": damage})
 		"thrust":
@@ -740,7 +755,7 @@ func _step_waves(delta: float, hero: Node2D) -> void:
 			if index % 10 == 0:
 				_chain_from = position
 				var side := 0.0 if index < 10 else 0.5
-				_chain_step = position.direction_to(hero.position).rotated(side) * maxf(position.distance_to(hero.position) / 4.0, 30.0)
+				_chain_step = toward(hero, 0.9).rotated(side) * maxf(position.distance_to(hero.position) / 4.0, 30.0)
 			tell.emit({"kind": "circle", "position": _chain_from + _chain_step * (index % 10 + 1), "radius": 20.0, "fill": 0.6, "damage": damage * 0.8})
 		"half":
 			Sound.play("bossattack")
@@ -750,18 +765,19 @@ func _step_waves(delta: float, hero: Node2D) -> void:
 		"cross":
 			Sound.play("bossattack")
 			# Two lines from wall to wall that meet under the hero, upright and then aslant.
+			var middle := meet(hero, 0.75, index)
 			for i in 2:
 				var way := Vector2.from_angle(PI / 2 * i + (PI / 4 if index % 2 else 0.0))
-				var root: Vector2 = hero.position - way * Signatures._to_wall(hero.position, -way)
+				var root: Vector2 = middle - way * Signatures._to_wall(middle, -way)
 				tell.emit({"kind": "line", "position": root, "direction": way, "length": Signatures._to_wall(root, way), "width": 20.0,
 					"fill": 0.75, "damage": damage * 0.8})
 		"snare":
 			Sound.play("summon")
 			# Stay in the middle; and then do not.
-			tell.emit({"kind": "ring", "position": hero.position, "radius": 100.0, "inner": 26.0, "fill": 0.8, "damage": damage * 0.8})
+			tell.emit({"kind": "ring", "position": meet(hero, 0.8), "radius": 100.0, "inner": 26.0, "fill": 0.8, "damage": damage * 0.8})
 		"snipe":
 			Sound.play("bossattack")
-			var way := position.direction_to(hero.position)
+			var way := toward(hero, 0.6, index)
 			tell.emit({"kind": "line", "position": position, "direction": way, "length": Signatures._to_wall(position, way), "width": 16.0,
 				"fill": 0.6, "damage": damage * 0.8})
 		"crawl":
@@ -769,7 +785,7 @@ func _step_waves(delta: float, hero: Node2D) -> void:
 			if index == 0:
 				Sound.play("rockfall")
 				_chain_from = position
-			_chain_from = _chain_from.move_toward(hero.position, 38.0)
+			_chain_from = _chain_from.move_toward(meet(hero, 0.6), 38.0)
 			tell.emit({"kind": "circle", "position": _chain_from, "radius": 22.0, "fill": 0.6, "damage": damage * 0.8})
 		"summon":
 			Sound.play("summon")

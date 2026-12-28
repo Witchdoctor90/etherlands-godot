@@ -99,7 +99,7 @@ static func play(boss: Node2D, hero: Node2D, what: String, index: int) -> void:
 	var toward: Vector2 = at.direction_to(hero.position)
 	match what:
 		"shard":
-			var spot: Vector2 = hero.position
+			var spot: Vector2 = boss.meet(hero, 0.9, index)
 			boss.tell.emit({"kind": "circle", "position": spot, "radius": 24.0, "fill": 0.9, "damage": damage * 0.8})
 			# The crystal stays where it fell; from the second phase on it bursts later.
 			if index % 2 == 0:
@@ -109,7 +109,7 @@ static func play(boss: Node2D, hero: Node2D, what: String, index: int) -> void:
 			Sound.play("bossattack")
 			# A row of shots from one side, with one way through near the hero.
 			var right := index % 2 == 1
-			var gap := clampf(hero.position.y + randf_range(-48.0, 48.0), 44.0, 228.0)
+			var gap := clampf(boss.ahead(hero, 0.5).y + randf_range(-48.0, 48.0), 44.0, 228.0)
 			var y := 24.0
 			while y <= 248.0:
 				if absf(y - gap) > 22.0:
@@ -118,7 +118,7 @@ static func play(boss: Node2D, hero: Node2D, what: String, index: int) -> void:
 				y += 14.0
 		"scythe":
 			Sound.play("sword")
-			boss.tell.emit({"kind": "cone", "position": at, "radius": 165.0, "half": 1.25, "direction": toward, "fill": 0.75, "damage": damage})
+			boss.tell.emit({"kind": "cone", "position": at, "radius": 165.0, "half": 1.25, "direction": boss.toward(hero, 0.75, index), "fill": 0.75, "damage": damage})
 		"blink":
 			Sound.play("teleport")
 			var behind: Vector2 = hero.position + toward * 60.0
@@ -127,7 +127,7 @@ static func play(boss: Node2D, hero: Node2D, what: String, index: int) -> void:
 			boss.position = behind
 		"spit":
 			Sound.play("bossattack")
-			var way := toward
+			var way: Vector2 = boss.toward(hero, 0.6, index)
 			boss.tell.emit({"kind": "cone", "position": at, "radius": 150.0, "half": 0.3, "direction": way, "fill": 0.6, "damage": damage * 0.8})
 			_later(boss, {"kind": "puddle", "position": at + way * 100.0, "radius": 24.0, "fill": 6.0, "harm": damage * 0.4,
 				"sprite": "dec-pud-acid"}, 0.62)
@@ -137,6 +137,7 @@ static func play(boss: Node2D, hero: Node2D, what: String, index: int) -> void:
 				boss.tell.emit({"kind": "chaser", "position": at + Vector2.from_angle(TAU * i / 3.0) * 30.0, "radius": 18.0,
 					"speed": 48.0 + 8.0 * i, "fill": 4.5, "harm": damage * 0.6, "sprite": "fx-tornado"})
 		"sight_far":
+			toward = boss.toward(hero, 0.8, index + 1)
 			boss._aimed_lunge = toward
 			boss.tell.emit({"kind": "line", "position": at, "direction": toward, "length": _to_wall(at, toward), "width": 36.0,
 				"fill": 0.7, "damage": damage})
@@ -188,16 +189,16 @@ static func play(boss: Node2D, hero: Node2D, what: String, index: int) -> void:
 				boss.tell.emit({"kind": "chaser", "position": at + Vector2.from_angle(TAU * i / 3.0) * 34.0, "radius": 26.0,
 					"speed": 24.0 + 6.0 * i, "fill": 5.0, "harm": damage * 0.4, "sprite": "fx-wx-spore"})
 		"shroom":
-			boss.tell.emit({"kind": "circle", "position": hero.position,
+			boss.tell.emit({"kind": "circle", "position": boss.meet(hero, 1.1, index),
 				"radius": 30.0, "fill": 1.1, "damage": damage * 0.8})
 		"gold":
 			# Every other coin is meant for the hero, the rest fill the room.
-			var spot: Vector2 = hero.position if index % 2 == 0 else Vector2(randf_range(30.0, 450.0), randf_range(32.0, 244.0))
+			var spot: Vector2 = boss.meet(hero, 0.85, index / 2) if index % 2 == 0 else Vector2(randf_range(30.0, 450.0), randf_range(32.0, 244.0))
 			boss.tell.emit({"kind": "circle", "position": spot, "radius": 24.0, "fill": 0.85, "damage": damage * 0.7})
 		"tentacle":
 			Sound.play("bossattack")
-			# Two arms from the walls, crossing under the hero.
-			var cross: Vector2 = hero.position
+			# Two arms from the walls, crossing under the hero or in its way.
+			var cross: Vector2 = boss.meet(hero, 0.75, index)
 			var first := randf() * TAU
 			for i in 2:
 				var way := Vector2.from_angle(first + i * 1.6)
@@ -210,7 +211,7 @@ static func play(boss: Node2D, hero: Node2D, what: String, index: int) -> void:
 			for i in (4 if enraged else 3):
 				var eye: Vector2 = (hero.position + Vector2.from_angle(first + TAU * i / (4 if enraged else 3)) * 120.0) \
 					.clamp(Vector2(30, 32), Vector2(450, 244))
-				boss.tell.emit({"kind": "beam", "position": eye, "direction": eye.direction_to(hero.position), "length": 300.0,
+				boss.tell.emit({"kind": "beam", "position": eye, "direction": eye.direction_to(boss.meet(hero, 1.0, i)), "length": 300.0,
 					"width": 12.0, "spin": 0.3, "fill": 1.0, "life": 0.7, "damage": damage * 0.8, "sprite": "void-eye"})
 
 

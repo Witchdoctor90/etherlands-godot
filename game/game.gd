@@ -29,7 +29,7 @@ const WIPE_IN := 0.24
 ## Damage of a blow with the butt of an empty weapon.
 const SHOVE_DAMAGE := 8.0
 ## How many enemies may shoot, and how many may rush, at the same moment.
-const ATTACKERS := 2
+const ATTACKERS := 3
 ## How near the hero must stand for the action button.
 const REACH := 26.0
 const Cover := preload("res://game/cover.gd")

@@ -10,6 +10,8 @@ const Status := preload("res://game/status.gd")
 const SPAWN_TIME := 0.7
 ## How long before an attack its warning shows.
 const WIND_UP := 0.45
+## The rest between two attacks, as a share of what the table says.
+const BUSY := 0.8
 const CHARGE_SPEED := 170.0
 const CHARGE_TIME := 0.45
 ## How far the first shot of a shooter goes wide, in radians.
@@ -479,7 +481,7 @@ func _think(delta: float, hero: Node2D) -> Vector2:
 	_timer -= delta
 	_queue(to_hero, distance)
 	if _timer <= 0 and _row["cooldown"] > 0:
-		_timer = _row["cooldown"]
+		_timer = _row["cooldown"] * BUSY
 		ready = true
 	var warning: bool = _row["cooldown"] > 0 and _timer < WIND_UP
 	if ready:

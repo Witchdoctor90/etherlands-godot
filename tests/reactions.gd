@@ -843,7 +843,7 @@ func _cunning(hero: Node2D) -> void:
 	chest.free()
 
 
-## Every blow falls where the hero is at that moment, and one that cannot reach is not struck.
+## Every blow falls where the hero is or where it is running to, and one that cannot reach is not struck.
 func _aimed_blows(hero: Node2D) -> void:
 	var data: Node = root.get_node("Data")
 	var script: GDScript = load("res://game/boss.gd")
@@ -868,7 +868,11 @@ func _aimed_blows(hero: Node2D) -> void:
 			for key: String in shape:
 				tell.set(key, shape[key])
 			# A snare is empty in its middle, and that is where the hero is; the whirl after a lunge is round the boss.
-			var on: bool = tell.position == hero.position if shape["kind"] == "ring" else tell.contains(hero.position)
+			var struck_at := [hero.position]
+			for early: float in [0.3, 0.45, 0.6, 0.75, 0.9]:
+				struck_at.append(boss.ahead(hero, early * shape["fill"]))
+				struck_at.append(boss.ahead(hero, early))
+			var on: bool = struck_at.any(func(spot: Vector2) -> bool: return tell.position.distance_to(spot) < 12.0 if shape["kind"] == "ring" else tell.contains(spot))
 			tell.free()
 			if move == "lunge" and shape["kind"] == "circle":
 				return

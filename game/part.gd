@@ -9,7 +9,7 @@ signal tell(shape: Dictionary)
 ## "strike" marks the floor under the hero, "shot" fires.
 const SPECS := {
 	"kraken": {"sprite": "boss-kraken-shard", "name": "tentacle", "count": 2, "at": [Vector2(0.1, 0.55), Vector2(0.9, 0.55)], "attack": "strike", "every": 2.8},
-	"hydra": {"sprite": "boss-hydra-shard", "name": "head", "count": 2, "at": [Vector2(0.14, 0.24), Vector2(0.86, 0.8)], "attack": "shot", "every": 2.4},
+	"hydra": {"sprite": "boss-hydra-shard", "name": "head", "count": 2, "at": [Vector2(0.14, 0.24), Vector2(0.86, 0.8)], "attack": "shot", "every": 3.2},
 	"golem": {"sprite": "boss-golem-shard", "name": "crystal", "count": 3, "turn": 0.25, "attack": "", "every": 0.0},
 	"mech": {"sprite": "tech-drone", "name": "drone", "count": 2, "turn": -0.45, "attack": "shot", "every": 2.0},
 }

@@ -4,12 +4,12 @@ extends RefCounted
 
 const Save := preload("res://autoload/save_game.gd")
 const MAX_RANK := 5
-const COSTS: Array[int] = [150, 250, 400, 650, 1000]
+const COSTS: Array[int] = [100, 200, 350, 600, 1000]
 ## id -> [name, what a rank adds (shown), value of a rank, icon]
 const NODES := {
-	"damage": ["Might", "+2% damage", 0.02, "sword"],
+	"damage": ["Might", "+4% damage", 0.04, "sword"],
 	"wind": ["Second wind", "Rise once with +5% HP", 0.05, "leaf"],
-	"hp": ["Vigour", "+10% max HP", 0.1, "heart"],
+	"hp": ["Vigour", "+12% max HP", 0.12, "heart"],
 	"armor": ["Bulwark", "+5 armor", 5.0, "armor"],
 	"energy": ["Focus", "+6% energy", 0.06, "bolt"],
 	"healing": ["Mending", "+8% healing", 0.08, "potion"],
@@ -20,7 +20,7 @@ const NODES := {
 ## Only one node of a pair works at a time; both can be owned, and switching is free.
 const PAIRS: Array[Array] = [["damage", "wind"], ["hp", "armor"], ["energy", "healing"], ["coins", "luck"]]
 ## Essence for a cleared room; a level of difficulty adds a tenth.
-const ROOM := {"fight": 5, "mini": 12, "boss": 30}
+const ROOM := {"fight": 8, "mini": 20, "boss": 40}
 const PER_LEVEL := 0.1
 
 
