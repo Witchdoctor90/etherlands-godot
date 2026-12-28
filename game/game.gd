@@ -95,6 +95,7 @@ const FIGHT_ARM := 0.04
 const Captives := preload("res://game/captives.gd")
 const Cage := preload("res://game/cage.gd")
 const Stall := preload("res://game/stall.gd")
+const Sanctum := preload("res://game/sanctum.gd")
 const Beacon := preload("res://game/beacon.gd")
 const BAG_COLUMNS := 7
 const DOOR_KINDS := {"mini": "boss", "boss": "boss", "chest": "iron", "mystic": "magic", "secret": "magic",
@@ -103,13 +104,17 @@ const CHEST_KINDS: Array[String] = ["wood", "iron", "gold", "magic", "cursed"]
 ## Room type -> [sprite, offset from the middle]: what stands round the one the room is for.
 const COMPOSED := {
 	"merchant": [["pr-candles", Vector2(-122, 22)]],
-	"smith": [["pr-banner-3", Vector2(0, -44)], ["pr-anvil", Vector2(36, 6)], ["pr-brazier", Vector2(-48, -6)], ["pr-rubble", Vector2(-70, 18)]],
+	"smith": [["pr-banner-3", Vector2(0, -52)], ["uni-prop-weapons", Vector2(-24, -40)], ["uni-prop-armor", Vector2(24, -40)],
+		["pr-brazier", Vector2(-52, -14)], ["pr-brazier", Vector2(52, -14)], ["pr-anvil", Vector2(36, 8)], ["crate", Vector2(-70, 10)], ["uni-prop-sack", Vector2(-56, 16)]],
 	"alchemist": [["pr-candles", Vector2(-122, 22)], ["pr-candles", Vector2(122, 22)]],
 	"altar": [["pr-pillar-rune", Vector2(-68, -10)], ["pr-candles", Vector2(-42, -34)], ["pr-pillar-rune", Vector2(0, -48)],
 		["pr-candles", Vector2(42, -34)], ["pr-pillar-rune", Vector2(68, -10)]],
-	"chest": [["pr-pedestal", Vector2(-48, -8)], ["pr-chests", Vector2(52, 2)], ["pr-brazier", Vector2(0, -44)]],
-	"secret": [["pr-trapdoor", Vector2(-44, 2)], ["pr-chests", Vector2(46, -6)], ["pr-candles", Vector2(0, -38)]],
-	"captive": [["pr-table", Vector2(-58, -16)], ["pr-chair", Vector2(-78, -8)], ["pr-sconce-fire", Vector2(0, -52)], ["pr-bones", Vector2(56, 12)]],
+	"chest": [["pr-statue-knight", Vector2(-58, 2)], ["pr-statue-knight", Vector2(58, 2)], ["pr-brazier", Vector2(-38, -34)],
+		["pr-brazier", Vector2(38, -34)], ["pr-statue-knight", Vector2(0, -48)]],
+	"secret": [["pr-trapdoor", Vector2(-48, 4)], ["pr-web", Vector2(48, 4)], ["pr-candles", Vector2(-30, -32)], ["pr-candles", Vector2(30, -32)],
+		["uni-prop-scrolls", Vector2(0, -42)]],
+	"captive": [["pr-table", Vector2(-58, -16)], ["pr-chair", Vector2(-78, -8)], ["pr-sconce-fire", Vector2(-30, -48)], ["pr-sconce-fire", Vector2(30, -48)],
+		["uni-prop-chains", Vector2(0, -44)], ["uni-prop-hay", Vector2(58, -8)], ["pr-bones", Vector2(56, 12)]],
 }
 ## Sprite shown in the middle of each special room.
 const FEATURES := {"chest": "chest", "merchant": "npc-merchant-idle", "smith": "npc-smith-idle",
@@ -665,7 +670,8 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 			_ready_boss(next)
 	_warm_foes()
 	var plan := Layouts.build(info["plan"], hash([floor_number, stage, cell, info["plan"], random.seed]))
-	var shape: Dictionary = Arena.look() if mode == "arena" else biome
+	var shape: Dictionary = Arena.look() if mode == "arena" else Sanctum.ground(biome) if info["type"] in ["mystic", "oracle"] else biome
+	_room.kept.assign(plan["crates"] + plan["barrels"])
 	_room.setup(info["doors"], hash([floor_number, stage, cell, shape["id"]]), shape, info["type"] in ["mini", "boss"], door_kinds, plan["walls"], plan["pits"])
 	add_child(_room)
 	# Remains and stains lie under everyone.
@@ -845,44 +851,16 @@ func _update_door() -> void:
 	Sound.play("door")
 
 
-## The sanctuary of a spirit around its place in the middle of the room.
+## The hall of a spirit round its place in the middle; returns the picture of the spirit.
 func _sanctuary(info: Dictionary) -> String:
 	var spirit: String = "oracle"
 	if info["type"] == "mystic":
 		if not info.has("spirit"):
 			info["spirit"] = SPIRITS[random.randi() % SPIRITS.size()]
 		spirit = info["spirit"]
-	var middle := Room.SIZE / 2 + Vector2(0, 20)
-	var add := func(id: String, where: Vector2, behind := true, size := 1.0) -> Node2D:
-		var node := _sprite(id, Vector2.ZERO)
-		node.offset = Vector2.ZERO
-		node.position = where
-		node.scale = Vector2.ONE * size
-		if behind:
-			node.z_index = -1
-		return node
-	# A wall with its hangings would stand in front of the wall's own door.
-	if not Vector2i.UP in info["doors"]:
-		add.call("sanc-wall", Vector2(middle.x, 44))
-		add.call("sanc-veil", Vector2(middle.x - 80, 48), true, 1.5)
-		add.call("sanc-veil", Vector2(middle.x + 80, 48), true, 1.5)
-	add.call("sanc-rays", Vector2(middle.x, 70), true, 2.0)
-	add.call("sanc-floor-" + spirit, middle + Vector2(0, 16), true, 1.7)
-	# The aura breathes around the spirit.
-	var aura: Node2D = add.call("sanc-aura-" + spirit, middle + Vector2(0, -26), true, 1.8)
-	# Seen through, so that the spirit stands out of its own light.
-	aura.modulate.a = 0.6
-	var breath := aura.create_tween().set_loops()
-	breath.tween_property(aura, "scale", Vector2.ONE * 2.1, 1.3).set_trans(Tween.TRANS_SINE)
-	breath.tween_property(aura, "scale", Vector2.ONE * 1.8, 1.3).set_trans(Tween.TRANS_SINE)
-	for side: float in [-96.0, 96.0]:
-		add.call("sanc-pillar", middle + Vector2(side, -26), false, 1.5)
-		add.call("sanc-brazier", middle + Vector2(side * 0.72, 18), false, 1.5)
-	var glyphs := ["eye", "star", "spiral", "moon", "flame", "leaf"]
-	for i in 6:
-		add.call("sanc-glyph-" + glyphs[i], middle + Vector2.from_angle(TAU * i / 6) * Vector2(128, 74), true, 1.5)
-	if info["type"] == "mystic":
-		_sprite("room-mirror", middle + Vector2(160, 0))
+	var hall := Sanctum.new()
+	_room.add_child(hall)
+	hall.build(self, _room, spirit)
 	return "npc-%s-idle" % ("oph" if spirit == "seraph" else spirit)
 
 
@@ -1086,19 +1064,18 @@ func _furnish(info: Dictionary, seed_value: int) -> void:
 		return pool[dice.randi() % pool.size()]
 	var type: String = info["type"]
 	var size := Room.SIZE
-	# Lights hang along the top wall, statues stand in the upper corners.
-	for x: float in [size.x * 0.22, size.x * 0.78]:
-		if dice.randf() < 0.7:
-			_sprite(choose.call("light"), Vector2(x, 30))
-			lights.lamp(Vector2(x, 38), 58.0, lights.flame(), 0.36)
-	for x: float in [44.0, size.x - 44]:
-		if dice.randf() < 0.35:
-			_scenery(choose.call("decor"), Vector2(x, 58))
+	# A great spirit furnishes its own hall.
+	if type in ["mystic", "oracle"]:
+		return
 	if type in ["fight", "start"]:
 		var broken: Dictionary = info.get("broken", {})
-		for i in dice.randi_range(1, 4):
-			var corner := Vector2(40 if dice.randf() < 0.5 else size.x - 56, 74 if dice.randf() < 0.5 else size.y - 52)
-			var where := corner + Vector2(dice.randi_range(0, 2) * 14, dice.randi_range(0, 1) * 12)
+		# What breaks is kept together, a store in one corner and not a pot here and there.
+		var corners := [Vector2(44, 58), Vector2(size.x - 60, 58), Vector2(44, size.y - 62), Vector2(size.x - 60, size.y - 62)].filter(func(at: Vector2) -> bool:
+			var pile := Rect2(at - Vector2(12, 14), Vector2(40, 40))
+			return not _room.decor.any(func(item: Array) -> bool: return pile.has_point(item[1])) and not _room.ponds.any(func(pond: Rect2) -> bool: return pond.intersects(pile)))
+		var corner: Vector2 = corners[dice.randi() % corners.size()] if not corners.is_empty() else Vector2(44, 58)
+		for i in dice.randi_range(2, 4):
+			var where := corner + Vector2((i % 2) * 15, (i / 2) * 12)
 			var sprite: String = choose.call("break")
 			if not broken.has(i):
 				loot.breakables.append([_sprite(sprite, where), i])

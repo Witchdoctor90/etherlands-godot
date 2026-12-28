@@ -20,6 +20,15 @@ const WATER := 8
 ## Top left tile of each place a pool may take, clear of the doors and the HUD.
 const POOLS: Array[Vector2i] = [Vector2i(2, 13), Vector2i(8, 2), Vector2i(18, 2), Vector2i(8, 13), Vector2i(18, 13)]
 
+## Places in the wall that hold a torch or a banner, for the left half; the right one mirrors it.
+const TORCHES: Array[Vector2i] = [Vector2i(6, 0), Vector2i(0, 5), Vector2i(0, 12)]
+const BANNERS: Array[Vector2i] = [Vector2i(4, 0), Vector2i(8, 0)]
+const Decor := preload("res://game/decor.gd")
+
+## Tiles the plan has taken for cover: no pond spreads there. Told before the setup.
+var kept: Array[Vector2i] = []
+## How far a tall wall reaches above the room.
+var rise := 0.0
 var doors: Array = []
 var locked := false
 ## Things standing in the room: [sprite id, position]. The run adds them to its sorted layer.
@@ -87,6 +96,10 @@ func setup(door_directions: Array, seed_value: int, biome: Dictionary, boss_room
 	var floor_base := SpriteLibrary.frame(biome["floor"])
 	var variants := _list(biome, "variants")
 	var walls := _list(biome, "walls")
+	# Floors wear in patches, where feet went, and not tile by tile.
+	var wear := FastNoiseLite.new()
+	wear.seed = seed_value
+	wear.frequency = 0.14
 	_closed = SpriteLibrary.frame(biome["closed"])
 	_open = SpriteLibrary.frame(biome["open"])
 	for y in ROWS:
@@ -94,12 +107,19 @@ func setup(door_directions: Array, seed_value: int, biome: Dictionary, boss_room
 			var texture := floor_base
 			if x == 0 or y == 0 or x == COLUMNS - 1 or y == ROWS - 1:
 				var id: String = walls[0]
-				if random.randf() < 0.15:
-					id = biome["torch"] if random.randf() < 0.3 else walls[random.randi() % walls.size()]
-				if id == biome["torch"]:
+				var worn := random.randf() < 0.1
+				var pick := random.randi() % mini(walls.size(), 3)
+				var mirrored := Vector2i(mini(x, COLUMNS - 1 - x), y)
+				# Torches and hangings keep a beat, the same on both halves; only the wear of the stone is chance.
+				if mirrored in TORCHES and biome["torch"] != "":
+					id = biome["torch"]
 					torches.append((Vector2(x, y) + Vector2(0.5, 0.5)) * TILE)
+				elif mirrored in BANNERS and walls.size() > 3:
+					id = walls[3]
+				elif worn:
+					id = walls[pick]
 				texture = SpriteLibrary.frame(id)
-			elif random.randf() < 0.06:
+			elif wear.get_noise_2d(x, y) > 0.22 and random.randf() < 0.55:
 				texture = SpriteLibrary.frame(variants[random.randi() % variants.size()])
 			elif biome["accent"] != "" and random.randf() < 0.015:
 				texture = SpriteLibrary.frame(biome["accent"])
@@ -107,22 +127,30 @@ func setup(door_directions: Array, seed_value: int, biome: Dictionary, boss_room
 	if boss_room:
 		_marks.append([SpriteLibrary.frame(biome["rune"]), SIZE / 2 - Vector2(8, 8)])
 	_scatter(random, _list(biome, "decals"), random.randi_range(3, 7))
-	for i in random.randi_range(0, 3):
-		var hang := _list(biome, "hang")
-		if not hang.is_empty():
-			_marks.append([SpriteLibrary.frame(hang[random.randi() % hang.size()]), Vector2(random.randi_range(2, 11) * TILE, 0)])
-	_add_props(random, _list(biome, "props"), _list(biome, "unique"))
+	var hang := _list(biome, "hang")
+	if not hang.is_empty():
+		for column: int in [3, 9]:
+			var picture := SpriteLibrary.frame(hang[random.randi() % hang.size()])
+			for x: int in [column, COLUMNS - 1 - column]:
+				_marks.append([picture, Vector2(x, 0) * TILE])
+	decor = Decor.furnish(random, biome, doors)
 	if biome["liquid"] != "":
 		# Ponds only where no wall of the plan stands.
 		var corners := POOLS.filter(func(at: Vector2i) -> bool:
 			# A boss room keeps its corners dry: they are the shelter from rings.
 			if boss_room and at.x == 2:
 				return false
-			return not (plan_walls + plan_pits).any(func(cell: Vector2i) -> bool: return Rect2i(at, Vector2i(4, 3)).grow(1).has_point(cell)))
+			return not (plan_walls + plan_pits + kept).any(func(cell: Vector2i) -> bool: return Rect2i(at, Vector2i(4, 3)).grow(1).has_point(cell)))
+		var liquid: String = ["water", "lava", "bog", "neon"][random.randi() % 4]
+		var last := Vector2i.ZERO
 		for i in mini(random.randi_range(0, 2), corners.size()):
-			var at: Vector2i = corners.pop_at(random.randi() % corners.size())
+			# The second pond lies across from the first, if it can.
+			var across := Vector2i(COLUMNS - 4 - last.x, last.y)
+			var at: Vector2i = across if i > 0 and across in corners else corners[random.randi() % corners.size()]
+			corners.erase(at)
+			last = at
 			if biome["liquid"] == "shared":
-				_shared_pool(random, at)
+				_shared_pool(liquid, at)
 			else:
 				_pool(random, at, biome["id"] + "-shore")
 			ponds.append(Rect2(Vector2(at) * TILE, Vector2(4, 3) * TILE))
@@ -240,30 +268,15 @@ func _scatter(random: RandomNumberGenerator, ids: PackedStringArray, count: int)
 	for i in count:
 		if ids.is_empty():
 			return
+		# Stains and rubble gather towards the walls; the middle is trodden clean.
 		var cell := Vector2(random.randi_range(2, COLUMNS - 3), random.randi_range(2, ROWS - 3))
+		if random.randf() < 0.75:
+			cell.y = 2.0 + random.randi() % 2 if random.randf() < 0.5 else ROWS - 3.0 - random.randi() % 2
 		_marks.append([SpriteLibrary.frame(ids[random.randi() % ids.size()]), cell * TILE])
 
 
-## Props line the walls, clear of the doorways, so they never block the way.
-func _add_props(random: RandomNumberGenerator, props: PackedStringArray, unique: PackedStringArray) -> void:
-	for i in random.randi_range(5, 9):
-		if not props.is_empty():
-			decor.append([props[random.randi() % props.size()], _edge_point(random)])
-	if not unique.is_empty() and random.randf() < 0.5:
-		decor.append([unique[random.randi() % unique.size()], _edge_point(random)])
-
-
-func _edge_point(random: RandomNumberGenerator) -> Vector2:
-	var side := random.randi() % 4
-	var along := random.randf_range(0.14, 0.4) + (0.46 if random.randf() < 0.5 else 0.0)
-	if side < 2:
-		return Vector2(along * SIZE.x, 30.0 if side == 0 else SIZE.y - 20)
-	return Vector2(26.0 if side == 2 else SIZE.x - 26, along * SIZE.y)
-
-
 ## The dungeon has no shore of its own: plain squares of the shared liquids.
-func _shared_pool(random: RandomNumberGenerator, at: Vector2i) -> void:
-	var liquid: String = ["water", "lava", "bog", "neon"][random.randi() % 4]
+func _shared_pool(liquid: String, at: Vector2i) -> void:
 	for y in 3:
 		for x in 4:
 			var cell := at + Vector2i(x, y)

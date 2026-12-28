@@ -100,6 +100,7 @@ static func build(plan: String, seed_value: int) -> Dictionary:
 				for y: int in [4, 12]:
 					_fill(walls, x, y, 2, 2)
 			_drop_barrels(barrels, dice, 2)
+	_shelve(plan, barrels, [walls, crates], dice)
 	# Mirroring doubles the plans; the doors are symmetrical enough for it.
 	var flip_x := dice.randf() < 0.5
 	var flip_y := dice.randf() < 0.5
@@ -172,6 +173,25 @@ static func _fill(into: Dictionary, x: int, y: int, wide: int, tall: int) -> voi
 	for j in tall:
 		for i in wide:
 			into[Vector2i(x + i, y + j)] = true
+
+
+## A barrel stands against some cover, where one would put it down, and never over a hole.
+static func _shelve(plan: String, barrels: Dictionary, solid: Array, dice: RandomNumberGenerator) -> void:
+	var places: Array[Vector2i] = []
+	for kind: Dictionary in solid:
+		for cell: Vector2i in kind:
+			for step: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+				var next := cell + step
+				if Rect2i(3, 3, COLUMNS - 6, ROWS - 6).has_point(next) and not next in places \
+						and not solid.any(func(other: Dictionary) -> bool: return other.has(next)) \
+						and not PITS.get(plan, []).any(func(patch: Rect2i) -> bool: return patch.has_point(next)):
+					places.append(next)
+	var count := barrels.size()
+	if places.is_empty():
+		return
+	barrels.clear()
+	for i in mini(count, places.size()):
+		barrels[places.pop_at(dice.randi() % places.size())] = true
 
 
 static func _drop_barrels(into: Dictionary, dice: RandomNumberGenerator, most: int) -> void:

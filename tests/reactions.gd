@@ -1132,6 +1132,44 @@ func _cover(hero: Node2D) -> void:
 	_check(cover.pieces[cell]["fuse"] > 0, "a blast only lights a barrel")
 	cover._remove(cell)
 	_pits(hero)
+	_architecture()
+
+
+## Rooms are furnished on purpose: every word of a scene is a picture, both halves are lit alike,
+## barrels stand by cover, and the hall of a spirit can be walked from any door.
+func _architecture() -> void:
+	var decor: GDScript = load("res://game/decor.gd")
+	var room_script: GDScript = load("res://game/room.gd")
+	var sanctum: GDScript = load("res://game/sanctum.gd")
+	var biomes: Dictionary = root.get_node("Data").biomes
+	for place: String in biomes:
+		_check(decor.SCENES.has(place), "scenes of " + place)
+		for scene: Dictionary in decor.SCENES[place]:
+			for key: String in scene:
+				if key != "wild":
+					for word: String in " ".join(scene[key] if scene[key] is Array else [scene[key]]).split(" "):
+						_check(word == "_" or decor.sprite(place, word) != "", "%s knows %s" % [place, word])
+	var layouts: GDScript = load("res://game/layouts.gd")
+	for i in 200:
+		var plan: Dictionary = layouts.build(layouts.FIGHT[i % layouts.FIGHT.size()], i)
+		for cell: Vector2i in plan["barrels"]:
+			_check(not cell in plan["pits"], "no barrel over a hole")
+	for way: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+		for id: String in sanctum.LOOKS:
+			var room: Node2D = room_script.new()
+			room.setup([way], 3, sanctum.ground(biomes["cave"]))
+			_run.add_child(room)
+			_check(room.torches.is_empty() and room.decor.is_empty(), "nothing of the place outside comes into the hall")
+			var hall: Node2D = sanctum.new()
+			room.add_child(hall)
+			var before: Array = _run._world.get_children()
+			hall.build(_run, room, id)
+			var path: PackedVector2Array = room._paths.get_point_path(Vector2i((room_script.entrance(way) / 16).floor()), Vector2i(14, 12))
+			_check(path.size() > 1, "%s is reached from %s" % [id, way])
+			for node: Node in _run._world.get_children():
+				if not node in before:
+					node.free()
+			room.free()
 
 
 func _pits(hero: Node2D) -> void:

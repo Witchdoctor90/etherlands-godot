@@ -29,6 +29,7 @@ var _lamps: Array = []
 var _flashes: Array = []
 var _biome := "dungeon"
 var _motes := Node2D.new()
+var _outside := Node2D.new()
 var _time := 0.0
 var _glow: GradientTexture2D
 
@@ -53,6 +54,10 @@ func _init() -> void:
 	_motes.z_index = 15
 	_motes.draw.connect(_draw_motes)
 	add_child(_motes)
+	# No light goes through the walls.
+	_outside.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_outside.draw.connect(_draw_outside)
+	add_child(_outside)
 
 
 ## Forgets the lamps of the room before.
@@ -81,6 +86,7 @@ func _process(delta: float) -> void:
 	if visible:
 		queue_redraw()
 		_motes.queue_redraw()
+		_outside.queue_redraw()
 
 
 func _light(at: Vector2, radius: float, color: Color, strength: float) -> void:
@@ -136,6 +142,17 @@ func _draw_sparks(at: Vector2, color: Color) -> void:
 		var fade := sin(life * PI)
 		_motes.draw_rect(Rect2(spot, Vector2(1, 2 if life < 0.5 else 1)), Color(color.lightened(0.35), 0.9 * fade))
 		_motes.draw_rect(Rect2(spot - Vector2.ONE, Vector2(3, 3)), Color(color, 0.18 * fade))
+
+
+func _draw_outside() -> void:
+	if not run or not is_instance_valid(run._room):
+		return
+	var far := 400.0
+	var dark := RenderingServer.get_default_clear_color()
+	var up: float = -run._room.rise
+	for area: Rect2 in [Rect2(-far, up - far, Room.SIZE.x + far * 2, far), Rect2(-far, Room.SIZE.y, Room.SIZE.x + far * 2, far),
+			Rect2(-far, up, far, Room.SIZE.y - up), Rect2(Room.SIZE.x, up, far, Room.SIZE.y - up)]:
+		_outside.draw_rect(area, dark)
 
 
 func _draw_motes() -> void:
