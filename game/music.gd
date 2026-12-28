@@ -109,6 +109,15 @@ func stop() -> void:
 	_fade = -1.0
 
 
+## Takes up the mood asked for at once and from its beginning.
+func again() -> void:
+	for i in 2:
+		_players[i].stop()
+		_open(i)
+	mood = ""
+	_fade = -1.0
+
+
 func _process(delta: float) -> void:
 	step(delta)
 

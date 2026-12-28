@@ -32,7 +32,6 @@ func _process(_delta: float) -> bool:
 		for number in range(2, 61):
 			_check(Arena.hardness(number) > Arena.hardness(number - 1) and Arena.crowd(number) >= Arena.crowd(number - 1), "wave %d is harder" % number)
 		save.data.erase("arena_best")
-		save.data["intro_seen"] = true
 		save.data["tutorial_seen"] = true
 		_gems = store.gems
 		_app.act("@arena")

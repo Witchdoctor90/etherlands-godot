@@ -19,7 +19,6 @@ func _initialize() -> void:
 func _process(_delta: float) -> bool:
 	_frame += 1
 	if _frame == 3:
-		root.get_node("SaveGame").data["intro_seen"] = true
 		_app.act("@run")
 		for id: String in root.get_node("Data").enemies:
 			for at: Array in [[Vector2(200, 140), Vector2(44, 0)], [Vector2(24, 20), Vector2(36, 0)]]:

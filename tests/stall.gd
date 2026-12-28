@@ -35,7 +35,6 @@ func _process(_delta: float) -> bool:
 	var store: Node = root.get_node("Store")
 	match _frame:
 		3:
-			root.get_node("SaveGame").data["intro_seen"] = true
 			_app.act("@run")
 		20:
 			_open("merchant")

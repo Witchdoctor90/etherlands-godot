@@ -1,5 +1,5 @@
 extends CanvasLayer
-## The story before the first walk into the hall, told by data/story.json.
+## The story before the main menu, told by data/story.json.
 ## A tap turns the page, a tap on the left edge turns it back; SKIP leaves at once.
 
 signal ended
@@ -23,12 +23,10 @@ var _left := 0.0
 var _shown := 0.0
 var _over := false
 ## The way into the game: the last picture is entered through its gate, the dark closes and opens
-## again round the hero. A skipped story only closes.
+## again on what comes after. A skipped story only closes.
 const DIVE := 1.15
 const CLOSE := 0.45
 const OPEN := 0.65
-## Asked for the spot on the screen that the dark opens from; the middle without it.
-var focus := Callable()
 var _iris := ColorRect.new()
 var _skip: Button
 ## The last picture was turned, not skipped.
@@ -228,7 +226,7 @@ func _hand_over() -> void:
 	SpriteLibrary.forget()
 	_iris.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ended.emit()
-	var middle: Vector2 = focus.call() if focus.is_valid() else _iris.get_viewport_rect().size / 2
+	var middle: Vector2 = _iris.get_viewport_rect().size / 2
 	var way := create_tween()
 	way.tween_method(_window.bind(middle), 0.0, _far(middle), OPEN).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	way.tween_callback(queue_free)

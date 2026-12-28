@@ -24,7 +24,6 @@ func _play() -> void:
 	var save: Node = root.get_node("SaveGame")
 	var data: Node = root.get_node("Data")
 	var Meta: GDScript = load("res://game/meta.gd")
-	save.data["intro_seen"] = true
 	save.data["tutorial_seen"] = true
 	save.data["hero"] = "knight"
 	var own: String = data.heroes["knight"]["weapon"]

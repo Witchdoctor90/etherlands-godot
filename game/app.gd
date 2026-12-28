@@ -100,7 +100,11 @@ func _ready() -> void:
 	if RunSave.read().has("result"):
 		abandon_saved()
 	Store.gems_changed.connect(func(_total: int) -> void: _show())
-	open_menu()
+	# Tests drive the game by a script of their own, and begin where they like.
+	if get_tree().get_script() == null and not SaveGame.data.get("story_seen", false):
+		_tell_story()
+	else:
+		open_menu()
 	Season.refresh(self)
 
 
@@ -168,10 +172,7 @@ func act(action: String) -> void:
 		"@menu":
 			open_menu()
 		"@lobby":
-			if SaveGame.data.get("intro_seen", false):
-				open_lobby()
-			else:
-				_tell_story()
+			open_lobby()
 		"@resume":
 			resume()
 		"@back":
@@ -311,8 +312,7 @@ func _progress(command: String, argument: String, action: String) -> bool:
 		"@privacy":
 			OS.shell_open("https://github.com/Witchdoctor90/etherlands-godot/blob/main/PRIVACY.md")
 		"@story":
-			story = Intro.new()
-			add_child(story)
+			_play_story()
 		"@credits":
 			OS.shell_open("https://github.com/Witchdoctor90/etherlands-godot/blob/main/CREDITS.md")
 		"@rate":
@@ -445,18 +445,21 @@ func _announce() -> void:
 		open("AchievementToast")
 
 
-## The pictures of how it all began, once, on the way into the hall for the first time.
+## The pictures of how it all began: once, when the game is opened for the first time, before the
+## main menu. The menu is built in the dark that the story ends with.
 func _tell_story() -> void:
-	SaveGame.data["intro_seen"] = true
+	SaveGame.data["story_seen"] = true
 	SaveGame.save()
-	open_lobby()
-	lobby.set_active(false)
-	story = Intro.new()
-	story.focus = func() -> Vector2:
-		return lobby._hero.get_global_transform_with_canvas().origin if lobby else get_viewport().get_visible_rect().size / 2
+	# Nothing of the menu music is heard before the story's own.
+	Sound.score._quiet = 0.0
+	_play_story()
 	story.ended.connect(func() -> void:
-		if lobby:
-			lobby.set_active(true))
+		open_menu()
+		Sound.score.again())
+
+
+func _play_story() -> void:
+	story = Intro.new()
 	add_child(story)
 
 

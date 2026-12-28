@@ -25,7 +25,6 @@ func _process(_delta: float) -> bool:
 	var store: Node = root.get_node("Store")
 	var Endless: GDScript = load("res://game/endless.gd")
 	if _frame == 3:
-		save.data["intro_seen"] = true
 		save.data["tutorial_seen"] = true
 		save.data["runs"] = 20
 		save.data.erase("good_ending")

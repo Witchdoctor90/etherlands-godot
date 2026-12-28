@@ -12,7 +12,6 @@ const TRACKS := {
 	"chip": {"bpm": 87.926, "squares": 11},
 	"creeping": {"bpm": 87.994, "squares": 8},
 	"doom": {"bpm": 88.0, "squares": 12},
-	"drone": {"bpm": 86.917, "squares": 11},
 	"final": {"bpm": 89.163, "squares": 10},
 	"gameover": {"bpm": 87.805, "squares": 6},
 	"glitch": {"bpm": 87.495, "squares": 12},
@@ -27,8 +26,8 @@ const TRACKS := {
 	"ilya": {"bpm": 87.001, "first": 9.809},
 }
 
-## The track of the menus and the hall.
-const MENU := "drone"
+## The track of the menus and the hall: a whole song that dies away and begins again.
+const MENU := "elve"
 ## The quiet of the dungeon: each floor of a run takes the next.
 const CALM: Array[String] = ["unresolved", "creeping"]
 ## The fighting track of a biome.

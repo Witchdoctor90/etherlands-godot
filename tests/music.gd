@@ -75,7 +75,7 @@ func _process(_d: float) -> bool:
 			_check(absf(stream.get_length() - Score.square_length(track) * Score.TRACKS[track]["squares"]) < 0.05, "%s: not whole squares" % track)
 	_music.wanted = "menu"
 	_run(5.0)
-	_check(_music.track == "drone" and _music.playing().playing, "the menu has no track")
+	_check(_music.track == "elve" and _music.playing().playing, "the menu has no track")
 	_go("calm", "unresolved", 4, 0.0, 4)
 	_go("fight", "pulse", 4, 0.0, 2)
 	# A crowd that comes and goes does not shake the music.
@@ -110,7 +110,7 @@ func _process(_d: float) -> bool:
 	_run(Score.square_length("doom") * Score.TRACKS["doom"]["squares"])
 	_check(_music.track == "doom", "did not loop")
 	_go("victory", "victory", 4, 0.0, 2)
-	_go("menu", "drone", 4, 0.0, 4)
+	_go("menu", "elve", 4, 0.0, 4)
 	_music.muffled = true
 	_run(2.0)
 	_check(_music._filter.cutoff_hz < 1000.0, "not muffled")

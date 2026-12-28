@@ -28,7 +28,6 @@ func _process(_delta: float) -> bool:
 	var data: Node = root.get_node("Data")
 	var Mastery: GDScript = load("res://game/mastery.gd")
 	if _frame == 3:
-		save.data["intro_seen"] = true
 		save.data["tutorial_seen"] = true
 		save.data.erase("stats")
 		_check(not Mastery.mastered("blade") and Mastery.progress("pistol") == "", "nothing yet")

@@ -24,7 +24,6 @@ func _process(_delta: float) -> bool:
 	var data: Node = root.get_node("Data")
 	match _frame:
 		3:
-			save.data["intro_seen"] = true
 			store.spend(store.gems)
 			_app.act("@run")
 		30:

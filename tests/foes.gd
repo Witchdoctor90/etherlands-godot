@@ -17,7 +17,6 @@ func _process(_delta: float) -> bool:
 	_frame += 1
 	var run: Node = _app.run
 	if _frame == 3:
-		root.get_node("SaveGame").data["intro_seen"] = true
 		_app.act("@lobby")
 		_app.open_menu()
 		_app.act("@run")

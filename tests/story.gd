@@ -43,9 +43,9 @@ func _process(_delta: float) -> bool:
 	var data: Node = root.get_node("Data")
 	match _frame:
 		3:
-			save.data.erase("intro_seen")
-			_app.act("@lobby")
-			_check(is_instance_valid(_app.story) and _app.lobby != null, "the story comes before the first walk in the hall")
+			_app.stack.clear()
+			_app._tell_story()
+			_check(is_instance_valid(_app.story) and _app.current() == "", "the story comes before the menu")
 		20:
 			var story: CanvasLayer = _app.story
 			var pages: int = story.PAGES.size()
@@ -55,23 +55,19 @@ func _process(_delta: float) -> bool:
 				story.turn()
 			_check(story.page == pages - 1, "every picture")
 			story.turn()
-			_check(is_instance_valid(_app.story) and not _app.lobby.visible, "the gate is entered first")
+			_check(is_instance_valid(_app.story) and _app.current() == "", "the gate is entered first")
 		100:
-			_check(_app.lobby.visible, "the hero may walk while the dark opens")
+			_check(_app.current() == "Main", "the menu is there while the dark opens")
+			_check(root.get_node("Sound").score.track == "elve" and root.get_node("Sound").score.position_of_current() < 2.0, "and its hymn begins")
 		140:
-			_check(not is_instance_valid(_app.story) and save.data["intro_seen"], "over after the last picture")
-			_app.open_menu()
+			_check(not is_instance_valid(_app.story) and save.data["story_seen"], "over after the last picture")
 			_app.act("@lobby")
-			_check(not is_instance_valid(_app.story), "told only once")
+			_check(not is_instance_valid(_app.story) and _app.lobby != null, "the hall opens without it")
 			_app.act("@story")
 			_check(is_instance_valid(_app.story), "told again from the settings")
 			_app.story.finish()
-			_app.open_menu()
-			save.data.erase("intro_seen")
-			_app.act("@lobby")
-			_app.back()
 		210:
-			_check(not is_instance_valid(_app.story) and _app.lobby != null, "back skips the story")
+			_check(not is_instance_valid(_app.story) and _app.lobby != null, "it leaves the hall as it was")
 			var Freed: GDScript = load("res://game/freed.gd")
 			var Sprites: GDScript = load("res://scripts/sprite_library.gd")
 			for id: String in data.bosses:
