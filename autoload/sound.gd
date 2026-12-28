@@ -4,8 +4,8 @@ extends Node
 ## game/meta.gd, loaded late: it needs the SaveGame autoload.
 var Meta: GDScript
 const VOICES := 10
-## Quieter than the rest: heard all the time.
-const SOFT := {"step": 0.45}
+## Quieter than the rest: heard again and again.
+const SOFT := {"step": 0.45, "bosswarn": 0.6}
 ## The same effect is not restarted within this many milliseconds.
 const GAP := 70
 

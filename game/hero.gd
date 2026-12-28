@@ -589,7 +589,7 @@ func burn(amount: float, by := "") -> void:
 	_burn_wait -= amount
 	if _burn_wait <= 0:
 		_burn_wait = max_hp * 0.04
-		Sound.play("pain")
+		Sound.play("ringburn")
 		_pose(&"hit", 0.15)
 		burnt.emit()
 		if Meta.setting("haptics"):

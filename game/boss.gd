@@ -256,6 +256,7 @@ func step(delta: float, hero: Node2D) -> void:
 	_heading = _heading.lerp(hero.velocity.limit_length(hero.speed), 1.0 - exp(-delta * 6.0))
 	if warning and _next == "":
 		_next = _choose(hero)
+		Sound.play("bosswarn")
 	if _flash <= 0 and warning and fmod(_timer, 0.2) > 0.1:
 		_sprite.modulate = Color(1.8, 1.2, 0.6)
 	elif guarded() and _flash <= 0:

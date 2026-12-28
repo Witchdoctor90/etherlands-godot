@@ -1881,7 +1881,7 @@ func _last_words(boss: Node2D) -> void:
 
 ## The pack draws how each boss turns back into itself; its last frame is the first of its rest.
 func _change_back() -> void:
-	Sound.play("teleport")
+	Sound.play("bossfree")
 	feel.shake(0.25, 2.5)
 	_farewell.play(&"change")
 	_farewell.animation_finished.connect(_speak, CONNECT_ONE_SHOT)
@@ -1930,7 +1930,7 @@ func _fall() -> void:
 	_farewell_scene.kill()
 	_farewell_falls = true
 	_farewell_shown = 0.0
-	Sound.play("holy")
+	Sound.play("bosslight")
 	_farewell.pause()
 	var picture := _farewell.sprite_frames.get_frame_texture(&"peace", _farewell.frame)
 	var paint := ShaderMaterial.new()
