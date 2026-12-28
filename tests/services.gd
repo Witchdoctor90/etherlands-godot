@@ -51,12 +51,23 @@ func _process(_delta: float) -> bool:
 	_check(run.coins == before_buying - shop.wares()[0]["price"], "a weapon is sold once")
 	_check(shop.act("upgrade", "") == "SmithDone" and run.weapon_level == 1, "smith upgrades")
 	shop.act("bless", "hp")
-	_check(hero.max_hp == 78, "blessing adds health")
+	_check(hero.max_hp == 120, "blessing adds health")
 	shop.act("bless", "damage")
 	shop.act("mystic", "")
-	_check(is_equal_approx(run.damage_bonus, 1.2 * 1.3), "damage bonuses stack")
-	shop.act("bless", "map")
-	_check(run.cells.values().all(func(cell: Dictionary) -> bool: return cell["visited"]), "map revealed")
+	_check(is_equal_approx(run.damage_bonus, 1.5 * 2.0) and hero.max_hp == 80, "damage bonuses stack")
+	shop.act("bless", "weapon")
+	_check(run.loot.arms.size() == 1 and root.get_node("Data").weapons[run.loot.arms[0][1]]["rarity"] == "legend", "the oracle gives a legendary weapon")
+	run.loot.discard_arms()
+	# The merchant's counter never holds one, however deep.
+	var stand: String = run.cells[run.at]["type"]
+	run.floor_number = 5
+	run.cells[run.at]["type"] = "merchant"
+	for i in 60:
+		run.cells[run.at].erase("offers")
+		_check(shop.offers().all(func(id: String) -> bool: return root.get_node("Data").weapons[id]["rarity"] != "legend"), "no legendary weapon is sold")
+	run.floor_number = 1
+	run.cells[run.at]["type"] = stand
+	run.cells[run.at].erase("offers")
 	var before: float = run.coins
 	shop.act("secret", "")
 	_check(run.coins == before + 80, "stash pays")

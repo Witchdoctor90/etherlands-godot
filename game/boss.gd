@@ -48,6 +48,8 @@ const POSES := {"atk": ["paws", "smash", "lunge", "charge", "ram", "stomp", "scy
 	"shoot": ["aimed", "tomes", "spit", "breath", "laser", "eyes", "souls", "shards"]}
 ## Moves that go on for a while: the body holds the middle of its cast until they are over.
 const HELD: Array[String] = ["laser", "breath", "tomes"]
+## Brushing against it costs less than being struck.
+const TOUCH := 0.6
 const PULL_TIME := 1.1
 const PULL_SPEED := 55.0
 const LEAP_TIME := 0.75
@@ -63,6 +65,22 @@ const DASH_PAUSE := 0.3
 ## Share of the health taken off for every orb of energy it sheds.
 const SHED_SHARE := {"boss": 0.035, "mini": 0.09}
 
+## How far from the hero each move works best: nearest and farthest.
+const REACHES := {"paws": [0, 95], "smash": [0, 100], "scythe": [0, 150], "stomp": [0, 140], "wave": [0, 150], "ring": [0, 170],
+	"hops": [50, 170], "breath": [30, 170], "spit": [40, 150], "roots": [60, 300], "lunge": [60, 190], "pull": [70, 260], "chain": [70, 260],
+	"charge": [90, 260], "ram": [110, 420], "aimed": [90, 420], "laser": [100, 420], "tomes": [90, 420], "souls": [90, 420],
+	"rain": [80, 420], "shards": [80, 420], "goldrain": [80, 420], "eyes": [80, 420], "spears": [60, 420], "tentacles": [80, 420]}
+## Moves that catch one who stands, and moves that cut the way of one who runs.
+const PIN: Array[String] = ["smash", "rain", "goldrain", "eyes", "aimed", "breath", "shards"]
+const HEAD_OFF: Array[String] = ["roots", "tentacles", "laser", "chain", "lunge", "ram", "ring", "tomes", "pull"]
+
+## Off, the moves simply follow one another as they are listed.
+var planned := true
+## The move decided on when the warning began, and how many moves ago each one was used.
+var _next := ""
+var _used := {}
+## Where the hero has been heading lately, dashes left out.
+var _heading := Vector2.ZERO
 var max_hp: float
 var title: String
 var _boss: Dictionary
@@ -235,6 +253,9 @@ func step(delta: float, hero: Node2D) -> void:
 	else:
 		_timer -= delta
 	var warning := not attacking and _timer < (RAGE_WARNING if enraged else WARNING)
+	_heading = _heading.lerp(hero.velocity.limit_length(hero.speed), 1.0 - exp(-delta * 6.0))
+	if warning and _next == "":
+		_next = _choose(hero)
 	if _flash <= 0 and warning and fmod(_timer, 0.2) > 0.1:
 		_sprite.modulate = Color(1.8, 1.2, 0.6)
 	elif guarded() and _flash <= 0:
@@ -272,7 +293,7 @@ func step(delta: float, hero: Node2D) -> void:
 	_shield.queue_redraw()
 	_shake_off(delta, hero)
 	if pace > 0 and _leaping <= 0 and position.distance_to(hero.position) < radius + 6:
-		hero.hurt(damage, called())
+		hero.hurt(damage * TOUCH, called())
 	if not attacking and _timer <= 0 and hero.is_alive():
 		if not _change_phase(enraged):
 			_act(hero, enraged)
@@ -282,7 +303,7 @@ func step(delta: float, hero: Node2D) -> void:
 func _animate(warning: bool, attacking: bool) -> void:
 	# A mini-boss lifts its arm through the warning, so that it comes down with the strike.
 	if warning and _boss["kind"] == "mini":
-		var next := _pose_of(_moves[_attack % _moves.size()])
+		var next := _pose_of(_next if _next != "" else _moves[_attack % _moves.size()])
 		if _sprite.animation != next or not _sprite.is_playing():
 			_pose = next
 			_pose_now()
@@ -328,6 +349,7 @@ func _change_phase(enraged: bool) -> bool:
 	if moves != "":
 		_moves = moves.split("|")
 	_attack = 0
+	_next = ""
 	_shielding = true
 	_waves = [[PHASE_PAUSE, "rest", 0]]
 	_wave_wait = PHASE_PAUSE
@@ -378,7 +400,7 @@ func _room_blows(delta: float, hero: Node2D) -> void:
 	if Signatures.AMBIENT.has(_boss["id"]):
 		Signatures.ambient(self, hero)
 	elif _boss["id"] == "bear":
-		var at: Vector2 = hero.position + Vector2.from_angle(randf() * TAU) * randf_range(0.0, 50.0)
+		var at: Vector2 = ahead(hero, randf_range(0.0, 1.0)) + Vector2.from_angle(randf() * TAU) * randf_range(0.0, 30.0)
 		tell.emit({"kind": "circle", "position": at, "radius": 22.0, "fill": 1.0, "damage": damage * 0.6})
 	else:
 		tell.emit({"kind": "ring", "position": position, "radius": 260.0, "inner": 70.0, "fill": 1.6, "damage": damage * 0.8})
@@ -423,9 +445,50 @@ func _pose_of(entry: String) -> String:
 	return entry.get_slice(":", 1) if ":" in entry else "atk" if move in POSES["atk"] else "shoot" if move in POSES["shoot"] else "ult"
 
 
+## Where the hero will be in a moment if nothing changes, inside the walls.
+func ahead(hero: Node2D, time: float) -> Vector2:
+	var spot: Vector2 = hero.position + _heading * time
+	return spot.clamp(room.inner().position + Vector2(8, 8), room.inner().end - Vector2(8, 8)) if room else spot
+
+
+## The way to where the hero will be.
+func lead(hero: Node2D, time: float) -> Vector2:
+	var way := position.direction_to(ahead(hero, time))
+	return way if way != Vector2.ZERO else position.direction_to(hero.position)
+
+
+## The move that suits where the hero is and what it is doing; the same one never comes twice running.
+func _choose(hero: Node2D) -> String:
+	if not planned or _moves.size() == 1:
+		return _moves[_attack % _moves.size()]
+	var away := position.distance_to(hero.position)
+	var running: bool = _heading.length() > hero.speed * 0.5
+	var best := ""
+	var most := -INF
+	for entry: String in _moves:
+		var move := entry.get_slice(":", 0)
+		var reach: Array = REACHES.get(move, [0, 420])
+		var off := maxf(maxf(reach[0] - away, away - reach[1]), 0.0)
+		var worth := 1.0 - minf(off / 90.0, 1.0)
+		if move in (HEAD_OFF if running else PIN):
+			worth += 0.4
+		# What has not been seen for long grows on it; what was just done does not come again.
+		var ago: int = _used.get(entry, 4)
+		worth += -3.0 if ago == 0 else 0.22 * mini(ago, 4)
+		worth += randf() * 0.3
+		if worth > most:
+			most = worth
+			best = entry
+	return best
+
+
 ## Queues the steps of the next move.
 func _act(hero: Node2D, enraged: bool) -> void:
-	var entry := _moves[_attack % _moves.size()]
+	var entry := _next if _next in _moves else _choose(hero)
+	_next = ""
+	for other: String in _used:
+		_used[other] += 1
+	_used[entry] = 0
 	var move := entry.get_slice(":", 0)
 	_move = move
 	_attack += 1
@@ -518,7 +581,9 @@ func _step_waves(delta: float, hero: Node2D) -> void:
 	var enraged := _enraged_attack
 	var index: int = wave[2]
 	var from := position + Vector2(0, -chest)
-	var aim := from.direction_to(hero.position + Vector2(0, -6))
+	# A volley flies to where the hero is going, every other one to where it is.
+	var flight := from.distance_to(hero.position) / 140.0 if index % 2 == 0 else 0.0
+	var aim := from.direction_to(ahead(hero, flight) + Vector2(0, -6))
 	var shot := projectile()
 	# Each new strike is drawn again; a volley that follows at once rides on the same swing.
 	if not wave[1] in ["wait", "rest", "aim", "dash", "land", "mark"] and not _move in HELD \
@@ -539,23 +604,23 @@ func _step_waves(delta: float, hero: Node2D) -> void:
 			for i in count:
 				shoot.emit(shot, from, aim.rotated((i - (count - 1) / 2.0) * 0.24), 140.0, damage * 0.7, "")
 		"aim":
-			_aimed = position.direction_to(hero.position)
+			_aimed = lead(hero, DASH_PAUSE + position.distance_to(hero.position) / CHARGE_SPEED * 0.6)
 		"dash":
 			Sound.play("bossattack")
 			_charge = _aimed * CHARGE_SPEED
 			_charge_left = CHARGE_TIME
 			_aimed = Vector2.ZERO
 		"rain":
-			# The first falls on the hero, the rest around.
-			var at: Vector2 = hero.position
-			if index > 0:
-				at += Vector2.from_angle(randf() * TAU) * randf_range(22.0, 64.0)
+			# On the way of the hero, under its feet, and beside both, so that neither running on nor standing is safe.
+			var at := ahead(hero, 0.8) if index % 3 == 0 else hero.position if index % 3 == 1 \
+				else ahead(hero, 0.4) + Vector2.from_angle(randf() * TAU) * randf_range(20.0, 44.0)
 			tell.emit({"kind": "circle", "position": at, "radius": 26.0, "fill": 0.8, "damage": damage * 0.8})
 		"smash":
 			Sound.play("rockfall")
 			# The ground in front of the boss, towards the hero; in the last form it quakes outwards too.
-			var reach := clampf(position.distance_to(hero.position), radius, radius + 60.0)
-			var where := position + position.direction_to(hero.position) * reach
+			var goal := ahead(hero, 0.6)
+			var reach := clampf(position.distance_to(goal), radius, radius + 90.0)
+			var where := position + position.direction_to(goal) * reach
 			tell.emit({"kind": "circle", "position": where, "radius": 46.0, "fill": 0.75, "damage": damage})
 			if phase == 3 and index == 1:
 				tell.emit({"kind": "wave", "position": position, "radius": 240.0, "damage": damage * 0.6})
@@ -568,7 +633,7 @@ func _step_waves(delta: float, hero: Node2D) -> void:
 			tell.emit({"kind": "suck", "position": position, "radius": 96.0, "fill": PULL_TIME})
 		"mark":
 			_leap_from = position
-			_leap_to = room.free_near(hero.position) if room else hero.position
+			_leap_to = room.free_near(ahead(hero, LEAP_TIME * 0.7)) if room else hero.position
 			_leap_time = LEAP_TIME
 			_leaping = LEAP_TIME
 			Sound.play("jump")
@@ -582,7 +647,7 @@ func _step_waves(delta: float, hero: Node2D) -> void:
 				tell.emit({"kind": "puddle", "position": position, "radius": 24.0, "fill": 7.0})
 		"hop":
 			_leap_from = position
-			var toward: Vector2 = _leap_from + (hero.position - _leap_from).limit_length(120.0)
+			var toward: Vector2 = _leap_from + (ahead(hero, HOP_TIME * 0.8) - _leap_from).limit_length(120.0)
 			_leap_to = room.free_near(toward) if room else toward
 			_leap_time = HOP_TIME
 			_leaping = HOP_TIME
@@ -591,17 +656,17 @@ func _step_waves(delta: float, hero: Node2D) -> void:
 		"paw":
 			Sound.play("bossattack")
 			tell.emit({"kind": "cone", "position": position, "radius": 110.0 if enraged else 90.0, "half": 0.6,
-				"direction": position.direction_to(hero.position), "fill": 0.55, "damage": damage})
+				"direction": lead(hero, 0.45), "fill": 0.55, "damage": damage})
 		"root":
 			Sound.play("bossattack")
 			# Every other volley fills the gaps of the one before.
 			var lines := 5 if enraged else 3
-			var way := position.direction_to(hero.position).rotated(0.22 * (index % 2))
+			var way := lead(hero, 0.7).rotated(0.22 * (index % 2))
 			for i in lines:
 				tell.emit({"kind": "line", "position": position, "direction": way.rotated((i - (lines - 1) / 2.0) * 0.44),
 					"length": 340.0, "width": 18.0, "fill": 0.8, "damage": damage * 0.8})
 		"sight":
-			_aimed_lunge = position.direction_to(hero.position)
+			_aimed_lunge = lead(hero, 0.55)
 			tell.emit({"kind": "line", "position": position, "direction": _aimed_lunge, "length": LUNGE_SPEED * CHARGE_TIME,
 				"width": 28.0, "fill": 0.55, "damage": damage})
 		"thrust":
@@ -615,7 +680,7 @@ func _step_waves(delta: float, hero: Node2D) -> void:
 			if index % 10 == 0:
 				_chain_from = position
 				var side := 0.0 if index < 10 else 0.5
-				_chain_step = position.direction_to(hero.position).rotated(side) * maxf(position.distance_to(hero.position) / 4.0, 30.0)
+				_chain_step = lead(hero, 0.8).rotated(side) * maxf(position.distance_to(hero.position) / 4.0, 30.0)
 			tell.emit({"kind": "circle", "position": _chain_from + _chain_step * (index % 10 + 1), "radius": 20.0, "fill": 0.6, "damage": damage * 0.8})
 		"summon":
 			Sound.play("summon")

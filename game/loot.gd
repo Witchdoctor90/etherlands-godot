@@ -7,9 +7,9 @@ const Meta := preload("res://game/meta.gd")
 const Unlocks := preload("res://game/unlocks.gd")
 const Beacon := preload("res://game/beacon.gd")
 const RARITY := {"common": Color("d8d0f5"), "rare": Color("27d3f5"), "epic": Color("ff4fc0"), "legend": Color("ffe45e")}
-const DROP_CHANCE := 0.1
+const DROP_CHANCE := 0.06
 ## Coins picked up count for this much of their face value.
-const COIN_SHARE := 0.35
+const COIN_SHARE := 0.2
 const ENERGY_CHANCE := 0.2
 const BOOST_TIME := 10.0
 ## Fresh loot lies for a moment, so that it is seen before it is taken.
@@ -161,7 +161,7 @@ func mote(sprite: String, where: Vector2) -> void:
 
 ## In a fight only energy falls; the rest waits for the chest that closes it.
 func drop_from_enemy(enemy: Node2D) -> void:
-	run.spoils["coins"] += enemy.cost * 0.5
+	run.spoils["coins"] += enemy.cost * 0.3
 	if enemy.is_boss:
 		return
 	if run.random.randf() < ENERGY_CHANCE * (2.0 if run.boons.has("scavenger") else 1.0):
@@ -250,7 +250,7 @@ func _smash(entry: Array) -> void:
 			drop("it-orb-blue", node.position)
 	elif roll < 0.5:
 		drop("it-coin-copper", node.position, 1 + run.floor_number)
-	elif roll < 0.75:
+	elif roll < 0.6:
 		drop(pick(["food"]), node.position)
 	elif roll < 0.9:
 		drop(pick(["loot"]), node.position)

@@ -54,29 +54,34 @@ func _process(_delta: float) -> bool:
 			_kill("lich")
 		93, 98, 103, 108, 113, 118, 123, 128, 133, 138, 143, 148, 153, 158, 163, 168, 173, 178:
 			_tap()
-			_check(run._farewell != null and run._hud._talk.size() == 2, "taps left over from the fight turn nothing")
+			_check(run._farewell != null and run._farewell_changes, "taps left over from the fight cut nothing")
+		150:
+			_check(run._farewell.animation == &"change", "the shard leaves it before a word is said")
 		200:
 			_tap()
-			_check(run._hud._talk.size() == 2, "still too soon")
+			_check(run._farewell_changes, "still too soon")
 		235:
+			_tap()
+			_check(not run._farewell_changes and run._farewell.animation == &"peace" and run._hud._talk.size() == 2, "a tap cuts the change, not the words")
+		295:
 			_clock = run._time
 			_tap()
 			_check(run._hud._talk.size() == 1 and not run._farewell_falls, "a tap turns one line")
 			_tap()
 			_check(run._hud._talk.size() == 1, "and not two at once")
-		295:
+		355:
 			_tap()
-			_check(run._farewell_falls and not run._hud.talking(), "the last line, and it falls")
+			_check(run._farewell_falls and not run._hud.talking(), "the last line, and it goes")
 			_tap()
-			_check(run._farewell != null, "the fall is not cut by the same tap")
-		352:
+			_check(run._farewell != null, "the end is not cut by the same tap")
+		412:
 			_check(is_equal_approx(run._time, _clock), "the clock stands still")
 			_tap()
 			_check(run._farewell == null, "another one ends it")
-		365:
+		425:
 			_check(not run._room.locked and run.bosses_slain == 2, "cleared after the skip")
 			_kill("lich")
-		370:
+		640:
 			_check(run._hud._talk.size() == 1, "the long story is told once")
 			print("farewell: errors=%d" % _errors)
 			quit(1 if _errors > 0 else 0)

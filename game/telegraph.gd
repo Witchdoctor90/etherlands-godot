@@ -103,10 +103,9 @@ func step(delta: float, hero: Node2D) -> bool:
 		"shrink":
 			radius = maxf(radius - speed * delta, inner)
 			if hero.position.distance_to(position) > radius:
-				if harm > 0:
-					hero.hurt(harm, by)
-				else:
-					hero.mire()
+				# Out of the ring health runs away all the time: the harm is a share of the whole a second.
+				hero.burn(hero.max_hp * harm * delta, by)
+				hero.mire()
 			return _age < fill
 		"curse":
 			if _age < fill:

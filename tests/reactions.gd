@@ -770,11 +770,57 @@ func _bosses(hero: Node2D) -> void:
 	_run.add_tell({"kind": "circle", "position": Vector2(100, 100)})
 	_run._on_phase(boss, 2)
 	_check(_run._tells.is_empty() and not _run.traps.is_empty(), "a new phase clears the floor and raises traps: %d" % _run.traps.size())
+	_cunning(hero)
 	_signatures(hero)
 	_minis_and_elites(hero)
 	_depth(hero)
 	hero.hp = hero.max_hp
 	_clear()
+
+
+## A boss looks where the hero is and where it is going; the closing edge bites without pause.
+func _cunning(hero: Node2D) -> void:
+	_clear()
+	var boss: Node2D = load("res://game/boss.gd").new()
+	boss.setup_boss("knight", 1000.0, 1.0)
+	_run._add_enemy(boss)
+	boss._spawn_left = 0
+	boss.position = Vector2(240, 140)
+	boss._moves = PackedStringArray(["paws", "aimed", "roots"])
+	var near := {}
+	var far := {}
+	for i in 60:
+		for place: Array in [[Vector2(280, 140), near], [Vector2(440, 140), far]]:
+			hero.position = place[0]
+			boss._used.clear()
+			var move: String = boss._choose(hero)
+			place[1][move] = place[1].get(move, 0) + 1
+	_check(near.get("paws", 0) > 40 and not far.has("paws"), "it claws only at one who is near: %s, %s" % [near, far])
+	boss._used = {"paws": 0}
+	hero.position = Vector2(280, 140)
+	_check(boss._choose(hero) != "paws", "never the same move twice running")
+	hero.position = Vector2(240, 200)
+	boss._heading = Vector2(80, 0)
+	_check(boss.ahead(hero, 0.5).is_equal_approx(Vector2(280, 200)), "it sees where the hero runs")
+	boss._heading = Vector2(8000, 0)
+	_check(_run._room.inner().has_point(boss.ahead(hero, 1.0)), "but never past the wall")
+	_clear()
+	var edge: Node2D = load("res://game/telegraph.gd").new()
+	for pair: Array in [["kind", "shrink"], ["position", Vector2(240, 135)], ["radius", 100.0], ["inner", 100.0], ["harm", 0.1], ["fill", INF]]:
+		edge.set(pair[0], pair[1])
+	hero._shield_left = 0.0
+	for inside in [true, false]:
+		hero.position = Vector2(240, 140) if inside else Vector2(400, 140)
+		hero.hp = hero.max_hp
+		# The moment of safety after a blow does not help.
+		hero._hurt_left = 5.0
+		for i in 120:
+			edge.step(1.0 / 60.0, hero)
+		var lost: float = 1.0 - hero.hp / hero.max_hp
+		_check(is_equal_approx(lost, 0.0) if inside else absf(lost - 0.2) < 0.01, "two seconds, inside %s: %s lost" % [inside, lost])
+	hero._hurt_left = 0.0
+	hero.hp = hero.max_hp
+	edge.free()
 
 
 ## Each boss of the first floor plays its own moves and lays its own arena.

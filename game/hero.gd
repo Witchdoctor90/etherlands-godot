@@ -10,6 +10,8 @@ const Meta := preload("res://game/meta.gd")
 signal died
 signal perfected
 signal hurt_taken
+## Harm that goes on and on has just been felt.
+signal burnt
 signal landed
 
 const SHOVE_TIME := 0.45
@@ -116,6 +118,7 @@ var _glide_left := 0.0
 var _aura := AnimatedSprite2D.new()
 var _boost_left := 0.0
 var _shield_left := 0.0
+var _burn_wait := 0.0
 var _dodge_left := -1.0
 var _dodge_buffer := 0.0
 var _buffer_direction := Vector2.ZERO
@@ -571,6 +574,30 @@ func hurt(amount: float, by := "") -> void:
 	Sound.play("pain")
 	_pose(&"hit", 0.25)
 	hurt_taken.emit()
+	_fall_if_spent()
+
+
+## Harm that never stops while it lasts, like the edge of a closing room: neither a dash nor the
+## moment of safety after a blow holds it off.
+func burn(amount: float, by := "") -> void:
+	if cheat_invincible or not is_alive() or _shield_left > 0:
+		return
+	hp = maxf(hp - amount, 0.0)
+	taken += amount
+	if by != "":
+		last_blow = by
+	_burn_wait -= amount
+	if _burn_wait <= 0:
+		_burn_wait = max_hp * 0.04
+		Sound.play("pain")
+		_pose(&"hit", 0.15)
+		burnt.emit()
+		if Meta.setting("haptics"):
+			Input.vibrate_handheld(25)
+	_fall_if_spent()
+
+
+func _fall_if_spent() -> void:
 	if hp == 0:
 		_gun.hide()
 		_sprite.modulate = Color.WHITE

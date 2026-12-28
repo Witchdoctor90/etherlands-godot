@@ -4,19 +4,23 @@ extends RefCounted
 
 const Layouts := preload("res://game/layouts.gd")
 const DIRS: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
-const SERVICES := ["smith", "alchemist", "oracle", "captive", "mystic", "secret"]
+const SERVICES := ["smith", "alchemist", "captive", "secret"]
+## The rooms of the great spirits; the run decides when one is met, see SANCTUARY in game/game.gd.
+const SANCTUARIES := ["mystic", "mystic", "mystic", "mystic", "mystic", "oracle"]
 const FIGHTS := 4
 const TRIES := 200
 
 
-static func generate(random: RandomNumberGenerator, stage: int) -> Dictionary:
-	var special := ["chest", "merchant" if stage == 2 else SERVICES[random.randi() % SERVICES.size()]]
+static func generate(random: RandomNumberGenerator, stage: int, sanctuary := false) -> Dictionary:
+	var spirit: String = SANCTUARIES[random.randi() % SANCTUARIES.size()] if sanctuary else ""
+	var special := ["chest", "merchant" if stage == 2 else spirit if sanctuary else SERVICES[random.randi() % SERVICES.size()]]
+	sanctuary = spirit in special
 	if stage == 1:
 		special.append("altar")
 	# Draw maps until one puts the boss alone at the far end.
 	var plan := {}
 	for attempt in TRIES:
-		plan = _draw(random, stage, "mystic" in special)
+		plan = _draw(random, stage, sanctuary)
 		if plan["alone"]:
 			break
 	var order: Array[Vector2i] = plan["order"]
@@ -24,10 +28,10 @@ static func generate(random: RandomNumberGenerator, stage: int) -> Dictionary:
 	var boss: Vector2i = plan["boss"]
 	var rest: Array = order.slice(1).filter(func(cell: Vector2i) -> bool: return cell != boss and cell != plan["shrine"])
 	_shuffle(rest, random)
-	if "mystic" in special:
-		# The mystic has a room of its own, at the end of a single way in.
-		special.erase("mystic")
-		special.push_front("mystic")
+	if sanctuary:
+		# A spirit has a room of its own, at the end of a single way in.
+		special.erase(spirit)
+		special.push_front(spirit)
 		rest.push_front(plan["shrine"])
 	var cells := {}
 	for cell in order:

@@ -103,10 +103,10 @@ func _process(_delta: float) -> bool:
 			run.cells[run.at]["type"] = "boss"
 			run._spawn_boss("boss", "knight")
 			run._boss.hp = 0.0
-		390:
+		590:
 			var run: Node = _app.run
 			_check(run._hud.talking() and run._farewell != null, "the beaten boss speaks before it falls")
-		1890:
+		2200:
 			_check(not _app.run._hud.talking(), "and falls silent")
 			_check(_app.run._farewell == null and _app.run._camera.get_parent() == _app.run.hero(), "gone, and the camera is back")
 			print("story: errors=%d" % _errors)

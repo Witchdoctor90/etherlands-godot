@@ -1817,13 +1817,16 @@ func _SmithDone() -> void:
 
 func _Oracle() -> void:
 	_portrait(_images()[0], "npc-oracle-idle")
-	var cards := {"Vital surge": "hp", "Storm touch": "damage", "Far sight": "map"}
+	var cards := {"Vital surge": "hp", "Storm touch": "damage", "Far sight": "weapon"}
 	for label: String in cards:
 		View.on(View.above(view.first(label), "pn"), "@do:bless:" + cards[label])
 	_text("Storm touch", "Battle fury")
-	_text("Attacks chain lightning", "+20% damage")
-	_text("+30 max HP", "+18 max HP")
-	View.on(view.first("Decline"), "@resume")
+	_text("Attacks chain lightning", "+50% damage")
+	_text("+30 max HP", "+60 max HP")
+	_text("Far sight", "Fated arm")
+	_text("Reveal the whole map", "A legendary weapon")
+	_picture(view.by_class("ic")[2], "bl-13")
+	View.hide_node(view.first("Decline"))
 
 
 ## Sets a line of a card, centred over the card's whole width.
@@ -1884,7 +1887,7 @@ func _offer_button(rect: Rect2, words: String, action: String, ready: bool) -> v
 
 func _Captive() -> void:
 	var held: Dictionary = Captives.ALL[app.services.prisoner()]
-	_dialog(held["sprite"], held["portrait"], held["title"], held["plea"], "Set free", "@do:free")
+	_dialog(held["sprite"], held["portrait"], held["title"], held["plea"], "Set free", "@do:free", false)
 
 
 ## The strange spirits use the captive's dialog.
@@ -1893,7 +1896,7 @@ func _Mystic() -> void:
 	var offer: Array = Services.SPIRIT_OFFERS[spirit]
 	# The seraph is no man: its bust reads as one, so it shows its true shape.
 	var shape := "npc-oph-idle" if spirit == "seraph" else "npc-%s-idle" % spirit
-	_dialog(shape, shape if spirit == "seraph" else "por-myst-" + spirit, offer[0], offer[1], "Accept", "@do:mystic")
+	_dialog(shape, shape if spirit == "seraph" else "por-myst-" + spirit, offer[0], offer[1], "Accept", "@do:mystic", spirit in Services.ASKING)
 	if spirit == "seraph":
 		var frame: Dictionary = _images()[1]
 		frame["grad"] = "radial-gradient(circle, rgb(122, 74, 24) 0%, rgb(11, 8, 22) 90%)"
@@ -1901,7 +1904,7 @@ func _Mystic() -> void:
 
 
 func _Secret() -> void:
-	_dialog("it-coin-gold", "it-coin-gold", "SECRET STASH", "A pile of forgotten coins.", "Take 80 coins", "@do:secret")
+	_dialog("it-coin-gold", "it-coin-gold", "SECRET STASH", "A pile of forgotten coins.", "Take 80 coins", "@do:secret", false)
 
 
 ## The bookie's three bets, on the oracle's three cards.
@@ -1954,7 +1957,7 @@ func _offer_card(picture: String, title: String, asked: String, gain: String, pr
 	View.on(yes, action)
 
 
-func _dialog(figure: String, portrait: String, title: String, words: String, yes: String, action: String) -> void:
+func _dialog(figure: String, portrait: String, title: String, words: String, yes: String, action: String, refusable := true) -> void:
 	_portrait(_images()[0], figure if SpriteLibrary.has(figure) else portrait)
 	_portrait(_images()[1], portrait)
 	_text("PRISONER", title)
@@ -1962,7 +1965,23 @@ func _dialog(figure: String, portrait: String, title: String, words: String, yes
 	var button := view.first("Free him")
 	view.set_text(button, yes)
 	View.on(button, action)
-	View.on(view.first("Leave"), "@resume")
+	var leave := view.first("Leave")
+	View.on(leave, "@resume")
+	if not refusable:
+		# A gift is not refused: one button, in the middle of where the two stood.
+		_alone(button, leave)
+
+
+## Leaves one button of two and puts it in the middle of the place both had.
+func _alone(kept: Dictionary, other: Dictionary) -> void:
+	var a := View.above(kept, "btn")
+	var b := View.above(other, "btn")
+	if a.is_empty() or b.is_empty():
+		a = kept
+		b = other
+	var both: Rect2 = a["rect"].merge(b["rect"])
+	View.hide_node(b)
+	View.move(a, both.get_center() - a["rect"].get_center())
 
 
 func _RunDefeat() -> void:

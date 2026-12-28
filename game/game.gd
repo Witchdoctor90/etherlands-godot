@@ -81,6 +81,10 @@ const BOSS_DOORS: Array[String] = ["cave", "ice", "lava", "swamp", "desert"]
 const TRAP_SLOTS: Array[Vector2] = [Vector2(112, 88), Vector2(368, 88), Vector2(112, 200), Vector2(368, 200), Vector2(184, 144), Vector2(296, 144)]
 
 const FLOORS := 5
+## The chance of a spirit on each of the five floors: about one run in five meets one.
+const SANCTUARY := 0.045
+## The chance that a stage of a dark or foggy place has one room without light.
+const GLOOM := 0.5
 const Unlocks := preload("res://game/unlocks.gd")
 const Boons := preload("res://game/boons.gd")
 const Endless := preload("res://game/endless.gd")
@@ -150,6 +154,11 @@ var _farewell: AnimatedSprite2D
 var _farewell_scene: Tween
 ## True from the moment it starts to fall.
 var _farewell_falls := false
+## The shard is still leaving the beaten boss.
+var _farewell_changes := false
+var _farewell_talk: Array = []
+## How long a freed boss takes to turn to light.
+const FALL_TIME := 1.5
 ## Seconds since the line on show (or the fall) began, and since the last tap.
 var _farewell_shown := 0.0
 var _farewell_calm := 0.0
@@ -202,6 +211,12 @@ var traps: Array = []
 var screen_fx := ScreenFx.new()
 var lights: Node2D
 var second_life := false
+## The one spirit of this run has been placed on the map.
+var spirit_met := false
+## The cat holds the merchants to half price for the rest of the run.
+var half_price := false
+## The old tree mends the hero after every fight.
+var rooted := false
 var _lever: Node2D
 var _chests: Array = []
 var _top_door: AnimatedSprite2D
@@ -319,7 +334,7 @@ var _entry: Dictionary = {}
 const KEPT: Array[String] = ["hero_id", "mode", "difficulty", "floor_number", "stage", "at", "coins", "xp", "kills", "dealt",
 	"bosses_slain", "best_combo", "_time", "keys", "damage_bonus", "favours", "second_life", "_boon_floor", "carried",
 	"run_id", "revived", "day", "boon_offer", "_from", "essence", "winded", "banished", "rerolls",
-	"curses", "contract", "bet", "week", "arm_floor", "arena_done", "lap", "trained"]
+	"curses", "contract", "bet", "week", "arm_floor", "arena_done", "lap", "trained", "spirit_met", "half_price", "rooted"]
 const HERO_KEPT: Array[String] = ["max_hp", "hp", "max_energy", "energy", "speed", "armor", "crit", "lifesteal", "power",
 	"greed", "rate_bonus", "cooldown_cut", "block_time", "regen", "energy_regen", "magnet", "energy_scale", "heal_scale",
 	"slot", "taken", "dash_scale", "healed"]
@@ -351,6 +366,7 @@ func _ready() -> void:
 	_hero.died.connect(_on_died)
 	_hero.landed.connect(func() -> void: effect("dec-fx-land", _hero.position))
 	_hero.perfected.connect(_on_perfect)
+	_hero.burnt.connect(func() -> void: screen_fx.flash("fx-flash-damage"))
 	_hero.hurt_taken.connect(func() -> void:
 		_thorns_due = boons.has("thorns")
 		screen_fx.flash("fx-flash-damage")
@@ -562,7 +578,8 @@ func _new_stage() -> void:
 	if mode == "arena":
 		cells = {Vector2i.ZERO: {"type": "arena", "doors": [], "plan": "open", "cleared": false, "visited": false, "used": false}}
 	else:
-		cells = FloorGen.arena(random, stage) if mode == "rush" else FloorGen.generate(random, stage)
+		cells = FloorGen.arena(random, stage) if mode == "rush" else FloorGen.generate(random, stage, _meets_spirit())
+	_brighten()
 	at = Vector2i.ZERO
 	# The freed alchemist opens on the next floor: the first room of a stranger there is hers.
 	if "alchemist" in favours and stage == 1:
@@ -570,6 +587,25 @@ func _new_stage() -> void:
 		if not spare.is_empty():
 			cells[spare[0]]["type"] = "alchemist"
 	_enter(at, Vector2i.ZERO)
+
+
+## A great spirit is met once in a run at most, and in most runs never.
+func _meets_spirit() -> bool:
+	if spirit_met or stage != 1 or random.randf() >= SANCTUARY:
+		return false
+	spirit_met = true
+	return true
+
+
+## Darkness and fog are a surprise and no habit: one room of a stage at most, and not of every stage.
+func _brighten() -> void:
+	if not biome["event"] in ["dark", "fog"]:
+		return
+	var left := 1 if random.randf() < GLOOM else 0
+	for cell: Vector2i in cells:
+		if cells[cell].get("event", false):
+			cells[cell]["event"] = left > 0
+			left -= 1
 
 
 ## Builds the room at a grid cell; "from" is the side the hero walks in through.
@@ -1251,6 +1287,9 @@ func _light_up(options: Array, calm: bool) -> void:
 
 ## Things to use that are off the screen, for the arrows at its edge.
 func marked() -> Array:
+	# While the fight is on nothing opens, so nothing is pointed at.
+	if fighting():
+		return []
 	return _marked.filter(func(node: Variant) -> bool: return is_instance_valid(node) and node.is_inside_tree() and node != _lever)
 
 
@@ -1322,7 +1361,7 @@ func _open_small_chest(entry: Array) -> void:
 	if random.randf() < 0.2 and spare_arm():
 		loot.drop_weapon(loot.roll_weapon(floor_number, _hero.weapons), chest.position + Vector2(24, -18))
 	for i in 3:
-		loot.drop(loot.pick(["coin"] if i == 0 else ["food", "potion"] if i == 1 else ["orb", "scroll"]), chest.position + Vector2(20, 0))
+		loot.drop(loot.pick(["coin"] if i == 0 else ["food"] if i == 1 else ["orb", "scroll"]), chest.position + Vector2(20, 0))
 
 
 ## Chests give one weapon a floor at most; the floor boss's is on top of it.
@@ -1338,7 +1377,7 @@ func _fill_reward(type: String) -> Dictionary:
 	var reward := {"coins": spoils["coins"], "items": spoils["items"].duplicate(), "weapon": ""}
 	if type == "fight":
 		reward["items"].append("it-orb-blue")
-		if random.randf() < 0.45:
+		if random.randf() < 0.2:
 			reward["items"].append(loot.pick(["food", "potion"]))
 		if random.randf() < FIGHT_ARM and spare_arm():
 			reward["weapon"] = loot.roll_weapon(floor_number, _hero.weapons)
@@ -1634,6 +1673,8 @@ func _on_cleared(info: Dictionary) -> void:
 	info["cleared"] = true
 	essence += Altar.room_essence(info["type"], difficulty)
 	_room.set_locked(false)
+	if rooted:
+		_hero.heal(_hero.max_hp * 0.12, "tree")
 	if _hero.ability["passive"] == "grace":
 		_hero.heal(_hero.max_hp * 0.08)
 	for shot in _enemy_shots:
@@ -1655,7 +1696,7 @@ func _on_cleared(info: Dictionary) -> void:
 		Sound.play("quest")
 		var roll := random.randf()
 		if roll < 0.26:
-			info["shrine"] = "heal" if roll < 0.1 else "curse" if roll < 0.2 else "gamble"
+			info["shrine"] = "heal" if roll < 0.06 else "curse" if roll < 0.2 else "gamble"
 			_add_shrine(info["shrine"])
 	if not last:
 		checkpoint()
@@ -1670,7 +1711,7 @@ func _on_cleared(info: Dictionary) -> void:
 		after.tween_callback(finished.emit.bind(true))
 	elif info["type"] in ["mini", "boss"]:
 		_find_blueprint(info["type"])
-		_hero.heal(_hero.max_hp * 0.25)
+		_hero.heal(_hero.max_hp * (0.25 if info["type"] == "boss" else 0.12))
 		screen_fx.flash("fx-flash-heal")
 		Sound.play("rockfall")
 		_add_portal()
@@ -1800,17 +1841,18 @@ func _remove_dead() -> void:
 			enemy.queue_free()
 
 
-## The camera goes to the beaten boss, it says what it has to, falls, and is gone.
+## The camera goes to the beaten boss; the shard leaves it and it is again who it was, says what
+## it has to, turns to light, and is gone.
 func _last_words(boss: Node2D) -> void:
 	var story := Freed.story(boss.id, hero_id)
 	var heard: Array = SaveGame.data.get("heard", [])
-	var talk := Freed.talk(boss.id, hero_id, story in heard)
+	_farewell_talk = Freed.talk(boss.id, hero_id, story in heard)
 	if not story in heard:
 		SaveGame.data["heard"] = heard + [story]
-	var row: Dictionary = boss._boss
 	var stand: String = Boss.sheets(boss.id, boss.phase)["idle"]
 	_farewell = AnimatedSprite2D.new()
-	_farewell.sprite_frames = SpriteLibrary.animations({"stand": stand, "death": row["death"]}, ["death"])
+	_farewell.sprite_frames = SpriteLibrary.animations({"stand": stand, "change": boss._boss["death"],
+		"peace": "boss-%s-peace-idle" % boss.id}, ["change"])
 	_farewell.position = boss.position + Vector2(0, boss.ground)
 	_farewell.flip_h = boss._sprite.flip_h
 	_farewell.play(&"stand")
@@ -1825,26 +1867,56 @@ func _last_words(boss: Node2D) -> void:
 		if other != boss and not other is Part:
 			other.hp = 0
 			other.create_tween().tween_property(other, "modulate:a", 0.0, 0.5)
-	_hud.say(talk)
 	_farewell_falls = false
+	_farewell_changes = true
 	_camera.reparent(_world)
 	_farewell_scene = _farewell.create_tween()
 	_farewell_scene.tween_property(_camera, "global_position", _farewell.position + Vector2(0, -20), 0.6).set_trans(Tween.TRANS_SINE)
+	_farewell_scene.tween_callback(_change_back)
 	_farewell_shown = 0.0
 	_farewell_calm = 0.0
-	_farewell_lines = talk.size()
+	_farewell_lines = 0
 	_farewell_settled = false
+
+
+## The pack draws how each boss turns back into itself; its last frame is the first of its rest.
+func _change_back() -> void:
+	Sound.play("teleport")
+	feel.shake(0.25, 2.5)
+	_farewell.play(&"change")
+	_farewell.animation_finished.connect(_speak, CONNECT_ONE_SHOT)
+	_farewell_scene = _farewell.create_tween()
+	_farewell_scene.tween_property(_camera, "global_position", _farewell_face(), 1.6).set_trans(Tween.TRANS_SINE)
+
+
+## Where the view rests while a freed boss speaks: it is far smaller than it was, and stands above the words.
+func _farewell_face() -> Vector2:
+	return _farewell.position + SpriteLibrary.body("boss-%s-peace-idle" % _last_boss).get_center() + Vector2(0, 14)
+
+
+func _speak() -> void:
+	if not _farewell_changes:
+		return
+	_farewell_changes = false
+	_farewell_scene.kill()
+	_camera.global_position = _farewell_face()
+	_farewell.play(&"peace")
+	_hud.say(_farewell_talk)
+	_farewell_shown = 0.0
+	_farewell_lines = _farewell_talk.size()
 
 
 func _step_farewell(delta: float) -> void:
 	_farewell_shown += delta
 	_farewell_calm += delta
+	if _farewell_calm >= QUIET:
+		_farewell_settled = true
+	if _farewell_changes:
+		return
 	if _farewell_lines != _hud.lines_left():
 		# The next line came by itself, and is new to the eye too.
 		_farewell_lines = _hud.lines_left()
 		_farewell_shown = 0.0
-	if _farewell_calm >= QUIET:
-		_farewell_settled = true
 	if not _farewell_falls and not _hud.talking() and _farewell_shown > 0.6:
 		_fall()
 
@@ -1858,12 +1930,19 @@ func _fall() -> void:
 	_farewell_scene.kill()
 	_farewell_falls = true
 	_farewell_shown = 0.0
-	Sound.play("rockfall")
-	_farewell.play(&"death")
-	var frames := _farewell.sprite_frames
+	Sound.play("holy")
+	_farewell.pause()
+	var picture := _farewell.sprite_frames.get_frame_texture(&"peace", _farewell.frame)
+	var paint := ShaderMaterial.new()
+	paint.shader = preload("res://game/dissolve.gdshader")
+	paint.set_shader_parameter("gone", 0.0)
+	if picture is HiTexture:
+		var tall: float = picture.sheet.get_height()
+		paint.set_shader_parameter("body", Vector2(picture.source.position.y, picture.source.end.y) / tall)
+	_farewell.material = paint
 	_farewell_scene = _farewell.create_tween()
-	_farewell_scene.tween_interval(frames.get_frame_count(&"death") / frames.get_animation_speed(&"death") + 0.3)
-	_farewell_scene.tween_property(_farewell, "modulate:a", 0.0, 0.5)
+	_farewell_scene.tween_property(paint, "shader_parameter/gone", 1.0, FALL_TIME)
+	_farewell_scene.tween_interval(0.25)
 	_farewell_scene.tween_callback(_end_farewell)
 
 
@@ -1888,7 +1967,9 @@ func _input(event: InputEvent) -> void:
 	if not meant:
 		return
 	_farewell_shown = 0.0
-	if _farewell_falls:
+	if _farewell_changes:
+		_speak()
+	elif _farewell_falls:
 		_end_farewell()
 	else:
 		_hud.next_line()
@@ -2862,6 +2943,11 @@ func _on_died() -> void:
 		second_life = false
 		_done = false
 		_hero.revive()
+		_hero.hp = _hero.max_hp
+		damage_bonus *= 1.5
+		for enemy in _enemies:
+			if enemy.is_awake() and enemy.hp > 0:
+				combat.strike(enemy, 150.0 + 100.0 * floor_number, Vector2.ZERO, "burn", 1.0, "fire", false, false)
 		effect("hero-nova", _hero.position)
 		screen_fx.flash("fx-flash-level")
 		toast("The phoenix gives you a second life")

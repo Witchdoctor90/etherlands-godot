@@ -16,11 +16,13 @@ const ELIXIR_PRICE := 55
 const TONIC_PRICE := 90
 const TONIC_GIVES := 10
 const SMITH_PRICE := 75
-const SPIRIT_OFFERS := {"orb": ["STRANGE ORB", "Trade 20% of your health for +30% damage?"],
-	"phoenix": ["THE PHOENIX", "Rise once more when you fall."],
-	"cat": ["THE LUCKY CAT", "+30% coins and 25 coins now."],
-	"tree": ["THE OLD TREE", "+12 max HP and full healing."],
-	"seraph": ["THE SERAPH", "A blessed shield blocks a hit every 10 s."]}
+const SPIRIT_OFFERS := {"orb": ["STRANGE ORB", "Give me a third of your max HP, and strike twice as hard."],
+	"phoenix": ["THE PHOENIX", "When you fall: rise at full health, burn all foes, +50% damage."],
+	"cat": ["THE LUCKY CAT", "100 coins now, and half price everywhere in this run."],
+	"tree": ["THE OLD TREE", "+50% max HP, a full heal, and 12% healed after every fight."],
+	"seraph": ["THE SERAPH", "A blessed shield blocks a hit every 5 s."]}
+## The only spirit that takes something, and so the only one that can be refused.
+const ASKING := ["orb"]
 const WEAPON_PRICE := {"common": 90, "rare": 120, "epic": 150, "legend": 180}
 const ITEM_PRICE := {"common": 70, "rare": 100, "epic": 140, "legend": 200}
 
@@ -50,6 +52,9 @@ func offers() -> Array:
 		var list := []
 		while list.size() < 3:
 			var rarity: String = run.loot.roll_rarity(tier)
+			# The best arms are found and never sold.
+			if rarity == "legend" and cell["type"] == "merchant":
+				rarity = "epic"
 			var pool: Array = Unlocks.weapons().filter(func(id: String) -> bool:
 				return Data.weapons[id]["rarity"] == rarity and not id in run._hero.weapons and not list.has(id))
 			list.append(pool[run.random.randi() % pool.size()])
@@ -124,14 +129,14 @@ func screen(id: String) -> Dictionary:
 				[["Upgrade  %d" % _smith_price(), "@do:upgrade"], ["Leave", "@resume"]], "por-folk-smith")
 		"Oracle":
 			return _data("THE ORACLE SPEAKS", ["Choose one blessing for this run."],
-				[["+18 max HP", "@do:bless:hp"], ["+20% damage", "@do:bless:damage"], ["Reveal map", "@do:bless:map"], ["Decline", "@resume"]], "por-myst-oracle")
+				[["+60 max HP", "@do:bless:hp"], ["+50% damage", "@do:bless:damage"], ["Legendary weapon", "@do:bless:weapon"]], "por-myst-oracle")
 		"Captive":
 			var held: Dictionary = Captives.ALL[prisoner()]
 			return _data(held["title"], [held["plea"]], [["Set free", "@do:free"], ["Leave", "@resume"]], held["portrait"])
 		"Mystic":
 			var spirit: String = run.cells[run.at].get("spirit", "orb")
 			var offer: Array = SPIRIT_OFFERS[spirit]
-			return _data(offer[0], [offer[1]], [["Accept", "@do:mystic"], ["Leave", "@resume"]], "por-myst-" + spirit)
+			return _data(offer[0], [offer[1]], [["Accept", "@do:mystic"]] + ([["Leave", "@resume"]] if spirit in ASKING else []), "por-myst-" + spirit)
 		"Bets":
 			var bets := []
 			for bet: String in run.pact.offers():
@@ -246,12 +251,14 @@ func _act(command: String, argument: String) -> String:
 			cell["brews_sold"] = cell.get("brews_sold", []) + [slot]
 		"bless":
 			if argument == "hp":
-				hero.max_hp += 18
-				hero.heal(18)
+				hero.max_hp += 60
+				hero.heal(60)
 			elif argument == "damage":
-				run.damage_bonus *= 1.2
+				run.damage_bonus *= 1.5
 			else:
-				_reveal()
+				var legends: Array = Data.weapons.keys().filter(func(id: String) -> bool:
+					return Data.weapons[id]["rarity"] == "legend" and not id in hero.weapons)
+				run.loot.drop_weapon(legends[run.random.randi() % legends.size()], hero.position + Vector2(0, 26))
 			run.use_feature()
 		"boon":
 			Boons.apply(run, argument)
@@ -322,18 +329,20 @@ func _act(command: String, argument: String) -> String:
 				run.impact(run._feature.position, 96.0, Color("c9a2ff"), {"hold": 0.6}, 1.0)
 			match run.cells[run.at].get("spirit", "orb"):
 				"orb":
-					hero.hp = maxf(hero.hp - hero.max_hp * 0.2, 1)
-					run.damage_bonus *= 1.3
+					hero.max_hp = roundf(hero.max_hp * 0.67)
+					hero.hp = minf(hero.hp, hero.max_hp)
+					run.damage_bonus *= 2.0
 				"phoenix":
 					run.second_life = true
 				"cat":
-					hero.greed += 0.3
-					run.coins += 25
+					run.half_price = true
+					run.coins += 100
 				"tree":
-					hero.max_hp += 12
+					hero.max_hp = roundf(hero.max_hp * 1.5)
+					run.rooted = true
 					hero.heal(hero.max_hp)
 				"seraph":
-					hero.block_time = 10.0 if hero.block_time <= 0 else minf(hero.block_time, 10.0)
+					hero.block_time = 5.0 if hero.block_time <= 0 else minf(hero.block_time, 5.0)
 			run.use_feature()
 		"pact":
 			if run.pact.spot() != null:
@@ -378,7 +387,7 @@ func _equip(weapon: String, aside := Vector2.ZERO) -> void:
 
 ## A price with the difficulty's markup.
 func cost(base: int) -> int:
-	return roundi(base * Difficulty.prices(run.difficulty if run else 0))
+	return roundi(base * Difficulty.prices(run.difficulty if run else 0) * (0.5 if run and run.half_price else 1.0))
 
 
 ## A price at a stall, lower when its keeper owes the hero a favour.

@@ -318,6 +318,7 @@ func _summon(id: String, type: String, health: float, moves: Array) -> void:
 	boss.position = run._room.free_near(CENTER)
 	boss.rage_at = -1.0
 	boss._moves = PackedStringArray(moves)
+	boss.planned = false
 	run._boss_entrance()
 
 
