@@ -312,7 +312,7 @@ func _progress(command: String, argument: String, action: String) -> bool:
 		"@restore":
 			Store.restore()
 		"@privacy":
-			OS.shell_open("https://github.com/Witchdoctor90/etherlands-godot/blob/main/PRIVACY.md")
+			OS.shell_open("https://witchdoctor90.github.io/etherlands-shared/privacy.html")
 		"@story":
 			_play_story()
 		"@credits":
