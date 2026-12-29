@@ -24,7 +24,7 @@ jobs:
       - name: Godot and the iOS template
         run: |
           base="https://github.com/godotengine/godot/releases/download/${GODOT}-stable"
-          curl -sSfL -o godot.zip "$base/Godot_v${GODOT}-stable_macos.universal.zip"
+          curl -sSfL -o godot.zip "$base/Godot_v${GODOT}-stable_macos.arm64.zip"
           curl -sSfL -o templates.tpz "$base/Godot_v${GODOT}-stable_export_templates.tpz"
           unzip -q godot.zip -d "$HOME/godot"
           dir="$HOME/Library/Application Support/Godot/export_templates/${GODOT}.stable"
