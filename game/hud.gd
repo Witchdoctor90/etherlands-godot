@@ -1,6 +1,7 @@
 extends Control
 ## The in-run HUD: the design's hero chip and pills with the pack's bars and banners.
 
+const Edge := preload("res://game/edge.gd")
 const Skins := preload("res://game/skins.gd")
 const Mastery := preload("res://game/mastery.gd")
 const Reactions := preload("res://game/reactions.gd")
@@ -39,7 +40,7 @@ var _talk_left := 0.0
 
 
 func _ready() -> void:
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	Edge.fill(self)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_pause.flat = true
 	_pause.focus_mode = Control.FOCUS_NONE

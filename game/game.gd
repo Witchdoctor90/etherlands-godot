@@ -5,6 +5,7 @@ signal finished(won: bool)
 signal pause_requested
 signal interact(kind: String)
 
+const Edge := preload("res://game/edge.gd")
 const Altar := preload("res://game/altar.gd")
 const Weekly := preload("res://game/weekly.gd")
 const Hud := preload("res://game/hud.gd")
@@ -2639,17 +2640,17 @@ func _build_hud() -> void:
 	_hud.run = self
 	_layer.add_child(_hud)
 	# What has been picked up stands in rows under the weapons, clear of them.
-	_bag.position = Vector2(10, 106)
+	_bag.position = Vector2(10 + Edge.inset(get_viewport()), 106)
 	_bag.columns = BAG_COLUMNS
 	_bag.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bag.add_theme_constant_override("h_separation", 1)
 	_bag.add_theme_constant_override("v_separation", 1)
 	_layer.add_child(_bag)
-	_buffs.position = Vector2(180, 10)
+	_buffs.position = Vector2(180 + Edge.inset(get_viewport()), 10)
 	_buffs.add_theme_constant_override("separation", 1)
 	_layer.add_child(_buffs)
 	_map.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_map.position = Vector2(-60, 80)
+	_map.position = Vector2(-60 - Edge.inset(get_viewport()), 80)
 	_map.scale = Vector2.ONE * 1.4
 	_layer.add_child(_map)
 	_controls.dodge_pressed.connect(func() -> void:

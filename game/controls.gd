@@ -11,6 +11,7 @@ signal swap_pressed
 signal action_pressed
 
 const STICK_RADIUS := 34.0
+const Edge := preload("res://game/edge.gd")
 const Meta := preload("res://game/meta.gd")
 const ICONS := preload("res://assets/design/fd8bcbfd.png")
 const FONT := preload("res://assets/fonts/pixelify-sans-latin-700-normal.woff2")
@@ -41,7 +42,7 @@ var _left := false
 
 
 func _ready() -> void:
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	Edge.fill(self)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
@@ -49,6 +50,11 @@ func _ready() -> void:
 ## right hand; the left hand mirrors it.
 func _tweak(key: String) -> Array:
 	return Meta.setting("keys").get(key, [0.0, 0.0, 1.0])
+
+
+## A point of this panel as the whole screen counts it.
+func on_screen(point: Vector2) -> Vector2:
+	return point + position
 
 
 func _grow(key: String) -> float:
@@ -137,6 +143,7 @@ func _input(event: InputEvent) -> void:
 	_left = Meta.setting("left_handed")
 	if not is_visible_in_tree():
 		return
+	event = make_input_local(event)
 	if event is InputEventScreenTouch:
 		if event.pressed and event.position.distance_to(_attack_center()) <= ATTACK_RADIUS * _grow("attack"):
 			if _action != "":

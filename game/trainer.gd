@@ -3,6 +3,7 @@ extends CanvasLayer
 ## It opens from Settings, from the small button over a run or the hall, or with F1.
 
 const Game := preload("res://game/game.gd")
+const Edge := preload("res://game/edge.gd")
 const Enemy := preload("res://game/enemy.gd")
 const Meta := preload("res://game/meta.gd")
 const Altar := preload("res://game/altar.gd")
@@ -117,7 +118,7 @@ func _process(_delta: float) -> void:
 	_open.custom_minimum_size = Vector2(120, 22) if in_settings else Vector2(30, 22)
 	_open.reset_size()
 	var space := get_viewport().get_visible_rect().size
-	_open.position = Vector2((space.x - _open.size.x) / 2, space.y - _open.size.y - 2) if in_settings else Vector2(space.x - _open.size.x - 40, 4)
+	_open.position = Vector2((space.x - _open.size.x) / 2, space.y - _open.size.y - 2) if in_settings else Vector2(space.x - _open.size.x - 40 - Edge.inset(get_viewport()), 4)
 	var run: Node = app.run
 	if not run:
 		return

@@ -18,7 +18,7 @@ var _grab := Vector2.ZERO
 
 
 func _ready() -> void:
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	Edge.fill(self)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_left = Meta.setting("left_handed")
 	# Some weapon to show on its key.
@@ -110,6 +110,7 @@ func press(point: Vector2, finger := 0) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	event = make_input_local(event)
 	if event is InputEventScreenTouch:
 		if event.pressed:
 			press(event.position, event.index)
@@ -122,7 +123,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color("0b0816", 0.96))
+	draw_rect(Rect2(Vector2.ZERO, size).grow_individual(position.x, 0, position.x, 0), Color("0b0816", 0.96))
 	draw_string(FONT, Vector2(0, 20), "Drag a button to move it.  %s: %d%%" % [NAMES[chosen_key], roundi(_size_of(chosen_key) * 100)],
 		HORIZONTAL_ALIGNMENT_CENTER, size.x, 10, Color("aef4ff"))
 	for i in BAR.size():

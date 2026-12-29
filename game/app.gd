@@ -4,6 +4,7 @@ extends Node
 ## How many runs a day a rewarded ad can add essence to.
 const ErrorBanner := preload("res://ui/error_banner.gd")
 const Build := preload("res://game/build.gd")
+const Edge := preload("res://game/edge.gd")
 const Trainer := preload("res://game/trainer.gd")
 const ESSENCE_ADS := 5
 const Journal := preload("res://game/journal.gd")
@@ -916,7 +917,7 @@ func _fit() -> void:
 			_view.scale = Vector2.ONE
 		return
 	var space := get_viewport().get_visible_rect().size
-	var times := minf(space.x / View.SIZE.x, space.y / View.SIZE.y)
+	var times := minf((space.x - 2 * Edge.inset(get_viewport())) / View.SIZE.x, space.y / View.SIZE.y)
 	_view.scale = Vector2.ONE * times
 	_view.position = (space - View.SIZE * times) / 2
 

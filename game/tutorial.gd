@@ -161,7 +161,7 @@ func _move() -> Array:
 			func() -> Array: return [_world(_marker.position, 22), [Vector2(size.x * 0.16, size.y * 0.72), 56.0]], true),
 		_say("Hold the attack button. Your hero aims by itself.",
 			func() -> bool: return _stage == 1 and run.enemies().is_empty(),
-			func() -> Array: return [[run._controls._attack_center(), 40.0], _foe()]),
+			func() -> Array: return [[run._controls.on_screen(run._controls._attack_center()), 40.0], _foe()]),
 	]
 
 
@@ -171,7 +171,7 @@ func _dash() -> Array:
 	return [
 		_say("A statue spits at you. Dash through two bolts: nothing hurts mid-dash.",
 			func() -> bool: return _dodged.size() >= 2,
-			func() -> Array: return [[run._controls._button_center(), 32.0], _world(_turret.position, 26)]),
+			func() -> Array: return [[run._controls.on_screen(run._controls._button_center()), 32.0], _world(_turret.position, 26)]),
 	]
 
 
@@ -190,7 +190,7 @@ func _energy() -> Array:
 			func() -> Array: return [_world(CENTER + Vector2(-32, 0), 20), _world(CENTER + Vector2(32, 0), 20)], true),
 		_say("You carry two weapons. Tap the weapon key to swap them.",
 			func() -> bool: return hero.slot != _from_slot,
-			func() -> Array: return [[run._controls._swap_center(), 30.0]], true),
+			func() -> Array: return [[run._controls.on_screen(run._controls._swap_center()), 30.0]], true),
 		_say("Now take the foe down with either of them.",
 			func() -> bool: return _stage == 1 and run.enemies().is_empty(),
 			func() -> Array: return [_foe()]),
@@ -202,7 +202,7 @@ func _chest() -> Array:
 	return [
 		_say("Stand by the chest. The attack button turns into (!): press it.",
 			func() -> bool: return info["used"],
-			func() -> Array: return [_world(run._feature.position, 28), [run._controls._attack_center(), 40.0]], true),
+			func() -> Array: return [_world(run._feature.position, 28), [run._controls.on_screen(run._controls._attack_center()), 40.0]], true),
 		_say("Loot! Stand by a weapon to compare it with yours, (!) takes it. Then leave.",
 			func() -> bool: return _clock - _shown > 4.0,
 			Callable()),
@@ -221,7 +221,7 @@ func _elements() -> Array:
 	return [
 		_say("Water and fire react. Soak the dummy, swap, then burn it.",
 			func() -> bool: return run.reacted > _reactions,
-			func() -> Array: return [[run._controls._swap_center(), 30.0], _foe()]),
+			func() -> Array: return [[run._controls.on_screen(run._controls._swap_center()), 30.0], _foe()]),
 		_say("That was a reaction: extra harm. Every pair of elements does its own thing.",
 			func() -> bool: return _clock - _shown > 4.0,
 			func() -> Array: return [_foe()]),
@@ -232,7 +232,7 @@ func _pact() -> Array:
 	return [
 		_say("A bookie takes bets on you. Stand by him and press (!).",
 			func() -> bool: return _read,
-			func() -> Array: return [_world(run.pact.spot() if run.pact.spot() != null else run.hero().position, 24), [run._controls._attack_center(), 40.0]], true),
+			func() -> Array: return [_world(run.pact.spot() if run.pact.spot() != null else run.hero().position, 24), [run._controls.on_screen(run._controls._attack_center()), 40.0]], true),
 		_say("Win a bet: more essence. Lose it: only the bonus is gone.",
 			func() -> bool: return _clock - _shown > 4.0),
 	]
@@ -264,7 +264,7 @@ func _boss() -> Array:
 	return [
 		_say("A boss flashes before it strikes. Get out of its charge.",
 			func() -> bool: return _attacks >= 1,
-			func() -> Array: return [_foe(), [run._controls._button_center(), 32.0]]),
+			func() -> Array: return [_foe(), [run._controls.on_screen(run._controls._button_center()), 32.0]]),
 		_say("Dodged! Now strike it once.",
 			_struck,
 			func() -> Array: return [_foe()]),

@@ -1,0 +1,70 @@
+name: iOS IPA
+
+# An unsigned IPA for testing: whoever installs it signs it with their own Apple ID
+# (Sideloadly, AltStore). docs/ios.md tells how. No Apple secrets are kept here.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  GODOT: "4.8"
+
+jobs:
+  ipa:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Godot and the iOS template
+        run: |
+          base="https://github.com/godotengine/godot/releases/download/${GODOT}-stable"
+          curl -sSfL -o godot.zip "$base/Godot_v${GODOT}-stable_macos.universal.zip"
+          curl -sSfL -o templates.tpz "$base/Godot_v${GODOT}-stable_export_templates.tpz"
+          unzip -q godot.zip -d "$HOME/godot"
+          dir="$HOME/Library/Application Support/Godot/export_templates/${GODOT}.stable"
+          mkdir -p "$dir"
+          unzip -q -j templates.tpz templates/version.txt templates/ios.zip -d "$dir"
+          rm templates.tpz godot.zip
+          echo "GODOT_BIN=$HOME/godot/Godot.app/Contents/MacOS/Godot" >> "$GITHUB_ENV"
+
+      - name: Import assets
+        run: '"$GODOT_BIN" --headless --path . --import'
+
+      - name: Export the Xcode project
+        run: |
+          # The same trainer as in the test APK.
+          sed -i '' 's/^custom_features=""/custom_features="trainer"/' export_presets.cfg
+          mkdir -p build/ios
+          "$GODOT_BIN" --headless --path . --export-debug iOS build/ios/etherlands.ipa
+          test -d build/ios/etherlands.xcodeproj
+
+      - name: Build without a signature
+        run: |
+          xcodebuild -project build/ios/etherlands.xcodeproj -scheme etherlands -configuration Debug \
+            -sdk iphoneos -destination "generic/platform=iOS" -derivedDataPath build/derived \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build > build/xcode.log 2>&1 \
+            || { grep -E "error|FAILED" build/xcode.log | head -40; tail -40 build/xcode.log; exit 1; }
+
+      - name: Pack the IPA
+        run: |
+          app="$(find build/derived/Build/Products/Debug-iphoneos -maxdepth 1 -name '*.app')"
+          mkdir -p build/Payload
+          cp -R "$app" build/Payload/
+          (cd build && zip -qry etherlands.ipa Payload)
+          plutil -p "$app/Info.plist" | grep -E "Identifier|MinimumOS|Version|Executable"
+          name="$(plutil -extract CFBundleExecutable raw "$app/Info.plist")"
+          lipo -archs "$app/$name" | grep arm64
+          find "$app" -name '*.pck' -size +10M | grep .
+          ls -la build/etherlands.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: etherlands-ipa
+          path: build/etherlands.ipa
+          retention-days: 30
