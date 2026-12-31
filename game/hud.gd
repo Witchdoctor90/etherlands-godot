@@ -31,12 +31,22 @@ var _toast_left := 0.0
 var _banner := ""
 var _banner_time := 0.0
 var _combo_shown := 0
-## How long one line of someone's talk stays: a look at the face, and then so many letters a second.
+## Someone's words appear letter by letter, so many a second, with a small stop at a comma and a longer one at the end of a sentence.
+const SAID_LETTERS := 36.0
+const SAID_STOPS := {",": 0.09, ";": 0.12, ":": 0.12, ".": 0.2, "!": 0.2, "?": 0.24}
+## After the last letter a line stays for a look at the face, and for what the eye still has to catch up with.
 const SAID_LOOK := 1.8
-const SAID_LETTERS := 17.0
+const SAID_LEFT := 32.0
+## Who has a voice for the letters, by the portrait: [sound, pitch]. The first that fits; the others appear in silence.
+const VOICES: Array = [["por-boss-final-p4", "guardvoice", 0.82], ["por-boss-final-tired", "guardvoice", 0.72], ["por-boss-final-memory", "guardvoice", 1.18],
+	["por-boss-final", "guardvoice", 1.0], ["por-myst-seraph", "seraphvoice", 1.0]]
 ## Lines still to be said: [portrait, name, words]; the first is on show.
 var _talk: Array = []
 var _talk_left := 0.0
+## Letters of the first line that can be seen, and how long until the next.
+var _talk_shown := 0
+var _talk_wait := 0.0
+var _talk_breaks: Array = []
 
 
 func _ready() -> void:
@@ -58,10 +68,12 @@ func toast(text: String) -> void:
 	_toast_left = 2.0
 
 
-## Someone speaks, a line after a line, under the fight's own words.
+## Someone speaks, a line after a line, under the fight's own words. If the same one says the same
+## beginning again and more, it goes on from where it was.
 func say(lines: Array) -> void:
+	var goes_on: bool = talking() and not lines.is_empty() and lines[0][1] == _talk[0][1] and String(lines[0][2]).begins_with(_talk[0][2])
 	_talk = lines.duplicate()
-	_talk_left = _reading()
+	_open_line(_talk_shown if goes_on else 0)
 
 
 ## Whoever was speaking is cut off.
@@ -69,13 +81,63 @@ func hush() -> void:
 	_talk.clear()
 
 
+func _open_line(shown := 0) -> void:
+	_talk_shown = shown
+	_talk_wait = 0.0
+	_talk_left = _reading()
+	_talk_breaks.clear()
+
+
+## How long the line stays once all of it is there.
 func _reading() -> float:
-	return SAID_LOOK + _talk[0][2].length() / SAID_LETTERS if talking() else 0.0
+	return SAID_LOOK + _talk[0][2].length() / SAID_LEFT if talking() else 0.0
+
+
+## There are letters still to come.
+func typing() -> bool:
+	return talking() and _talk_shown < _talk[0][2].length()
+
+
+## A tap in the middle of a line shows the whole of it. False if it was whole already.
+func finish() -> bool:
+	if not typing():
+		return false
+	_talk_shown = _talk[0][2].length()
+	return true
+
+
+## The letters come, and after the last one the time to read runs. True once the line has had its time.
+func _tell(delta: float) -> bool:
+	if not typing():
+		_talk_left -= delta
+		return _talk_left <= 0
+	var words: String = _talk[0][2]
+	_talk_wait -= delta
+	var heard := false
+	while _talk_wait <= 0 and _talk_shown < words.length():
+		var letter := words[_talk_shown]
+		_talk_shown += 1
+		_talk_wait += 1.0 / SAID_LETTERS
+		# A stop belongs after a sign that something follows, not inside of a number or a row of dots.
+		if _talk_shown < words.length() and (words[_talk_shown] == " " or letter == "." and words[_talk_shown] == "."):
+			_talk_wait += float(SAID_STOPS.get(letter, 0.0)) * (1.0 if words[_talk_shown] == " " else 0.6)
+		heard = heard or letter not in " .,;:!?-'\""
+	if heard:
+		_voice_letter(_talk[0][0])
+	return false
+
+
+## Sound itself lets no more than some twelve of them through in a second.
+func _voice_letter(face: String) -> void:
+	for row: Array in VOICES:
+		if face.begins_with(row[0]):
+			Sound.play(row[1], row[2])
+			return
 
 
 func next_line() -> void:
 	_talk.pop_front()
-	_talk_left = _reading()
+	_open_line()
 
 
 func lines_left() -> int:
@@ -99,10 +161,8 @@ func busy() -> bool:
 
 func _process(delta: float) -> void:
 	_toast_left -= delta
-	if talking():
-		_talk_left -= delta
-		if _talk_left <= 0:
-			next_line()
+	if talking() and _tell(delta):
+		next_line()
 	# A banner waits its turn behind the words of a trial.
 	if not (run and run.trials.notice_left > 0):
 		_banner_time += delta
@@ -490,7 +550,7 @@ func _draw_talk() -> void:
 	area.position.x = _beside_dash(area)
 	_draw_words(area)
 	# A small arrow once a tap would turn the line.
-	if run.can_hurry():
+	if run.can_hurry() and not typing():
 		var tip := area.end - Vector2(9, 40 - (1.0 if fmod(_talk_left, 0.6) < 0.3 else 0.0))
 		draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(6, 0), tip + Vector2(3, 4)]), GOLD)
 
@@ -501,7 +561,18 @@ func _draw_words(area: Rect2) -> void:
 	var face := SpriteLibrary.frame(line[0])
 	_picture(line[0], area.position + Vector2(5, 5), 36.0 / face.get_width())
 	_words(area.position + Vector2(47, 13), line[1], 10, GOLD)
-	draw_multiline_string(FONT, area.position + Vector2(47, 26), line[2], HORIZONTAL_ALIGNMENT_LEFT, area.size.x - 54, 10, 2)
+	# The lines are broken as the whole will be: no word jumps down while it is being said.
+	if _talk_breaks.is_empty():
+		var whole := TextParagraph.new()
+		whole.width = area.size.x - 54
+		whole.add_string(line[2], FONT, 10)
+		for i in mini(whole.get_line_count(), 2):
+			_talk_breaks.append(whole.get_line_range(i))
+	for i in _talk_breaks.size():
+		var part: Vector2i = _talk_breaks[i]
+		var seen := mini(part.y, _talk_shown) - part.x
+		if seen > 0:
+			draw_string(FONT, area.position + Vector2(47, 26 + i * FONT.get_height(10)), String(line[2]).substr(part.x, seen), HORIZONTAL_ALIGNMENT_LEFT, -1, 10)
 
 
 ## Where a line of text at the foot starts so that it never lies over the dash button,
