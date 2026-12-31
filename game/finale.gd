@@ -307,8 +307,8 @@ func step(delta: float) -> bool:
 	run._controls.visible = not hides_hud
 	run._bag.visible = not hides_hud and not quiet and _world == null
 	run._buffs.visible = run._bag.visible
-	if hides_hud or quiet or _world:
-		run.hints.line = ""
+	# Whoever has come this far needs no lessons.
+	run.hints.line = ""
 	run._controls.queue_redraw()
 	if _frame_time >= 0:
 		_frame_time += delta
@@ -395,7 +395,7 @@ func _seraph(moment: String) -> void:
 
 ## While nobody fights the words lie at the foot of the screen, clear of his face.
 func words_low() -> bool:
-	return quiet or _aloof or hides_hud or _world != null or guard.staged
+	return quiet or _aloof or hides_hud or _world != null or guard.staged and _omens.is_empty()
 
 
 # --- what he mutters ---
