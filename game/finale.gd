@@ -5,6 +5,9 @@ extends Node
 const Guard := preload("res://game/guard.gd")
 const Omen := preload("res://game/omen.gd")
 const Curtain := preload("res://game/curtain.gd")
+const Slope := preload("res://game/slope.gd")
+const Dial := preload("res://game/dial.gd")
+const Toll := preload("res://game/toll.gd")
 const Corridor := preload("res://game/corridor.gd")
 const SideWorld := preload("res://game/side_world.gd")
 const FallWorld := preload("res://game/fall_world.gd")
@@ -16,6 +19,8 @@ const HEALTH := 1.65
 const FORMS: Array[float] = [0.75, 0.5, 0.25]
 const SQUEEZE_AT := 0.63
 const BREAK_AT := 0.38
+## Near the end he cuts the fight to pieces, once.
+const SPLICE_AT := 0.12
 const SQUEEZE_TIME := 17.0
 ## What is left of the small place while its bones close in: the hole of each frame of fx-dim-frame.
 const HOLES: Array[Rect2] = [Rect2(21, 31, 452, 220), Rect2(40, 38, 400, 206), Rect2(54, 42, 372, 195), Rect2(62, 52, 356, 185),
@@ -63,6 +68,8 @@ var _marks_time := 0.0
 var _squeeze := -1.0
 var _squeezed := false
 var _broken := false
+var _spliced := false
+var _splicing := false
 ## A picture over the whole screen: [sprite, time it began, over it the hero's own strip].
 var _scene: Array = []
 var _scene_time := 0.0
@@ -282,6 +289,9 @@ func _step_fight(delta: float) -> void:
 	elif guard.phase == 3 and not _broken and guard.hp < guard.max_hp * BREAK_AT:
 		_broken = true
 		_begin_break()
+	elif guard.phase == 4 and not _spliced and guard.hp < guard.max_hp * SPLICE_AT:
+		_spliced = true
+		_begin_splices()
 	elif guard.spent() and _squeeze < 0:
 		match guard.phase:
 			1: _to_second()
@@ -313,6 +323,48 @@ func _hang(kind: String) -> void:
 	curtain._lane = clampf(run._hero.position.x, 80.0, 400.0)
 	run._world.add_child(curtain)
 	_curtains.append(curtain)
+
+
+## A long blow with a rule of its own. It lies with the curtains, and goes when they go.
+func _rule(rule: Node2D) -> Node2D:
+	rule.damage = guard.damage
+	rule.by = NAME
+	rule.tempo = guard.tempo
+	rule.guard = guard
+	rule.z_index = -1
+	rule.jolt.connect(func() -> void: run.feel.shake(0.25, 4.0))
+	rule.begin(run._hero)
+	run._world.add_child(rule)
+	_curtains.append(rule)
+	return rule
+
+
+func _downhill() -> void:
+	guard._until(_rule(Slope.new()).length())
+
+
+func _twelve() -> void:
+	var dial := Dial.new()
+	# The first time the hands only go forward: one thing to learn at a time.
+	dial.backwards = seen("twelve")
+	see("twelve")
+	guard.settle(Dial.CENTRE)
+	guard._until(_rule(dial).length() + 1.2)
+
+
+func _toll() -> void:
+	var toll := Toll.new()
+	toll.form = guard.phase
+	guard._until(_rule(toll).length() + 0.4)
+	toll.z_index = 6
+	if not seen("toll"):
+		see("toll")
+		say(_face(), ["You are so proud of what you took from me. Stand in it."])
+
+
+## True while he has his own bar in his hands: the HUD has none to show.
+func bar_taken() -> bool:
+	return _curtains.any(func(curtain: Node2D) -> bool: return curtain is Toll)
 
 
 func _step_blows(delta: float) -> void:
@@ -350,6 +402,16 @@ func _trick(what: String) -> void:
 		"rewind": _begin_rewind()
 		"recall": _begin_recall()
 		"wave": _hang("wave")
+		"downhill": _downhill()
+		"twelve": _twelve()
+		"toll": _toll()
+		"slam":
+			run.feel.shake(0.4, 5.0)
+			run.effect("fx-wall-slam", guard.position + Vector2(44 if guard.position.x > 240 else -44, -40)).scale = Vector2.ONE * 3.0
+			Sound.play("explosion")
+			if not seen("slam"):
+				see("slam")
+				say(_face(), ["...Too hard."])
 		_: _hang(what.get_slice(":", 1))
 
 
@@ -516,22 +578,46 @@ func _opening() -> void:
 		_play([_beat_of(1.2, func() -> void: say("por-boss-final-surprise", ["You should be ash.", "...His light. So he still hides behind others."])),
 			_beat_of(1.6, _begin_fight)])
 	else:
-		_play([_beat_of(1.4, func() -> void:
-			guard.perform("boss-final-count")
-			say("por-boss-final", [_greeting(tries)])), _beat_of(0.2, _begin_fight)])
+		_play(_full_stops(tries))
 
 
-## He keeps count, and he remembers how the last one ended.
-func _greeting(tries: int) -> String:
-	var words := ["Try number %d. I keep count. Do you?" % tries, "Again. You fell so well the last time."]
-	match int(memory().get("fell", 0)):
-		1: words.append("You did not even see my face the last time.")
-		2: words.append("You broke the mask. Then you ran out of steps.")
-		3: words.append("Mind the screen this time.")
-		4: words.append("So close. I almost felt something.")
+## He greets whoever comes back word by word, and every full stop is a blow. The last line is cut off
+## by the first true one: nobody is safe here because someone is talking.
+func _full_stops(tries: int) -> Array:
+	var words: Array = [["You.", "Came.", "Back."], ["Again.", "And.", "Again."], ["Try.", "Number.", "%d." % tries]][tries % 3]
+	var rest := ["And I was going to let you finish read-", "And you did not even see my face the last ti-", "And you still do not know what comes aft-",
+		"And this time you should mind the scr-", "And the last time I almost felt someth-"][clampi(int(memory().get("fell", 0)), 0, 4)] as String
 	if int(memory().get("won", 0)) > 0:
-		words = ["You ended this once. The Heart did not let me stay ended.", "Again? Then again."]
-	return words[tries % words.size()]
+		words = ["You.", "Ended.", "Me."]
+		rest = "And the Heart did not let me stay end-"
+	var beats := [_beat_of(0.25, func() -> void: guard.perform("boss-final-count"))]
+	var said := ""
+	for i in 3:
+		said = (said + " " + words[i]).strip_edges()
+		beats.append(_beat_of(0.95, _full_stop.bind(said, i)))
+	beats.append(_beat_of(0.35))
+	var pieces := rest.split(" ")
+	for i in range(1, pieces.size() + 1):
+		beats.append(_beat_of(0.15, func() -> void: say("por-boss-final", [" ".join(pieces.slice(0, i))])))
+	beats.append(_beat_of(1.5, func() -> void:
+		run._hud.hush()
+		guard.perform("boss-final-atk")
+		_lay({"kind": "cuts1", "position": Vector2(240, 144), "damage": guard.damage * ELSEWHERE, "sound": "sword", "flipped": run._hero.position.x > 240})))
+	beats.append(_beat_of(0.2, func() -> void:
+		_begin_fight()
+		guard._rest = 1.5))
+	return beats
+
+
+## A row of pillars through the hero: down the hall, across it, and down again.
+func _full_stop(said: String, i: int) -> void:
+	say("por-boss-final", [said])
+	Sound.play("block")
+	var at: Vector2 = run._hero.position
+	for n in range(-9, 10):
+		var place := at + (Vector2(0, n * 34.0) if i % 2 == 0 else Vector2(n * 54.0, 0))
+		if run._room.inner().has_point(place):
+			_lay({"kind": "pillar", "position": place, "damage": guard.damage * ELSEWHERE, "scale": Vector2.ONE * 1.35})
 
 
 func _burn() -> void:
@@ -700,7 +786,9 @@ func _step_squeeze(delta: float) -> void:
 			_arena.show()
 			guard.pinned = Vector2.INF
 			run.effect("room-dim-portal-out", hero.position + Vector2(0, -30))),
-		_beat_of(0.1, func() -> void: _resume([]))])
+		_beat_of(0.1, func() -> void:
+			_resume([])
+			guard._bag = ["toll"])])
 
 
 # --- he breaks the screen ---
@@ -856,6 +944,83 @@ func _after_power() -> void:
 	_resume(["boss-final-death", "scene-end-crystal"])
 
 
+# --- he cuts the fight to pieces ---
+
+## Pieces of blows the hero already knows, one hard cut after another, and then he is out of breath.
+func _begin_splices() -> void:
+	_splicing = true
+	guard.halt()
+	guard.held = true
+	clear()
+	SpriteLibrary.warm(["boss-final-ridle", "boss-final-idle", "boss-final-atk", "fx-rewind-clock"])
+	run._hero.shield(1.2)
+	_play([_beat_of(1.1, func() -> void:
+		guard.act("cut")
+		say(_face(), ["You have seen all of it. Then see all of it."])),
+		_beat_of(0.0, func() -> void: run._hud.hush())]
+		+ _splice(Vector2(240, 190), Vector2(122, 160), "boss-final-ridle", 1.95, func() -> void:
+			var slope := Slope.new()
+			slope.ways = [Vector2.UP] as Array[Vector2]
+			slope.both = false
+			_rule(slope))
+		+ _splice(Vector2(310, 190), Dial.CENTRE, "boss-final-idle", 2.05, func() -> void:
+			var dial := Dial.new()
+			dial.only_last = 1.6
+			dial.turned = (run._hero.position - Dial.CENTRE).angle() + Dial.HOUR * (1.3 if randf() < 0.5 else -1.3)
+			_rule(dial))
+		+ _splice(Vector2(170, 190), Vector2(240, 128), "", 2.1, func() -> void:
+			var toll := Toll.new()
+			toll.form = 4
+			toll.thrown = 1
+			_rule(toll).z_index = 6)
+		+ _splice(Vector2(240, 214), Vector2(240, 128), "boss-final-atk", 1.75, func() -> void:
+			_lay({"kind": "cuts1", "position": Vector2(240, 144), "damage": guard.damage * 0.8, "sound": "sword"}))
+		+ [_beat_of(0.6, _black, true),
+		_beat_of(3.2, func() -> void:
+			_dark = 0.0
+			_put_at(Vector2(240, 200), Vector2(240, 128))
+			guard._acting = ""
+			guard.open(3.2)
+			say("por-boss-final-tired", ["...Enough. Stand still."])),
+		_beat_of(0.1, _end_splices)])
+
+
+func _black() -> void:
+	clear()
+	# Dim, not dark, for those who have turned the shaking off.
+	_dark = 1.0 if Meta.setting("shake") else 0.6
+	Sound.play("snap")
+
+
+func _put_at(hero_at: Vector2, guard_at: Vector2) -> void:
+	var hero: Node2D = run._hero
+	hero.break_dash()
+	hero.position = run._room.free_near(hero_at)
+	hero.leap(Vector2.ZERO, 0.5)
+	guard.position = guard_at
+	run.effect("fx-teleport", hero.position + Vector2(0, -14))
+
+
+## A cut, and a piece of the fight on the other side of it.
+func _splice(hero_at: Vector2, guard_at: Vector2, look: String, seconds: float, blow: Callable) -> Array:
+	return [_beat_of(0.13, _black, true), _beat_of(seconds, func() -> void:
+		_dark = 0.0
+		_put_at(hero_at, guard_at)
+		if look != "":
+			guard.perform(look, look.ends_with("idle"))
+		else:
+			guard.act("cut")
+		blow.call())]
+
+
+func _end_splices() -> void:
+	_splicing = false
+	_dark = 0.0
+	guard.held = false
+	guard.halt()
+	_trace.clear()
+
+
 # --- the end ---
 
 func _fall() -> void:
@@ -889,6 +1054,11 @@ func died() -> void:
 	if burning:
 		return
 	memory()["fell"] = guard.phase
+	if _splicing:
+		_beats.clear()
+		_beat = []
+		clear()
+		_end_splices()
 	if not _walked.is_empty():
 		memory()["spots"] = _walked.map(func(at: Vector2) -> Array: return [int(at.x), int(at.y)])
 	SaveGame.save()

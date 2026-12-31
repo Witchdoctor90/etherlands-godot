@@ -57,6 +57,7 @@ func _go() -> void:
 	_save.data.erase("guard")
 	_blows_leave_room()
 	_curtains_judge()
+	_rules_can_be_kept()
 	await _first_meeting()
 	await _gift()
 	await _fight()
@@ -114,6 +115,77 @@ func _curtains_judge() -> void:
 			_check((hero.hp < hero.max_hp) == (moving == (kind == "stop")), "%s while %s" % [kind, "moving" if moving else "standing"])
 			wall.queue_free()
 	hero.queue_free()
+
+
+## The long blows can be come through on foot by the slowest hero, from anywhere, without a dash.
+func _rules_can_be_kept() -> void:
+	var hero: Node2D = load("res://game/hero.gd").new()
+	root.add_child(hero)
+	hero.setup("priest")
+	var guard: Node2D = load("res://game/guard.gd").new()
+	guard.max_hp = 1000.0
+	for tempo: float in [1.0, 1.24]:
+		for start: Vector2 in [Vector2(30, 40), Vector2(240, 200), Vector2(450, 260), Vector2(300, 150)]:
+			hero.position = start
+			for hours: bool in [false, true]:
+				var dial: Node2D = load("res://game/dial.gd").new()
+				dial.backwards = hours
+				_come_through(dial, hero, tempo, "twelve")
+			for row: Array in [[2, 0.75], [2, 0.6], [2, 0.5], [3, 0.5], [3, 0.38], [3, 0.26], [4, 0.25], [4, 0.13]]:
+				var toll: Node2D = load("res://game/toll.gd").new()
+				guard.hp = 1000.0 * row[1]
+				toll.form = row[0]
+				toll.guard = guard
+				_come_through(toll, hero, tempo, "toll in form %d at %.2f" % row)
+	# After a throw: from the wall and past the band.
+	var slope: GDScript = load("res://game/slope.gd")
+	var left: float = slope.TURN - slope.THROW - slope.FLIGHT
+	_check((slope.BAND + 1.0) / 70.0 + 0.2 < left / 1.24, "downhill: the wall can be left in time")
+	guard.free()
+	hero.queue_free()
+
+
+## Backwards from the end: which places are alive at each moment, for someone who can walk between them.
+func _come_through(rule: Node2D, hero: Node2D, tempo: float, name: String) -> void:
+	rule.begin(hero)
+	if rule.get("_aims") != null and rule.form == 4:
+		# The throws are aimed: whoever stands where they are must get away from each.
+		rule._aims.fill(hero.position.x)
+	const CELL := 7.0
+	var beat := CELL / 70.0
+	var wide := int(440 / CELL)
+	var high := int(248 / CELL)
+	var alive := PackedByteArray()
+	alive.resize(wide * high)
+	alive.fill(1)
+	var steps := int(rule.length() / tempo / beat)
+	for n in range(steps, -1, -1):
+		var next := alive.duplicate()
+		var deadly := range(4).map(func(i: int) -> float: return (n * beat + i * beat / 4.0) * tempo)
+		for y in high:
+			for x in wide:
+				var spot := Vector2(20 + x * CELL, 20 + y * CELL)
+				var lives := 0
+				if not deadly.any(func(at: float) -> bool: return rule.hurts(spot, at)):
+					for way: Vector2i in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+						var to := Vector2i(x, y) + way
+						if to.x >= 0 and to.y >= 0 and to.x < wide and to.y < high and alive[to.y * wide + to.x]:
+							lives = 1
+							break
+				next[y * wide + x] = lives
+		alive = next
+		# Nobody moves in the first third of a second.
+		if n * beat <= 0.35:
+			break
+	if rule.get("form") == 4:
+		var cell := Vector2i((hero.position - Vector2(20, 20)) / CELL)
+		_check(alive[cell.y * wide + cell.x] == 1, "%s cannot be come through from %s at %.2f" % [name, hero.position, tempo])
+	else:
+		# The way through the bar opens on the side the hero is on.
+		var lost := range(alive.size()).filter(func(i: int) -> bool:
+			return alive[i] == 0 and (rule.get("form") == null or (i % wide * CELL + 20 < 240) == (hero.position.x < 240)))
+		_check(lost.is_empty(), "%s cannot be come through from %d places (%s, %.2f)" % [name, lost.size(), hero.position, tempo])
+	rule.free()
 
 
 func _first_meeting() -> void:
@@ -204,11 +276,12 @@ func _fight() -> void:
 
 
 func _defeat() -> void:
-	_kept = false
+	_kept = true
 	var run := _to_heart()
 	var final: Node = run.finale
 	final._world.done = true
 	await _until(func() -> bool: return not final.guard.staged, 12, "again")
+	_kept = false
 	final._walked = [Vector2(100, 100), Vector2(200, 200)]
 	run._hero.hp = 0.0
 	run._hero._fall_if_spent()

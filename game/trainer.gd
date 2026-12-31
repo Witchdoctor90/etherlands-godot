@@ -457,6 +457,14 @@ func _tab_run() -> void:
 	if run.finale and not run.finale.guard.staged:
 		_add("His form is spent (next scene)", func() -> void:
 			run.finale.guard.hp = run.finale.guard.floor_hp)
+		for blow: String in run.finale.Guard.BLOWS[run.finale.guard.phase - 1]:
+			_add("His blow: " + blow, func() -> void:
+				run.finale.clear()
+				run.finale.guard.halt()
+				run.finale.guard._bag = [blow]
+				run.finale.guard._rest = 0.8
+				_root.visible = false
+				app.resume())
 	_section("Biome: " + String(run.biome["name"]))
 	for row: Dictionary in Data.biomes.values():
 		_add(row["name"], func() -> void:

@@ -495,6 +495,15 @@ func _guard_danger(final: Node, spot: Vector2, way: Vector2, after: float) -> fl
 	for curtain: Node2D in final._curtains:
 		if not _notices(curtain):
 			continue
+		if curtain.has_method("hurts"):
+			for ahead: float in [0.0, 0.12, 0.25, 0.4, 0.55, 0.75]:
+				for near: float in [0.0, 0.06]:
+					if curtain.hurts(spot, curtain._age + (after + ahead + near) * curtain.tempo):
+						cost += 4.0 if ahead < 0.2 else 1.0
+			# A burning hour is seen long before it strikes.
+			if curtain.has_method("way_out") and _notices(curtain):
+				cost += minf(curtain.way_out(spot), 80.0) * 0.05
+			continue
 		if curtain.kind == "wave":
 			cost += 5.0 if curtain._age > 0.4 and absf(spot.x - curtain.lane()) > curtain.LANE - 8 else 0.0
 		elif curtain._judged == 0 and curtain._age > curtain.TELL * 0.8:

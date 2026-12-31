@@ -4,7 +4,8 @@ extends "res://game/boss.gd"
 
 ## A drawn blow to lay on the floor: the properties of game/omen.gd.
 signal omen(shape: Dictionary)
-## Something only the finale can do: "rewind", "recall", "curtain:stop", "curtain:run", "wave".
+## Something only the finale can do: "rewind", "recall", "curtain:stop", "curtain:run", "wave",
+## and the long blows of game/rule.gd: "downhill", "twelve", "toll".
 signal trick(what: String)
 
 const ROW := {"id": "final", "biome": "heart", "kind": "boss", "title": "Guard of the Heart", "idle": "boss-final-idle", "death": "boss-final-death",
@@ -19,11 +20,13 @@ const LOOKS: Array = [
 const PROJECTILES: Array[String] = ["boss-final-proj", "boss-final-uproj", "boss-final-p3proj", "boss-final-p3proj"]
 ## The blows of each form. Those of one form are gone through in a shuffled order, so that each is seen.
 const BLOWS: Array = [
-	["claw", "volley", "pillars", "halo", "feathers", "scythe", "cuts"],
-	["blinks", "hands", "halos", "rewind", "cuts", "ghosts", "wave", "recall"],
-	["cage", "spiral", "crush", "stop", "run", "mirror", "burst", "arms"],
-	["rain", "wave", "cutstorm", "blinks", "rewind", "crushes", "stoprun", "mirror", "recall"],
+	["claw", "volley", "pillars", "halo", "feathers", "scythe", "cuts", "twelve"],
+	["blinks", "hands", "halos", "rewind", "cuts", "ghosts", "wave", "recall", "downhill", "toll"],
+	["cage", "spiral", "crush", "stop", "run", "mirror", "burst", "arms", "toll"],
+	["rain", "wave", "cutstorm", "blinks", "rewind", "crushes", "stoprun", "mirror", "recall", "toll"],
 ]
+## The blow no fight should go without, and its place among the first ones of the form.
+const EARLY: Array = [["twelve", 2], ["downhill", 0], ["toll", 1], ["toll", 1]]
 ## Seconds to breathe between two blows, form by form.
 const RESTS: Array[float] = [0.75, 0.5, 0.4, 0.3]
 ## Its feet stand this far from the foot of every drawing.
@@ -48,6 +51,15 @@ var _home := Vector2(240, 128)
 var _acting := ""
 ## Blows struck in this form, for the finale to count by.
 var struck := 0
+## Someone else tells what happens now: it only stands there, and can be hurt.
+var held := false
+## Seconds in which it lets itself be hurt far more.
+var _open_left := 0.0
+## Seconds in which its body does no harm: it has been thrown, or it is on its way.
+var _soft_left := 0.0
+var _hurry := 1.0
+var _own_pin := false
+var _throw := Vector2.ZERO
 
 
 func setup_guard(health: float, damage_scale: float) -> void:
@@ -147,6 +159,12 @@ func called() -> String:
 
 ## Forgets what it was about to do.
 func halt() -> void:
+	if _own_pin:
+		_own_pin = false
+		pinned = Vector2.INF
+	_hurry = 1.0
+	_soft_left = 0.0
+	_throw = Vector2.ZERO
 	_cues.clear()
 	_rest = RESTS[phase - 1]
 	_acting = ""
@@ -157,7 +175,9 @@ func halt() -> void:
 func step(delta: float, hero: Node2D) -> void:
 	if not _wake(delta):
 		return
-	_budget = minf(_budget + _cap * delta, _cap)
+	_open_left -= delta
+	var most := _cap * (3.0 if _open_left > 0 else 1.0)
+	_budget = minf(_budget + most * delta, most)
 	var before := hp
 	var pace := maxf(_step_status(delta), 0.6)
 	_sprite.speed_scale = 1.0
@@ -170,15 +190,16 @@ func step(delta: float, hero: Node2D) -> void:
 	if _acting == "":
 		_sprite.flip_h = hero.position.x < position.x
 	queue_redraw()
-	if staged:
+	if staged or held:
 		return
+	_soft_left -= delta
 	_clock += delta * tempo
 	for cue: Array in _cues.duplicate():
 		if _clock >= cue[0]:
 			_cues.erase(cue)
 			cue[1].call(hero)
 	_float(delta * pace, hero)
-	if hero.is_alive() and position.distance_to(hero.position) < radius + 4:
+	if _soft_left <= 0 and hero.is_alive() and position.distance_to(hero.position) < radius + 4:
 		hero.hurt(damage * TOUCH * 0.7, called())
 	# It fades only when the hero is lost behind it.
 	var hidden := Rect2(-52, -118, 104, 108).has_point(hero.position - position)
@@ -200,12 +221,49 @@ func _stand_by() -> void:
 
 ## Drifts over its end of the hall, never quite still.
 func _float(delta: float, hero: Node2D) -> void:
+	if _throw != Vector2.ZERO:
+		var wall := position + _throw * 900.0 * delta
+		position.x = clampf(wall.x, 62.0, 418.0)
+		if position.x != wall.x:
+			_throw = Vector2.ZERO
+			trick.emit("slam")
+		return
 	var goal := pinned
 	if pinned == Vector2.INF:
 		_home = Vector2(clampf(hero.position.x, HOME.position.x, HOME.end.x), HOME.position.y + (1.0 + sin(_clock * 0.7)) * HOME.size.y / 2.0)
 		goal = _home
-	if _acting == "":
-		position = position.move_toward(goal, speed * delta * (1.0 + 0.2 * phase))
+	if _acting == "" or _hurry > 1.0:
+		position = position.move_toward(goal, speed * delta * (1.0 + 0.2 * phase) * _hurry)
+
+
+## Lets itself be hurt for a while: the reward for having come through.
+func open(seconds: float) -> void:
+	_open_left = seconds
+
+
+## Goes to a place of its own accord, fast, and keeps to it until the blow is over.
+func settle(where: Vector2) -> void:
+	pinned = where
+	_own_pin = true
+	_hurry = 6.0
+	_soft_left = 1.2
+
+
+## Its own blow takes it along: it hits the wall and stays there, dazed.
+func thrown(way: Vector2, seconds: float) -> void:
+	_throw = way
+	_soft_left = seconds
+	open(seconds)
+	pinned = Vector2(62.0 if way.x < 0 else 418.0, position.y)
+	_own_pin = true
+
+
+## After a long blow: back to its own ways.
+func let_go() -> void:
+	if _own_pin:
+		_own_pin = false
+		pinned = Vector2.INF
+	_hurry = 1.0
 
 
 ## The next blow out of the bag; the bag is filled anew once it is empty.
@@ -215,6 +273,9 @@ func pick(hero: Node2D) -> String:
 		_bag.shuffle()
 		if _bag[0] == _last:
 			_bag.push_back(_bag.pop_front())
+		if struck == 0:
+			_bag.erase(EARLY[phase - 1][0])
+			_bag.insert(EARLY[phase - 1][1], EARLY[phase - 1][0])
 	var next: String = _bag.pop_front()
 	# Claws are for whoever is near.
 	if next == "claw" and position.distance_to(hero.position) > 130:
@@ -239,7 +300,7 @@ func _at(time: float, what: Callable) -> void:
 
 ## The blow fills its time even when nothing of it is left to do.
 func _until(time: float) -> void:
-	_at(time, func(_hero: Node2D) -> void: pass)
+	_at(time, func(_hero: Node2D) -> void: let_go())
 
 
 func _omen(kind: String, where: Vector2, share := 1.0, more := {}) -> void:
@@ -284,6 +345,9 @@ func strike(blow: String, hero: Node2D) -> void:
 			act("rewind" if blow == "rewind" else "recall" if blow == "recall" else "ult")
 			_at(0.45, func(_h: Node2D) -> void: trick.emit(blow))
 			_until(4.6 if blow == "rewind" else 3.4 if blow == "recall" else 4.2)
+		"twelve", "downhill", "toll":
+			act("count" if blow == "twelve" else "atk" if blow == "downhill" else "cut" if phase >= 3 else "ult")
+			trick.emit(blow)
 		"stop", "run":
 			act("shoot")
 			_at(0.3, func(_h: Node2D) -> void: trick.emit("curtain:" + blow))

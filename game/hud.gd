@@ -64,6 +64,11 @@ func say(lines: Array) -> void:
 	_talk_left = _reading()
 
 
+## Whoever was speaking is cut off.
+func hush() -> void:
+	_talk.clear()
+
+
 func _reading() -> float:
 	return SAID_LOOK + _talk[0][2].length() / SAID_LETTERS if talking() else 0.0
 
@@ -141,7 +146,9 @@ func _bar(at: Vector2, sprite: String, ratio: float, times := 2.0) -> void:
 	var low := SpriteLibrary.frame(sprite, 2) as AtlasTexture
 	var high := full.region.size.y
 	var wide := full.region.size.x
-	var cut := 2 + roundf((wide - 4) * clampf(ratio, 0, 1))
+	# The bar of a boss begins after its skull.
+	var start := 10.0 if sprite == "ui-bar-boss2" else 2.0
+	var cut := start + ceilf((wide - 2 - start) * clampf(ratio, 0, 1))
 	var part := func(from: AtlasTexture, left: float, take: float, x: float, shown: float) -> void:
 		draw_texture_rect_region(from.atlas, Rect2(at + Vector2(x, 0) * times, Vector2(shown, high) * times),
 			Rect2(from.region.position + Vector2(left, 0), Vector2(take, high)))
@@ -431,7 +438,8 @@ func _draw() -> void:
 	if boss and not (run.finale and not run.finale.unveiled):
 		var title: String = boss.title
 		_words(Vector2((size.x - _width(title, 10)) / 2, 15), title, 10, Color("ffb8ec"))
-		_bar(Vector2((size.x - 144) / 2, 18), "ui-bar-boss2", maxf(boss.hp, 0) / boss.max_hp)
+		if not (run.finale and run.finale.bar_taken()):
+			_bar(Vector2((size.x - 144) / 2, 18), "ui-bar-boss2", maxf(boss.hp, 0) / boss.max_hp)
 	if run.combo >= 2:
 		var text := "x%d COMBO" % run.combo
 		var left: float = size.x - 58 - _width(text, 12)
