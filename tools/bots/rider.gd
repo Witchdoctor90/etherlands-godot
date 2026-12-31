@@ -1,5 +1,5 @@
 extends RefCounted
-## Someone who knows how to play the guard's side world: every fifth of a second they think of all
+## Someone who knows how to play the guard's side world and his fall: every fifth of a second they think of all
 ## ways to go, a second and a half ahead, and take the best. Used by the bot of the runs and by
 ## tests/finale.gd, which shows with it that the way can always be ridden.
 
@@ -69,6 +69,44 @@ static func choose(world: Node2D, sees := 0.2, wide := 10, deep := 8) -> Array:
 				if ways.size() >= wide:
 					break
 	return ways[0].first
+
+
+## Where to push the stick in the fall.
+static func fall(world: Node2D, sees := 0.2) -> Vector2:
+	if not world._belt.is_empty() and world._belt[1] > -0.2 and world._belt[2] == 0 and world.belt_y() < world._body().y + 90:
+		return Vector2.ZERO if world._belt[0] == "stop" else Vector2(1 if fmod(world.time, 0.5) < 0.25 else -1, 0)
+	var best := INF
+	var choice := Vector2.ZERO
+	for way: Vector2 in [Vector2.ZERO, Vector2.LEFT, Vector2.RIGHT, Vector2(-0.7, -0.7), Vector2(0.7, -0.7), Vector2(-0.7, 0.7), Vector2(0.7, 0.7)]:
+		var cost: float = absf(world.hero_at.x + way.x * 40 - 240.0) * 0.004
+		var spot: Vector2 = world.hero_at
+		var speed: Vector2 = world._speed
+		for n in 12:
+			var after := (n + 1) * 0.08
+			# The weight of the one who falls: the stick only slowly gets the better of it.
+			speed = speed.lerp(Vector2(way.x, way.y * 0.6) * world.PACE, 1.0 - exp(-0.08 * world.HEAVY))
+			spot = (spot + speed * 0.08).clamp(Vector2(20, 82), Vector2(460, 190))
+			var body := spot + Vector2(0, -28)
+			for thing: Array in world._things:
+				var row: Array = world.PIECES[thing[0]]
+				var off: Vector2 = (thing[1] - Vector2(0, row[1] * world._rush * after) - body).abs()
+				if thing[2] > sees and off.x < row[0].x + 11 and off.y < row[0].y + 18:
+					cost += 3.0
+			for row: Array in world._rushes:
+				if row[2] > sees and world.level(row[2] + after):
+					var off: Vector2 = ((row[1] as Vector2) - body).abs()
+					if off.x < world.RUSH_SIZE.x + 8 and off.y < world.RUSH_SIZE.y + 8:
+						cost += 3.0
+			for blow: Array in world._blows:
+				if blow[1] < sees or absf(blow[2] - body.x) > (17.0 if blow[0] == "feather" else 74.0):
+					continue
+				var age: float = blow[1] + after
+				if age > 1.0 and age < 1.5 if blow[0] == "gaze" else age > 0.7 and absf(world.feather_y(age) - body.y) < 60:
+					cost += 2.0
+		if cost < best:
+			best = cost
+			choice = way
+	return choice
 
 
 static func _follow(world: Node2D, from: Way, push: float, leap: bool, near: Array[int], bumps: Array[int], blows: Array) -> Way:

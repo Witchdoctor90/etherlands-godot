@@ -196,22 +196,29 @@ func _leave_world() -> void:
 
 
 ## A beat of the scene that covers the screen; what follows it changes the place beneath, and the
-## passage opens over that by itself.
-func _pass(kind: String, hub := Vector2(0.5, 0.5)) -> Array:
-	return _beat_of(Passage.covered(kind), func() -> void:
-		if _passage:
-			_passage.free()
-		_passage = Passage.new()
-		_view.add_child(_passage)
-		_passage.size = _view.size
-		_passage.hero_id = run._hero.id
-		_passage.begin(kind, hub)
-		hides_hud = true, true)
+## passage opens over that by itself. "now": it begins at once, before the next picture is drawn, for
+## a place that is already being left.
+func _pass(kind: String, hub := Vector2(0.5, 0.5), now := false) -> Array:
+	if now:
+		_open_passage(kind, hub)
+	return _beat_of(Passage.covered(kind), Callable() if now else _open_passage.bind(kind, hub), true)
+
+
+func _open_passage(kind: String, hub: Vector2) -> void:
+	if _passage:
+		_passage.free()
+	_passage = Passage.new()
+	_view.add_child(_passage)
+	_passage.size = _view.size
+	_passage.hero_id = run._hero.id
+	_passage.begin(kind, hub)
+	hides_hud = true
 
 
 func _step_passage(delta: float) -> void:
 	if not _passage:
 		return
+	_passage.size = _view.size
 	_passage.hero_at = run._hero.get_global_transform_with_canvas().origin
 	if not _passage.step(delta):
 		_passage.free()
@@ -851,7 +858,7 @@ func _begin_break() -> void:
 
 
 func _to_fall() -> void:
-	_play([_pass("drop", Vector2(0.5, 0.66)),
+	_play([_pass("drop", Vector2(0.5, 0.66), true),
 		_beat_of(0.0, func() -> void:
 			hides_hud = false
 			_frame_kind = "fall"
@@ -862,7 +869,7 @@ func _to_fall() -> void:
 
 func _to_hall() -> void:
 	see("break")
-	_play([_pass("pupil"),
+	_play([_pass("pupil", Vector2(0.5, 0.5), true),
 		_beat_of(Passage.LANDS, func() -> void:
 			hides_hud = false
 			_frame_time = -1.0

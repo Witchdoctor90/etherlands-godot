@@ -6,6 +6,7 @@ extends "res://game/flat_world.gd"
 ## How far the stick gets the hero, once the weight has given way.
 const PACE := 205.0
 const HEAVY := 4.6
+const LARGE := 1.5
 const LENGTH := 17.8
 ## When the parts begin: the eye opens, storm, the breath, the slab bursts, into the eye.
 const OPENS := 3.4
@@ -20,8 +21,8 @@ const PIECES := {"fall-block-0": [Vector2(8, 8), 200.0], "fall-block-1": [Vector
 const RUSH := 1.45
 const RUSH_SIZE := Vector2(40, 38)
 ## When what comes; between the parts there is air.
-const PLAN: Array = [[1.0, "few"], [2.1, "rush"], [4.0, "gaze"], [5.3, "row"], [6.2, "rush"], [6.9, "feathers"], [7.9, "row"],
-	[11.6, "row"], [12.3, "rush"], [12.9, "swords"], [13.6, "gaze"], [14.4, "row"], [15.0, "rush"], [15.4, "rush"]]
+const PLAN: Array = [[1.0, "few"], [2.1, "rush"], [4.0, "gaze"], [5.4, "row"], [6.3, "rush"], [7.2, "feathers"],
+	[11.5, "row"], [12.2, "rush"], [13.4, "swords"], [14.3, "gaze"], [14.6, "rush"]]
 ## The part of the picture of the hall that he falls through.
 const SLAB := Rect2(20, 206, 440, 48)
 const CLOTH := [Color("3a0a18"), Color("a8203a"), Color("e0405a")]
@@ -51,7 +52,6 @@ var _cloth: PackedVector2Array = []
 var _wind := 0.0
 var _bolt: PackedVector2Array = []
 var _bolt_left := 0.0
-var _large := 1.25
 
 
 func begin() -> void:
@@ -114,7 +114,7 @@ func _live(delta: float) -> void:
 func _move(delta: float) -> void:
 	_spin = maxf(_spin - delta, 0.0)
 	var grip := HEAVY * (0.3 if _spin > 0.15 else 1.0)
-	var home := 96.0 if time < STORM else 112.0 if time < BREATH else 74.0 if time < BURST else 92.0
+	var home := 112.0 if time < STORM else 126.0 if time < BREATH else 96.0 if time < BURST else 112.0
 	var push := Vector2(stick.x * PACE, stick.y * PACE * 0.6)
 	if absf(stick.y) < 0.25:
 		push.y = (home - hero_at.y) * 2.2
@@ -122,7 +122,7 @@ func _move(delta: float) -> void:
 		push = (Vector2(240, 176) - hero_at) * 3.0
 	_speed = _speed.lerp(push, 1.0 - exp(-delta * grip))
 	hero_at += _speed * delta
-	var inside := hero_at.clamp(Vector2(20, 56), Vector2(460, 178))
+	var inside := hero_at.clamp(Vector2(20, 82), Vector2(460, 190))
 	if inside.x != hero_at.x:
 		_speed.x = 0.0
 	hero_at = inside
@@ -176,7 +176,9 @@ func _missed(at: Vector2) -> void:
 
 func _spawn() -> void:
 	while _plan < PLAN.size() and time >= PLAN[_plan][0]:
-		_bring(PLAN[_plan][1])
+		# A rule of the hall leaves no room for a row beside it.
+		if _belt.is_empty() or PLAN[_plan][1] != "row":
+			_bring(PLAN[_plan][1])
 		_plan += 1
 
 
@@ -194,7 +196,7 @@ func _bring(what: String) -> void:
 				if absi(i - gap) > 1:
 					_things.append([kinds[randi() % kinds.size()], Vector2(30.0 + i * 60.0 + randf_range(-6, 6), 326.0 + randf_range(0, 40)), 0.0, false])
 		"rush":
-			_rushes.append([["fall-block-2", "fall-column", "fall-card", "fall-block-2"][randi() % 4], Vector2(clampf(hero_at.x + _speed.x * 0.3, 40.0, 440.0), clampf(_body().y, 60.0, 130.0)), 0.0, false])
+			_rushes.append([["fall-block-2", "fall-column", "fall-card", "fall-block-2"][randi() % 4], Vector2(clampf(hero_at.x + _speed.x * 0.3, 40.0, 440.0), clampf(_body().y, 66.0, 140.0)), 0.0, false])
 		"feathers":
 			for i in 5:
 				_blows.append(["feather", -0.2 * i, clampf(hero_at.x + (i - 2) * 48.0 + _speed.x * 0.3, 16.0, 464.0)])
@@ -349,7 +351,7 @@ func _draw() -> void:
 		draw_polyline(_bolt, Color(0.85, 0.75, 1.0, _bolt_left * 3.5), 1.0)
 	for thing: Array in _decor:
 		if thing[3] < 2:
-			frame_of(thing[0], 0, thing[1], Color(0.62, 0.58, 0.75), 1.0, sin(time * 0.4 + thing[2]) * 0.12)
+			frame_of(thing[0], 0, thing[1], Color(0.78, 0.72, 0.95), 1.0, sin(time * 0.4 + thing[2]) * 0.12)
 	_draw_lines(false)
 	_draw_eye()
 	for row: Array in _rushes:
@@ -366,7 +368,7 @@ func _draw() -> void:
 		_draw_slab()
 	_draw_cloth()
 	var swallowed := clampf((time - SWALLOW) / (LENGTH - SWALLOW), 0.0, 1.0)
-	draw_hero(lerpf(1.25, 0.45, swallowed * swallowed), Vector2(1.0 - 0.06 * minf(_rush, 1.6), 1.0 + 0.09 * minf(_rush, 1.6)), _lean())
+	draw_hero(lerpf(LARGE, 0.45, swallowed * swallowed), Vector2(1.0 - 0.06 * minf(_rush, 1.6), 1.0 + 0.09 * minf(_rush, 1.6)), _lean())
 	for cell: Array in _cells:
 		var at: Vector2 = cell[0] + cell[1] * _burst
 		if at.y > -40:
@@ -380,6 +382,13 @@ func _draw() -> void:
 		if thing[3] >= 2:
 			frame_of(thing[0], 0, thing[1], Color(0.07, 0.05, 0.12), thing[3])
 	_draw_lines(true)
+	if _rush > 1.2:
+		# In the dive everything runs out of the eye.
+		for i in 30:
+			var way := Vector2.from_angle(-PI * (i + 0.5) / 30.0)
+			var near := fposmod(i * 0.377 + _depth * 0.9, 1.0)
+			var from := Vector2(240, 262) + way * (70.0 + 420.0 * near * near)
+			draw_line(from, from + way * (10.0 + 90.0 * near), Color(Color("ff8ad0") if i % 4 == 0 else Color("cfd6ff"), 0.15 + 0.4 * near), 1.0 + near)
 	tile("fx-fall-lines", now("fx-fall-lines", _depth * 1.4), 0.0, Color(1, 1, 1, clampf(_rush - 0.2, 0.0, 1.0)))
 
 

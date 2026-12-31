@@ -39,7 +39,6 @@ static func covered(of: String) -> float:
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
 func begin(of: String, hub := Vector2(0.5, 0.5)) -> void:
@@ -154,6 +153,9 @@ func _picture(sprite: String, frame: int, large := 1.0, round_at := Vector2(240,
 	var base := size.y / 270.0
 	if large * 480.0 * base < size.x:
 		base = maxf(base, size.x / 480.0 / large)
+	if not Meta.setting("shake"):
+		# The white of an eye as large as the screen is spared for those who have turned the shaking off.
+		tint = tint * Color(0.6, 0.6, 0.65)
 	var s := base * large
 	var middle := onto if onto.x >= 0 else size / 2.0 + (round_at - Vector2(240, 135)) * base
 	draw_set_transform(middle - round_at * s, 0.0, Vector2(s, s))
@@ -250,21 +252,28 @@ func _pupil(at: Vector2, half: Vector2, color: Color) -> void:
 	draw_colored_polygon(points, color)
 
 
-## Rings that rush past while one flies through the pupil.
-func _tunnel(at: Vector2, share: float, dark: Color, light: Color) -> void:
-	for n in range(8, -1, -1):
-		var near := fposmod(n / 9.0 + share * 1.7, 1.0)
-		var half := Vector2(0.62, 1.0) * size.y * 1.25 * pow(near, 2.4)
+## An eye in the pupil of an eye, and so on: one flies through all of them.
+func _tunnel(at: Vector2, share: float) -> void:
+	var picture := SpriteLibrary.frame("scene-dim-return", 3) as HiTexture
+	var sheet := picture.sheet.get_size()
+	var on := fposmod(share * 3.0, 1.0)
+	for n in 8:
+		var near := pow(2.0, 2.4 - n + on)
+		var light := clampf(near * 1.1 + 0.12, 0.0, 1.0)
 		var points := PackedVector2Array()
-		for i in 25:
-			var way := Vector2.from_angle(TAU * i / 24.0 + n)
-			points.append(at + way * half * (1.0 + 0.07 * sin(i * 2.6 + n * 3.0)))
-		draw_polyline(points, dark.lerp(light, near), 1.0 + near * 7.0)
+		var uvs := PackedVector2Array()
+		for i in 32:
+			var way := Vector2.from_angle(TAU * i / 32.0)
+			points.append(at + (way * Vector2(190, 132) * size.y / 270.0 * near * 0.62).rotated((n - on) * 0.55))
+			uvs.append((picture.source.position + (Vector2(241, 135) + way * Vector2(190, 132) - picture.placed.position) * picture.density) / sheet)
+		draw_polygon(points, PackedColorArray([Color(light, light * 0.9, light)]), uvs, picture.sheet)
+		points.append(points[0])
+		draw_polyline(points, Color(INK, 0.8), 2.0 + near * 5.0)
 	for i in 46:
 		var way := Vector2.from_angle(i * 2.399)
 		var near := fposmod(i * 0.137 + share * 2.6, 1.0)
 		var from := size.length() * 0.6 * near * near
-		draw_line(at + way * from, at + way * (from + 6.0 + 90.0 * near * near), Color(PALE if i % 4 == 0 else light, near), 1.0 + near)
+		draw_line(at + way * from, at + way * (from + 6.0 + 90.0 * near * near), Color(PALE if i % 4 == 0 else MAGENTA, near), 1.0 + near)
 
 
 func _figure(pose: String, frame: int, at: Vector2, large: float, turn := 0.0, tint := Color.WHITE) -> void:
@@ -462,8 +471,7 @@ func _draw_pupil() -> void:
 			_figure("fall-hit", 1 + int(time * 14.0) % 4, onto + Vector2(sin(time * 7.0) * 40.0, -46.0) * base * (1.0 - share), base * (1.5 - share * 0.9), time * 8.0)
 		else:
 			var share := (time - 0.75) / 0.8
-			_tunnel(size / 2.0, share, Color("1d0a2c"), MAGENTA)
-			_iris(size / 2.0, Vector2(size.x, size.y) * 0.75, Color(NIGHT, 0.6), Color(MAGENTA, 0.5), 1.0)
+			_tunnel(size / 2.0, share)
 			# The light at the far end is the hall.
 			_pupil(size / 2.0, Vector2(0.18, 0.5) * size.y * pow(share, 3.0), Color("7a86c0"))
 			_pupil(size / 2.0, Vector2(0.12, 0.4) * size.y * pow(share, 3.0), Color("cfd6ff"))

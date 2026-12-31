@@ -7,6 +7,8 @@ extends SceneTree
 ## GUARD 1 begins every run at the guard, armed like one who has come that far (HP, ARMOR, ARMS a|b).
 ## HERO knight, RUNS most runs, START none|half|full (upgrades to begin with), SEED, KEEP 1 to go on after a win.
 
+const Rider := preload("res://tools/bots/rider.gd")
+
 var Room: GDScript
 var Altar: GDScript
 var Talents: GDScript
@@ -407,69 +409,20 @@ func _elsewhere(run: Node, world: Node2D) -> void:
 	if world.has_method("belt_y"):
 		_falling(run, world)
 		return
-	# The ruins: to the nearest whole piece that nothing is about to strike.
-	var bad := func(i: int) -> bool:
-		if world.states[i][0] != "whole":
-			return true
-		return world._blows.any(func(blow: Array) -> bool: return blow[0] == "hand" and blow[4] == i and blow[1] > _skill[0] and blow[1] < 1.3)
-	var on: int = world.under(at.x, at.y, 6.0)
-	if not world._curtain.is_empty() and world._curtain[2] > -0.3 and world._curtain[3] == 0:
-		if absf(world.curtain_x() - at.x) < 90 and _dice.randf() < _skill[1]:
-			run._controls.direction = Vector2.ZERO if world._curtain[0] == "stop" else Vector2(1 if fmod(world.time, 0.4) < 0.2 else -1, 0)
-			return
-	var ending: bool = world._ending >= 0
-	var goal := on
-	if ending:
-		run._controls.direction = Vector2(signf(240.0 - at.x), 0) if absf(240.0 - at.x) > 8 else Vector2.ZERO
-		return
-	if on < 0 or bad.call(on):
-		goal = -1
-		for i in world.PIECES.size():
-			if not bad.call(i) and world.top_of(i) > at.y - 48 and (goal < 0 or absf(world._centre(i) - at.x) < absf(world._centre(goal) - at.x)):
-				goal = i
-	var way := 0.0
-	if goal >= 0:
-		var gap: float = world._centre(goal) - at.x
-		way = signf(gap) if absf(gap) > 14 else 0.0
-		if goal != on and on >= 0:
-			run.finale.jump()
-	for blow: Array in world._blows:
-		if blow[1] < _skill[0]:
-			continue
-		if blow[0] == "ray" and blow[1] < 1.15 and absf(at.x - blow[2].x) < 20:
-			way = signf(at.x - blow[2].x + 0.1)
-		if blow[0] == "arm" and blow[1] > 0.55 and blow[1] < 1.2 and at.y > blow[2].y - 12 and at.y - 30 < blow[2].y + 12 and _dice.randf() < _skill[2]:
-			run.finale.jump()
-	run._controls.direction = Vector2(way, 0)
+	if world.has_method("pace_at"):
+		# The ride: a choice lasts as long as the rider thinks it does; who is slow to see things misses some.
+		_next_choice = _frame + Rider.HOLD
+		if _dice.randf() < 0.86 + 0.14 * _skill[1]:
+			var what: Array = Rider.choose(world, _skill[0], 5, 6)
+			run._controls.direction = Vector2(what[0], 0)
+			if what[1]:
+				run.finale.jump()
 
 
 func _falling(run: Node, world: Node2D) -> void:
-	if not world._belt.is_empty() and world._belt[1] > -0.2 and world._belt[2] == 0 and world.belt_y() < world._body().y + 90 and _dice.randf() < _skill[1]:
-		run._controls.direction = Vector2.ZERO if world._belt[0] == "stop" else Vector2(1 if fmod(world.time, 0.5) < 0.25 else -1, 0)
+	if not world._belt.is_empty() and _dice.randf() > _skill[1]:
 		return
-	var best := INF
-	var choice := Vector2.ZERO
-	for way: Vector2 in [Vector2.ZERO, Vector2.LEFT, Vector2.RIGHT, Vector2(-0.7, -0.7), Vector2(0.7, -0.7), Vector2(-0.7, 0.7), Vector2(0.7, 0.7)]:
-		var cost: float = absf(world.hero_at.x + way.x * 40 - 240.0) * 0.004
-		for after: float in [0.15, 0.3, 0.45, 0.6, 0.8]:
-			var spot: Vector2 = (world.hero_at + way * world.PACE * after).clamp(Vector2(20, 60), Vector2(460, 178)) + Vector2(0, -28)
-			for thing: Array in world._things:
-				if thing[2] < _skill[0]:
-					continue
-				var row: Array = world.PIECES[thing[0]]
-				var off: Vector2 = (thing[1] - Vector2(0, row[1] * 1.15 * after) - spot).abs()
-				if off.x < row[0].x + 12 and off.y < row[0].y + 16:
-					cost += 5.0
-			for blow: Array in world._blows:
-				if blow[1] < _skill[0]:
-					continue
-				var wide := 17.0 if blow[0] == "feather" else 80.0
-				if absf(blow[2] - spot.x) < wide and blow[1] + after > 0.7 and blow[1] < 1.5:
-					cost += 3.0
-		if cost < best:
-			best = cost
-			choice = way
-	run._controls.direction = choice
+	run._controls.direction = Rider.fall(world, _skill[0])
 
 
 ## The drawn blows of the guard, his curtains and the bones of his small place.

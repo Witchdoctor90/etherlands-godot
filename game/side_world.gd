@@ -261,6 +261,9 @@ func _move(delta: float) -> void:
 		wanted = clampf((HOME - hero_at.x) * 1.5, -36.0, 36.0)
 	_drift = lerpf(_drift, wanted, 1.0 - exp(-delta * (18.0 if _on >= 0 else 11.0)))
 	hero_at.x = clampf(hero_at.x + _drift * delta, LEFT, RIGHT)
+	if _ending >= 0 and _ending < 2.4:
+		# There is nowhere left to go.
+		hero_at.x = clampf(hero_at.x, 198.0, 282.0)
 	var before := hero_at.y
 	var was := _on
 	if _on >= 0 and holds(_on) and hero_at.x > left_of(_on) - 4 and hero_at.x < left_of(_on) + pieces[_on]["wide"] + 4:
@@ -588,9 +591,11 @@ func _draw_piece(i: int) -> void:
 	var piece := pieces[i]
 	var state: String = piece["state"]
 	var age: float = piece["age"]
-	if state == "gone":
-		return
 	var left := left_of(i)
+	if state == "gone":
+		if piece["way"] == "last" and _ending < 2.75:
+			frame_of("plat-last", 11 + mini(int((_ending - 2.4) * 9.0), 2), Vector2(left + 48.0, LAST_TOP + 34.0))
+		return
 	var top: float = top_of(i) + piece["dip"]
 	if piece["way"] == "last":
 		var frame := clampi(int(_ending / 2.4 * 10.0), 0, 10) if _ending >= 0 else 0

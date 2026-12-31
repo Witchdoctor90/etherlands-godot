@@ -2,6 +2,7 @@ extends SceneTree
 ## The guard: the first meeting burns, the seraph gives, the fight goes through all its scenes to a
 ## victory, what he remembers, and that every wide blow leaves somewhere to stand.
 
+const Rider := preload("res://tools/bots/rider.gd")
 const HALL := Rect2(20, 20, 440, 248)
 var _errors := 0
 var _app: Node
@@ -58,6 +59,7 @@ func _go() -> void:
 	_blows_leave_room()
 	_curtains_judge()
 	_rules_can_be_kept()
+	_places_can_be_kept()
 	await _first_meeting()
 	await _gift()
 	await _fight()
@@ -188,6 +190,55 @@ func _come_through(rule: Node2D, hero: Node2D, tempo: float, name: String) -> vo
 	rule.free()
 
 
+## What a place seen from the side asks of the run.
+class Stage extends Node:
+	var who: Node2D
+
+	func hero() -> Node2D:
+		return who
+
+
+## The pieces of the HUD can always be ridden to the end and the fall can be come through, by someone
+## who looks a second ahead: whatever way chance has laid out, without the spikes.
+func _places_can_be_kept() -> void:
+	var stage := Stage.new()
+	root.add_child(stage)
+	stage.who = load("res://game/hero.gd").new()
+	root.add_child(stage.who)
+	stage.who.setup("priest")
+	for n in 5:
+		seed(100 + n)
+		var falls := n > 2
+		var world: Node2D = load("res://game/%s.gd" % ("fall_world" if falls else "side_world")).new()
+		world.run = stage
+		world.fresh = n % 2 == 0
+		root.add_child(world)
+		world.begin()
+		var hits := 0
+		var spiked := 0
+		var frames := 0
+		while frames < 40 * 60 and world.step(1.0 / 60):
+			frames += 1
+			stage.who._shield_left = 0.0
+			if stage.who.hp < stage.who.max_hp:
+				stage.who.hp = stage.who.max_hp
+				hits += 1
+				spiked += int(not falls and not world._flung.is_empty())
+			if falls:
+				world.stick = Rider.fall(world)
+			elif frames % Rider.HOLD == 0:
+				var what: Array = Rider.choose(world)
+				world.stick = Vector2(what[0], 0)
+				if what[1]:
+					world.jump()
+		_check(world.done and world.time < 32.0, "place %d ends (%.1f s)" % [n, world.time])
+		_check(spiked == 0 and hits <= 1, "place %d can be come through: %d blows, %d times on the spikes" % [n, hits, spiked])
+		world.free()
+	stage.who.queue_free()
+	stage.queue_free()
+	randomize()
+
+
 func _first_meeting() -> void:
 	var run := _to_heart()
 	_check(run.stage == 3 and run.finale != null, "the guard waits past the last floor")
@@ -262,6 +313,7 @@ func _fight() -> void:
 		return final._world and final._world.has_method("belt_y"), 45, "the ruins of the HUD end in a fall")
 	await _until(func() -> bool: return final._world == null and not guard.staged, 40, "and the fall in the hall")
 	_check(final.hud == "" and not run._controls.hub and not final.hides_hud, "the HUD is whole again")
+	_check(hero.visible and final._passage == null, "nothing is left of the ways between the places")
 	guard.hp = guard.floor_hp
 	await _until(func() -> bool: return not final._cards.is_empty(), 8, "cards of a victory")
 	_check(_app.current() == "" and guard.staged, "which is none")
