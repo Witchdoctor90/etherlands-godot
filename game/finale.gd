@@ -166,7 +166,9 @@ func begin(of: Node) -> void:
 
 ## What the hall floats in: seen once the camera draws back.
 func _draw_beyond(on: Node2D) -> void:
+	# Kept here: it is drawn once, and the sheets are let go of between the forms.
 	var picture := SpriteLibrary.frame("bg-rift-far", 0)
+	on.set_meta(&"picture", picture)
 	for x in [-1, 0, 1]:
 		on.draw_texture_rect(picture, Rect2(-240 + x * 960, -190, 960, 540), false, Color(0.8, 0.75, 0.9))
 

@@ -25,6 +25,8 @@ func _check(ok: bool, what: String) -> void:
 
 func _frames(count: int) -> void:
 	for i in count:
+		if _kept and is_instance_valid(_app.run):
+			_app.run._hero.hp = _app.run._hero.max_hp
 		await physics_frame
 
 
@@ -308,8 +310,14 @@ func _fight() -> void:
 	await _until(func() -> bool: return guard.phase == 4 and not guard.staged, 45, "the last form")
 	_check(not run._room.pits.is_empty() and not run._room.pit(hero.position), "the floor has holes, the hero is not in one")
 	await _frames(400)
+	# No blow may be under way that runs time, and his health, back.
+	final.clear()
+	guard.halt()
+	final._rewinding = -1.0
 	guard.hp = guard.floor_hp
 	await _until(func() -> bool: return _app.current() == "RunVictory", 60, "the victory")
+	if _app.current() != "RunVictory":
+		print("  as it stood: ", [_app.current(), hero.is_alive(), hero.hp, guard.turn, guard.hp, guard.staged, guard.held, final._beats.size(), final._spliced, final._rewinding])
 	_app.act("RunStats")
 	_check(int(_save.data["wins"]) == 1 and int(_finale.memory()["won"]) == 1, "counted once")
 	_app.open_menu()
