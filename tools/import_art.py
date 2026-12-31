@@ -5,6 +5,7 @@ Dense art keeps its pixels but not its size: every entry says how many of its pi
 pixel of the world ("density"), and width and height stay in world pixels. Heavy strips lose
 their empty borders and are folded into grids, so that no sheet is wider than a phone takes."""
 import glob, json, os, re, shutil, sys
+import numpy as np
 from PIL import Image
 
 PACK = sys.argv[1]
@@ -17,12 +18,29 @@ NEW_ATLAS = "22_Art"
 BROAD = ["lib-book", "spider", "hoard-drake", "bat", "cave-bat", "garden-bee", "lib-ink", "wolf", "ice-wolf", "skullfly",
          "hoard-dragon", "cave-bear", "cave-batking", "mini-cave", "mini-garden"]
 
+# Waits for the fight it belongs to, so that nobody downloads it before it is played.
+LATER = r"boss-lastknight|por-boss-lastknight|fx-(kboss|past|floorsword|chain)|scene-(arena-knight|end-helm|end-return|final-hall|final-dim)$" \
+    r"|ui-glitchfont-sample$|fx-final-fakewin-peek-p2$|bg-ui-debris-far$"
+# The guard's fight is drawn twice as dense throughout, whatever the shelf it lies on.
+GUARD = r"fx-(cuts|halo|feather|feathers|pillar|blink|dim|hands|ribs|orb|orbs|crush|mirror|final|echo|stop|run|fall|mode|plat|ui-hand|part|rift)-?" \
+    r"|fx-rewind-|ui-(mode|tell)-|ui-(hp|mp|attack|aim|skill)-(states|cracks|break|broken|restore|shard)|ui-reward-(common|rare|epic)|ui-glitchfont" \
+    r"|room-(dim|hp-platform|mp-platform|glitch|ui)-|plat-|fall-|bg-(ui|fall|dim|rift)"
+
+# Whole-screen pictures that lie over others; the pack has saved some of them without their transparency.
+SEE_THROUGH = r"fx-|ui-|fall-eye|bg-(ui-(guard|cracks|debris)|rift-(mid|near|front|glitch))|scene-dim-[a-z]+-hero-"
+
 index = json.load(open(os.path.join(PACK, "index.json"), encoding="utf-8"))
 pack = {}
 for category, entries in index.items():
     if isinstance(entries, list):
         for entry in entries:
             pack[entry["id"]] = (category, entry)
+
+# Seen from the side a hero keeps the weapon in hand; the hall below has only the strips with empty hands.
+for hero in ("knight", "mage", "archer", "rogue", "priest", "engineer"):
+    for animation in ("idle", "run", "hit"):
+        category, entry = pack["hero-%s-%s" % (hero, animation)]
+        pack["hero-%s-side-%s" % (hero, animation)] = (category, entry)
 
 atlases = {}
 where = {}
@@ -36,6 +54,8 @@ atlases.setdefault(NEW_ATLAS, {"category": "Art", "sprites": []})
 
 def wanted(sprite):
     """Old versions, the cheap skins nobody wears yet and the armed heroes stay in the pack."""
+    if re.match(LATER, sprite):
+        return False
     if re.search(r"-v1$|-skin[123](-bare)?$|-bare$", sprite):
         return False
     return not re.match(r"por-hero-.*-skin[123]$", sprite)
@@ -48,6 +68,8 @@ def density(sprite, category, entry):
         broad = re.match(r"(%s)(-(idle|move|windup|attack|shoot|hit|death))?$" % "|".join(BROAD), sprite)
         return (3.5 if broad else 2.6) if category == "mini" else (4.5 if broad else 3.5)
     old = where.get(sprite, (None, None))[1]
+    if re.match(GUARD, sprite) and category in ("fx", "ui", "rooms", "bg") and not re.match(r"fx-falling|fx-rift$", sprite):
+        return 2
     if old:
         if "density" in old:
             return old["density"]
@@ -71,9 +93,17 @@ def density(sprite, category, entry):
 def bare(sprite):
     """The strip the game shows under this id: heroes wear the one with empty hands."""
     match = re.match(r"(hero-(?:knight|mage|archer|rogue|priest|engineer)-[a-z]+)$", sprite)
-    if match and sprite + "-bare" in pack:
+    # Seen from the side the hero is drawn whole, with the weapon in the hand.
+    if match and not re.search(r"-(jump|air|land|ledge|fall)$", sprite) and sprite + "-bare" in pack:
         return pack[sprite + "-bare"][1]
     return pack[sprite][1]
+
+
+def uncover(image):
+    """Pure black, which no drawing of the pack uses, back to nothing."""
+    pixels = np.array(image)
+    pixels[(pixels[..., :3] == 0).all(axis=-1)] = 0
+    return Image.fromarray(pixels, "RGBA")
 
 
 def union_box(image, width, frames):
@@ -113,7 +143,11 @@ for sprite, (category, _) in sorted(pack.items()):
     if thick == 1 and width * frames <= 2048:
         shutil.copyfile(source, target)
     else:
-        image = Image.open(source).convert("RGBA")
+        image = Image.open(source)
+        lost = image.mode == "P" and "transparency" not in image.info and re.match(SEE_THROUGH, sprite)
+        image = image.convert("RGBA")
+        if lost:
+            image = uncover(image)
         assert image.size == (width * frames, height), (sprite, image.size)
         box = union_box(image, width, frames)
         # Whole screens are kept whole: there is nothing to cut and nothing to outline.

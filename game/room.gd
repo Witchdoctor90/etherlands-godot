@@ -185,6 +185,17 @@ func block(cell: Vector2i) -> void:
 	_paths.set_point_solid(cell)
 
 
+## The floor gives way: from now on these cells are holes. The art of the hall shows them already.
+func open_pits(cells: Array[Vector2i]) -> void:
+	for cell in cells:
+		if pits.has(cell):
+			continue
+		pits[cell] = true
+		var body: StaticBody2D = _body((Vector2(cell) + Vector2(0.5, 0.5)) * TILE, Vector2(TILE, TILE)).get_parent()
+		body.collision_layer = WATER
+		_paths.set_point_solid(cell)
+
+
 func unblock(cell: Vector2i) -> void:
 	if _blocks.has(cell):
 		_blocks[cell].queue_free()

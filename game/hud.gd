@@ -156,6 +156,14 @@ func _picture(sprite: String, at: Vector2, times := 1.0, frame := 0) -> void:
 	draw_texture_rect(texture, Rect2(at, texture.get_size() * times), false)
 
 
+## A piece of the HUD the guard has broken: bursting, broken, or coming together again.
+func _ruin(what: String, corner: Vector2, on: CanvasItem = self) -> void:
+	var age: float = run.finale.hud_time
+	var sprite := what + ("-restore" if run.finale.hud == "restored" else "-break" if age < 1.0 else "-broken")
+	var frame := mini(int(age * 12.0), 11) if not sprite.ends_with("-broken") else int(age * 8.0) % 8
+	on.draw_texture(SpriteLibrary.frame(sprite, frame), corner)
+
+
 const RARITY := {"common": Color("d8d0f5"), "rare": Color("27d3f5"), "epic": Color("ff4fc0"), "legend": Color("ffe45e")}
 const BETTER := Color("5cf07f")
 const WORSE := Color("ff5c6c")
@@ -351,15 +359,23 @@ func _edge(at: Vector2, inside: Rect2) -> Vector2:
 func _draw() -> void:
 	if not run:
 		return
+	if run.finale and run.finale.hides_hud:
+		if talking():
+			_draw_talk()
+		return
 	var hero: Node = run.hero()
 	# Hero chip: portrait, health and energy.
 	_box(Rect2(8, 7, 146, 36))
 	draw_rect(Rect2(12, 10, 30, 30), LINE)
 	_picture(Skins.face(Meta.data()["hero"]), Vector2(12, 10), 30.0 / SpriteLibrary.frame(Skins.face(Meta.data()["hero"])).get_width())
-	_bar(Vector2(47, 10), "ui-bar-hp", hero.hp / hero.max_hp, 1.5)
-	_bar(Vector2(47, 26), "ui-bar-mp", hero.energy / hero.max_energy, 1.5)
-	_words(Vector2(128, 20), str(ceili(hero.hp)), 9)
-	_words(Vector2(128, 36), str(int(hero.energy)), 9)
+	if run.finale and run.finale.hud != "":
+		_ruin("ui-hp", Vector2(47, 10) - Vector2(33, 17))
+		_ruin("ui-mp", Vector2(47, 26) - Vector2(33, 17))
+	else:
+		_bar(Vector2(47, 10), "ui-bar-hp", hero.hp / hero.max_hp, 1.5)
+		_bar(Vector2(47, 26), "ui-bar-mp", hero.energy / hero.max_energy, 1.5)
+		_words(Vector2(128, 20), str(ceili(hero.hp)), 9)
+		_words(Vector2(128, 36), str(int(hero.energy)), 9)
 	if hero.hp < hero.max_hp * 0.3 and hero.hp > 0:
 		_picture("fb-heartbeat", Vector2(158, 8), 1.0, int(Time.get_ticks_msec() / 125) % 8)
 	# Floor, coins and keys.
@@ -368,7 +384,7 @@ func _draw() -> void:
 	var training: bool = run.mode == "training"
 	_pause.visible = not training
 	if not training:
-		var where := "W %d" % run.arena.wave() if run.mode == "arena" else "%d-%d" % [run.floor_shown(), run.stage]
+		var where := "W %d" % run.arena.wave() if run.mode == "arena" else "HEART" if run.stage == 3 else "%d-%d" % [run.floor_shown(), run.stage]
 		x = _pill(Vector2(x, 47), FLAG, where)
 		x = _pill(Vector2(x, 47), COIN, str(int(run.coins)), GOLD)
 		x = _pill(Vector2(x, 47), ESSENCE, str(run.essence), Color("d9b8ff"))
@@ -412,7 +428,7 @@ func _draw() -> void:
 	_box(pause, Color("34295f"))
 	_icon(pause.position + Vector2(5, 5), 39, 16)
 	var boss: Node = run.boss()
-	if boss:
+	if boss and not (run.finale and not run.finale.unveiled):
 		var title: String = boss.title
 		_words(Vector2((size.x - _width(title, 10)) / 2, 15), title, 10, Color("ffb8ec"))
 		_bar(Vector2((size.x - 144) / 2, 18), "ui-bar-boss2", maxf(boss.hp, 0) / boss.max_hp)
@@ -458,19 +474,23 @@ func _draw() -> void:
 
 ## The face, the name and the words of who is speaking.
 func _draw_talk() -> void:
-	var line: Array = _talk[0]
 	var wide := 300.0
 	var area := Rect2((size.x - wide) / 2, size.y - 68 if run.inspected().is_empty() else 66.0, wide, 46)
 	area.position.x = _beside_dash(area)
-	_box(area)
-	var face := SpriteLibrary.frame(line[0])
-	_picture(line[0], area.position + Vector2(5, 5), 36.0 / face.get_width())
-	_words(area.position + Vector2(47, 13), line[1], 10, GOLD)
-	draw_multiline_string(FONT, area.position + Vector2(47, 26), line[2], HORIZONTAL_ALIGNMENT_LEFT, wide - 54, 10, 2)
+	_draw_words(area)
 	# A small arrow once a tap would turn the line.
 	if run.can_hurry():
 		var tip := area.end - Vector2(9, 40 - (1.0 if fmod(_talk_left, 0.6) < 0.3 else 0.0))
 		draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(6, 0), tip + Vector2(3, 4)]), GOLD)
+
+
+func _draw_words(area: Rect2) -> void:
+	var line: Array = _talk[0]
+	_box(area)
+	var face := SpriteLibrary.frame(line[0])
+	_picture(line[0], area.position + Vector2(5, 5), 36.0 / face.get_width())
+	_words(area.position + Vector2(47, 13), line[1], 10, GOLD)
+	draw_multiline_string(FONT, area.position + Vector2(47, 26), line[2], HORIZONTAL_ALIGNMENT_LEFT, area.size.x - 54, 10, 2)
 
 
 ## Where a line of text at the foot starts so that it never lies over the dash button,

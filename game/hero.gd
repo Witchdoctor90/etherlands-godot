@@ -497,6 +497,21 @@ func dodge(direction: Vector2) -> void:
 	Sound.play("jump")
 
 
+## The clocks of a hero who is somewhere the hall does not run.
+func cool(delta: float) -> void:
+	_hurt_left -= delta
+	_dodge_left -= delta
+	_shield_left -= delta
+	_perfect_wait -= delta
+	_block_wait -= delta
+	velocity = Vector2.ZERO
+
+
+## Some blows are no matter of a dash: it ends, and saves nobody.
+func break_dash() -> void:
+	_dodge_left = -1.0
+
+
 func dashing() -> bool:
 	return _dodge_left > 0
 

@@ -5,6 +5,7 @@ extends Node2D
 
 signal chosen(action: String)
 
+const Finale := preload("res://game/finale.gd")
 const Endless := preload("res://game/endless.gd")
 const Hud := preload("res://game/lobby_hud.gd")
 const RunSave := preload("res://game/run_save.gd")
@@ -110,6 +111,51 @@ func _ready() -> void:
 		fx.wipe("fx-tr-iris", false, 0.3)
 	get_viewport().size_changed.connect(_fit_camera)
 	_fit_camera()
+	if place == "hall" and Finale.seraph_waits():
+		_visit()
+
+
+## The hero has met the guard and burnt. The one who once stood beside him comes, once, with a gift.
+const VISIT := ["You met him. No one outlives that blow. Not by strength.",
+	"We kept the Heart together, he and I. He reached for it. I did not.",
+	"Take what is left of my light. It will hold his first blow. The rest is yours."]
+var _guest: AnimatedSprite2D
+
+func _visit() -> void:
+	_guest = AnimatedSprite2D.new()
+	_guest.sprite_frames = SpriteLibrary.animations({"idle": "npc-oph-idle", "appear": "npc-oph-appear", "act": "npc-oph-act"}, ["appear", "act"])
+	_guest.animation_finished.connect(_guest.play.bind(&"idle"))
+	_guest.position = _hero.position + Vector2(0, -52)
+	_guest.scale = Vector2.ONE * 1.5
+	_guest.hide()
+	_world.add_child(_guest)
+	var scene := _guest.create_tween()
+	scene.tween_interval(0.9)
+	scene.tween_callback(func() -> void:
+		_guest.show()
+		_guest.play(&"appear")
+		Sound.play("holy"))
+	scene.tween_interval(0.8)
+	scene.tween_callback(func() -> void:
+		_bar.said.connect(_give, CONNECT_ONE_SHOT)
+		_bar.say(VISIT.map(func(line: String) -> Array: return ["por-myst-seraph", "THE SERAPH", line])))
+
+
+func _give() -> void:
+	_guest.play(&"act")
+	var light := _picture("fx-seraph-gift", _hero.position + Vector2(0, 6))
+	light.scale = Vector2.ONE * 1.5
+	light.sprite_frames.set_animation_loop(&"idle", false)
+	light.animation_finished.connect(light.queue_free)
+	Sound.play("heal")
+	Finale.memory()["gift"] = true
+	SaveGame.save()
+	_said = _caption("GIFT OF THE SERAPH", _hero.position + Vector2(0, -44), Color("ffe45e"))
+	get_tree().create_timer(3.0).timeout.connect(_said.queue_free)
+	var going := _guest.create_tween()
+	going.tween_interval(1.4)
+	going.tween_property(_guest, "modulate:a", 0.0, 0.6)
+	going.tween_callback(_guest.queue_free)
 
 
 ## Something for a new doorway to pop up as: its sign on the floor.
@@ -309,6 +355,7 @@ func _picture(sprite: String, at: Vector2) -> AnimatedSprite2D:
 
 func _top_bar() -> void:
 	var hud := Hud.new()
+	_bar = hud
 	hud.menu_pressed.connect(func() -> void: chosen.emit("@menu"))
 	_layer.add_child(hud)
 
@@ -337,6 +384,7 @@ func use() -> void:
 
 
 var _said: Label
+var _bar: Control
 
 
 ## Puts on what the wardrobe chose and says its name over the hero.

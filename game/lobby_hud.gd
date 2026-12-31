@@ -2,6 +2,8 @@ extends "res://game/hud.gd"
 ## The hall's HUD: the same chip and pills as in a run, with what lasts between runs.
 
 signal menu_pressed
+## The last line has been said.
+signal said
 
 const GEM := 30
 const CUP := 54
@@ -13,8 +15,25 @@ func _ready() -> void:
 	_pause.pressed.connect(func() -> void: menu_pressed.emit())
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if talking():
+		_talk_left -= delta
+		if _talk_left <= 0:
+			_turn()
 	queue_redraw()
+
+
+func _turn() -> void:
+	next_line()
+	if not talking():
+		said.emit()
+
+
+## A tap turns the line, once there has been time to see it.
+func _input(event: InputEvent) -> void:
+	if talking() and event is InputEventScreenTouch and event.pressed and _reading() - _talk_left > 0.7:
+		get_viewport().set_input_as_handled()
+		_turn()
 
 
 func _draw() -> void:
@@ -43,3 +62,5 @@ func _draw() -> void:
 	var menu := Rect2(_pause.position, _pause.size)
 	_box(menu, Color("34295f"))
 	_icon(menu.position + Vector2(5, 5), HOME, 16)
+	if talking():
+		_draw_words(Rect2((size.x - 300.0) / 2.0, size.y - 62.0, 300.0, 46.0))

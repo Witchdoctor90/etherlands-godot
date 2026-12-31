@@ -22,6 +22,8 @@ const ZOOM_STALL := 1.1
 const ZOOM_SANCTUARY := 1.2
 ## Further off where a floor boss waits: its three forms fill half of the usual view.
 const ZOOM_BOSS := 1.25
+## The guard fills a hall: all of it has to be seen.
+const ZOOM_HEART := 0.9
 ## How far past the room's edges the camera goes, so that a corner is not under the HUD.
 const OVERSCROLL := Vector2(72, 48)
 ## Seconds the screen takes to close behind the hero and to open on the next room.
@@ -98,6 +100,7 @@ const Cage := preload("res://game/cage.gd")
 const Stall := preload("res://game/stall.gd")
 const Sanctum := preload("res://game/sanctum.gd")
 const Beacon := preload("res://game/beacon.gd")
+const Finale := preload("res://game/finale.gd")
 const BAG_COLUMNS := 7
 const DOOR_KINDS := {"mini": "boss", "boss": "boss", "chest": "iron", "mystic": "magic", "secret": "magic",
 	"oracle": "magic", "altar": "magic", "merchant": "wood", "smith": "wood", "alchemist": "wood", "captive": "iron"}
@@ -334,6 +337,8 @@ var _tells: Array = []
 var _from := Vector2i.ZERO
 ## The way out that is waiting for the screen to close, and the transition it closed with.
 var _leaving := Callable()
+## The end of the run, once the hero is on the way to the guard (game/finale.gd).
+var finale: Finale
 var _leaving_left := 0.0
 var _leaving_wipe := ""
 var _entry: Dictionary = {}
@@ -579,6 +584,11 @@ func _reseed(place: Array) -> void:
 
 func _new_stage() -> void:
 	_reseed([floor_number, stage])
+	if stage == 3:
+		cells = {Vector2i.ZERO: {"type": "heart", "doors": [], "plan": "open", "cleared": false, "visited": false, "used": false}}
+		at = Vector2i.ZERO
+		_enter(at, Vector2i.ZERO)
+		return
 	if stage == 1:
 		var choices: Array = Data.biomes.values().filter(func(row: Dictionary) -> bool: return int(row["tier"]) == floor_number)
 		biome = choices[random.randi() % choices.size()]
@@ -671,7 +681,7 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 			_ready_boss(next)
 	_warm_foes()
 	var plan := Layouts.build(info["plan"], hash([floor_number, stage, cell, info["plan"], random.seed]))
-	var shape: Dictionary = Arena.look() if mode == "arena" else Sanctum.ground(biome) if info["type"] in ["mystic", "oracle"] else biome
+	var shape: Dictionary = Arena.look() if mode == "arena" else Sanctum.ground(biome) if info["type"] in ["mystic", "oracle", "heart"] else biome
 	_room.kept.assign(plan["crates"] + plan["barrels"])
 	_room.setup(info["doors"], hash([floor_number, stage, cell, shape["id"]]), shape, info["type"] in ["mini", "boss"], door_kinds, plan["walls"], plan["pits"])
 	add_child(_room)
@@ -795,7 +805,7 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 		info["cleared"] = true
 	trials.begin(info)
 	pact.begin(info)
-	var zoom := Vector2.ONE * (ZOOM_SANCTUARY if type in ["mystic", "oracle"] else ZOOM_STALL if _stall else ZOOM_BOSS if type == "boss" else ZOOM)
+	var zoom := Vector2.ONE * (ZOOM_SANCTUARY if type in ["mystic", "oracle"] else ZOOM_STALL if _stall else ZOOM_BOSS if type == "boss" else ZOOM_HEART if type == "heart" else ZOOM)
 	if _camera.zoom != zoom:
 		_camera.create_tween().tween_property(_camera, "zoom", zoom, 0.6).set_trans(Tween.TRANS_SINE)
 	event = HazardWeather.new()
@@ -803,11 +813,17 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 	_world.add_child(event)
 	if info.get("event", false) and info["type"] == "fight" and not info["cleared"]:
 		event.begin(biome["event"])
+	if type == "heart":
+		finale = Finale.new()
+		add_child(finale)
+		finale.begin(self)
 	_room.set_locked(_waves_left > 0 or _boss != null)
 	_was_locked = not _room.locked
 	_update_door()
-	if _boss:
+	if _boss and not finale:
 		_boss_entrance()
+	if finale:
+		_map.hide()
 	if _tutorial:
 		_map.hide()
 		_tutorial.begin(cell.x)
@@ -995,7 +1011,9 @@ func _score() -> void:
 	var fight := mode != "training" and (_waves_left > 0 or not _enemies.is_empty())
 	var now := _wonder()
 	if _boss:
-		if cells[at]["type"] != "boss":
+		if finale:
+			now = "rage" if _boss.phase in [2, 3] else "final"
+		elif cells[at]["type"] != "boss":
 			now = "heavy"
 		elif floor_number == FLOORS:
 			now = "final"
@@ -1513,6 +1531,9 @@ func _physics_process(delta: float) -> void:
 	feel.camera(delta, _camera, _hero, _controls.move_vector() != Vector2.ZERO)
 	if still:
 		return
+	if finale and finale.step(delta):
+		_update_hud()
+		return
 	if _training:
 		_step_training(delta)
 	if _tutorial:
@@ -1605,6 +1626,8 @@ func _step_room(delta: float) -> void:
 		_next_wave -= delta
 		if _next_wave <= 0:
 			_spawn_wave()
+	elif finale:
+		pass
 	elif _enemies.is_empty() and _room.locked and _farewell == null:
 		# A boss has its scene before the room counts as cleared.
 		_on_cleared(info)
@@ -1669,7 +1692,7 @@ func _on_cleared(info: Dictionary) -> void:
 	_map.keys = keys
 	_map.show_map(cells, at)
 	# The spoils of a boss stay on the floor for the hero to walk over.
-	var last: bool = info["type"] == "boss" and floor_number == FLOORS and mode != "endless"
+	var last: bool = info["type"] == "boss" and floor_number == FLOORS and mode != "endless" and not leads_to_heart()
 	trials.finish()
 	event.stop()
 	if info["type"] == "boss":
@@ -1723,6 +1746,24 @@ func any_power() -> bool:
 		return not (id in boons or id in banished) and Unlocks.boon_open(id))
 
 
+## Past the last floor of a true run the guard waits. The runs of a day and of a week end before him.
+func leads_to_heart() -> bool:
+	return stage == 2 and floor_number == FLOORS and mode == ""
+
+
+## The guard is gone, and the run is won.
+func finish_heart() -> void:
+	bosses_slain += 1
+	kills += 1
+	xp += 80
+	essence += Altar.room_essence("boss", difficulty) * 2
+	cells[at]["cleared"] = true
+	coins += spoils["coins"]
+	_done = true
+	_controls.release()
+	finished.emit(true)
+
+
 func leave_floor() -> void:
 	_boon_floor = floor_number
 	_next_stage()
@@ -1739,6 +1780,9 @@ func _next_stage() -> void:
 	effect("fx-teleport", _hero.position)
 	if stage == 1:
 		stage = 2
+	elif leads_to_heart():
+		stage = 3
+		SpriteLibrary.forget()
 	else:
 		stage = 1
 		floor_number += 1
@@ -1943,6 +1987,9 @@ func _end_farewell() -> void:
 
 ## A tap turns the line, and after the last one cuts the fall. Taps left over from the fight do nothing.
 func _input(event: InputEvent) -> void:
+	if finale and event is InputEventScreenTouch and event.pressed and finale.tap(event.position):
+		get_viewport().set_input_as_handled()
+		return
 	if _farewell == null or not (event is InputEventScreenTouch or event is InputEventKey) or not event.is_pressed() or event.is_echo():
 		return
 	if event.is_action_pressed(&"ui_cancel"):
@@ -2093,6 +2140,8 @@ func flash_line(from: Vector2, to: Vector2, element := "") -> void:
 
 
 func swap_weapon() -> void:
+	if finale and finale.jump():
+		return
 	if not _hero.switch_weapon() or _done:
 		return
 	pact.swapped()
@@ -2107,6 +2156,8 @@ func _strike() -> void:
 
 
 func use_ability() -> void:
+	if finale and finale.jump():
+		return
 	if _done:
 		return
 	if _hero.cast():
@@ -2654,12 +2705,16 @@ func _build_hud() -> void:
 	_map.scale = Vector2.ONE * 1.4
 	_layer.add_child(_map)
 	_controls.dodge_pressed.connect(func() -> void:
+		if finale and finale.jump():
+			return
 		_hero.dodge(_controls.move_vector())
 		effect("dec-fx-dash", _hero.position))
 	_controls.ability_pressed.connect(use_ability)
 	_layer.add_child(_controls)
 	_controls.swap_pressed.connect(swap_weapon)
-	_controls.action_pressed.connect(use)
+	_controls.action_pressed.connect(func() -> void:
+		if not (finale and finale.jump()):
+			use())
 	_hud.pause_pressed.connect(func() -> void: pause_requested.emit())
 
 
@@ -2878,13 +2933,15 @@ func stats() -> Dictionary:
 		"hero": hero_id, "room": cells[at]["type"] if cells.has(at) else "", "boons": boons.duplicate(), "weapon": _hero.weapon["id"],
 		"boss": _boss.id if is_instance_valid(_boss) else "", "blame": _hero.last_blow,
 		"items": Array(_hero.items), "curses": Array(curses), "max_hp": int(_hero.max_hp), "armor": int(_hero.armor),
-		"healed": healed_whole(), "trained": trained}
+		"healed": healed_whole(), "trained": trained, "burnt": finale != null and finale.burning}
 
 
 func revive() -> void:
 	_done = false
 	screen_fx.flash("fx-flash-level")
 	_hero.revive()
+	if finale:
+		finale.revived()
 
 
 ## Marks the special room of this cell as spent.
@@ -2899,7 +2956,7 @@ func use_feature() -> void:
 
 func skip_stage() -> void:
 	loot.collect_all()
-	if floor_number == FLOORS and stage == 2 and mode != "endless":
+	if stage == 3 or floor_number == FLOORS and stage == 2 and mode != "endless" and not leads_to_heart():
 		_done = true
 		finished.emit(true)
 	else:
@@ -2909,6 +2966,16 @@ func skip_stage() -> void:
 func _on_died() -> void:
 	_done = true
 	_controls.release()
+	if finale:
+		finale.died()
+		if finale.burning:
+			# The first meeting: no wind and no phoenix brings anyone back from it.
+			var end := stats()
+			end["won"] = false
+			RunSave.write({"result": end, "difficulty": difficulty})
+			await get_tree().create_timer(2.6, false).timeout
+			finished.emit(false)
+			return
 	# Written at once: closing the app during the animation must not undo a death.
 	var wind := not winded and Altar.total("wind") > 0
 	if not second_life and not wind:
@@ -2921,6 +2988,8 @@ func _on_died() -> void:
 		winded = true
 		_done = false
 		_hero.revive()
+		if finale:
+			finale.revived()
 		_hero.hp = _hero.max_hp * Altar.total("wind")
 		effect("hero-nova", _hero.position)
 		screen_fx.flash("fx-flash-level")
@@ -2931,6 +3000,8 @@ func _on_died() -> void:
 		_done = false
 		_hero.revive()
 		_hero.hp = _hero.max_hp
+		if finale:
+			finale.revived()
 		damage_bonus *= 1.5
 		for enemy in _enemies:
 			if enemy.is_awake() and enemy.hp > 0:

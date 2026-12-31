@@ -2002,7 +2002,7 @@ func _RunDefeat() -> void:
 	fallen["rect"] = Rect2(366, 90, 112, 112)
 	var kept := view.first("+420 kept")
 	View.move(kept, Vector2(0, -20))
-	var where := floor_name if values.get("mode", "") == "arena" else "floor " + floor_name
+	var where := floor_name if values.get("mode", "") == "arena" else "the last floor" if floor_name.ends_with("-3") else "floor " + floor_name
 	var line := _text("Slain by Iron Knight on floor 3-2", "Slain by %s on %s" % [blame, where] if blame != "" else "Fallen on %s" % where)
 	_fallen_notes(line, values)
 	_text("+420 kept", "+%d kept" % int(values.get("essence", 0)))
@@ -2013,7 +2013,7 @@ func _RunDefeat() -> void:
 		View.hide_node(icon)
 	View.on(revive, "ReviveOffer")
 	# One life in these runs: the way on is the only button.
-	if values.get("mode", "") in ["arena", "endless"]:
+	if values.get("mode", "") in ["arena", "endless"] or values.get("burnt", false):
 		view.set_text(revive, "Continue")
 		View.on(revive, "RunStats")
 		View.hide_node(view.first("Give up"))

@@ -451,6 +451,12 @@ func _tab_run() -> void:
 	for floor_number in range(1, Game.FLOORS + 1):
 		for stage in [1, 2]:
 			_add("%d-%d" % [floor_number, stage], _jump.bind(floor_number, stage))
+	_section("The guard of the Heart")
+	_add("To him, with the gift", _to_guard.bind(true))
+	_add("To him, as the first time (you burn)", _to_guard.bind(false))
+	if run.finale and not run.finale.guard.staged:
+		_add("His form is spent (next scene)", func() -> void:
+			run.finale.guard.hp = run.finale.guard.floor_hp)
 	_section("Biome: " + String(run.biome["name"]))
 	for row: Dictionary in Data.biomes.values():
 		_add(row["name"], func() -> void:
@@ -510,6 +516,22 @@ func _jump(floor_number: int, stage: int) -> void:
 	if stage == 2:
 		run.stage = 2
 		run._new_stage()
+
+
+func _to_guard(gift: bool) -> void:
+	SaveGame.data["guard"] = {"met": true, "gift": true} if gift else {}
+	var run: Node = app.run
+	if run.finale:
+		run.finale.queue_free()
+		run.finale = null
+		app.start_run()
+		run = app.run
+	run.floor_number = Game.FLOORS
+	run.stage = 3
+	run.loot.arms.clear()
+	run._new_stage()
+	_root.visible = false
+	app.resume()
 
 
 func _remake(type: String) -> void:

@@ -23,6 +23,8 @@ const TAP_TIME := 0.2
 var direction := Vector2.ZERO
 ## In the hall there is only the stick and the action button.
 var hub := false
+## Draws the broken attack and ability buttons while the guard has them broken: (what, corner).
+var ruin := Callable()
 ## Holds the attack down from code (tests).
 var held := false
 var _fire_finger := -1
@@ -267,6 +269,8 @@ func _draw_attack() -> void:
 	if _action != "":
 		_action_key()
 		return
+	if ruin.is_valid() and ruin.call("ui-attack" if _melee else "ui-aim", _attack_center() - Vector2(60, 52), self):
+		return
 	var pressed := _fire_finger != -1
 	_scaled("attack", _attack_center())
 	_key(_attack_center(), 26, Color("c23a4c") if pressed else Color("ff5c6c", 0.9), Color("a8293f"), Color("ffa3ac"))
@@ -288,6 +292,8 @@ func _draw_dodge() -> void:
 
 
 func _draw_ability() -> void:
+	if ruin.is_valid() and ruin.call("ui-skill", _ability_center() - Vector2(52, 44), self):
+		return
 	_scaled("ability", _ability_center())
 	var ready := _wait <= 0 and _affordable
 	if ready:

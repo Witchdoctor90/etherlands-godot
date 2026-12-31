@@ -22,6 +22,8 @@ func _process(_delta: float) -> bool:
 	if _frame == 5:
 		_check_links()
 	if _frame == 20:
+		# It has met the guard before: the first meeting is no fight (tests/finale.gd).
+		root.get_node("SaveGame").data["guard"] = {"met": true, "gift": true}
 		_app.act("@run")
 		# The bot is not a good player: it gets extra damage and cannot die.
 		_app.run.damage_bonus = 4.0
@@ -32,6 +34,9 @@ func _process(_delta: float) -> bool:
 		_bot()
 	elif _app.run and _app.current() in _rooms:
 		_use_room()
+	if _app.run and _app.run.finale and _app.run.finale._world:
+		_app.run._controls.direction = Vector2(1.0 if _app.run.finale._world.has_method("over_hole") else sin(_frame / 50.0), 0)
+		_app.run.finale.jump()
 	if _frame == 90:
 		_app.run.pause_requested.emit()
 		_check(_app.current() == "Pause", "pause screen")

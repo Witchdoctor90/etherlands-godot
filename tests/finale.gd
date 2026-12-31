@@ -1,0 +1,226 @@
+extends SceneTree
+## The guard: the first meeting burns, the seraph gives, the fight goes through all its scenes to a
+## victory, what he remembers, and that every wide blow leaves somewhere to stand.
+
+const HALL := Rect2(20, 20, 440, 248)
+var _errors := 0
+var _app: Node
+var _save: Node
+var _finale: GDScript
+## The hero is kept alive while the scenes are gone through.
+var _kept := false
+
+
+func _initialize() -> void:
+	_app = load("res://scenes/app.tscn").instantiate()
+	root.add_child(_app)
+	_go()
+
+
+func _check(ok: bool, what: String) -> void:
+	if not ok:
+		_errors += 1
+		print("FAIL ", what)
+
+
+func _frames(count: int) -> void:
+	for i in count:
+		await physics_frame
+
+
+## Waits for something, but not for ever.
+func _until(what: Callable, seconds: float, name: String) -> void:
+	for i in int(seconds * 60):
+		if _kept and is_instance_valid(_app.run):
+			_app.run._hero.hp = _app.run._hero.max_hp
+		if what.call():
+			return
+		await physics_frame
+	_check(false, "waited in vain: " + name)
+
+
+func _to_heart() -> Node:
+	_app.act("@run")
+	var run: Node = _app.run
+	run.floor_number = 5
+	run.stage = 2
+	run._next_stage()
+	return run
+
+
+func _go() -> void:
+	await _frames(3)
+	_save = root.get_node("SaveGame")
+	_finale = load("res://game/finale.gd")
+	_save.data["tutorial_seen"] = true
+	_save.data["runs"] = 20
+	_save.data.erase("guard")
+	_blows_leave_room()
+	_curtains_judge()
+	await _first_meeting()
+	await _gift()
+	await _fight()
+	await _defeat()
+	print("finale: errors=%d" % _errors)
+	quit(_errors)
+
+
+## From wherever the hero stands when a wide blow is announced there is a place to reach.
+func _blows_leave_room() -> void:
+	var omen: GDScript = load("res://game/omen.gd")
+	for kind: String in ["cuts1", "cuts2", "cuts3", "crush", "mirror"]:
+		var row: Dictionary = omen.KINDS[kind]
+		var blow: Node2D = omen.new()
+		blow.kind = kind
+		blow.position = {"crush": Vector2(132, 132), "mirror": Vector2(240, 146)}.get(kind, Vector2(240, 144))
+		blow.scale = Vector2.ONE * (1.45 if kind == "crush" else 1.0)
+		var safe: Array[Vector2] = []
+		for x in range(24, 460, 6):
+			for y in range(24, 266, 6):
+				var spot := Vector2(x, y)
+				if not range(row["bite"][0], row["bite"][1] + 1).any(func(frame: int) -> bool: return blow.contains(spot, [row["sprite"], frame])):
+					safe.append(spot)
+		_check(safe.size() > 200, "%s leaves %d places" % [kind, safe.size()])
+		# A hero covers some 80 pixels a second, and has the warning and a dash.
+		var reach := 78.0 * float(row["warn"]) * 0.75 + 45.0
+		var lost := 0
+		for x in range(24, 460, 24):
+			for y in range(24, 266, 24):
+				if not safe.any(func(spot: Vector2) -> bool: return spot.distance_to(Vector2(x, y)) < reach):
+					lost += 1
+		_check(lost == 0, "%s cannot be left in time from %d places" % [kind, lost])
+		blow.free()
+
+
+func _curtains_judge() -> void:
+	var curtain: GDScript = load("res://game/curtain.gd")
+	var hero: Node2D = load("res://game/hero.gd").new()
+	root.add_child(hero)
+	hero.setup("knight")
+	for kind: String in ["stop", "run"]:
+		for moving: bool in [false, true]:
+			var wall: Node2D = curtain.new()
+			wall.kind = kind
+			root.add_child(wall)
+			hero.hp = hero.max_hp
+			hero._hurt_left = 0.0
+			hero.position = Vector2(240, 140)
+			hero.velocity = Vector2(60, 0) if moving else Vector2.ZERO
+			# A dash is no way through it.
+			hero._dodge_left = 0.2 if moving else -1.0
+			for i in 400:
+				if not wall.step(1.0 / 60, hero):
+					break
+			_check((hero.hp < hero.max_hp) == (moving == (kind == "stop")), "%s while %s" % [kind, "moving" if moving else "standing"])
+			wall.queue_free()
+	hero.queue_free()
+
+
+func _first_meeting() -> void:
+	var run := _to_heart()
+	_check(run.stage == 3 and run.finale != null, "the guard waits past the last floor")
+	_check(not run._map.visible, "no map there")
+	run.checkpoint()
+	run.second_life = true
+	run.finale._world.done = true
+	await _until(func() -> bool: return _app.current() == "RunDefeat", 12, "burnt")
+	_check(run.finale.burning and _app._revived, "nothing is offered to the burnt")
+	_check(int(_save.data.get("wins", 0)) == 0, "no victory yet")
+	_check(_finale.seraph_waits(), "the seraph has a reason to come")
+	_app.open_menu()
+	_app.abandon_saved()
+
+
+func _gift() -> void:
+	_app.open_lobby()
+	await _until(func() -> bool: return _app.lobby._bar.talking(), 5, "the seraph speaks")
+	while _app.lobby._bar.talking():
+		_app.lobby._bar._turn()
+	await _frames(5)
+	_check(_finale.gifted() and not _finale.seraph_waits(), "the gift is given once")
+	await _frames(200)
+
+
+func _fight() -> void:
+	var run := _to_heart()
+	var hero: Node2D = run._hero
+	# The run is written here, and goes on from here.
+	run.checkpoint()
+	_app.open_menu()
+	_app.act("@continue")
+	run = _app.run
+	hero = run._hero
+	_check(run.stage == 3 and run.finale != null and run.stats()["room"] == "heart", "goes on in the same place")
+	_kept = true
+	var final: Node = run.finale
+	final._world.done = true
+	var guard: Node2D = final.guard
+	await _until(func() -> bool: return not guard.staged, 12, "the fight begins")
+	_check(hero.is_alive(), "the gift holds the first blow")
+	var before: float = guard.hp
+	guard.hit(50.0, Vector2.ZERO)
+	_check(guard.hp < before, "he can be hurt")
+	guard._budget = INF
+	guard.hit(1000000.0, Vector2.ZERO)
+	_check(guard.hp >= guard.floor_hp, "but not past the next scene")
+	await _until(func() -> bool: return guard.phase == 2 and not guard.staged, 8, "the second form")
+	guard.hp = guard.max_hp * 0.6
+	await _until(func() -> bool: return final._squeeze > 0 and not guard.staged, 6, "his small place")
+	hero.position = Vector2(40, 40)
+	final._squeeze = 15.0
+	await _frames(3)
+	_check(final.HOLES[final._hole()].has_point(hero.position), "the bones push inwards")
+	await _until(func() -> bool: return final._squeeze < 0 and not guard.staged, 8, "out of it")
+	# Time runs back: the hero is where they were.
+	for i in 170:
+		final._trace.append([Vector2(100, 200), hero.hp, guard.hp, false])
+	final._trace = final._trace.slice(-150)
+	hero.position = Vector2(300, 200)
+	guard.halt()
+	final._begin_rewind()
+	await _until(func() -> bool: return final._rewinding < 0, 2, "rewound")
+	_check(hero.position.distance_to(Vector2(100, 200)) < 12 and final._echo_time >= 0, "back where it was, with a shade to run ahead")
+	guard.hp = guard.floor_hp
+	await _until(func() -> bool: return guard.phase == 3 and not guard.staged, 8, "the third form")
+	guard.hp = guard.max_hp * 0.35
+	await _until(func() -> bool: return final._world is Node2D and final.hud == "broken", 8, "the screen breaks")
+	_check(run._controls.hub, "one button there")
+	await _until(func() -> bool:
+		final.jump()
+		return final._world and final._world.has_method("belt_y"), 45, "the ruins of the HUD end in a fall")
+	await _until(func() -> bool: return final._world == null and not guard.staged, 40, "and the fall in the hall")
+	_check(final.hud == "" and not run._controls.hub and not final.hides_hud, "the HUD is whole again")
+	guard.hp = guard.floor_hp
+	await _until(func() -> bool: return not final._cards.is_empty(), 8, "cards of a victory")
+	_check(_app.current() == "" and guard.staged, "which is none")
+	await _until(func() -> bool: return guard.phase == 4 and not guard.staged, 45, "the last form")
+	_check(not run._room.pits.is_empty() and not run._room.pit(hero.position), "the floor has holes, the hero is not in one")
+	await _frames(400)
+	guard.hp = guard.floor_hp
+	await _until(func() -> bool: return _app.current() == "RunVictory", 40, "the victory")
+	_app.act("RunStats")
+	_check(int(_save.data["wins"]) == 1 and int(_finale.memory()["won"]) == 1, "counted once")
+	_app.open_menu()
+
+
+func _defeat() -> void:
+	_kept = false
+	var run := _to_heart()
+	var final: Node = run.finale
+	final._world.done = true
+	await _until(func() -> bool: return not final.guard.staged, 12, "again")
+	final._walked = [Vector2(100, 100), Vector2(200, 200)]
+	run._hero.hp = 0.0
+	run._hero._fall_if_spent()
+	await _until(func() -> bool: return _app.current() == "RunDefeat", 5, "fallen")
+	_check(_finale.memory()["fell"] == 1 and _finale.memory()["spots"].size() == 2, "he remembers")
+	_app._revive()
+	await _frames(30)
+	_check(run._hero.is_alive() and final.guard.hp > 0 and _app.current() == "", "up again, and it goes on")
+	# A true run alone leads here.
+	run.mode = "daily"
+	run.stage = 2
+	run.floor_number = 5
+	_check(not run.leads_to_heart(), "the run of the day ends before him")
+	_app.open_menu()
+	_app.abandon_saved()
