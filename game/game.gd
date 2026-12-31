@@ -1992,9 +1992,9 @@ func _end_farewell() -> void:
 	_farewell = null
 
 
-## A tap turns the line, and after the last one cuts the fall. Taps left over from the fight do nothing.
+## A tap shows the whole line, another turns it, and after the last one cuts the fall. Taps left over from the fight do nothing.
 func _input(event: InputEvent) -> void:
-	if finale and event is InputEventScreenTouch and event.pressed and finale.tap(event.position):
+	if finale and event is InputEventScreenTouch and event.pressed and (finale.tap(event.position) or finale.hides_hud and _hud.finish()):
 		get_viewport().set_input_as_handled()
 		return
 	if _farewell == null or not (event is InputEventScreenTouch or event is InputEventKey) or not event.is_pressed() or event.is_echo():
@@ -2007,6 +2007,8 @@ func _input(event: InputEvent) -> void:
 	if not meant:
 		return
 	_farewell_shown = 0.0
+	if not _farewell_changes and _hud.finish():
+		return
 	if _farewell_changes:
 		_speak()
 	elif _farewell_falls:

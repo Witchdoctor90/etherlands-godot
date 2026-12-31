@@ -16,10 +16,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if talking():
-		_talk_left -= delta
-		if _talk_left <= 0:
-			_turn()
+	if talking() and _tell(delta):
+		_turn()
 	queue_redraw()
 
 
@@ -29,9 +27,13 @@ func _turn() -> void:
 		said.emit()
 
 
-## A tap turns the line, once there has been time to see it.
+## A tap shows the whole line, and another turns it, once there has been time to see it.
 func _input(event: InputEvent) -> void:
-	if talking() and event is InputEventScreenTouch and event.pressed and _reading() - _talk_left > 0.7:
+	if not (talking() and event is InputEventScreenTouch and event.pressed):
+		return
+	if finish():
+		get_viewport().set_input_as_handled()
+	elif _reading() - _talk_left > 0.7:
 		get_viewport().set_input_as_handled()
 		_turn()
 

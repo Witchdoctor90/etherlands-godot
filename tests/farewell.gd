@@ -64,23 +64,29 @@ func _process(_delta: float) -> bool:
 			_check(not run._farewell_changes and run._farewell.animation == &"peace" and run._hud._talk.size() == 2, "a tap cuts the change, not the words")
 		295:
 			_clock = run._time
+			_check(run._hud.typing(), "the words are still coming")
+			_tap()
+			_check(run._hud._talk.size() == 2 and not run._hud.typing(), "a tap shows the whole line first")
+		355:
 			_tap()
 			_check(run._hud._talk.size() == 1 and not run._farewell_falls, "a tap turns one line")
 			_tap()
 			_check(run._hud._talk.size() == 1, "and not two at once")
-		355:
+		415:
+			run._hud.finish()
+		475:
 			_tap()
 			_check(run._farewell_falls and not run._hud.talking(), "the last line, and it goes")
 			_tap()
 			_check(run._farewell != null, "the end is not cut by the same tap")
-		412:
+		532:
 			_check(is_equal_approx(run._time, _clock), "the clock stands still")
 			_tap()
 			_check(run._farewell == null, "another one ends it")
-		425:
+		545:
 			_check(not run._room.locked and run.bosses_slain == 2, "cleared after the skip")
 			_kill("lich")
-		640:
+		760:
 			_check(run._hud._talk.size() == 1, "the long story is told once")
 			print("farewell: errors=%d" % _errors)
 			quit(1 if _errors > 0 else 0)

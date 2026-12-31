@@ -1,0 +1,68 @@
+{
+ "hand": [
+  "TrackType: SFX. Skeleton bones clawing out of cracked stone, dry bone clacks, scraping gravel, crumbling rock.",
+  2.0,
+  2,
+  9141
+ ],
+ "eye": [
+  "TrackType: SFX. A giant wet eyelid slowly peeling open, sticky slimy squelch, thick mucus stretching, close-mic, dry.",
+  2.0,
+  2,
+  9121
+ ],
+ "burst": [
+  "TrackType: SFX. A big skeleton hand exploding, dry brittle bones snapping and scattering on a stone floor, short.",
+  1.0,
+  2,
+  9151
+ ],
+ "gaze": [
+  "TrackType: SFX. A steady piercing energy beam, humming low drone with a high thin glassy whine, dark laser, ominous.",
+  2.0,
+  1,
+  9131
+ ],
+ "wind": [
+  "TrackType: SFX. Constant rushing wind of falling into a bottomless void, deep hollow roar of air, steady, no melody.",
+  8.0,
+  1,
+  9171
+ ],
+ "heart": [
+  "TrackType: SFX. One deep heartbeat, two muffled low thumps, lub dub, giant heart, close, dry.",
+  1.0,
+  1,
+  9161
+ ],
+ "dying": [
+  "TrackType: SFX. A great spirit dissolving, choir of voices falling in pitch and fading away into airy silence.",
+  5.0,
+  1,
+  9211
+ ],
+ "choir": [
+  "TrackType: SFX. Dark low male choir singing one dissonant cluster, ominous, wordless ah, cathedral.",
+  4.0,
+  1,
+  9191
+ ],
+ "tear": [
+  "TrackType: SFX. Digital glitch tearing noise, broken video signal, harsh stuttering static ripping, short electric crackle.",
+  1.0,
+  2,
+  9111
+ ],
+ "crowd": [
+  "TrackType: SFX. A crowd of ghosts laughing far away in a cathedral, eerie, many voices, hollow.",
+  4.0,
+  1,
+  9181
+ ],
+ "whisper": [
+  "TrackType: SFX. Many ghostly whispers overlapping all around, breathy hissing voices without words, close, eerie.",
+  4.0,
+  1,
+  9201
+ ]
+}

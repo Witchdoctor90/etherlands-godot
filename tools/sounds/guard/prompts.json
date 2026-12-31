@@ -1,0 +1,134 @@
+{
+ "breath": [
+  "TrackType: SFX. One long slow raspy inhale and exhale of a huge creature inside a stone hall, dry throat, bony rattle, close-mic, no words.",
+  3.0,
+  4,
+  900
+ ],
+ "scream": [
+  "TrackType: SFX. One scream of a colossal ancient monster, many layered throats, harsh shrieking on top of a deep growl, terrifying, cavern reverb.",
+  3.0,
+  4,
+  901
+ ],
+ "screamb": [
+  "TrackType: SFX. Rusty metal gate torn and screeching like a scream, violent, distorted, loud.",
+  2.0,
+  3,
+  902
+ ],
+ "rise": [
+  "TrackType: SFX. A stone colossus rising out of the ground, deep sub rumble growing, huge slabs grinding and cracking, rubble falling, cinematic.",
+  4.0,
+  4,
+  903
+ ],
+ "sink": [
+  "TrackType: SFX. A stone colossus sinking into the ground, heavy grinding slabs going down, rumble fading, sand and gravel settling.",
+  3.0,
+  4,
+  904
+ ],
+ "slam": [
+  "TrackType: SFX. One gigantic stone fist slamming a cathedral floor. Enormous sub boom with cracking rock on the attack, short tail of falling debris.",
+  2.0,
+  5,
+  905
+ ],
+ "gather": [
+  "TrackType: SFX. Reversed cymbal and rising glassy energy swell that stops abruptly, tension, holy light charging.",
+  1.0,
+  4,
+  906
+ ],
+ "strike": [
+  "TrackType: SFX. One colossal blade of light striking down into stone, bright metallic crack, deep boom, shimmering tail.",
+  2.0,
+  5,
+  907
+ ],
+ "bell": [
+  "TrackType: SFX. One single toll of a giant deep funeral church bell, very low bronze tone, long dark decay, empty cathedral.",
+  5.0,
+  4,
+  908
+ ],
+ "riftopen": [
+  "TrackType: SFX. A portal ripping open slowly, low swirling suction, tearing fabric of space, dark humming energy.",
+  2.0,
+  4,
+  909
+ ],
+ "riftbreak": [
+  "TrackType: SFX. A huge glass wall and bones smashed from inside, violent shatter, cracking bones, shards raining on stone.",
+  2.0,
+  5,
+  910
+ ],
+ "tear": [
+  "TrackType: SFX. Digital glitch tearing noise, broken video signal, harsh stuttering static ripping, short electric crackle.",
+  1.0,
+  5,
+  911
+ ],
+ "eye": [
+  "TrackType: SFX. A giant wet eyelid slowly peeling open, sticky slimy squelch, thick mucus stretching, close-mic, dry.",
+  2.0,
+  5,
+  912
+ ],
+ "gaze": [
+  "TrackType: SFX. A steady piercing energy beam, humming low drone with a high thin glassy whine, dark laser, ominous.",
+  2.0,
+  4,
+  913
+ ],
+ "hand": [
+  "TrackType: SFX. Skeleton bones clawing out of cracked stone, dry bone clacks, scraping gravel, crumbling rock.",
+  2.0,
+  5,
+  914
+ ],
+ "burst": [
+  "TrackType: SFX. A big skeleton hand exploding, dry brittle bones snapping and scattering on a stone floor, short.",
+  1.0,
+  5,
+  915
+ ],
+ "heart": [
+  "TrackType: SFX. One deep heartbeat, two muffled low thumps, lub dub, giant heart, close, dry.",
+  1.0,
+  5,
+  916
+ ],
+ "wind": [
+  "TrackType: SFX. Constant rushing wind of falling into a bottomless void, deep hollow roar of air, steady, no melody.",
+  8.0,
+  3,
+  917
+ ],
+ "crowd": [
+  "TrackType: SFX. A crowd of ghosts laughing far away in a cathedral, eerie, many voices, hollow.",
+  4.0,
+  3,
+  918
+ ],
+ "choir": [
+  "TrackType: SFX. Dark low male choir singing one dissonant cluster, ominous, wordless ah, cathedral.",
+  4.0,
+  3,
+  919
+ ],
+ "whisper": [
+  "TrackType: SFX. Many ghostly whispers overlapping all around, breathy hissing voices without words, close, eerie.",
+  4.0,
+  3,
+  920
+ ],
+ "dying": [
+  "TrackType: SFX. A great spirit dissolving, choir of voices falling in pitch and fading away into airy silence.",
+  5.0,
+  3,
+  921
+ ]
+}
