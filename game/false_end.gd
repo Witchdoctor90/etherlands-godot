@@ -80,7 +80,7 @@ func _go_wrong() -> void:
 	wrong = GLASS - 0.35 if known else 0.0
 	_pace = 1.2 if known else 1.0
 	Sound.muffle(true)
-	Sound.play("guardwhisper")
+	Sound.play("guardlaugh" if known else "guardwhisper")
 	_loosen()
 
 
@@ -150,6 +150,7 @@ func _process(delta: float) -> void:
 	_slip()
 	if not known:
 		if _once("turn", 0.55):
+			Sound.play("guardlaughlast")
 			_turn_words()
 		if _once("eye", PEEK):
 			Sound.play("eyeopen")
@@ -165,6 +166,7 @@ func _process(delta: float) -> void:
 			_jolt(0.2, 5.0)
 			_knock(HANDS[i][0])
 	if _once("tear", TEAR):
+		Sound.hush("guardlaughlast", 0.0)
 		Sound.play("riftopen")
 		_jolt(0.7, 3.0)
 	if _once("arms", ARMS):

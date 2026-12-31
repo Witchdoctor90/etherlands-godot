@@ -827,7 +827,7 @@ func _strike_of_power(i: int, known: bool) -> void:
 			Sound.play("guardrise")
 		1:
 			run._hud.hush()
-			Sound.play("bosswarn")
+			Sound.play("guardgather", 1.6)
 			_due = [[0.42, func() -> void:
 				Sound.play("guardstrike")
 				Sound.play("explosion")
@@ -842,6 +842,7 @@ func _strike_of_power(i: int, known: bool) -> void:
 			say("por-boss-final-surprise", _pick(Words.WORDS["held"], "held"))
 		4:
 			Sound.play("riftbreak")
+			Sound.play("guardgather")
 			run._hud.hush()
 		5:
 			Sound.play("bosswarn")
@@ -955,7 +956,8 @@ func _change(sprite: String, seconds: float, form: int, moment: String, then := 
 			# The sheets of the form behind are let go of: each is a heavy one.
 			SpriteLibrary.forget()
 			guard.floor_hp = guard.max_hp * FORMS[form - 1] if form < 4 else 1.0
-			_speak(moment, _face())),
+			_speak(moment, _face())
+			Sound.play("guardlaugh" if form == 2 else "guardlaughs")),
 		_beat_of(0.7, then)])
 
 
@@ -1468,6 +1470,7 @@ func died() -> void:
 		memory()["spots"] = _walked.map(func(at: Vector2) -> Array: return [int(at.x), int(at.y)])
 	SaveGame.save()
 	_bark_of("died")
+	Sound.play("guardlaugh" if guard.phase < 3 else "guardlaughs")
 	if not _world and not guard.staged:
 		guard.perform([["boss-final-clap", "boss-final-bow", "boss-final-again"][randi() % 3], ["boss-final-rclap", "boss-final-rbow", "boss-final-ragain"][randi() % 3],
 			"boss-final-p3gloat", "boss-final-p4gloat"][guard.phase - 1])

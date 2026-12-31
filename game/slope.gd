@@ -50,7 +50,7 @@ func _pass(from: float, hero: Node2D) -> void:
 			# Nothing bites in the air, not even he.
 			hero.leap(Vector2.ZERO, 0.45)
 			hero.glide(ways[i] * 480.0, FLIGHT)
-			Sound.play("dash")
+			Sound.play("jump")
 			if both and i == ways.size() - 1 and guard:
 				guard.thrown(ways[i], TURN - THROW + LEFT_OPEN)
 		if _crossed(from, begins + THROW + FLIGHT):

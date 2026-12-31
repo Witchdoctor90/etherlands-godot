@@ -93,7 +93,7 @@ func hurts(spot: Vector2, at: float) -> bool:
 func _pass(from: float, hero: Node2D) -> void:
 	for stroke: Array in _strokes:
 		if _crossed(from, stroke[0]):
-			Sound.play("explosion" if stroke[3] else "block")
+			Sound.play("belllow" if stroke[3] else "block")
 			if stroke[3]:
 				jolt.emit()
 		if stroke[3] and _crossed(from, stroke[0] - stroke[1]):
