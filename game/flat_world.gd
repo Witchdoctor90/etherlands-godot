@@ -3,6 +3,7 @@ extends Node2D
 ## him, the ruins of the HUD, the fall. It draws everything itself, in a picture 270 high; the
 ## finale gives it the stick and the jump and listens for the end.
 
+const Meta := preload("res://game/meta.gd")
 const HEIGHT := 270.0
 const WIDTH := 480.0
 
@@ -21,6 +22,11 @@ var facing := 1.0
 var _pose := "idle"
 var _pose_time := 0.0
 var _shake := 0.0
+var _force := 2.0
+## A stop of time: everything holds its breath for a moment.
+var _still := 0.0
+## Dust and splinters: [place, speed, seconds left, size, colour, weight].
+var _bits: Array = []
 
 
 func begin() -> void:
@@ -32,7 +38,13 @@ func step(delta: float) -> bool:
 	time += delta
 	_pose_time += delta
 	_shake = maxf(_shake - delta, 0.0)
+	if _still > 0:
+		_still -= delta
+		time -= delta
+		queue_redraw()
+		return true
 	run.hero().cool(delta)
+	_step_bits(delta)
 	if run.hero().is_alive():
 		_live(delta)
 	queue_redraw()
@@ -59,8 +71,34 @@ func hurt(share: float) -> bool:
 	var before: float = hero.hp
 	hero.hurt(damage * share, "Guard of the Heart")
 	if hero.hp < before:
-		_shake = 0.2
+		quake(0.25, 3.0)
+		_still = 0.07
 	return hero.hp < before
+
+
+func quake(seconds: float, force: float) -> void:
+	if _shake <= 0 or force >= _force:
+		_force = force
+	_shake = maxf(_shake, seconds)
+
+
+func strew(count: int, at: Vector2, towards: Vector2, spread: float, colors: Array, weight := 500.0) -> void:
+	for i in count:
+		if _bits.size() > 140:
+			return
+		_bits.append([at + Vector2(randf_range(-spread, spread) * 0.12, 0), towards + Vector2(randf_range(-spread, spread), randf_range(-spread, spread) * 0.7),
+			randf_range(0.25, 0.7), [1.0, 1.0, 2.0, 3.0][randi() % 4], colors[randi() % colors.size()], weight])
+
+
+func _step_bits(delta: float) -> void:
+	for i in range(_bits.size() - 1, -1, -1):
+		var bit: Array = _bits[i]
+		bit[2] -= delta
+		if bit[2] <= 0:
+			_bits.remove_at(i)
+			continue
+		bit[1].y += bit[5] * delta
+		bit[0] += bit[1] * delta
 
 
 # --- drawing ---
@@ -97,8 +135,22 @@ func now(sprite: String, age: float) -> int:
 	return int(age * float(data["fps"])) % int(data["frames"])
 
 
-## The hero with the feet at hero_at; "side-idle" and the like are armed strips.
-func draw_hero(large := 4.0 / 3.0) -> void:
+func draw_bits() -> void:
+	for bit: Array in _bits:
+		var wide: float = bit[3] if bit[2] > 0.15 else 1.0
+		draw_rect(Rect2((bit[0] as Vector2).round(), Vector2(wide, wide)), bit[4])
+
+
+## A part of a frame, with its middle at the point.
+func piece_of(sprite: String, frame: int, part: Rect2, at: Vector2, turn := 0.0, tint := Color.WHITE, large := 1.0) -> void:
+	draw_set_transform(at, turn, Vector2(large, large))
+	draw_texture_rect_region(SpriteLibrary.frame(sprite, frame), Rect2(-part.size / 2.0, part.size), part, tint)
+	draw_set_transform(Vector2.ZERO)
+
+
+## The hero with the feet at hero_at; "side-idle" and the like are armed strips. "press" flattens or
+## stretches from the feet up, "turn" is round the middle of the body.
+func draw_hero(large := 4.0 / 3.0, press := Vector2.ONE, turn := 0.0) -> void:
 	var hero: Node2D = run.hero()
 	var id: String = "hero-%s-%s" % [hero.id, _pose]
 	var data := SpriteLibrary.entry(id)
@@ -110,8 +162,15 @@ func draw_hero(large := 4.0 / 3.0) -> void:
 		tint = Color(1, 0.45, 0.45)
 	elif hero._hurt_left > 0 and fmod(hero._hurt_left, 0.16) > 0.08:
 		tint.a = 0.35
-	frame_of(id, frame, hero_at + Vector2(0, -22.0 * large), tint, large, 0.0, facing < 0)
+	var picture := SpriteLibrary.frame(id, frame)
+	var size := Vector2(-large if facing < 0 else large, large) * press
+	draw_set_transform(hero_at + Vector2(0, -22.0 * large * press.y), turn, size)
+	draw_texture(picture, -picture.get_size() / 2.0, tint)
+	draw_set_transform(Vector2.ZERO)
 
 
+## How far the whole place jerks right now.
 func jolt() -> Vector2:
-	return Vector2(randf_range(-2, 2), randf_range(-2, 2)) if _shake > 0 else Vector2.ZERO
+	if _shake <= 0 or not Meta.setting("shake"):
+		return Vector2.ZERO
+	return Vector2(randf_range(-_force, _force), randf_range(-_force, _force))

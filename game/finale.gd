@@ -11,6 +11,7 @@ const Toll := preload("res://game/toll.gd")
 const Corridor := preload("res://game/corridor.gd")
 const SideWorld := preload("res://game/side_world.gd")
 const FallWorld := preload("res://game/fall_world.gd")
+const Passage := preload("res://game/passage.gd")
 const Meta := preload("res://game/meta.gd")
 const FONT := preload("res://assets/fonts/pixelify-sans-latin-700-normal.woff2")
 
@@ -52,6 +53,8 @@ var _beat: Array = []
 var _world: Node2D
 var _after := Callable()
 var _view := Control.new()
+## The way from one place to the next, drawn over both; null when there is none.
+var _passage: Passage
 var _arena := AnimatedSprite2D.new()
 var _back := Node2D.new()
 var _omens: Array = []
@@ -192,6 +195,29 @@ func _leave_world() -> void:
 	next.call()
 
 
+## A beat of the scene that covers the screen; what follows it changes the place beneath, and the
+## passage opens over that by itself.
+func _pass(kind: String, hub := Vector2(0.5, 0.5)) -> Array:
+	return _beat_of(Passage.covered(kind), func() -> void:
+		if _passage:
+			_passage.free()
+		_passage = Passage.new()
+		_view.add_child(_passage)
+		_passage.size = _view.size
+		_passage.hero_id = run._hero.id
+		_passage.begin(kind, hub)
+		hides_hud = true, true)
+
+
+func _step_passage(delta: float) -> void:
+	if not _passage:
+		return
+	_passage.hero_at = run._hero.get_global_transform_with_canvas().origin
+	if not _passage.step(delta):
+		_passage.free()
+		_passage = null
+
+
 func _fit() -> void:
 	if not _world:
 		return
@@ -225,6 +251,7 @@ func step(delta: float) -> bool:
 	run._controls.queue_redraw()
 	if _frame_time >= 0:
 		_frame_time += delta
+	_step_passage(delta)
 	if _world:
 		_world.stick = run._controls.move_vector()
 		var on: bool = _world.step(delta)
@@ -700,7 +727,7 @@ func _to_second() -> void:
 func _to_third() -> void:
 	_change("boss-final-cut23", 3.4, 3, ["Look, then. This is what the Heart left of me."] if not seen("p3") else [], func() -> void:
 		see("p3")
-		_resume(["scene-dim-smash", "scene-dim-smash-hero-" + run._hero.id]))
+		_resume(["scene-dim-smash", "scene-dim-smash-hero-" + run._hero.id, "fx-ui-hand-hit"]))
 
 
 func _resume(warm: Array) -> void:
@@ -716,8 +743,8 @@ func _begin_squeeze() -> void:
 	guard.staged = true
 	guard.halt()
 	clear()
-	run._hero.shield(2.6)
-	SpriteLibrary.warm(["fx-dim-frame", "bg-dim", "fx-mode-switch"])
+	run._hero.shield(3.4)
+	SpriteLibrary.warm(["fx-dim-frame", "bg-dim", "fx-mode-switch", "hero-%s-fall-hit" % run._hero.id])
 	_play([_beat_of(0.9, func() -> void:
 		guard.act("blink")
 		run.effect("room-dim-portal-in", run._hero.position + Vector2(0, -30))
@@ -725,8 +752,9 @@ func _begin_squeeze() -> void:
 		if not seen("squeeze"):
 			see("squeeze")
 			say(_face(), ["Too much room for you here."])),
-		_beat_of(0.35, func() -> void: _wipe("fx-mode-switch")),
-		_beat_of(0.35, func() -> void:
+		_pass("eye"),
+		_beat_of(0.45, func() -> void:
+			hides_hud = false
 			_arena.hide()
 			_floor_of_bones(true)
 			run._hero.position = Vector2(240, 205)
@@ -778,10 +806,12 @@ func _step_squeeze(delta: float) -> void:
 	guard.staged = true
 	guard.halt()
 	clear()
-	hero.shield(1.8)
-	_play([_beat_of(0.35, func() -> void: _wipe("fx-mode-switch")),
-		_beat_of(0.5, func() -> void:
+	hero.shield(2.4)
+	_play([_pass("bones"),
+		_beat_of(0.7, func() -> void:
+			hides_hud = false
 			_squeeze = -1.0
+			run.feel.shake(0.45, 6.0)
 			_floor_of_bones(false)
 			_arena.show()
 			guard.pinned = Vector2.INF
@@ -797,7 +827,7 @@ func _begin_break() -> void:
 	guard.staged = true
 	guard.halt()
 	clear()
-	run._hero.shield(4.0)
+	run._hero.shield(4.5)
 	_play([_beat_of(0.65, func() -> void:
 		guard.act("cut")
 		if not seen("break"):
@@ -809,43 +839,46 @@ func _begin_break() -> void:
 			run.feel.shake(0.6, 6.0)
 			Sound.play("sword")
 			Sound.play("explosion")),
-		_beat_of(1.25, func() -> void:
-			_show_scene("scene-dim-smash", true)
-			Sound.play("explosion"), true),
+		_pass("smash", Vector2(0.62, 0.42)),
 		_beat_of(0.0, func() -> void:
-			_end_scene()
+			hides_hud = false
+			# His words would lie over the way.
+			run._hud.hush()
 			_frame_kind = "side"
 			_frame_time = 0.0
-			SpriteLibrary.warm(["scene-dim-drop", "scene-dim-drop-hero-" + run._hero.id, "fall-eye-idle", "bg-fall-space"])
+			SpriteLibrary.warm(["scene-dim-drop", "scene-dim-drop-hero-" + run._hero.id, "fall-eye-idle", "fall-eye-blink", "bg-fall-space"])
 			_enter_world(SideWorld.new(), _to_fall, not seen("break")), true)])
 
 
 func _to_fall() -> void:
-	_play([_beat_of(1.0, func() -> void:
-		_show_scene("scene-dim-drop", true)
-		Sound.play("rockfall"), true),
+	_play([_pass("drop", Vector2(0.5, 0.66)),
 		_beat_of(0.0, func() -> void:
-			_end_scene()
+			hides_hud = false
 			_frame_kind = "fall"
 			_frame_time = 0.0
-			SpriteLibrary.warm(["scene-dim-return", "scene-dim-return-hero-" + run._hero.id])
+			SpriteLibrary.warm(["scene-dim-return", "scene-arena-gvard-3", "hero-%s-fall-out" % run._hero.id])
 			_enter_world(FallWorld.new(), _to_hall, not seen("break")), true)])
 
 
 func _to_hall() -> void:
 	see("break")
-	_play([_beat_of(1.0, func() -> void:
-		_frame_time = -1.0
-		_show_scene("scene-dim-return", true)
-		Sound.play("holy"), true),
-		_beat_of(1.0, func() -> void:
-			_end_scene()
+	_play([_pass("pupil"),
+		_beat_of(Passage.LANDS, func() -> void:
+			hides_hud = false
+			_frame_time = -1.0
+			# Until the feet are on the floor it is the passage that draws the hero.
+			run._hero.visible = false
 			run._hero.position = Vector2(240, 230)
-			run._hero.shield(2.2)
+			run._hero.shield(2.8)
 			guard.position = Vector2(240, 128)
 			hud = "restored"
-			hud_time = 0.0
-			run.feel.shake(0.4, 5.0)
+			hud_time = 0.0),
+		_beat_of(0.5, func() -> void:
+			run.feel.shake(0.6, 8.0)
+			run.feel.stop(0.12)
+			run.effect("fx-wall-slam", run._hero.position).scale = Vector2.ONE * 2.0),
+		_beat_of(0.5, func() -> void:
+			run._hero.visible = true
 			Sound.play("levelup")),
 		_beat_of(0.1, func() -> void:
 			hud = ""
