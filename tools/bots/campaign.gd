@@ -107,6 +107,9 @@ func _process(_delta: float) -> bool:
 			_app.run.finished.emit(false)
 			return false
 		_play()
+	elif _app.feigned:
+		# It has read that screen before.
+		_app.act("RunStats")
 	elif id in ["RunVictory", "RunDefeat"]:
 		return _over(id == "RunVictory")
 	else:
