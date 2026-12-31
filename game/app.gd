@@ -28,6 +28,7 @@ const Forge := preload("res://game/forge.gd")
 const Difficulty := preload("res://game/difficulty.gd")
 const Game := preload("res://game/game.gd")
 const Services := preload("res://game/services.gd")
+const FalseEnd := preload("res://game/false_end.gd")
 const Talents := preload("res://game/talents.gd")
 
 const DAILY_GEMS := 5
@@ -69,6 +70,8 @@ const RATE_AFTER := 3
 var story: CanvasLayer
 ## Which rewarded ad is being watched.
 var _ad := ""
+## The guard plays dead: the screen of a victory is up, and it counts for nothing.
+var feigned: CanvasLayer
 
 
 func _ready() -> void:
@@ -132,6 +135,10 @@ func open(id: String) -> void:
 
 func act(action: String) -> void:
 	Sound.play("click")
+	# Nothing on this screen does what it says.
+	if feigned:
+		feigned.press()
+		return
 	var command := action.get_slice(":", 0)
 	var argument := action.get_slice(":", 1) if ":" in action else ""
 	if _progress(command, argument, action):
@@ -398,6 +405,8 @@ func _bank() -> void:
 
 
 func back() -> void:
+	if feigned:
+		return
 	if is_instance_valid(story):
 		story.finish()
 		return
@@ -664,6 +673,7 @@ func _start(saved: Dictionary, fresh := false) -> void:
 	_revived = saved.get("revived", false) or run.mode in ["arena", "endless"]
 	run.revived = _revived
 	run.finished.connect(_on_finished)
+	run.feigned.connect(_on_feigned)
 	run.pause_requested.connect(pause)
 	run.interact.connect(_on_interact)
 	services.run = run
@@ -753,6 +763,37 @@ func _on_finished(won: bool) -> void:
 	open("RunVictory" if won else "RunDefeat")
 
 
+## The guard has only played dead. The same screen, with true numbers; nothing is counted, paid or
+## written, and the saved run stays as it was.
+func _on_feigned(known: bool) -> void:
+	Sound.mood("victory")
+	_result = run.stats()
+	_result["won"] = true
+	_result["essence"] += run.heart_essence()
+	run.set_active(false)
+	Sound.muffle(false)
+	stack.clear()
+	open("RunVictory")
+	feigned = FalseEnd.new()
+	feigned.app = self
+	feigned.known = known
+	feigned.over.connect(_on_unmasked)
+	add_child(feigned)
+
+
+func _on_unmasked() -> void:
+	_drop_feigned()
+	_result = {}
+	resume()
+	run.finale.unmasked()
+
+
+func _drop_feigned() -> void:
+	if feigned:
+		feigned.queue_free()
+		feigned = null
+
+
 func _on_rewarded() -> void:
 	match _ad:
 		"revive":
@@ -787,6 +828,7 @@ func _revive() -> void:
 
 
 func _end_run() -> void:
+	_drop_feigned()
 	if run:
 		run.queue_free()
 		run = null
@@ -812,7 +854,8 @@ func _values() -> Dictionary:
 
 
 func _show() -> void:
-	if stack.is_empty():
+	# The screen of a feigned victory stands as it is, whatever else asks for a new one.
+	if stack.is_empty() or feigned:
 		return
 	# The run counts once, when its statistics appear.
 	if current() == "RunStats" and _result.has("won") and not _result.has("saved"):

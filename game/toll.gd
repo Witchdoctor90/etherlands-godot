@@ -10,6 +10,8 @@ const STUB := 112.0
 const THROWS := 5
 
 var form := 2
+## Asked for how full his bar is on the screen, which is not the same as his health.
+var bar := Callable()
 ## How often the stub is thrown.
 var thrown := THROWS
 ## Sweeps: [moment the warning begins, moment it moves, moment it is across, from y, to y, layout].
@@ -44,7 +46,7 @@ func length() -> float:
 
 
 func share() -> float:
-	return clampf(guard.hp / guard.max_hp, 0.0, 0.78) if guard else 0.6
+	return clampf(bar.call() if bar.is_valid() else guard.hp / guard.max_hp, 0.0, 0.78) if guard else 0.6
 
 
 func _sweep_at(at: float) -> int:

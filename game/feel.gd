@@ -70,6 +70,8 @@ func camera(delta: float, camera_node: Camera2D, hero: Node2D, moving: bool) -> 
 	if run.finale:
 		# The guard is as tall as the hall: the view stays with both, and hardly follows the hero.
 		wanted = Vector2(lerpf(240.0, hero.position.x, 0.3), clampf(hero.position.y * 0.3 + 68.0, 92.0, 141.0)) - hero.position
+		if run.finale.focus != Vector2.INF:
+			wanted = run.finale.focus - hero.position
 	_lead = _lead.lerp(wanted, minf(delta * 4.0, 1.0))
 	camera_node.position = _lead
 	_kick = _kick.move_toward(Vector2.ZERO, delta * KICK_RETURN)

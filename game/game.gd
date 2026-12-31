@@ -2,6 +2,8 @@ extends Node2D
 ## The run: five floors of two stages; rooms with fights, services and bosses.
 
 signal finished(won: bool)
+## The guard plays dead: the screen of a victory, without one.
+signal feigned(known: bool)
 signal pause_requested
 signal interact(kind: String)
 
@@ -1751,12 +1753,17 @@ func leads_to_heart() -> bool:
 	return stage == 2 and floor_number == FLOORS and mode == ""
 
 
+## What the guard is worth.
+func heart_essence() -> int:
+	return Altar.room_essence("boss", difficulty) * 2
+
+
 ## The guard is gone, and the run is won.
 func finish_heart() -> void:
 	bosses_slain += 1
 	kills += 1
 	xp += 80
-	essence += Altar.room_essence("boss", difficulty) * 2
+	essence += heart_essence()
 	cells[at]["cleared"] = true
 	coins += spoils["coins"]
 	_done = true

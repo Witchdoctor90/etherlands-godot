@@ -149,6 +149,9 @@ func _bar(at: Vector2, sprite: String, ratio: float, times := 2.0) -> void:
 	# The bar of a boss begins after its skull.
 	var start := 10.0 if sprite == "ui-bar-boss2" else 2.0
 	var cut := start + ceilf((wide - 2 - start) * clampf(ratio, 0, 1))
+	if ratio <= 0.0:
+		# Not a drop is left at its beginning either.
+		cut = start - 1
 	var part := func(from: AtlasTexture, left: float, take: float, x: float, shown: float) -> void:
 		draw_texture_rect_region(from.atlas, Rect2(at + Vector2(x, 0) * times, Vector2(shown, high) * times),
 			Rect2(from.region.position + Vector2(left, 0), Vector2(take, high)))
@@ -366,7 +369,7 @@ func _edge(at: Vector2, inside: Rect2) -> Vector2:
 func _draw() -> void:
 	if not run:
 		return
-	if run.finale and run.finale.hides_hud:
+	if run.finale and (run.finale.hides_hud or run.finale.quiet):
 		if talking():
 			_draw_talk()
 		return
@@ -439,7 +442,7 @@ func _draw() -> void:
 		var title: String = boss.title
 		_words(Vector2((size.x - _width(title, 10)) / 2, 15), title, 10, Color("ffb8ec"))
 		if not (run.finale and run.finale.bar_taken()):
-			_bar(Vector2((size.x - 144) / 2, 18), "ui-bar-boss2", maxf(boss.hp, 0) / boss.max_hp)
+			_bar(Vector2((size.x - 144) / 2, 18), "ui-bar-boss2", run.finale.bar_share() if run.finale else maxf(boss.hp, 0) / boss.max_hp)
 	if run.combo >= 2:
 		var text := "x%d COMBO" % run.combo
 		var left: float = size.x - 58 - _width(text, 12)
@@ -484,7 +487,7 @@ func _draw() -> void:
 func _draw_talk() -> void:
 	var wide := 300.0
 	var area := Rect2((size.x - wide) / 2, size.y - 68 if run.inspected().is_empty() else 66.0, wide, 46)
-	if run.finale and not run.finale.hides_hud and not run.finale._world:
+	if run.finale and not run.finale.hides_hud and not run.finale.quiet and not run.finale._world:
 		# In his fight the words keep off the floor, where the hero has to be seen.
 		area.position.y = 36.0
 	area.position.x = _beside_dash(area)

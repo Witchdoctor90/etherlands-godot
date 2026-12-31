@@ -55,6 +55,7 @@ func _go() -> void:
 	_save.data["tutorial_seen"] = true
 	_save.data["runs"] = 20
 	_save.data.erase("guard")
+	_words_can_be_read()
 	_blows_leave_room()
 	_curtains_judge()
 	_rules_can_be_kept()
@@ -64,6 +65,30 @@ func _go() -> void:
 	await _defeat()
 	print("finale: errors=%d" % _errors)
 	quit(_errors)
+
+
+## Short lines, several for each moment, and none that comes apart beyond reading.
+func _words_can_be_read() -> void:
+	var words: GDScript = load("res://game/guard_words.gd")
+	for table: Dictionary in [words.WORDS, words.SERAPH]:
+		for moment: String in table:
+			for lines: Array in table[moment]:
+				for line: String in lines:
+					_check(line.length() <= words.LONGEST, "too long: " + line)
+	for moment: String in words.WORDS:
+		_check(words.WORDS[moment].size() >= 2, "one way to say " + moment)
+	for kind: String in words.BARKS:
+		for line: String in words.BARKS[kind]:
+			_check(line.length() <= words.LONGEST, "too long: " + line)
+			for i in 20:
+				_check(absi(words.slur(line, 4).length() - line.length()) <= 4, "unreadable: " + line)
+	_check(words.slur("remember", 2) == "remember", "his first voice is whole")
+	var last := {}
+	var before: Variant = null
+	for i in 20:
+		var now: Variant = words.pick([1, 2, 3], "x", last)
+		_check(now != before, "said twice in a row")
+		before = now
 
 
 ## From wherever the hero stands when a wide blow is announced there is a place to reach.
@@ -195,7 +220,14 @@ func _first_meeting() -> void:
 	run.checkpoint()
 	run.second_life = true
 	run.finale._world.done = true
-	await _until(func() -> bool: return _app.current() == "RunDefeat", 12, "burnt")
+	await _until(func() -> bool: return run.finale._aloof, 3, "he waits")
+	var untouched: float = run.finale.guard.hp
+	run.finale.guard.hit(500.0, Vector2.ZERO)
+	run._hero.position = run.finale.guard.position + Vector2(0, 30)
+	await _frames(40)
+	_check(run.finale.guard.hp == untouched and run._hero.position.distance_to(run.finale.guard.position) > 40, "nothing touches him")
+	await _until(func() -> bool: return _app.current() == "RunDefeat", 20, "burnt")
+	_check(not run.finale.unveiled, "there was no fight without the gift")
 	_check(run.finale.burning and _app._revived, "nothing is offered to the burnt")
 	_check(int(_save.data.get("wins", 0)) == 0, "no victory yet")
 	_check(_finale.seraph_waits(), "the seraph has a reason to come")
@@ -227,7 +259,9 @@ func _fight() -> void:
 	var final: Node = run.finale
 	final._world.done = true
 	var guard: Node2D = final.guard
-	await _until(func() -> bool: return not guard.staged, 12, "the fight begins")
+	await _until(func() -> bool: return not guard.staged, 35, "the fight begins")
+	_check(_finale.seen("blow"), "after the blow of the scenes")
+	_check(final.bar_share() == 1.0, "his bar is full")
 	_check(hero.is_alive() and hero.hp == hero.max_hp, "the gift holds the first blow and heals")
 	var before: float = guard.hp
 	guard.hit(50.0, Vector2.ZERO)
@@ -263,13 +297,32 @@ func _fight() -> void:
 	await _until(func() -> bool: return final._world == null and not guard.staged, 40, "and the fall in the hall")
 	_check(final.hud == "" and not run._controls.hub and not final.hides_hud, "the HUD is whole again")
 	guard.hp = guard.floor_hp
-	await _until(func() -> bool: return not final._cards.is_empty(), 8, "cards of a victory")
-	_check(_app.current() == "" and guard.staged, "which is none")
-	await _until(func() -> bool: return guard.phase == 4 and not guard.staged, 45, "the last form")
+	await _frames(2)
+	_check(final.bar_share() < 0.01, "his bar is empty")
+	var saved: Dictionary = load("res://game/run_save.gd").read()
+	var purse := [int(_save.data.get("wins", 0)), int(_save.data["essence"]), int(_save.data["runs"]), run.essence, run.bosses_slain]
+	await _until(func() -> bool: return _app.current() == "RunVictory", 8, "the screen of a victory")
+	_check(_app.feigned != null and guard.staged, "which is none")
+	# Nothing on it leads anywhere: not the way back, not a phone call, not the button.
+	_app._go_back()
+	_app._notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	_check(_app.current() == "RunVictory" and _app.feigned.wrong < 0, "it stands")
+	_app.act("RunStats")
+	_check(_app.current() == "RunVictory" and _app.feigned.wrong >= 0, "Continue only wakes him")
+	await _until(func() -> bool: return _app.feigned == null, 12, "he climbs out")
+	_check(_app.current() == "" and run.process_mode != Node.PROCESS_MODE_DISABLED and _app.result.is_empty(), "the run goes on")
+	_check([int(_save.data.get("wins", 0)), int(_save.data["essence"]), int(_save.data["runs"]), run.essence, run.bosses_slain] == purse, "nothing was counted or paid")
+	var after: Dictionary = load("res://game/run_save.gd").read()
+	_check(not after.has("result") and after.get("run_id", "") == saved.get("run_id", "-"), "the saved run is still a run")
+	await _until(func() -> bool: return guard.phase == 4 and not guard.staged, 12, "the last form")
+	_check(final.bar_share() > 0.95, "his bar is full again")
 	_check(not run._room.pits.is_empty() and not run._room.pit(hero.position), "the floor has holes, the hero is not in one")
 	await _frames(400)
 	guard.hp = guard.floor_hp
-	await _until(func() -> bool: return _app.current() == "RunVictory", 40, "the victory")
+	await _until(func() -> bool: return is_instance_valid(final._man), 8, "someone small is left of him")
+	_check(not guard.visible, "and nothing of the monster")
+	await _until(func() -> bool: return _app.current() == "RunVictory", 50, "the victory")
+	_check(_app.feigned == null, "a true one")
 	_app.act("RunStats")
 	_check(int(_save.data["wins"]) == 1 and int(_finale.memory()["won"]) == 1, "counted once")
 	_app.open_menu()
@@ -280,7 +333,7 @@ func _defeat() -> void:
 	var run := _to_heart()
 	var final: Node = run.finale
 	final._world.done = true
-	await _until(func() -> bool: return not final.guard.staged, 12, "again")
+	await _until(func() -> bool: return not final.guard.staged, 20, "again")
 	_kept = false
 	final._walked = [Vector2(100, 100), Vector2(200, 200)]
 	run._hero.hp = 0.0

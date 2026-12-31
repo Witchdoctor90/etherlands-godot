@@ -12,6 +12,8 @@ const Corridor := preload("res://game/corridor.gd")
 const SideWorld := preload("res://game/side_world.gd")
 const FallWorld := preload("res://game/fall_world.gd")
 const Meta := preload("res://game/meta.gd")
+const Words := preload("res://game/guard_words.gd")
+const ASH := preload("res://shaders/ash.gdshader")
 const FONT := preload("res://assets/fonts/pixelify-sans-latin-700-normal.woff2")
 
 const HEALTH := 1.65
@@ -74,18 +76,34 @@ var _splicing := false
 var _scene: Array = []
 var _scene_time := 0.0
 var _scene_loop := false
-var _cards: Array = []
-var _picked := -1
-var _cards_time := 0.0
+## What is due in the scene on show, by its own time: [moment, what].
+var _due: Array = []
+var _quake := 0.0
 var _frame_time := -1.0
 var _frame_kind := ""
 var _flash := 0.0
 var _flash_color := Color.WHITE
 var _dark := 0.0
+## How fast the dark goes, a second.
+var _dawn := 0.0
 var _rewinding := -1.0
 var _shade: AnimatedSprite2D
-var _phase := 0
 var _time := 0.0
+## Where the view rests while a scene wants it; INF leaves it to the fight.
+var focus := Vector2.INF
+## Only the words are left of the HUD, and only the stick of the controls.
+var quiet := false
+## His bar filling up again, 0 to 1; below 0 it only shows his health.
+var _refill := -1.0
+## Nothing reaches him: what flies at him goes out, and whoever walks at him is put back.
+var _aloof := false
+var _put_back := 0.0
+## What has been said in this fight already.
+var _told: Array[String] = []
+## A line without a face or a box: [words, how long it has been up].
+var _bark: Array = []
+var _bark_wait := 9.0
+var _health := 0.0
 
 
 # --- memory of the tries ---
@@ -137,7 +155,7 @@ func begin(of: Node) -> void:
 	_arena.position = Vector2(0, -64)
 	run._room.add_child(_arena)
 	_dress_hall(1)
-	SpriteLibrary.warm(Guard.sheets_of(1) + ["boss-final-shield", "fx-final-open", "fx-final-gift", "scene-arena-gvard-2"])
+	SpriteLibrary.warm(Guard.sheets_of(1) + [POWER[0], POWER[1], POWER[2], "scene-arena-gvard-2"])
 	memory()["tries"] = int(memory().get("tries", 0)) + 1
 	run._hero.position = Vector2(240, 244)
 	_place_guard()
@@ -216,11 +234,20 @@ func step(delta: float) -> bool:
 	_time += delta
 	_flash = maxf(_flash - delta, 0.0)
 	hud_time += delta
+	_quake = maxf(_quake - delta, 0.0)
+	_dark = clampf(_dark - _dawn * delta, 0.0, 1.0)
+	if _dark == 0.0:
+		_dawn = 0.0
+	_step_words(delta)
+	_step_man(delta)
+	_step_refill(delta)
+	if _aloof:
+		_keep_off(delta)
 	_view.queue_redraw()
 	run._controls.visible = not hides_hud
-	run._bag.visible = not hides_hud and _world == null
+	run._bag.visible = not hides_hud and not quiet and _world == null
 	run._buffs.visible = run._bag.visible
-	if hides_hud or _world:
+	if hides_hud or quiet or _world:
 		run.hints.line = ""
 	run._controls.queue_redraw()
 	if _frame_time >= 0:
@@ -256,7 +283,10 @@ func _step_beats(delta: float) -> bool:
 	_beat_left -= delta
 	_beat_time += delta
 	_scene_time += delta
-	_cards_time += delta
+	for row: Array in _due.duplicate():
+		if _scene_time >= row[0]:
+			_due.erase(row)
+			row[1].call()
 	if not frozen:
 		_step_blows(delta)
 	if _beat_left <= 0:
@@ -270,7 +300,146 @@ func _beat_of(seconds: float, enter := Callable(), frozen := false) -> Array:
 
 
 func say(face: String, words: Array, who := NAME) -> void:
+	# What is left of him at the end speaks whole words again.
+	if who == NAME and guard and not is_instance_valid(_man):
+		words = words.map(func(line: String) -> String: return Words.slur(line, guard.phase))
+	_bark.clear()
 	run._hud.say(words.map(func(line: String) -> Array: return [face, who, line]))
+
+
+## One of the things he says at such a moment. The first time ever it is said to the face; later it
+## is often only muttered, and not each time.
+func _speak(moment: String, face := "") -> void:
+	var fresh := not seen(moment)
+	see(moment)
+	if moment in _told and randf() > 0.3 or run._hud.talking() and not fresh:
+		return
+	_told.append(moment)
+	var words: Array = _pick(Words.WORDS[moment], moment)
+	if fresh or words.size() > 1 or face != "":
+		say(_face() if face == "" else face, words)
+	else:
+		_mutter(words[0])
+
+
+func _pick(from: Array, key: String) -> Variant:
+	if not memory().has("said"):
+		memory()["said"] = {}
+	return Words.pick(from, key, memory()["said"])
+
+
+func _seraph(moment: String) -> void:
+	say("por-myst-seraph", _pick(Words.SERAPH[moment], "seraph " + moment), SERAPH)
+
+
+# --- what he mutters ---
+
+func _mutter(line: String) -> void:
+	_bark = [Words.slur(line, guard.phase), 0.0]
+	_bark_wait = randf_range(11.0, 18.0)
+	Sound.play("guardwhisper")
+
+
+func _bark_of(kind: String) -> void:
+	_mutter(_pick(Words.BARKS[kind], kind))
+
+
+## How long a muttered line stays.
+static func bark_long(line: String) -> float:
+	return 1.5 + line.length() / 15.0
+
+
+## Silence is not left alone for long, and a hero who bleeds is noticed.
+func _step_words(delta: float) -> void:
+	if not _bark.is_empty():
+		_bark[1] += delta
+		if _bark[1] > bark_long(_bark[0]) or run._hud.talking():
+			_bark.clear()
+	var hero: Node2D = run._hero
+	var lost: float = _health - hero.hp
+	_health = hero.hp
+	_bark_wait -= delta
+	if not _bark.is_empty() or run._hud.talking() or not hero.is_alive() or hides_hud:
+		return
+	if _world:
+		if _bark_wait <= 0:
+			_bark_of("corridor" if _world is Corridor else "fall" if _world is FallWorld else "side")
+			_bark_wait = 6.0
+	elif guard.staged or not unveiled:
+		return
+	elif lost > 0 and _bark_wait < 7.0 and randf() < 0.35:
+		_bark_of("low" if hero.hp < hero.max_hp * 0.3 else "hurt")
+	elif _bark_wait <= 0:
+		_bark_of("form %d" % guard.phase)
+
+
+## Under his bar, each letter on its own feet.
+func _draw_bark() -> void:
+	var line: String = _bark[0]
+	var age: float = _bark[1]
+	var fade := clampf((bark_long(line) - age) * 2.5, 0.0, 1.0)
+	var at := Vector2((_view.size.x - FONT.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x) / 2.0, 30.0 if _world else 46.0)
+	var restless: float = 0.5 + 0.4 * guard.phase
+	for i in mini(int(age * 26.0), line.length()):
+		var letter := line[i]
+		var off: Vector2 = Vector2(sin(_time * 7.0 + i * 2.3), cos(_time * 9.0 + i * 1.7)) * restless * 0.5
+		_view.draw_string_outline(FONT, at + off, letter, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, 4, Color(0.04, 0.03, 0.09, fade))
+		_view.draw_string(FONT, at + off, letter, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(1.0, 0.72, 0.86, fade))
+		at.x += FONT.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+
+
+# --- his bar ---
+
+## How full his bar is on the screen. Three forms empty it to the last drop: it lies as he does. In
+## the fourth it is full once more, and that time it is true.
+func bar_share() -> float:
+	if _refill >= 0:
+		return ceilf(_refill * 7.0) / 7.0
+	if guard.phase >= 3 and guard.spent():
+		return 0.0
+	var share: float = guard.hp / guard.max_hp
+	if guard.phase < 4:
+		return clampf(inverse_lerp(FORMS[2], 1.0, share), 0.0, 1.0)
+	return clampf(share / FORMS[2], 0.0, 1.0)
+
+
+## It fills by jerks, a heartbeat each.
+func _step_refill(delta: float) -> void:
+	if _refill < 0:
+		return
+	var before := ceilf(_refill * 7.0)
+	_refill += delta / 2.1
+	if ceilf(_refill * 7.0) > before:
+		Sound.play("heartbeat")
+	if _refill >= 1.0:
+		_refill = -1.0 if guard.phase == 4 else 0.999
+
+
+# --- nothing reaches him ---
+
+func _keep_off(delta: float) -> void:
+	var hero: Node2D = run._hero
+	var chest := guard.position + Vector2(0, -44)
+	for shot: Node2D in run._shots.duplicate():
+		if shot.position.distance_to(chest) < 58 or shot.position.distance_to(guard.position) < 34:
+			run._shots.erase(shot)
+			run.effect("fx-part-burst-shield", shot.position).scale = Vector2.ONE * 0.6
+			Sound.play("block")
+			shot.queue_free()
+			_refuse()
+	_put_back -= delta
+	if _put_back <= 0 and hero.is_alive() and hero.position.distance_to(guard.position) < 62:
+		_put_back = 0.5
+		hero.break_dash()
+		hero.glide(guard.position.direction_to(hero.position) * 56.0, 0.22)
+		run.effect("fx-part-burst-shield", hero.position.lerp(guard.position, 0.35) + Vector2(0, -16))
+		Sound.play("block")
+		_refuse()
+
+
+func _refuse() -> void:
+	if _bark.is_empty() and not run._hud.talking():
+		_mutter((_pick(Words.WORDS["untouched"], "untouched") as Array)[0])
 
 
 func _step_fight(delta: float) -> void:
@@ -341,13 +510,14 @@ func _rule(rule: Node2D) -> Node2D:
 
 func _downhill() -> void:
 	guard._until(_rule(Slope.new()).length())
+	_speak("downhill")
 
 
 func _twelve() -> void:
 	var dial := Dial.new()
 	# The first time the hands only go forward: one thing to learn at a time.
 	dial.backwards = seen("twelve")
-	see("twelve")
+	_speak("twelve")
 	guard.settle(Dial.CENTRE)
 	guard._until(_rule(dial).length() + 1.2)
 
@@ -355,11 +525,10 @@ func _twelve() -> void:
 func _toll() -> void:
 	var toll := Toll.new()
 	toll.form = guard.phase
+	toll.bar = bar_share
 	guard._until(_rule(toll).length() + 0.4)
 	toll.z_index = 6
-	if not seen("toll"):
-		see("toll")
-		say(_face(), ["You are so proud of what you took from me. Stand in it."])
+	_speak("toll")
 
 
 ## True while he has his own bar in his hands: the HUD has none to show.
@@ -409,10 +578,10 @@ func _trick(what: String) -> void:
 			run.feel.shake(0.4, 5.0)
 			run.effect("fx-wall-slam", guard.position + Vector2(44 if guard.position.x > 240 else -44, -40)).scale = Vector2.ONE * 3.0
 			Sound.play("explosion")
-			if not seen("slam"):
-				see("slam")
-				say(_face(), ["...Too hard."])
-		_: _hang(what.get_slice(":", 1))
+			_speak("slam")
+		_:
+			_hang(what.get_slice(":", 1))
+			_speak(what.get_slice(":", 1))
 
 
 # --- time runs back ---
@@ -436,9 +605,7 @@ func _begin_rewind() -> void:
 	_rewinding = 0.0
 	Sound.play("timestop")
 	run._controls.release()
-	if not seen("rewind"):
-		see("rewind")
-		say("por-boss-final-p2" if guard.phase == 2 else "por-boss-final-p4", ["Time obeys me. Go back. Do it again.", "I know every step you took."])
+	_speak("rewind")
 
 
 func _step_rewind(delta: float) -> void:
@@ -523,9 +690,8 @@ func _begin_recall() -> void:
 	_marks.append(run._hero.position)
 	_marks_time = 0.0
 	Sound.play("curse")
-	if old and not seen("recall"):
-		see("recall")
-		say(_face(), ["You stood here. And here. I remember it all."])
+	if old:
+		_speak("recall")
 
 
 func _step_marks(delta: float) -> void:
@@ -550,46 +716,112 @@ func _face() -> String:
 
 # --- scenes of the fight ---
 
-## The first blow. Without the gift it is also the last one.
+## The blow. No one is meant to live through it: without the gift it is all there is of him, with it
+## the light holds once and is spent.
 func _opening() -> void:
 	run.screen_fx.wipe("fx-tr-iris", false, 0.4)
-	var tries := int(memory().get("tries", 1))
+	_aloof = true
+	_health = run._hero.hp
 	if not gifted():
-		_play([_beat_of(1.5), _beat_of(0.72, func() -> void:
-			guard.perform("boss-final-atk")
-			guard._sprite.flip_h = run._hero.position.x < guard.position.x
-			_overlay("fx-final-open", guard.position, guard._sprite.flip_h)
-			Sound.play("bosswarn")), _beat_of(0.5, _burn), _beat_of(600.0)])
+		var again := seen("burnt")
+		_play([_beat_of(0.9), _beat_of(2.6 if again else 3.8, func() -> void:
+			say("por-boss-final", _pick(Words.WORDS["burnt again" if again else "first"], "first"))
+			guard.perform("boss-final-count"))]
+			+ _strikes([0, 1], again)
+			+ [_beat_of(0.16, func() -> void:
+				_end_scene()
+				hides_hud = true
+				_dark = 1.0
+				_burst_light(Color.WHITE, 0.16), true),
+			# White, black, and nothing at all.
+			_beat_of(1.5, func() -> void: Sound.muffle(true), true),
+			_beat_of(1.1, _burn), _beat_of(600.0, func() -> void: say("por-boss-final", _pick(Words.WORDS["ash"], "ash")))])
 		return
-	_play([_beat_of(0.7), _beat_of(0.6, func() -> void:
-		guard.perform("boss-final-shield")
-		guard._sprite.flip_h = run._hero.position.x < guard.position.x
-		_dome()
-		Sound.play("shield")), _beat_of(1.0, func() -> void:
-		_burst_light(Color.WHITE, 0.35)
-		run.feel.shake(0.5, 5.0)
-		# His light also closes the wounds of the way here: this fight is met whole.
-		run._hero.hp = run._hero.max_hp
-		run._hero.energy = run._hero.max_energy
-		run.screen_fx.flash("fx-flash-heal")
-		Sound.play("explosion"))])
-	if tries <= 2 or not seen("gift"):
-		see("gift")
-		_play([_beat_of(1.2, func() -> void: say("por-boss-final-surprise", ["You should be ash.", "...His light. So he still hides behind others."])),
-			_beat_of(1.6, _begin_fight)])
+	if not seen("blow"):
+		_play([_beat_of(1.0), _beat_of(2.4, func() -> void: say("por-boss-final", _pick(Words.WORDS["burnt again"], "first")))]
+			+ _strikes([0, 1, 2, 3, 4, 5, 6], false)
+			+ [_beat_of(1.3, _stand_after),
+			_beat_of(6.4, func() -> void: say("por-boss-final-surprise", _pick(Words.WORDS["greeting"], "greeting"))),
+			_beat_of(0.1, _begin_fight)])
 	else:
-		_play(_full_stops(tries))
+		_play([_beat_of(0.6)] + _strikes([1, 2], true) + [_beat_of(0.5, _stand_after)] + _full_stops(int(memory().get("tries", 1))))
+	see("blow")
+
+
+## The hall again, and the hero in it, whole: the light also closes the wounds of the way here.
+func _stand_after() -> void:
+	_end_scene()
+	_dome()
+	_burst_light(Color.WHITE, 0.35)
+	run.feel.shake(0.5, 5.0)
+	run._hero.hp = run._hero.max_hp
+	run._hero.energy = run._hero.max_energy
+	_health = run._hero.hp
+	run.screen_fx.flash("fx-flash-heal")
+	Sound.play("shield")
+	SpriteLibrary.forget()
+	SpriteLibrary.warm(Guard.sheets_of(1) + ["scene-arena-gvard-2"])
+
+
+const POWER: Array[String] = ["scene-final-power-1-windup", "scene-final-power-2-strike", "scene-final-power-3-dome", "scene-final-power-4-pause",
+	"scene-final-power-5-windup2", "scene-final-power-6-strike2", "scene-final-power-7-after"]
+## How long each stays past its last frame, and how long it lasts for someone who knows it.
+const LINGER: Array[float] = [0.0, 0.0, 1.0, 1.5, 0.2, 0.35, 1.6]
+const BRIEF: Array[float] = [0.7, 1.3, 1.15, 0.0, 0.0, 0.0, 0.0]
+
+
+## The pictures of the blow, one after another. Those already known are short, and a tap ends them.
+func _strikes(which: Array, known: bool) -> Array:
+	var beats := []
+	for i: int in which:
+		var data := SpriteLibrary.entry(POWER[i])
+		var long: float = float(data["frames"]) / float(data["fps"]) + LINGER[i]
+		beats.append(_beat_of(BRIEF[i] if known else long, _strike_of_power.bind(i, known), true) + ["known" if known else ""])
+	return beats
+
+
+func _strike_of_power(i: int, known: bool) -> void:
+	_show_scene(POWER[i], false, i in [2, 6])
+	SpriteLibrary.warm(POWER.slice(i + 1, i + 3))
+	match i:
+		0:
+			Sound.play("guardrise")
+		1:
+			Sound.play("bosswarn")
+			_due = [[0.42, func() -> void:
+				Sound.play("guardstrike")
+				Sound.play("explosion")
+				_quake = 1.1]]
+		2:
+			Sound.play("shield")
+			_quake = 0.8
+			if not known:
+				_seraph("dome")
+		3:
+			Sound.play("guardbreath")
+			say("por-boss-final-surprise", _pick(Words.WORDS["held"], "held"))
+		4:
+			Sound.play("riftbreak")
+			run._hud.hush()
+		5:
+			Sound.play("bosswarn")
+			_due = [[0.2, func() -> void:
+				Sound.play("guardstrike")
+				Sound.play("explosion")
+				_quake = 1.0]]
+		6:
+			Sound.play("voidwind")
+			_seraph("after")
 
 
 ## He greets whoever comes back word by word, and every full stop is a blow. The last line is cut off
 ## by the first true one: nobody is safe here because someone is talking.
 func _full_stops(tries: int) -> Array:
-	var words: Array = [["You.", "Came.", "Back."], ["Again.", "And.", "Again."], ["Try.", "Number.", "%d." % tries]][tries % 3]
-	var rest := ["And I was going to let you finish read-", "And you did not even see my face the last ti-", "And you still do not know what comes aft-",
-		"And this time you should mind the scr-", "And the last time I almost felt someth-"][clampi(int(memory().get("fell", 0)), 0, 4)] as String
-	if int(memory().get("won", 0)) > 0:
-		words = ["You.", "Ended.", "Me."]
-		rest = "And the Heart did not let me stay end-"
+	var words: Array = (_pick(Words.STOPS, "stops") as Array).map(func(word: String) -> String: return word % tries if "%" in word else word)
+	var rest: String = Words.CUT_OFF[clampi(int(memory().get("fell", 0)), 0, 4)]
+	if int(memory().get("won", 0)) > 0 and randf() < 0.5:
+		words = Words.STOPS_WON
+		rest = Words.CUT_OFF_WON
 	var beats := [_beat_of(0.25, func() -> void: guard.perform("boss-final-count"))]
 	var said := ""
 	for i in 3:
@@ -622,11 +854,12 @@ func _full_stop(said: String, i: int) -> void:
 
 func _burn() -> void:
 	burning = true
+	hides_hud = false
+	_dawn = 1.6
+	see("burnt")
 	var hero: Node2D = run._hero
-	_burst_light(Color(1.0, 0.85, 0.7), 0.6)
-	run.feel.shake(0.8, 7.0)
-	Sound.play("explosion")
-	Sound.play("fireball")
+	hero.hide()
+	Sound.play("voidwind")
 	run.effect("fx-part-burst-feathers", hero.position + Vector2(0, -14))
 	run._lay("dec-body-ash", hero.position)
 	memory()["met"] = true
@@ -636,13 +869,6 @@ func _burn() -> void:
 	hero._shield_left = 0.0
 	hero.hp = 0.0
 	hero._fall_if_spent()
-
-
-func _overlay(sprite: String, at: Vector2, mirror: bool) -> void:
-	var over: AnimatedSprite2D = run.effect(sprite, at)
-	over.offset.y = Guard.SOLES - SpriteLibrary.frame(sprite).get_height() / 2.0
-	over.flip_h = mirror
-	over.z_index = 2
 
 
 func _dome() -> void:
@@ -659,6 +885,7 @@ func _burst_light(color: Color, seconds: float) -> void:
 
 func _begin_fight() -> void:
 	unveiled = true
+	_aloof = false
 	guard.staged = false
 	guard.halt()
 	run._hud.banner("ui-hud-warning")
@@ -668,7 +895,7 @@ func _begin_fight() -> void:
 
 ## The hall stands, nothing hurts, and the guard changes. "turn" is how far into the change the hall
 ## itself is changed with him.
-func _change(sprite: String, seconds: float, form: int, lines: Array, then := Callable()) -> void:
+func _change(sprite: String, seconds: float, form: int, moment: String, then := Callable()) -> void:
 	guard.staged = true
 	guard.halt()
 	clear()
@@ -686,20 +913,17 @@ func _change(sprite: String, seconds: float, form: int, lines: Array, then := Ca
 			# The sheets of the form behind are let go of: each is a heavy one.
 			SpriteLibrary.forget()
 			guard.floor_hp = guard.max_hp * FORMS[form - 1] if form < 4 else 1.0
-			if not lines.is_empty():
-				say(_face(), lines)),
+			_speak(moment, _face())),
 		_beat_of(0.7, then)])
 
 
 func _to_second() -> void:
-	_change("boss-final-cut12", 1.75, 2, ["You cracked it. I built this face to be loved."] if not seen("p2") else [], func() -> void:
-		see("p2")
+	_change("boss-final-cut12", 1.75, 2, "p2", func() -> void:
 		_resume(["boss-final-cut23", "scene-arena-gvard-3"] + Guard.sheets_of(3)))
 
 
 func _to_third() -> void:
-	_change("boss-final-cut23", 3.4, 3, ["Look, then. This is what the Heart left of me."] if not seen("p3") else [], func() -> void:
-		see("p3")
+	_change("boss-final-cut23", 3.4, 3, "p3", func() -> void:
 		_resume(["scene-dim-smash", "scene-dim-smash-hero-" + run._hero.id]))
 
 
@@ -722,9 +946,7 @@ func _begin_squeeze() -> void:
 		guard.act("blink")
 		run.effect("room-dim-portal-in", run._hero.position + Vector2(0, -30))
 		Sound.play("teleport")
-		if not seen("squeeze"):
-			see("squeeze")
-			say(_face(), ["Too much room for you here."])),
+		_speak("squeeze")),
 		_beat_of(0.35, func() -> void: _wipe("fx-mode-switch")),
 		_beat_of(0.35, func() -> void:
 			_arena.hide()
@@ -801,7 +1023,9 @@ func _begin_break() -> void:
 	_play([_beat_of(0.65, func() -> void:
 		guard.act("cut")
 		if not seen("break"):
-			say(_face(), ["You look at those little bars more than at me."])),
+			say(_face(), _pick(Words.WORDS["break"], "break"))
+		else:
+			_mutter((_pick(Words.WORDS["break"], "break") as Array)[0])),
 		_beat_of(1.1, func() -> void:
 			hud = "broken"
 			hud_time = 0.0
@@ -854,94 +1078,61 @@ func _to_hall() -> void:
 
 # --- the victory that is none ---
 
+## He dies as he will die, his bar is empty, and the screen of a victory comes up, the very same. The
+## app shows it and takes it down again (game/false_end.gd); the hall waits behind it.
 func _false_victory() -> void:
 	guard.staged = true
 	guard.halt()
 	clear()
-	run._hero.shield(30.0)
-	var known := seen("fake")
-	see("fake")
-	SpriteLibrary.warm(["fx-final-fakewin-hand", "fx-final-fakewin-peek", "ui-reward-common", "ui-reward-rare", "ui-reward-epic"]
-		+ range(1, 8).map(func(i: int) -> String: return POWER[i - 1]))
-	_play([_beat_of(1.5, func() -> void:
-		guard.perform("boss-final-break")
-		run.feel.stop(0.25)
-		_burst_light(Color.WHITE, 0.5)
-		Sound.play("bossfree")),
-		_beat_of(1.4, func() -> void:
-			guard.modulate.a = 0.0
+	run._hero.shield(60.0)
+	_bark.clear()
+	var known := seen("victory")
+	SpriteLibrary.warm(["boss-final-death", "boss-final-cut34", "scene-arena-gvard-4"])
+	_play([_beat_of(2.1, _die),
+		_beat_of(2.0, func() -> void:
+			guard.hide()
 			run._hud.banner("ui-hud-clear")
 			Sound.play("levelup")),
-		_beat_of(9.0 if not known else 1.6, func() -> void:
-			hides_hud = true
-			_cards = ["ui-reward-common", "ui-reward-rare", "ui-reward-epic"]
-			_picked = 1 if known else -1
-			_cards_time = 0.0
-			_dark = 0.6
-			run._controls.release(), true),
-		_beat_of(0.75, func() -> void:
-			if _picked < 0:
-				_picked = 1
-			_cards_time = 100.0
-			_burst_light(Color(1.0, 0.6, 0.9), 0.2)
-			Sound.play("explosion")
-			Sound.play("roar"), true),
-		_beat_of(1.0, func() -> void: _cards_time = 200.0, true),
-		_beat_of(0.0, func() -> void:
-			_cards.clear()
-			_dark = 0.0
-			hides_hud = false
-			guard.modulate.a = 1.0
-			_change("boss-final-cut34", 2.3, 4, ["No one wins here. I only let you look at it."] if not known else ["Did you reach for it again?"], _power))])
+		_beat_of(600.0, func() -> void:
+			see("victory")
+			run._controls.release()
+			run.feigned.emit(known), true)])
 
 
-const POWER: Array[String] = ["scene-final-power-1-windup", "scene-final-power-2-strike", "scene-final-power-3-dome", "scene-final-power-4-pause",
-	"scene-final-power-5-windup2", "scene-final-power-6-strike2", "scene-final-power-7-after"]
+func _die() -> void:
+	run.feel.stop(0.3)
+	guard.perform("boss-final-death")
+	# From the white of it on.
+	guard._sprite.set_frame_and_progress(3, 0.0)
+	_burst_light(Color.WHITE, 0.5)
+	Sound.play("bossfree")
+	Sound.play("guarddeath")
 
 
-## Two blows no one should live through: the gift holds the first, and breaks under the second.
-func _power() -> void:
-	guard.staged = true
-	if seen("power"):
-		_after_power()
-		return
-	see("power")
-	var beats := []
-	for i in POWER.size():
-		var data := SpriteLibrary.entry(POWER[i])
-		var long: float = float(data["frames"]) / float(data["fps"]) + [0.0, 0.0, 0.9, 0.5, 0.2, 0.25, 0.9][i]
-		beats.append(_beat_of(long, _strike_of_power.bind(i), true))
-	_play(beats + [_beat_of(0.0, _after_power, true)])
-
-
-func _strike_of_power(i: int) -> void:
-	_show_scene(POWER[i], false, i in [2, 6])
-	match i:
-		0, 4:
-			Sound.play("curse")
-		1, 5:
-			Sound.play("bosswarn")
-			get_tree().create_timer(0.62 if i == 1 else 0.2, false).timeout.connect(func() -> void:
-				Sound.play("explosion")
-				Sound.play("bossattack"))
-		2:
-			Sound.play("shield")
-			say("por-myst-seraph", ["Hold on. I am holding it."], SERAPH)
-		6:
-			say("por-myst-seraph", ["That was all I had. The rest is yours."], SERAPH)
+## He has climbed out: the hall again, and what he has left of it.
+func unmasked() -> void:
+	_beats.clear()
+	_beat = []
+	_dark = 1.0
+	_dawn = 2.2
+	guard.show()
+	guard.position = Vector2(240, 128)
+	_refill = 0.0
+	_change("boss-final-cut34", 2.3, 4, "p4 again" if seen("p4") else "p4", _after_power)
+	see("p4")
 
 
 func _after_power() -> void:
-	_end_scene()
 	guard.position = Vector2(240, 128)
 	# The long shield of the scenes ends here: only a moment to look round is left of it.
 	run._hero._shield_left = 1.6
+	_refill = -1.0
 	var holes: Array[Vector2i] = []
 	for cell: Array in Omen.masks()["holes"]:
 		holes.append(Vector2i(int(cell[0]), int(cell[1])))
 	run._room.open_pits(holes)
 	run._hero.position = run._room.free_near(Vector2(240, 214))
-	_resume(["boss-final-death", "scene-end-crystal"])
+	_resume(["boss-final-death", "scene-end-crystal"] + MANGLED.values())
 
 
 # --- he cuts the fight to pieces ---
@@ -956,7 +1147,7 @@ func _begin_splices() -> void:
 	run._hero.shield(1.2)
 	_play([_beat_of(1.1, func() -> void:
 		guard.act("cut")
-		say(_face(), ["You have seen all of it. Then see all of it."])),
+		say(_face(), _pick(Words.WORDS["splices"], "splices"))),
 		_beat_of(0.0, func() -> void: run._hud.hush())]
 		+ _splice(Vector2(240, 190), Vector2(122, 160), "boss-final-ridle", 1.95, func() -> void:
 			var slope := Slope.new()
@@ -971,6 +1162,7 @@ func _begin_splices() -> void:
 		+ _splice(Vector2(170, 190), Vector2(240, 128), "", 2.1, func() -> void:
 			var toll := Toll.new()
 			toll.form = 4
+			toll.bar = bar_share
 			toll.thrown = 1
 			_rule(toll).z_index = 6)
 		+ _splice(Vector2(240, 214), Vector2(240, 128), "boss-final-atk", 1.75, func() -> void:
@@ -981,7 +1173,7 @@ func _begin_splices() -> void:
 			_put_at(Vector2(240, 200), Vector2(240, 128))
 			guard._acting = ""
 			guard.open(3.2)
-			say("por-boss-final-tired", ["...Enough. Stand still."])),
+			say("por-boss-final-tired", _pick(Words.WORDS["spent"], "spent"))),
 		_beat_of(0.1, _end_splices)])
 
 
@@ -1023,30 +1215,195 @@ func _end_splices() -> void:
 
 # --- the end ---
 
+## What is left when the armour is gone: the broken one of the beginning, before the mask.
+const MANGLED := {"scream": "boss-final-mscream", "stagger": "boss-final-mstagger", "drag": "boss-final-mdrag", "knee": "boss-final-mknee",
+	"push": "boss-final-mpush", "crawl": "boss-final-mcrawl", "reach": "boss-final-mreach", "lie": "boss-final-mlie"}
+const BROKEN := "por-mangled"
+## The feet of these drawings stand this high over the foot of the canvas.
+const BARE_SOLES := 10.0
+## So close he comes, and so close a hand can reach him.
+const NEAR := 46.0
+var _man: AnimatedSprite2D
+## Pixels a second he makes towards the hero, and whether a hand was held out to him.
+var _pace := 0.0
+var _touched := false
+var _helper: AnimatedSprite2D
+## The light he lies in.
+var _pool: Array = []
+
+
+## The monster comes apart, and someone small is left standing in it. Nothing hurts any more; the
+## hero may walk, and may go to him. It ends by itself.
 func _fall() -> void:
 	guard.staged = true
 	guard.halt()
 	clear()
-	run._hero.shield(60.0)
-	run._controls.release()
-	unveiled = false
+	run._hero.shield(90.0)
+	_bark.clear()
 	memory()["won"] = int(memory().get("won", 0)) + 1
 	memory().erase("spots")
-	run.feel.stop(0.3)
-	Sound.play("bossfree")
-	_play([_beat_of(1.0, func() -> void: _burst_light(Color.WHITE, 0.4)),
-		_beat_of(4.6, func() -> void: say("por-boss-final-tired", ["Stop. It is... quiet."])),
-		_beat_of(5.6, func() -> void: say("por-boss-final-memory", ["There were two of us at the gate. I only wanted to hold it once."])),
-		_beat_of(2.7, func() -> void:
-			guard.perform("boss-final-death")
-			Sound.play("bosslight")),
-		_beat_of(0.6, func() -> void:
-			guard.hide()
-			_burst_light(Color.WHITE, 0.9)),
-		_beat_of(10.5, func() -> void:
+	var known := seen("fallen")
+	see("fallen")
+	var slow := 0.62 if known else 1.0
+	SpriteLibrary.warm(MANGLED.values() + ["scene-end-crystal", "npc-oph-idle"])
+	_play([_beat_of(1.05, _die),
+		_beat_of(1.5, _shed_all),
+		_beat_of(1.9 * slow, func() -> void:
+			unveiled = false
+			quiet = true
+			run._controls.release()
+			run._controls.hub = true
+			run._controls.set_action("")
+			# The hall grows small round the two of them.
+			var closer: float = run._camera.zoom.x * 1.5
+			run._camera.create_tween().tween_property(run._camera, "zoom", Vector2.ONE * closer, 2.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			_pose_man("stagger")),
+		_beat_of(3.6 * slow, func() -> void:
+			say(BROKEN, _pick(Words.WORDS["end face"], "end face"))
+			_pose_man("drag")
+			_pace = 15.0),
+		# He goes down the way he once got up.
+		_beat_of(1.25, func() -> void:
+			_pace = 0.0
+			_pose_man("knee", true)
+			Sound.play("guardbreath")),
+		_beat_of(1.25, func() -> void:
+			_pose_man("push", true)
+			Sound.play("bonebreak")),
+		_beat_of(3.4 * slow, func() -> void:
+			say(BROKEN, _pick(Words.WORDS["end gate"], "end gate"))
+			_pose_man("crawl")
+			_pace = 11.0),
+		_beat_of(3.0 * slow, func() -> void:
+			_pace = 0.0
+			_pose_man("reach")
+			_come_down()
+			_seraph("end")),
+		_beat_of(3.2 * slow, func() -> void: say(BROKEN, _pick(Words.WORDS["end light"], "end light"))),
+		_beat_of(3.0, func() -> void:
+			_pose_man("lie")
+			say(BROKEN, _pick(Words.WORDS["end warm" if _touched else "end last"], "end last"))),
+		_beat_of(2.4, _to_ash),
+		_beat_of(1.0, func() -> void:
+			_dawn = -1.1
+			_dark = 0.01),
+		_beat_of(10.5 if not known else 5.5, func() -> void:
+			_dawn = 2.0
+			focus = Vector2.INF
+			Sound.muffle(false)
 			_show_scene("scene-end-crystal", false, true)
-			say("por-myst-seraph", ["It is over. And now the Heart is looking at you.", "He began the same way: he only picked it up."], SERAPH), true),
+			_seraph("heart"), true) + ["known" if known else ""],
 		_beat_of(0.4, func() -> void: run.finish_heart(), true)])
+
+
+## Armour, crown and arms: all of it was only put on.
+func _shed_all() -> void:
+	var at := guard.position
+	guard.hide()
+	_burst_light(Color.WHITE, 0.45)
+	run.feel.shake(0.7, 6.0)
+	Sound.play("guardscream")
+	Sound.play("bonebreak")
+	Sound.muffle(true)
+	_man = AnimatedSprite2D.new()
+	_man.sprite_frames = SpriteLibrary.animations(MANGLED, ["scream", "knee", "push"])
+	_man.offset.y = BARE_SOLES - SpriteLibrary.frame(MANGLED["scream"]).get_height() / 2.0
+	_man.position = at
+	_man.scale = Vector2.ONE * 1.12
+	_man.modulate = Color(1.2, 1.18, 1.25)
+	run._world.add_child(_man)
+	_pose_man("scream")
+	for burst: String in ["fx-part-burst-feathers", "fx-part-burst-crystals", "fx-part-burst-feathers"]:
+		run.effect(burst, at + Vector2(randf_range(-34, 34), randf_range(-70, -30))).scale = Vector2.ONE * 1.6
+	for row: Array in [["chest", Vector2(-46, 22)], ["helm", Vector2(38, 30)], ["pauldron", Vector2(-84, -6)], ["pauldron", Vector2(82, 2)]]:
+		_drop_piece("boss-final-armor-" + row[0], at, at + row[1])
+	focus = at + Vector2(0, 6)
+	run.lights.lamp(at, 92.0, Color("b9a2ff"), 0.42)
+	_pool = run.lights._lamps[-1]
+
+
+## A piece of him flies off, falls, and its light goes out.
+func _drop_piece(sprite: String, from: Vector2, to: Vector2) -> void:
+	var piece := Sprite2D.new()
+	piece.texture = SpriteLibrary.frame(sprite, 2)
+	piece.scale = Vector2.ONE * 0.5
+	piece.position = from + Vector2(0, -56)
+	piece.z_index = 1
+	run._world.add_child(piece)
+	var spin := randf_range(-4.0, 4.0)
+	var fall := piece.create_tween()
+	fall.tween_method(func(t: float) -> void:
+		piece.position = from.lerp(to, t) + Vector2(0, -56.0 * (1.0 - t) - sin(t * PI) * 34.0)
+		piece.rotation = spin * t, 0.0, 1.0, 0.62)
+	fall.tween_callback(func() -> void:
+		piece.z_index = -1
+		Sound.play("rockfall")
+		run.effect("fx-part-burst-crystals", to).scale = Vector2.ONE * 0.6)
+	fall.tween_interval(0.5 + randf() * 0.6)
+	fall.tween_callback(func() -> void: piece.texture = SpriteLibrary.frame(sprite, 0))
+
+
+func _pose_man(name: String, backwards := false) -> void:
+	if backwards:
+		_man.play_backwards(name)
+	else:
+		_man.play(name)
+
+
+## He drags himself to the hero, and sees who comes to him.
+func _step_man(delta: float) -> void:
+	if not is_instance_valid(_man):
+		return
+	var hero: Node2D = run._hero
+	var gap := hero.position - _man.position
+	if _man.animation in [&"stagger", &"drag", &"crawl"] and absf(gap.x) > 6:
+		_man.flip_h = gap.x < 0
+	if _pace > 0 and gap.length() > NEAR:
+		# A step, and a rest.
+		var step := gap.normalized() * _pace * delta * (0.5 + absf(sin(_time * 3.0)))
+		# Round the holes he has made himself.
+		for turn: float in [0.0, 0.9, -0.9, 1.6, -1.6]:
+			var next := _man.position + step.rotated(turn)
+			if not run._room.pit(next + step.rotated(turn).normalized() * 9.0):
+				_man.position = next
+				break
+	if _man.animation in [&"reach", &"lie"] and gap.length() < NEAR:
+		_touched = true
+	focus = focus.lerp((_man.position * 0.68 + hero.position * 0.32).clamp(Vector2(130, 70), Vector2(350, 215)), minf(delta * 2.0, 1.0)) if focus != Vector2.INF else focus
+	guard.position = _man.position
+	_pool[0] = _man.position
+	if is_instance_valid(_helper):
+		_helper.position.y += sin(_time * 2.0) * 4.0 * delta
+
+
+## The one who once stood beside him.
+func _come_down() -> void:
+	_helper = AnimatedSprite2D.new()
+	_helper.sprite_frames = SpriteLibrary.animations({"idle": "npc-oph-idle"})
+	_helper.play(&"idle")
+	_helper.position = _man.position + Vector2(-46 if _man.flip_h else 46, -58)
+	_helper.modulate = Color(1.2, 1.15, 1.0, 0.0)
+	_helper.z_index = 2
+	run._world.add_child(_helper)
+	_helper.create_tween().tween_property(_helper, "modulate:a", 1.0, 0.9)
+	run.lights.flash(_helper.position, Color("ffe9a8"))
+	Sound.play("holy")
+
+
+func _to_ash() -> void:
+	run._hud.hush()
+	Sound.play("guarddeath")
+	var dust := ShaderMaterial.new()
+	dust.shader = ASH
+	_man.material = dust
+	_man.pause()
+	var going := _man.create_tween()
+	going.tween_method(func(share: float) -> void: dust.set_shader_parameter("gone", share), 0.0, 1.0, 1.7)
+	going.tween_callback(_man.hide)
+	run._lay("dec-body-ash", _man.position)
+	run.effect("fx-part-burst-feathers", _man.position + Vector2(0, -20))
+	if is_instance_valid(_helper):
+		_helper.create_tween().tween_property(_helper, "modulate:a", 0.0, 2.2)
 
 
 ## The hero has fallen in this hall. He remembers where they stood.
@@ -1062,6 +1419,7 @@ func died() -> void:
 	if not _walked.is_empty():
 		memory()["spots"] = _walked.map(func(at: Vector2) -> Array: return [int(at.x), int(at.y)])
 	SaveGame.save()
+	_bark_of("died")
 	if not _world and not guard.staged:
 		guard.perform([["boss-final-clap", "boss-final-bow", "boss-final-again"][randi() % 3], ["boss-final-rclap", "boss-final-rbow", "boss-final-ragain"][randi() % 3],
 			"boss-final-p3gloat", "boss-final-p4gloat"][guard.phase - 1])
@@ -1078,6 +1436,7 @@ func revived() -> void:
 # --- pictures over everything ---
 
 func _show_scene(sprite: String, with_hero: bool, loop := false) -> void:
+	_due.clear()
 	_scene = [sprite, sprite + "-hero-" + run._hero.id if with_hero else ""]
 	_scene_time = 0.0
 	_scene_loop = loop
@@ -1086,6 +1445,7 @@ func _show_scene(sprite: String, with_hero: bool, loop := false) -> void:
 
 func _end_scene() -> void:
 	_scene = []
+	_due.clear()
 	hides_hud = false
 
 
@@ -1095,33 +1455,28 @@ func _wipe(sprite: String) -> void:
 	Sound.play("snap")
 
 
-## A tap: turns down a scene already known, or takes a card.
-func tap(at: Vector2) -> bool:
-	if not _cards.is_empty() and _picked < 0 and _cards_time > 0.6 and _cards_time < 90:
-		for i in 3:
-			if Rect2(_card_at(i) - Vector2(48, 44), Vector2(96, 88)).has_point(at):
-				_picked = i
-				_cards_time = 0.0
-				Sound.play("click")
-				# The mask looks out from behind it for a moment first.
-				_beat_left = 1.9
-				return true
-	return false
-
-
-func _card_at(i: int) -> Vector2:
-	return Vector2(_view.size.x / 2.0 + (i - 1) * 112.0, _view.size.y / 2.0 + 14.0)
+## A tap turns down a scene already known.
+func tap(_at: Vector2) -> bool:
+	if _beat.size() < 4 or _beat[3] != "known" or _beat_time < 0.25:
+		return false
+	_beat = []
+	while not _beats.is_empty() and _beats[0].size() > 3 and _beats[0][3] == "known":
+		_beats.pop_front()
+	return true
 
 
 func _cover(sprite: String, frame: int, tint := Color.WHITE) -> void:
 	var picture := SpriteLibrary.frame(sprite, frame)
 	var size := _view.size
 	var large := size.y / 270.0
+	if _quake > 0 and Meta.setting("shake"):
+		_view.draw_set_transform(Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _quake * 7.0)
 	# Wider screens see the same picture, dim, behind the whole one.
 	if size.x > 482.0 * large:
 		var wide := size.x / 480.0
 		_view.draw_texture_rect(picture, Rect2(0, (size.y - 270.0 * wide) / 2.0, size.x, 270.0 * wide), false, tint * Color(0.35, 0.35, 0.4))
 	_view.draw_texture_rect(picture, Rect2((size.x - 480.0 * large) / 2.0, 0, 480.0 * large, size.y), false, tint)
+	_view.draw_set_transform(Vector2.ZERO)
 
 
 func _strip(sprite: String, age: float, loop: bool) -> int:
@@ -1162,41 +1517,7 @@ func _draw_view() -> void:
 			_view.draw_texture_rect(SpriteLibrary.frame(_scene[1], _strip(_scene[1], _scene_time, false)), Rect2((size.x - 480.0 * large) / 2.0, 0, 480.0 * large, size.y), false)
 	if _dark > 0:
 		_view.draw_rect(Rect2(Vector2.ZERO, size), Color(0.04, 0.03, 0.09, _dark))
-	if not _cards.is_empty():
-		_draw_cards()
+	if not _bark.is_empty() and not hides_hud:
+		_draw_bark()
 	if _flash > 0:
 		_view.draw_rect(Rect2(Vector2.ZERO, size), Color(_flash_color, _flash_color.a * minf(_flash * 4.0, 1.0)))
-
-
-func _draw_cards() -> void:
-	var torn := _cards_time >= 200.0
-	var pierced := _cards_time >= 100.0 and not torn
-	if _cards_time < 90:
-		var words := "CHOOSE YOUR REWARD"
-		var wide := FONT.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
-		var at := Vector2((_view.size.x - wide) / 2, _view.size.y / 2 - 62)
-		_view.draw_string_outline(FONT, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 5, Color("0b0816"))
-		_view.draw_string(FONT, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("ffe45e"))
-	for i in 3:
-		var middle := _card_at(i)
-		var mine := i == _picked
-		if mine and _cards_time < 90:
-			# He looks out over the edge of the card.
-			var peek := SpriteLibrary.frame("fx-final-fakewin-peek", _strip("fx-final-fakewin-peek", _cards_time * 1.05, false))
-			_view.draw_texture(peek, middle - peek.get_size() / 2.0 + Vector2(0, -12))
-		var sprite: String = _cards[i]
-		var frame := 0
-		if torn:
-			sprite += "-tear"
-			frame = _strip(sprite, _cards_time - 200.0, false)
-		elif pierced and mine:
-			frame = 3
-		var picture := SpriteLibrary.frame(sprite, frame)
-		var slide := (1.0 - minf(_cards_time * 4.0, 1.0)) * 60.0 if _picked < 0 else 0.0
-		_view.draw_texture(picture, middle - picture.get_size() / 2.0 + Vector2(0, 12.0 + slide))
-		if mine and _cards_time < 90:
-			var fingers := SpriteLibrary.frame("fx-final-fakewin-peek-hands", _strip("fx-final-fakewin-peek-hands", _cards_time * 1.05, false))
-			_view.draw_texture(fingers, middle - fingers.get_size() / 2.0 + Vector2(0, -12))
-		if mine and pierced:
-			var hand := SpriteLibrary.frame("fx-final-fakewin-hand", _strip("fx-final-fakewin-hand", _cards_time - 100.0, false))
-			_view.draw_texture_rect(hand, Rect2(middle - hand.get_size() * 0.75 + Vector2(0, -20), hand.get_size() * 1.5), false)
