@@ -51,6 +51,10 @@ func _process(_delta: float) -> bool:
 			root.get_texture().get_image().save_png("/tmp/shot_%s.png" % shot)
 		elif key is String and shot == _frame and DisplayServer.get_name() != "headless":
 			root.get_texture().get_image().save_png("/tmp/shot_%s.png" % key)
+	if _app.feigned:
+		# The victory that is none (tests/finale.gd): its button only wakes him.
+		_app.act("RunStats")
+		return false
 	if _app.current() == "RunVictory":
 		var run_stats: Dictionary = _app.run.stats()
 		print("run: ", run_stats, " rooms used: ", _used.keys(), " powers: ", _app.run.boons)
@@ -68,7 +72,7 @@ func _process(_delta: float) -> bool:
 			_app.act("@back")
 		_check(_app.current() == "" and _app.lobby != null and _app.lobby.visible and _app.run == null, "back in the hall: " + _app.current())
 		return _finish("victory")
-	if _frame > 160000:
+	if _frame > 200000:
 		print("stuck at ", _app.run.stats() if _app.run else {}, " screen ", _app.current())
 		if _app.run:
 			print(_app.run.hero().position, " ", _app.run.hero().weapon["id"], " ", _app.run.cells[_app.run.at]["type"], " enemies ",

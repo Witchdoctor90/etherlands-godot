@@ -245,6 +245,9 @@ func _iris(at: Vector2, half: Vector2, color: Color, rim: Color, thin := 1.5) ->
 
 
 func _pupil(at: Vector2, half: Vector2, color: Color) -> void:
+	# Shut, or still no more than a point.
+	if half.x < 1.0 or half.y < 1.0:
+		return
 	var points := PackedVector2Array()
 	for i in 36:
 		var way := Vector2.from_angle(TAU * i / 36.0)
