@@ -8,6 +8,9 @@ const STOP_GAP := 0.1
 const KICK_RETURN := 30.0
 const LEAD := 24.0
 const BOSS_LEAD := 64.0
+## How far the camera draws back when the guard himself is in the hall, and how near it is without him.
+const WIDE := 0.76
+const NEAR := 1.0
 const CASINGS := 60
 const BRASS_GUNS: Array[String] = ["pistol", "smg", "shotgun", "minigun", "sniper", "double", "auto", "slug", "burst"]
 
@@ -18,6 +21,8 @@ var _kick := Vector2.ZERO
 var _shake := 0.0
 var _power := 0.0
 var _lead := Vector2.ZERO
+## The zoom in the hall of the guard; 0 anywhere else.
+var _zoom := 0.0
 var _cases: Array = []
 
 
@@ -27,6 +32,7 @@ func clear() -> void:
 	_kick = Vector2.ZERO
 	_shake = 0.0
 	_lead = Vector2.ZERO
+	_zoom = 0.0
 	_cases.clear()
 
 
@@ -69,7 +75,15 @@ func camera(delta: float, camera_node: Camera2D, hero: Node2D, moving: bool) -> 
 		wanted = (middle * 0.45 + Vector2(0, -14)).limit_length(BOSS_LEAD)
 	if run.finale:
 		# The guard is as tall as the hall: the view stays with both, and hardly follows the hero.
+		var wide: bool = run.finale.wide()
 		wanted = Vector2(lerpf(240.0, hero.position.x, 0.3), clampf(hero.position.y * 0.3 + 68.0, 92.0, 141.0)) - hero.position
+		if wide:
+			# He is taller than the hall itself.
+			wanted = Vector2(lerpf(240.0, hero.position.x, 0.15), 88.0) - hero.position
+		_zoom = lerpf(_zoom if _zoom > 0 else camera_node.zoom.x, WIDE if wide else NEAR, 1.0 - exp(-delta * (2.6 if wide else 1.8)))
+		if absf(_zoom - NEAR) < 0.004 and not wide:
+			_zoom = NEAR
+		camera_node.zoom = Vector2.ONE * _zoom
 	_lead = _lead.lerp(wanted, minf(delta * 4.0, 1.0))
 	camera_node.position = _lead
 	_kick = _kick.move_toward(Vector2.ZERO, delta * KICK_RETURN)

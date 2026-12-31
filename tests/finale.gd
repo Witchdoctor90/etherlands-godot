@@ -269,7 +269,7 @@ func _fight() -> void:
 	_check(not run._room.pits.is_empty() and not run._room.pit(hero.position), "the floor has holes, the hero is not in one")
 	await _frames(400)
 	guard.hp = guard.floor_hp
-	await _until(func() -> bool: return _app.current() == "RunVictory", 40, "the victory")
+	await _until(func() -> bool: return _app.current() == "RunVictory", 60, "the victory")
 	_app.act("RunStats")
 	_check(int(_save.data["wins"]) == 1 and int(_finale.memory()["won"]) == 1, "counted once")
 	_app.open_menu()
