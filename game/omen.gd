@@ -11,6 +11,9 @@ const KINDS := {
 	"grab": {"sprite": "fx-hands-floor", "bite": [4, 7], "warn": 0.75, "fps": 11.0, "disc": Vector2(21, 11), "foot": 16.0},
 	"slap": {"sprite": "fx-hands-slap", "bite": [6, 7], "warn": 0.45, "fps": 10.0, "disc": Vector2(20, 12), "foot": 16.0, "at": Vector2(-25, 0)},
 	"arm": {"sprite": "fx-hands-wall", "bite": [4, 7], "warn": 0.8, "fps": 11.0, "box": Rect2(-71, -13, 120, 26)},
+	"reach": {"sprite": "fx-hands-wall-top", "bite": [4, 7], "warn": 0.85, "fps": 11.0, "box": Rect2(-13, -71, 26, 120)},
+	"talon": {"sprite": "fx-ui-hand-tell", "strips": [["fx-ui-hand-tell", 4], ["fx-ui-hand-hit", 3], ["fx-ui-hand-hold", 4], ["fx-ui-hand-out", 4]],
+		"bite": [4, 6], "warn": 0.95, "fps": 10.0, "disc": Vector2(56, 18), "foot": 16.0},
 	"cage": {"sprite": "fx-ribs-back", "over": "fx-ribs-front", "bite": [9, 10], "warn": 0.55, "fps": 8.0, "disc": Vector2(72, 32), "foot": 66.0, "warned": 5},
 	"echo": {"sprite": "fx-echo-warn", "bite": [6, 6], "warn": 0.42, "fps": 11.0, "disc": Vector2(33, 16), "foot": 22.0, "warned": 6},
 	"ghost": {"sprite": "fx-final-ghosthero", "bite": [8, 9], "warn": 0.6, "fps": 11.0, "box": Rect2(-68, -6, 142, 36), "warned": 6},
@@ -40,6 +43,8 @@ var delay := 0.0
 var tempo := 1.0
 var sound := ""
 var struck := false
+## Drawn by someone else: a limb that strikes with it.
+var quiet := false
 var _age := 0.0
 var _over: Node2D
 
@@ -74,6 +79,21 @@ func _ready() -> void:
 	queue_redraw()
 
 
+## A blow drawn over several strips counts its frames through all of them: which strip, and which of its frames.
+static func strip(row: Dictionary, frame: int) -> Array:
+	for part: Array in row.get("strips", []):
+		if frame < part[1]:
+			return part.slice(0, 1) + [frame]
+		frame -= part[1]
+	return [row["sprite"], frame]
+
+
+static func count(row: Dictionary) -> int:
+	if row.has("strips"):
+		return row["strips"].reduce(func(sum: int, part: Array) -> int: return sum + part[1], 0)
+	return int(SpriteLibrary.entry(row["sprite"])["frames"])
+
+
 func look() -> Dictionary:
 	return KINDS[kind]
 
@@ -98,7 +118,7 @@ func moment() -> Array:
 	if at < warn:
 		return [row["sprite"], int(at / warn * warned)]
 	var frame := warned + int((at - warn) * row["fps"] * minf(tempo, 1.25))
-	return [row["sprite"], frame if frame < int(SpriteLibrary.entry(row["sprite"])["frames"]) else -1]
+	return [row["sprite"], frame if frame < count(row) else -1]
 
 
 func contains(point: Vector2, now: Array) -> bool:
@@ -139,7 +159,7 @@ func step(delta: float, hero: Node2D) -> bool:
 
 func _draw() -> void:
 	var now := moment()
-	if now[1] >= 0:
+	if now[1] >= 0 and not quiet:
 		_paint(self, now[0])
 
 

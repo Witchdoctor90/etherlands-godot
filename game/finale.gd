@@ -8,6 +8,7 @@ const Curtain := preload("res://game/curtain.gd")
 const Slope := preload("res://game/slope.gd")
 const Dial := preload("res://game/dial.gd")
 const Toll := preload("res://game/toll.gd")
+const Limb := preload("res://game/limb.gd")
 const Corridor := preload("res://game/corridor.gd")
 const SideWorld := preload("res://game/side_world.gd")
 const FallWorld := preload("res://game/fall_world.gd")
@@ -17,7 +18,7 @@ const Words := preload("res://game/guard_words.gd")
 const ASH := preload("res://shaders/ash.gdshader")
 const FONT := preload("res://assets/fonts/pixelify-sans-latin-700-normal.woff2")
 
-const HEALTH := 1.65
+const HEALTH := 1.95
 ## Shares of the health at which the scenes come.
 const FORMS: Array[float] = [0.75, 0.5, 0.25]
 const SQUEEZE_AT := 0.63
@@ -33,6 +34,15 @@ const REWOUND := 2.5
 const ELSEWHERE := 0.45
 const REWIND := 0.6
 const SPOTS := 8
+## The hands and eyes that come while he is away, form by form; each time the next set.
+const LIMBS: Array = [
+	[["hand", "rift", "hand"], ["hand", "hand", "eye"]],
+	[["hand", "arm", "eye"], ["arm", "hand", "rift"]],
+	[["arm", "reach", "eye", "hand"], ["talon", "arm", "rift"]],
+	[["talon", "arm", "eye", "reach"], ["reach", "talon", "rift", "arm"]],
+]
+## Those of his small place: there he is the place itself.
+const LIMBS_WITHIN := ["eye", "hand", "hand"]
 const NAME := "Guard of the Heart"
 const SERAPH := "THE SERAPH"
 
@@ -61,6 +71,8 @@ var _arena := AnimatedSprite2D.new()
 var _back := Node2D.new()
 var _omens: Array = []
 var _curtains: Array = []
+var _limbs: Array = []
+var _limb_sets := 0
 ## The last seconds of the hero and the guard, for rewinding: [place, health, health of the guard, facing].
 var _trace: Array = []
 var _echo: Array = []
@@ -154,17 +166,32 @@ func begin(of: Node) -> void:
 			return false
 		run._hud._ruin(what, corner, on)
 		return true
+	var beyond := Node2D.new()
+	beyond.draw.connect(_draw_beyond.bind(beyond))
+	run._room.add_child(beyond)
+	if run.lights:
+		# Elsewhere there is only the dark past the walls.
+		run.lights._outside.hide()
 	_arena.centered = false
 	_arena.position = Vector2(0, -64)
 	run._room.add_child(_arena)
 	_dress_hall(1)
-	SpriteLibrary.warm(Guard.sheets_of(1) + [POWER[0], POWER[1], POWER[2], "scene-arena-gvard-2"])
+	SpriteLibrary.warm(Guard.sheets_of(1) + Limb.sheets() + [POWER[0], POWER[1], POWER[2], "scene-arena-gvard-2"])
 	memory()["tries"] = int(memory().get("tries", 0)) + 1
 	run._hero.position = Vector2(240, 244)
 	_place_guard()
 	_enter_world(Corridor.new(), _opening, not seen("corridor"))
 	see("corridor")
 	SaveGame.save()
+
+
+## What the hall floats in: seen once the camera draws back.
+func _draw_beyond(on: Node2D) -> void:
+	# Kept here: it is drawn once, and the sheets are let go of between the forms.
+	var picture := SpriteLibrary.frame("bg-rift-far", 0)
+	on.set_meta(&"picture", picture)
+	for x in [-1, 0, 1]:
+		on.draw_texture_rect(picture, Rect2(-240 + x * 960, -190, 960, 540), false, Color(0.8, 0.75, 0.9))
 
 
 func _dress_hall(state: int) -> void:
@@ -368,7 +395,7 @@ func _seraph(moment: String) -> void:
 
 ## While nobody fights the words lie at the foot of the screen, clear of his face.
 func words_low() -> bool:
-	return quiet or _aloof or hides_hud or _world != null
+	return quiet or _aloof or hides_hud or _world != null or guard.staged
 
 
 # --- what he mutters ---
@@ -458,16 +485,16 @@ func _step_refill(delta: float) -> void:
 
 func _keep_off(delta: float) -> void:
 	var hero: Node2D = run._hero
-	var chest := guard.position + Vector2(0, -44)
+	var chest := guard.position + Vector2(0, -80)
 	for shot: Node2D in run._shots.duplicate():
-		if shot.position.distance_to(chest) < 58 or shot.position.distance_to(guard.position) < 34:
+		if shot.position.distance_to(chest) < 96 or shot.position.distance_to(guard.position) < 58:
 			run._shots.erase(shot)
 			run.effect("fx-part-burst-shield", shot.position).scale = Vector2.ONE * 0.6
 			Sound.play("block")
 			shot.queue_free()
 			_refuse()
 	_put_back -= delta
-	if _put_back <= 0 and hero.is_alive() and hero.position.distance_to(guard.position) < 62:
+	if _put_back <= 0 and hero.is_alive() and hero.position.distance_to(guard.position) < 92:
 		_put_back = 0.5
 		hero.break_dash()
 		hero.glide(guard.position.direction_to(hero.position) * 56.0, 0.22)
@@ -483,6 +510,7 @@ func _refuse() -> void:
 
 func _step_fight(delta: float) -> void:
 	_step_blows(delta)
+	_step_limbs()
 	if not run._hero.is_alive():
 		return
 	_remember(delta)
@@ -510,7 +538,7 @@ func _step_fight(delta: float) -> void:
 
 # --- blows ---
 
-func _lay(shape: Dictionary) -> void:
+func _lay(shape: Dictionary) -> Node2D:
 	var omen := Omen.new()
 	for key: String in shape:
 		omen.set(key, shape[key])
@@ -519,6 +547,100 @@ func _lay(shape: Dictionary) -> void:
 	_omens.append(omen)
 	if omen.sound != "":
 		Sound.play(omen.sound)
+	return omen
+
+
+## Whether he himself is there, so that the camera must take him in.
+func wide() -> bool:
+	return guard != null and not guard.away and _squeeze < 0
+
+
+## The floor his far blows and his limbs keep to.
+func field() -> Rect2:
+	return HOLES[_hole()].grow(-6) if _squeeze >= 0 else run._room.inner()
+
+
+# --- his limbs ---
+
+func _call_limbs(names: Array) -> void:
+	for i in names.size():
+		var limb := Limb.new()
+		limb.setup_limb(names[i], guard, i)
+		limb.lay = _lay
+		limb.field = field
+		limb.hush = func() -> bool: return not _curtains.is_empty() or _echo_time >= 0 or not _marks.is_empty()
+		limb.broken.connect(_break_limb)
+		limb.position = guard.position
+		run._add_enemy(limb)
+		_limbs.append(limb)
+
+
+func _next_limbs() -> void:
+	if guard.bodiless:
+		_call_limbs(LIMBS_WITHIN)
+		return
+	var sets: Array = LIMBS[guard.phase - 1]
+	_call_limbs(sets[_limb_sets % sets.size()])
+	_limb_sets += 1
+
+
+func _step_limbs() -> void:
+	guard.field = field()
+	for limb: Node2D in _limbs.duplicate():
+		if not guard.away:
+			limb.withdraw()
+		if limb.state == "gone":
+			_drop_limb(limb)
+	# In his small place there are always more of them.
+	if guard.away and guard.bodiless and _limbs.size() < 2 and _squeeze > 0 and _squeeze < SQUEEZE_TIME - 2.5 and not guard.staged:
+		_call_limbs(["hand"])
+
+
+func _drop_limb(limb: Node2D) -> void:
+	_limbs.erase(limb)
+	run._enemies.erase(limb)
+	limb.queue_free()
+
+
+func _break_limb(limb: Node2D) -> void:
+	var at: Vector2 = limb.position + Vector2(0, -limb.chest)
+	Sound.play("bonebreak")
+	run.feel.stop(0.07)
+	run.feel.shake(0.22, 3.5)
+	run.effect("fx-blood-nova", at).scale = Vector2.ONE * 3.0
+	run.effect("fx-part-burst-crystals" if limb.hangs() else "fx-part-burst-pixels", at).scale = Vector2.ONE * 1.6
+	run.effect("fx-part-burst-feathers", at + Vector2(0, -14)).scale = Vector2.ONE * 1.3
+	run.loot.drop("it-orb-blue", limb.position.lerp(run._hero.position, 0.4))
+	var whole := _limbs.filter(func(other: Node2D) -> bool: return other != limb and not other.state in ["broken", "gone"])
+	guard.shorten(whole.is_empty())
+	if whole.is_empty() and not guard.bodiless:
+		Sound.play("guardscream")
+		run.feel.shake(0.5, 4.0)
+
+
+## He lands, strikes with all his weight, or leaves.
+func _weight(what: String) -> void:
+	var at: Vector2 = guard.position
+	match what:
+		"coming":
+			Sound.play("guardrise")
+			run.feel.shake(1.0, 2.0)
+		"here":
+			Sound.play("guardslam")
+			run.feel.stop(0.08)
+			run.feel.shake(0.5, 6.0)
+			for side: float in [-1.0, 0.0, 1.0]:
+				run.effect("fx-combo-slam", at + Vector2(side * 74.0, 4 - absf(side) * 8)).scale = Vector2.ONE * 2.0
+		"heavy":
+			Sound.play("guardslam")
+			run.feel.stop(0.09)
+			run.feel.shake(0.35, 5.0)
+		"tired":
+			Sound.play("guardbreath")
+			run.effect("fx-combo-slam", at + Vector2(-84 if guard._sprite.flip_h else 84, 0)).scale = Vector2.ONE * 2.0
+		"leaving":
+			Sound.play("guardsink")
+			run.feel.shake(0.6, 2.0)
 
 
 func _hang(kind: String) -> void:
@@ -599,6 +721,8 @@ func clear() -> void:
 	for shot: Node2D in run._enemy_shots:
 		shot.queue_free()
 	run._enemy_shots.clear()
+	for limb: Node2D in _limbs.duplicate():
+		_drop_limb(limb)
 	_echo_time = -1.0
 	_marks.clear()
 	if is_instance_valid(_shade):
@@ -613,9 +737,11 @@ func _trick(what: String) -> void:
 		"downhill": _downhill()
 		"twelve": _twelve()
 		"toll": _toll()
+		"limbs": _next_limbs()
+		"coming", "here", "heavy", "tired", "leaving": _weight(what)
 		"slam":
 			run.feel.shake(0.4, 5.0)
-			run.effect("fx-wall-slam", guard.position + Vector2(44 if guard.position.x > 240 else -44, -40)).scale = Vector2.ONE * 3.0
+			run.effect("fx-wall-slam", guard.position + Vector2(84 if guard.position.x > 240 else -84, -70)).scale = Vector2.ONE * 4.0
 			Sound.play("explosion")
 			_speak("slam")
 		_:
@@ -998,10 +1124,10 @@ func _begin_squeeze() -> void:
 			_floor_of_bones(true)
 			run._hero.position = Vector2(240, 205)
 			guard.position = Vector2(240, 128)
-			guard.pinned = Vector2(240, 128)
-			guard._bag = ["volley", "feathers", "halo", "claw", "feathers", "volley"]
 			_squeeze = 0.0
-			_resume([]))])
+			_resume([])
+			# Here he has no body: the place is he.
+			guard.go(true))])
 
 
 var _bones: Node2D
@@ -1221,7 +1347,7 @@ func _begin_splices() -> void:
 		_beat_of(3.2, func() -> void:
 			_dark = 0.0
 			_put_at(Vector2(240, 200), Vector2(240, 128))
-			guard._acting = ""
+			guard.tire()
 			guard.open(3.2)
 			say("por-boss-final-tired", _pick(Words.WORDS["spent"], "spent"))),
 		_beat_of(0.1, _end_splices)])
@@ -1305,7 +1431,7 @@ func _fall() -> void:
 			run._controls.hub = true
 			run._controls.set_action("")
 			# The hall grows small round the two of them.
-			var closer: float = run._camera.zoom.x * 1.5
+			var closer: float = 1.35
 			run._camera.create_tween().tween_property(run._camera, "zoom", Vector2.ONE * closer, 2.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 			_pose_man("stagger")),
 		_beat_of(3.6 * slow, func() -> void:

@@ -457,6 +457,9 @@ func _tab_run() -> void:
 	if run.finale and not run.finale.guard.staged:
 		_add("His form is spent (next scene)", func() -> void:
 			run.finale.guard.hp = run.finale.guard.floor_hp)
+		_add("He goes, his limbs come", func() -> void: _turn_of_guard(func(guard: Node2D) -> void: guard.leave()))
+		_add("He comes", func() -> void: _turn_of_guard(func(guard: Node2D) -> void: guard.come(run.hero())))
+		_add("He is out of breath", func() -> void: _turn_of_guard(func(guard: Node2D) -> void: guard.tire()))
 		for blow: String in run.finale.Guard.BLOWS[run.finale.guard.phase - 1]:
 			_add("His blow: " + blow, func() -> void:
 				run.finale.clear()
@@ -524,6 +527,14 @@ func _jump(floor_number: int, stage: int) -> void:
 	if stage == 2:
 		run.stage = 2
 		run._new_stage()
+
+
+func _turn_of_guard(what: Callable) -> void:
+	app.run.finale.clear()
+	app.run.finale.guard.halt()
+	what.call(app.run.finale.guard)
+	_root.visible = false
+	app.resume()
 
 
 func _to_guard(gift: bool) -> void:
