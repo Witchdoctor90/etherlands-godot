@@ -332,6 +332,11 @@ func _seraph(moment: String) -> void:
 	say("por-myst-seraph", _pick(Words.SERAPH[moment], "seraph " + moment), SERAPH)
 
 
+## While nobody fights the words lie at the foot of the screen, clear of his face.
+func words_low() -> bool:
+	return quiet or _aloof or hides_hud or _world != null
+
+
 # --- what he mutters ---
 
 func _mutter(line: String) -> void:
@@ -378,7 +383,7 @@ func _draw_bark() -> void:
 	var line: String = _bark[0]
 	var age: float = _bark[1]
 	var fade := clampf((bark_long(line) - age) * 2.5, 0.0, 1.0)
-	var at := Vector2((_view.size.x - FONT.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x) / 2.0, 30.0 if _world else 46.0)
+	var at := Vector2((_view.size.x - FONT.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x) / 2.0, 30.0 if _world else 50.0)
 	var restless: float = 0.5 + 0.4 * guard.phase
 	for i in mini(int(age * 26.0), line.length()):
 		var letter := line[i]
@@ -735,13 +740,13 @@ func _opening() -> void:
 				_burst_light(Color.WHITE, 0.16), true),
 			# White, black, and nothing at all.
 			_beat_of(1.5, func() -> void: Sound.muffle(true), true),
-			_beat_of(1.1, _burn), _beat_of(600.0, func() -> void: say("por-boss-final", _pick(Words.WORDS["ash"], "ash")))])
+			_beat_of(0.5, _burn), _beat_of(600.0, func() -> void: say("por-boss-final", _pick(Words.WORDS["ash"], "ash")))])
 		return
 	if not seen("blow"):
 		_play([_beat_of(1.0), _beat_of(2.4, func() -> void: say("por-boss-final", _pick(Words.WORDS["burnt again"], "first")))]
 			+ _strikes([0, 1, 2, 3, 4, 5, 6], false)
 			+ [_beat_of(1.3, _stand_after),
-			_beat_of(6.4, func() -> void: say("por-boss-final-surprise", _pick(Words.WORDS["greeting"], "greeting"))),
+			_beat_of(5.0, func() -> void: say("por-boss-final-surprise", _pick(Words.WORDS["greeting"], "greeting"))),
 			_beat_of(0.1, _begin_fight)])
 	else:
 		_play([_beat_of(0.6)] + _strikes([1, 2], true) + [_beat_of(0.5, _stand_after)] + _full_stops(int(memory().get("tries", 1))))
@@ -787,6 +792,7 @@ func _strike_of_power(i: int, known: bool) -> void:
 		0:
 			Sound.play("guardrise")
 		1:
+			run._hud.hush()
 			Sound.play("bosswarn")
 			_due = [[0.42, func() -> void:
 				Sound.play("guardstrike")
@@ -822,7 +828,9 @@ func _full_stops(tries: int) -> Array:
 	if int(memory().get("won", 0)) > 0 and randf() < 0.5:
 		words = Words.STOPS_WON
 		rest = Words.CUT_OFF_WON
-	var beats := [_beat_of(0.25, func() -> void: guard.perform("boss-final-count"))]
+	var beats := [_beat_of(0.25, func() -> void:
+		_aloof = false
+		guard.perform("boss-final-count"))]
 	var said := ""
 	for i in 3:
 		said = (said + " " + words[i]).strip_edges()
@@ -1088,7 +1096,7 @@ func _false_victory() -> void:
 	_bark.clear()
 	var known := seen("victory")
 	SpriteLibrary.warm(["boss-final-death", "boss-final-cut34", "scene-arena-gvard-4"])
-	_play([_beat_of(2.1, _die),
+	_play([_beat_of(1.75, _die),
 		_beat_of(2.0, func() -> void:
 			guard.hide()
 			run._hud.banner("ui-hud-clear")

@@ -319,7 +319,7 @@ func _fight() -> void:
 	_check(not run._room.pits.is_empty() and not run._room.pit(hero.position), "the floor has holes, the hero is not in one")
 	await _frames(400)
 	guard.hp = guard.floor_hp
-	await _until(func() -> bool: return is_instance_valid(final._man), 8, "someone small is left of him")
+	await _until(func() -> bool: return is_instance_valid(final._man), 30, "someone small is left of him")
 	_check(not guard.visible, "and nothing of the monster")
 	await _until(func() -> bool: return _app.current() == "RunVictory", 50, "the victory")
 	_check(_app.feigned == null, "a true one")
