@@ -63,7 +63,7 @@ const DEEP := 285.0
 ## Seconds to breathe between two blows, form by form.
 const RESTS: Array[float] = [0.75, 0.55, 0.45, 0.35]
 ## The same while his limbs strike too.
-const FAR_RESTS: Array[float] = [2.6, 2.1, 1.8, 1.5]
+const FAR_RESTS: Array[float] = [2.2, 1.7, 1.4, 1.2]
 ## Its feet stand this far from the foot of every drawing.
 const SOLES := 4.0
 ## Where it keeps to: the upper part of the hall, from which it is seen whole.
@@ -855,7 +855,7 @@ func _cuts(which: Array) -> void:
 
 ## Through a rift and out of another beside the hero, claws first.
 func _blinks(count: int) -> void:
-	const BEAT := 1.95
+	const BEAT := 2.05
 	for i in count:
 		var begins := i * BEAT
 		_at(begins, func(_h: Node2D) -> void:
@@ -864,8 +864,8 @@ func _blinks(count: int) -> void:
 		_at(begins + 0.33, func(hero: Node2D) -> void:
 			var side := -1.0 if hero.position.x > 240 else 1.0
 			position = (ahead(hero, 0.4) + Vector2(side * 100, 6)).clamp(Vector2(116, 140), Vector2(364, 226)))
-		_at(begins + 0.7, func(hero: Node2D) -> void: _swing_now(hero, 176.0, 0.66, 1.0))
-		_heavy(begins + 1.7)
+		_at(begins + 0.7, func(hero: Node2D) -> void: _swing_now(hero, 176.0, 0.64, 1.1))
+		_heavy(begins + 1.8)
 	_until(count * BEAT + 0.35)
 
 

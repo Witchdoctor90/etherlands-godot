@@ -56,6 +56,7 @@ func _go() -> void:
 	_save.data["runs"] = 20
 	_save.data.erase("guard")
 	_blows_leave_room()
+	_weight_can_be_left()
 	_curtains_judge()
 	_rules_can_be_kept()
 	await _first_meeting()
@@ -69,12 +70,12 @@ func _go() -> void:
 ## From wherever the hero stands when a wide blow is announced there is a place to reach.
 func _blows_leave_room() -> void:
 	var omen: GDScript = load("res://game/omen.gd")
-	for kind: String in ["cuts1", "cuts2", "cuts3", "crush", "mirror"]:
+	for kind: String in ["cuts1", "cuts2", "cuts3", "crush", "mirror", "grab", "talon", "arm", "reach"]:
 		var row: Dictionary = omen.KINDS[kind]
 		var blow: Node2D = omen.new()
 		blow.kind = kind
 		blow.position = {"crush": Vector2(132, 132), "mirror": Vector2(240, 146)}.get(kind, Vector2(240, 144))
-		blow.scale = Vector2.ONE * (1.45 if kind == "crush" else 1.0)
+		blow.scale = Vector2.ONE * float({"crush": 1.45, "grab": 1.6, "talon": 1.25, "arm": 1.6, "reach": 1.6}.get(kind, 1.0))
 		var safe: Array[Vector2] = []
 		for x in range(24, 460, 6):
 			for y in range(24, 266, 6):
@@ -91,6 +92,42 @@ func _blows_leave_room() -> void:
 					lost += 1
 		_check(lost == 0, "%s cannot be left in time from %d places" % [kind, lost])
 		blow.free()
+
+
+## The swing of his arm and of his scythe: the way out from the worst place, for the slowest hero on foot.
+func _weight_can_be_left() -> void:
+	var guard: GDScript = load("res://game/guard.gd")
+	for row: Array in [[192.0, 0.62, guard.CLAW_WARN], [176.0, 0.64, 1.1]]:
+		var worst := 0.0
+		for r in range(35, int(row[0])):
+			worst = maxf(worst, minf(row[0] - r, r * sin(row[1])))
+		_check(worst / 78.0 + 0.2 < row[2], "a swing of %d needs %.2f s" % [row[0], worst / 78.0 + 0.2])
+	_check((236.0 - 84.0) / 2.0 / 78.0 + 0.2 < 1.4, "the scythe can be left")
+
+
+## He goes, his limbs come; what is done to them is felt by him; when all are broken he comes back.
+func _turns(final: Node, guard: Node2D, run: Node) -> void:
+	guard.halt()
+	guard.go()
+	_check(guard.away and guard.guarded() and not guard.is_awake(), "he is gone")
+	var before: float = guard.hp
+	guard.hit(500.0, Vector2.ZERO)
+	_check(guard.hp == before, "and cannot be hurt")
+	_check(final._limbs.size() >= 3 and not final.wide(), "his limbs come, the camera is near")
+	await _until(func() -> bool: return final._limbs.any(func(limb: Node2D) -> bool: return limb.is_awake()), 5, "one can be struck")
+	for limb: Node2D in final._limbs.duplicate():
+		await _until(func() -> bool: return not is_instance_valid(limb) or limb.is_awake() or limb.state == "gone", 8, "each of them")
+		if is_instance_valid(limb) and limb.is_awake():
+			guard._budget = INF
+			before = guard.hp
+			run.combat.strike(limb, limb.max_hp * 1.2, Vector2.ZERO)
+			_check(guard.hp < before and limb.state == "broken", "a limb breaks, and he feels it")
+	await _until(func() -> bool: return guard.turn == "great" and final._limbs.is_empty(), 5, "he comes at once")
+	_check(guard.is_awake() and final.wide(), "the whole of him")
+	guard.tire()
+	_check(guard._open_left > 2.0, "out of breath he can be hurt more")
+	guard.leave()
+	await _until(func() -> bool: return guard.away, 2, "and goes again")
 
 
 func _curtains_judge() -> void:
@@ -232,6 +269,8 @@ func _fight() -> void:
 	var before: float = guard.hp
 	guard.hit(50.0, Vector2.ZERO)
 	_check(guard.hp < before, "he can be hurt")
+	await _turns(final, guard, run)
+	guard.halt()
 	guard._budget = INF
 	guard.hit(1000000.0, Vector2.ZERO)
 	_check(guard.hp >= guard.floor_hp, "but not past the next scene")
@@ -241,6 +280,7 @@ func _fight() -> void:
 	hero.position = Vector2(40, 40)
 	final._squeeze = 15.0
 	await _frames(3)
+	_check(guard.away and guard.bodiless, "where he has no body")
 	_check(final.HOLES[final._hole()].has_point(hero.position), "the bones push inwards")
 	await _until(func() -> bool: return final._squeeze < 0 and not guard.staged, 8, "out of it")
 	# Time runs back: the hero is where they were.

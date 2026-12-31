@@ -21,7 +21,7 @@ const KINDS := {
 ## The frames of the great eye that look left, down and right.
 const LOOKS := [16, 8, 12]
 ## Seconds a hand stays where it has struck, form by form.
-const STAYS: Array[float] = [3.4, 3.0, 2.7, 2.4]
+const STAYS: Array[float] = [3.0, 2.6, 2.3, 2.0]
 ## From the crater of a slap to the middle of what it strikes, unscaled.
 const SLAP := 52.0
 const SLAP_REACH := 60.0
@@ -260,7 +260,7 @@ func _watch(delta: float, hero: Node2D) -> void:
 	if guard.bodiless:
 		# The place grows smaller, and it comes along.
 		var here: Rect2 = field.call()
-		position.y = move_toward(position.y, here.position.y + 34.0, delta * 30.0)
+		position = position.move_toward(Vector2(here.get_center().x, here.position.y + 34.0), delta * 30.0)
 	if not hero.is_alive():
 		return
 	if hush.call():
@@ -275,14 +275,14 @@ func _watch(delta: float, hero: Node2D) -> void:
 		Sound.play("gaze")
 		var goal: Vector2 = guard.meet(hero, 1.0)
 		var spin := 0.0 if guard.phase < 3 else 0.3 * (1.0 if randf() < 0.5 else -1.0)
-		guard._tell({"kind": "beam", "position": from, "direction": from.direction_to(goal), "length": 460.0, "width": 24.0, "fill": 1.05 / guard.tempo,
-			"life": 0.45, "spin": spin, "damage": damage * 0.8})
+		guard._tell({"kind": "beam", "position": from, "direction": from.direction_to(goal), "length": 460.0, "width": 28.0, "fill": 1.05 / guard.tempo,
+			"life": 0.45, "spin": spin, "damage": damage * 0.95})
 	else:
 		Sound.play("bossattack")
 		var aim := from.direction_to(guard.meet(hero, 0.7) + Vector2(0, -6))
 		var count: int = 3 if guard.phase < 3 else 5
 		for i in count:
-			shoot.emit(guard.projectile(), from, aim.rotated((i - (count - 1) / 2.0) * 0.26), 105.0, damage * 0.5, "")
+			shoot.emit(guard.projectile(), from, aim.rotated((i - (count - 1) / 2.0) * 0.26), 110.0, damage * 0.6, "")
 
 
 ## Finds its place, and strikes there first.
@@ -293,7 +293,7 @@ func _appear(hero: Node2D) -> void:
 	_go_to("strike")
 	var here: Rect2 = field.call()
 	if hangs():
-		var x := clampf(hero.position.x + _side * 95.0, here.position.x + 70.0, here.end.x - 70.0)
+		var x := here.get_center().x if guard.bodiless else clampf(hero.position.x + _side * 95.0, here.position.x + 70.0, here.end.x - 70.0)
 		position = Vector2(x, here.position.y + (46.0 if kind == "eye" else 72.0))
 		Sound.play("eyeopen" if kind == "eye" else "riftopen")
 		return
@@ -318,7 +318,7 @@ func _appear(hero: Node2D) -> void:
 		"reach":
 			at = Vector2(clampf(goal.x, here.position.x + 24.0, here.end.x - 24.0), here.position.y + 71.0 * large)
 			position = at + Vector2(0, 38.0 * large)
-	_blow = lay.call({"kind": _row_of["blow"], "position": at, "damage": damage * 0.75, "tempo": guard.tempo, "flipped": kind == "arm" and _side < 0,
+	_blow = lay.call({"kind": _row_of["blow"], "position": at, "damage": damage * 0.95, "tempo": guard.tempo, "flipped": kind == "arm" and _side < 0,
 		"scale": Vector2.ONE * large, "quiet": true, "sound": "bonehand"})
 
 

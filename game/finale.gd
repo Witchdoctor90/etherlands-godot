@@ -15,7 +15,7 @@ const FallWorld := preload("res://game/fall_world.gd")
 const Meta := preload("res://game/meta.gd")
 const FONT := preload("res://assets/fonts/pixelify-sans-latin-700-normal.woff2")
 
-const HEALTH := 1.65
+const HEALTH := 1.95
 ## Shares of the health at which the scenes come.
 const FORMS: Array[float] = [0.75, 0.5, 0.25]
 const SQUEEZE_AT := 0.63
@@ -1104,7 +1104,7 @@ func _begin_splices() -> void:
 		_beat_of(3.2, func() -> void:
 			_dark = 0.0
 			_put_at(Vector2(240, 200), Vector2(240, 128))
-			guard._acting = ""
+			guard.tire()
 			guard.open(3.2)
 			say("por-boss-final-tired", ["...Enough. Stand still."])),
 		_beat_of(0.1, _end_splices)])
