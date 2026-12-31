@@ -459,7 +459,7 @@ func _tab_run() -> void:
 			run.finale.guard.hp = run.finale.guard.floor_hp)
 		_add("He goes, his limbs come", func() -> void: _turn_of_guard(func(guard: Node2D) -> void: guard.leave()))
 		_add("He comes", func() -> void: _turn_of_guard(func(guard: Node2D) -> void: guard.come(run.hero())))
-		_add("He is out of breath", func() -> void: _turn_of_guard(func(guard: Node2D) -> void: guard.tire()))
+		_add("His chest is bare", func() -> void: _turn_of_guard(func(guard: Node2D) -> void: guard.bare()))
 		for blow: String in run.finale.Guard.BLOWS[run.finale.guard.phase - 1]:
 			_add("His blow: " + blow, func() -> void:
 				run.finale.clear()

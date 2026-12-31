@@ -560,6 +560,9 @@ func _draw_talk() -> void:
 
 func _draw_words(area: Rect2) -> void:
 	var line: Array = _talk[0]
+	if line[0] == "":
+		_draw_thought(line[2])
+		return
 	_box(area)
 	var face := SpriteLibrary.frame(line[0])
 	_picture(line[0], area.position + Vector2(5, 5), 36.0 / face.get_width())
@@ -576,6 +579,17 @@ func _draw_words(area: Rect2) -> void:
 		var seen := mini(part.y, _talk_shown) - part.x
 		if seen > 0:
 			draw_string(FONT, area.position + Vector2(47, 26 + i * FONT.get_height(10)), String(line[2]).substr(part.x, seen), HORIZONTAL_ALIGNMENT_LEFT, -1, 10)
+
+
+## What is only thought has no face and no box: pale letters over the dark foot of the picture.
+func _draw_thought(words: String) -> void:
+	const POINTS := 14
+	var y := size.y - 34.0
+	for i in 5:
+		draw_rect(Rect2(0, y - 26.0 + i * 5.0, size.x, size.y), Color(0.03, 0.02, 0.07, 0.2))
+	var at := Vector2((size.x - _width(words, POINTS)) / 2.0, y)
+	draw_string_outline(FONT, at, words.left(_talk_shown), HORIZONTAL_ALIGNMENT_LEFT, -1, POINTS, 5, LINE)
+	draw_string(FONT, at, words.left(_talk_shown), HORIZONTAL_ALIGNMENT_LEFT, -1, POINTS, Color("ffe3f4"))
 
 
 ## Where a line of text at the foot starts so that it never lies over the dash button,

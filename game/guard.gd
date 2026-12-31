@@ -4,13 +4,13 @@ extends "res://game/boss.gd"
 ##
 ## He is as tall as the hall, and is not always in it. The fight goes in turns: "away" (his hands and
 ## eyes fight for him, game/limb.gd), "coming", "great" (the blows that need the whole of him), "open"
-## (out of breath, and hurt far more), "leaving", and away again.
+## (he only looks down, the light in his chest is bare, and he is hurt far more), "leaving", and away again.
 
 ## A drawn blow to lay on the floor: the properties of game/omen.gd.
 signal omen(shape: Dictionary)
 ## Something only the finale can do: "rewind", "recall", "curtain:stop", "curtain:run", "wave",
 ## and the long blows of game/rule.gd: "downhill", "twelve", "toll". Of the turns: "limbs", "coming",
-## "here", "heavy" (a blow of his whole weight has landed), "tired", "leaving".
+## "here", "heavy" (a blow of his whole weight has landed), "bare", "leaving".
 signal trick(what: String)
 
 const ROW := {"id": "final", "biome": "heart", "kind": "boss", "title": "Guard of the Heart", "idle": "boss-final-idle", "death": "boss-final-death",
@@ -43,10 +43,10 @@ const FAR: Array = [
 const BLOWS: Array = [GREAT[0] + FAR[0], GREAT[1] + FAR[1], GREAT[2] + FAR[2], GREAT[3] + FAR[3]]
 ## The blow no fight should go without, its bag, and its place among the first ones of the form.
 const EARLY: Array = [["twelve", "great", 2], ["downhill", "great", 0], ["toll", "far", 1], ["toll", "far", 1]]
-## Great blows in a row, seconds without him, and seconds out of breath, form by form.
+## Great blows in a row, seconds without him, and seconds with his chest bare, form by form.
 const ROW_OF: Array[int] = [2, 2, 2, 3]
 const GONE: Array[float] = [11.0, 11.5, 12.0, 12.5]
-const TIRED: Array[float] = [4.0, 3.8, 3.6, 3.4]
+const BARE: Array[float] = [4.0, 3.8, 3.6, 3.4]
 ## What is done to a hand or an eye of his is felt by the whole of him, but not in full.
 const SHARE := 0.85
 ## Pieces of stone cut out of the crater of fx-hands-floor.
@@ -68,8 +68,6 @@ const FAR_RESTS: Array[float] = [2.2, 1.7, 1.4, 1.2]
 const SOLES := 4.0
 ## Where it keeps to: the upper part of the hall, from which it is seen whole.
 const HOME := Rect2(150, 134, 180, 14)
-## The frame of a blow in which the arm is down in the floor: there it stays while he is out of breath.
-const STUCK := 10
 
 ## Nothing hurts it, and it does nothing of its own: a scene is on.
 var staged := true
@@ -375,13 +373,12 @@ func step(delta: float, hero: Node2D) -> void:
 	if turn == "open":
 		# The light in his chest beats: now.
 		_sprite.modulate *= Color.WHITE.lerp(Color(1.5, 1.25, 1.5), 0.5 + 0.5 * sin(_clock * 9.0))
-		_sprite.position.x += roundf(sin(_clock * 31.0))
 	elif turn == "coming" and _depth > 0:
 		_sprite.position.x += roundf(sin(_clock * 47.0) * 2.0)
 	for node: Node2D in [_hole, _rubble, _shadow]:
 		node.queue_redraw()
 	_shadow.position = Vector2(lerpf(_shadow.position.x, clampf(hero.position.x, 110.0, 370.0), minf(delta * 0.8, 1.0)), 0)
-	if _acting == "" and turn != "open":
+	if _acting == "":
 		_sprite.flip_h = hero.position.x < position.x
 	queue_redraw()
 	if staged or held:
@@ -425,7 +422,7 @@ func step(delta: float, hero: Node2D) -> void:
 		_great_left -= 1
 		strike(pick(hero), hero)
 	else:
-		tire()
+		bare()
 
 
 # --- turns ---
@@ -451,16 +448,13 @@ func _show_up() -> void:
 	turn = "great"
 
 
-## Out of breath: his arm is down in the floor and does not come free.
-func tire() -> void:
+## Between two rows of blows he only stands and looks down at the hero; the light in his chest is bare.
+func bare() -> void:
 	turn = "open"
-	_turn_left = TIRED[phase - 1]
+	_turn_left = BARE[phase - 1]
 	open(_turn_left)
-	_deep = 78.0
-	_haste = 260.0
-	act("atk")
-	_sprite.set_frame_and_progress(STUCK - 3, 0.0)
-	trick.emit("tired")
+	_acting = ""
+	trick.emit("bare")
 
 
 func leave() -> void:
@@ -554,11 +548,6 @@ func _flip_to(hero: Node2D) -> void:
 
 
 func _stand_by() -> void:
-	if turn == "open" and _sprite.animation == &"atk":
-		if _sprite.frame >= STUCK:
-			_sprite.pause()
-			_sprite.frame = STUCK
-		return
 	if _acting != "" and not _sprite.is_playing():
 		_acting = ""
 	if _acting == "" and _sprite.animation != &"idle":

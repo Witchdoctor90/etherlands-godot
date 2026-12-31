@@ -341,6 +341,7 @@ func _step_beats(delta: float) -> bool:
 		if _beat[1].is_valid():
 			_beat[1].call()
 	var frozen: bool = _beat[2]
+	_step_thoughts()
 	_beat_left -= delta
 	_beat_time += delta
 	_scene_time += delta
@@ -635,9 +636,8 @@ func _weight(what: String) -> void:
 			Sound.play("guardslam")
 			run.feel.stop(0.09)
 			run.feel.shake(0.35, 5.0)
-		"tired":
-			Sound.play("guardbreath")
-			run.effect("fx-combo-slam", at + Vector2(-84 if guard._sprite.flip_h else 84, 0)).scale = Vector2.ONE * 2.0
+		"bare":
+			Sound.play("heartbeat")
 		"leaving":
 			Sound.play("guardsink")
 			run.feel.shake(0.6, 2.0)
@@ -738,7 +738,7 @@ func _trick(what: String) -> void:
 		"twelve": _twelve()
 		"toll": _toll()
 		"limbs": _next_limbs()
-		"coming", "here", "heavy", "tired", "leaving": _weight(what)
+		"coming", "here", "heavy", "bare", "leaving": _weight(what)
 		"slam":
 			run.feel.shake(0.4, 5.0)
 			run.effect("fx-wall-slam", guard.position + Vector2(84 if guard.position.x > 240 else -84, -70)).scale = Vector2.ONE * 4.0
@@ -746,7 +746,6 @@ func _trick(what: String) -> void:
 			_speak("slam")
 		_:
 			_hang(what.get_slice(":", 1))
-			_speak(what.get_slice(":", 1))
 
 
 # --- time runs back ---
@@ -978,7 +977,7 @@ func _strike_of_power(i: int, known: bool) -> void:
 				_quake = 1.0]]
 		6:
 			Sound.play("voidwind")
-			_seraph("after")
+			run._hud.hush()
 
 
 ## He greets whoever comes back word by word, and every full stop is a blow. The last line is cut off
@@ -1347,9 +1346,8 @@ func _begin_splices() -> void:
 		_beat_of(3.2, func() -> void:
 			_dark = 0.0
 			_put_at(Vector2(240, 200), Vector2(240, 128))
-			guard.tire()
-			guard.open(3.2)
-			say("por-boss-final-tired", _pick(Words.WORDS["spent"], "spent"))),
+			guard.bare()
+			guard.open(3.2)),
 		_beat_of(0.1, _end_splices)])
 
 
@@ -1403,6 +1401,8 @@ var _man: AnimatedSprite2D
 ## Pixels a second he makes towards the hero, and whether a hand was held out to him.
 var _pace := 0.0
 var _touched := false
+## Thoughts still to come, the one on show among them.
+var _thoughts := 0
 var _helper: AnimatedSprite2D
 ## The light he lies in.
 var _pool: Array = []
@@ -1463,13 +1463,31 @@ func _fall() -> void:
 		_beat_of(1.0, func() -> void:
 			_dawn = -1.1
 			_dark = 0.01),
-		_beat_of(10.5 if not known else 5.5, func() -> void:
+		_beat_of(90.0, func() -> void:
 			_dawn = 2.0
 			focus = Vector2.INF
 			Sound.muffle(false)
 			_show_scene("scene-end-crystal", false, true)
-			_seraph("heart"), true) + ["known" if known else ""],
+			_think(Words.HEART_AGAIN if known else Words.HEART), true),
 		_beat_of(0.4, func() -> void: run.finish_heart(), true)])
+
+
+## Words of nobody: what goes through the hero's head. The scene stays until the last of them.
+func _think(lines: Array) -> void:
+	run._hud.say(lines.map(func(line: String) -> Array: return ["", "", line]))
+	_thoughts = lines.size() + 1
+
+
+func _step_thoughts() -> void:
+	if _thoughts == 0:
+		return
+	var left: int = run._hud.lines_left()
+	if left < _thoughts:
+		_thoughts = left
+		if left > 0:
+			Sound.play("heartbeat")
+		else:
+			_beat_left = minf(_beat_left, 1.6)
 
 
 ## Armour, crown and arms: all of it was only put on.
@@ -1545,7 +1563,12 @@ func _step_man(delta: float) -> void:
 				break
 	if _man.animation in [&"reach", &"lie"] and gap.length() < NEAR:
 		_touched = true
-	focus = focus.lerp((_man.position * 0.68 + hero.position * 0.32).clamp(Vector2(130, 70), Vector2(350, 215)), minf(delta * 2.0, 1.0)) if focus != Vector2.INF else focus
+	if focus != Vector2.INF:
+		var middle: Vector2 = (_man.position * 0.68 + hero.position * 0.32).clamp(Vector2(130, 70), Vector2(350, 215))
+		if is_instance_valid(_helper):
+			# The great one over them has to be seen whole.
+			middle = Vector2(middle.x, _man.position.y - 42.0)
+		focus = focus.lerp(middle, minf(delta * 2.0, 1.0))
 	guard.position = _man.position
 	_pool[0] = _man.position
 	if is_instance_valid(_helper):
@@ -1557,9 +1580,11 @@ func _come_down() -> void:
 	_helper = AnimatedSprite2D.new()
 	_helper.sprite_frames = SpriteLibrary.animations({"idle": "npc-oph-idle"})
 	_helper.play(&"idle")
-	_helper.position = _man.position + Vector2(-46 if _man.flip_h else 46, -58)
+	# As great as the guard himself was: he fills the dark over the two of them.
+	_helper.scale = Vector2.ONE * 2.6
+	_helper.position = _man.position + Vector2(-16 if _man.flip_h else 16, -84)
 	_helper.modulate = Color(1.2, 1.15, 1.0, 0.0)
-	_helper.z_index = 2
+	_helper.z_index = -1
 	run._world.add_child(_helper)
 	_helper.create_tween().tween_property(_helper, "modulate:a", 1.0, 0.9)
 	run.lights.flash(_helper.position, Color("ffe9a8"))
@@ -1628,6 +1653,10 @@ func _end_scene() -> void:
 
 ## A tap turns down a scene already known.
 func tap(_at: Vector2) -> bool:
+	if _thoughts > 0:
+		if not run._hud.finish():
+			run._hud.next_line()
+		return true
 	if _beat.size() < 4 or _beat[3] != "known" or _beat_time < 0.25:
 		return false
 	_beat = []

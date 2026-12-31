@@ -1,6 +1,6 @@
 extends RefCounted
 ## What the guard says: for each moment several ways to say it, each a list of lines. A polite old
-## host who comes apart. What a blow asks for is never explained, but a line may hint at it.
+## host who comes apart. He never says what a blow asks for, nor how one lives through it.
 
 ## No line is longer than this many letters.
 const LONGEST := 70
@@ -44,9 +44,9 @@ const WORDS := {
 	"break": [["You keep looking at those little bars. Here. Hold them."],
 		["Your life is up there? In that corner? How easy to reach."],
 		["There is glass between us. Let me see to it."]],
-	"toll": [["You are so proud of what you took from me. Stand in it."],
-		["That is my life you have been counting. Feel its edge."],
-		["You opened a hole in me. Go on. Get in."]],
+	"toll": [["You are so proud of what you took from me."],
+		["That is my life you have been counting. It has an edge."],
+		["You opened me up. Look what falls out."]],
 	"downhill": [["Everything goes down in the end. Come down."],
 		["The floor is tired of you too."],
 		["Lean on me. Lean. The wall wants a word with you."]],
@@ -55,21 +55,16 @@ const WORDS := {
 		["...The wall went first. Remember it fondly."]],
 	"twelve": [["The late hours are kind. Nothing more can happen to them."],
 		["Listen. My time is up. Up there. Now it comes down."],
-		["Stand where the hour has already passed. Passed on."]],
+		["Do you hear it? That is not your heart. It was."]],
 	"recall": [["You stood here. And here. You keep leaving yourself behind."],
 		["I kept your places warm. Hot. I kept them hot."],
 		["These spots are taken. You died in them."]],
 	"rewind": [["No. I did not like that. Live it again."],
 		["Go back. Walk it once more. I will walk with you."],
 		["What is done is undone. You are what is done."]],
-	"stop": [["Do not move. I tell the dead the same. They listen."], ["Still. Be still. Are you still?"], ["Shh. It only sees the living."]],
-	"run": [["Run along. Standing is for stones with names."], ["Up, up. Lying about is my work."], ["Do not wait for me. Do not wait."]],
 	"splices": [["I saw my life pass before your eyes. Look."],
 		["It is all coming back to me. All of it. At once."],
 		["You have seen all of it. Then see all of it."]],
-	"spent": [["...Wait. Let me... hold on to something."],
-		["...Stop. I lost my place. Who was speaking?"],
-		["...Enough. Let us both lie still."]],
 	# He falls apart, and someone is left.
 	"end face": [["Do not look. Please. I had a face for guests."],
 		["...Cold. Who took my face? It was the good one."]],
@@ -86,10 +81,15 @@ const WORDS := {
 ## The one who once stood beside him.
 const SERAPH := {
 	"dome": [["Hold on. I am holding it."]],
-	"after": [["That was all my light. What is left is you."]],
 	"end": [["Brother. You can put it down now."], ["I am here. I never left the gate."]],
-	"heart": [["It is over. And now the Heart is looking at you.", "He began the same way: he only wanted to keep it safe."]],
 }
+
+## Before the Heart nobody speaks. The hero only thinks, and the thoughts are kind to them.
+const HEART := ["You look at the crystal.", "You brought him down. You feel how strong that makes you.", "You are proud. You have every right to be.",
+	"He was too weak to hold it. You are not him.", "You see yourself in the crystal. You look even stronger there.",
+	"With a hero like you, the world would be a better place.", "It only needs someone to keep it safe."]
+const HEART_AGAIN := ["You look at the crystal. It knew you would come back.", "You are stronger than the last time. Anyone can see that.",
+	"The one in the crystal smiles. A moment before you do.", "Who else could be trusted with it?"]
 
 ## Said under his breath while the fight goes on: a line alone, no face, no box.
 const BARKS := {

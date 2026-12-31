@@ -153,8 +153,8 @@ func _turns(final: Node, guard: Node2D, run: Node) -> void:
 			_check(guard.hp < before and limb.state == "broken", "a limb breaks, and he feels it")
 	await _until(func() -> bool: return guard.turn == "great" and final._limbs.is_empty(), 5, "he comes at once")
 	_check(guard.is_awake() and final.wide(), "the whole of him")
-	guard.tire()
-	_check(guard._open_left > 2.0, "out of breath he can be hurt more")
+	guard.bare()
+	_check(guard._open_left > 2.0, "with his chest bare he can be hurt more")
 	guard.leave()
 	await _until(func() -> bool: return guard.away, 2, "and goes again")
 
@@ -419,7 +419,7 @@ func _fight() -> void:
 	guard.hp = guard.floor_hp
 	await _until(func() -> bool: return is_instance_valid(final._man), 30, "someone small is left of him")
 	_check(not guard.visible, "and nothing of the monster")
-	await _until(func() -> bool: return _app.current() == "RunVictory", 70, "the victory")
+	await _until(func() -> bool: return _app.current() == "RunVictory", 110, "the victory")
 	_check(_app.feigned == null, "a true one")
 	if _app.current() != "RunVictory":
 		print("  as it stood: ", [_app.current(), hero.is_alive(), hero.hp, guard.turn, guard.hp, guard.staged, guard.held, final._beats.size(), final._spliced, final._rewinding])

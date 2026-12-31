@@ -118,7 +118,7 @@ func _ready() -> void:
 ## The hero has met the guard and burnt. The one who once stood beside him comes, once, with a gift.
 const VISIT := ["You met him. No one outlives that blow. Not by strength.",
 	"We kept the Heart together, he and I. He reached for it. I did not.",
-	"Take what is left of my light. It will hold his first blow. The rest is yours."]
+	"Take this light with you. It will hold his first blow."]
 var _guest: AnimatedSprite2D
 
 func _visit() -> void:
