@@ -476,6 +476,9 @@ func _draw() -> void:
 func _draw_talk() -> void:
 	var wide := 300.0
 	var area := Rect2((size.x - wide) / 2, size.y - 68 if run.inspected().is_empty() else 66.0, wide, 46)
+	if run.finale and not run.finale.hides_hud and not run.finale._world:
+		# In his fight the words keep off the floor, where the hero has to be seen.
+		area.position.y = 36.0
 	area.position.x = _beside_dash(area)
 	_draw_words(area)
 	# A small arrow once a tap would turn the line.

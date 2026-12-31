@@ -11,7 +11,7 @@ const FallWorld := preload("res://game/fall_world.gd")
 const Meta := preload("res://game/meta.gd")
 const FONT := preload("res://assets/fonts/pixelify-sans-latin-700-normal.woff2")
 
-const HEALTH := 1.25
+const HEALTH := 1.65
 ## Shares of the health at which the scenes come.
 const FORMS: Array[float] = [0.75, 0.5, 0.25]
 const SQUEEZE_AT := 0.63
@@ -21,6 +21,8 @@ const SQUEEZE_TIME := 17.0
 const HOLES: Array[Rect2] = [Rect2(21, 31, 452, 220), Rect2(40, 38, 400, 206), Rect2(54, 42, 372, 195), Rect2(62, 52, 356, 185),
 	Rect2(78, 60, 324, 170), Rect2(92, 62, 296, 161), Rect2(103, 74, 274, 141), Rect2(116, 74, 248, 134)]
 const REWOUND := 2.5
+## The rules change there, and nobody has learnt them yet: his blows weigh less.
+const ELSEWHERE := 0.45
 const REWIND := 0.6
 const SPOTS := 8
 const NAME := "Guard of the Heart"
@@ -162,7 +164,7 @@ func _enter_world(world: Node2D, after: Callable, fresh: bool) -> void:
 	_world = world
 	_world.run = run
 	_world.fresh = fresh
-	_world.damage = guard.damage
+	_world.damage = guard.damage * ELSEWHERE
 	_after = after
 	_back.add_child(_world)
 	run._controls.release()
@@ -504,6 +506,10 @@ func _opening() -> void:
 		Sound.play("shield")), _beat_of(1.0, func() -> void:
 		_burst_light(Color.WHITE, 0.35)
 		run.feel.shake(0.5, 5.0)
+		# His light also closes the wounds of the way here: this fight is met whole.
+		run._hero.hp = run._hero.max_hp
+		run._hero.energy = run._hero.max_energy
+		run.screen_fx.flash("fx-flash-heal")
 		Sound.play("explosion"))])
 	if tries <= 2 or not seen("gift"):
 		see("gift")
@@ -840,7 +846,8 @@ func _strike_of_power(i: int) -> void:
 func _after_power() -> void:
 	_end_scene()
 	guard.position = Vector2(240, 128)
-	run._hero.shield(1.6)
+	# The long shield of the scenes ends here: only a moment to look round is left of it.
+	run._hero._shield_left = 1.6
 	var holes: Array[Vector2i] = []
 	for cell: Array in Omen.masks()["holes"]:
 		holes.append(Vector2i(int(cell[0]), int(cell[1])))

@@ -8,7 +8,7 @@ signal omen(shape: Dictionary)
 signal trick(what: String)
 
 const ROW := {"id": "final", "biome": "heart", "kind": "boss", "title": "Guard of the Heart", "idle": "boss-final-idle", "death": "boss-final-death",
-	"projectile": "boss-final-proj", "helper": "", "radius": 18, "speed": 34, "damage": 17, "cost": 40, "toughness": 1.0, "moves": "claw"}
+	"projectile": "boss-final-proj", "helper": "", "radius": 18, "speed": 34, "damage": 19, "cost": 40, "toughness": 1.0, "moves": "claw"}
 ## What each form is called in the pack: animation -> sprite. The rest is shared by name.
 const LOOKS: Array = [
 	{"idle": "idle", "atk": "atk", "shoot": "shoot", "ult": "shoot", "blink": "blink", "rewind": "rewind", "recall": "recall", "sweep": "scythe", "count": "count"},
@@ -25,11 +25,11 @@ const BLOWS: Array = [
 	["rain", "wave", "cutstorm", "blinks", "rewind", "crushes", "stoprun", "mirror", "recall"],
 ]
 ## Seconds to breathe between two blows, form by form.
-const RESTS: Array[float] = [0.95, 0.75, 0.6, 0.45]
+const RESTS: Array[float] = [0.75, 0.5, 0.4, 0.3]
 ## Its feet stand this far from the foot of every drawing.
 const SOLES := 4.0
 ## Where it keeps to: the upper part of the hall, from which it is seen whole.
-const HOME := Rect2(110, 118, 260, 44)
+const HOME := Rect2(110, 136, 260, 34)
 
 ## Nothing hurts it, and it does nothing of its own: a scene is on.
 var staged := true

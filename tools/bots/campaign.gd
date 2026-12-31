@@ -4,6 +4,7 @@ extends SceneTree
 ## has a way of fighting and of spending. Prints one line of JSON a run.
 ## godot --headless --fixed-fps 60 --path . -s tools/bots/campaign.gd
 ## SKILL novice|average|good|expert, STYLE close|far|mixed, SHOP arms|health|smith, GROW health|damage|even|none,
+## GUARD 1 begins every run at the guard, armed like one who has come that far (HP, ARMOR, ARMS a|b).
 ## HERO knight, RUNS most runs, START none|half|full (upgrades to begin with), SEED, KEEP 1 to go on after a win.
 
 var Room: GDScript
@@ -41,6 +42,8 @@ var _boss_time := 0.0
 var _boss_seen := {}
 var _spent := {}
 var _idle := 0
+## What each part of the last fight has cost, in shares of the health, and the seconds it took.
+var _parts := {}
 
 
 func _env(name: String, otherwise: String) -> String:
@@ -83,12 +86,15 @@ func _process(_delta: float) -> bool:
 		_floor_time = {}
 		_boss_seen = {}
 		_spent = {}
+		_parts = {}
 		_was_taken = 0.0
 		_minded.clear()
 		_skip.clear()
 		_app.act("@run")
 		# No path knows of ponds: it wades through them.
 		_app.run._hero.collision_mask = 1
+		if _env("GUARD", "0") == "1":
+			_go_to_guard()
 		return false
 	var id: String = _app.current()
 	if id == "":
@@ -112,6 +118,11 @@ func _over(won: bool) -> bool:
 	var line := {"run": _runs, "won": won, "floor": run.floor_number, "stage": run.stage, "room": stats["room"], "by": stats["blame"], "min": snappedf(run._time / 60.0, 0.1),
 		"kills": run.kills, "hp": int(run._hero.max_hp), "armor": int(run._hero.armor), "coins": int(run.coins), "weapon": stats["weapon"], "boons": run.boons.size(),
 		"taken": _floor_taken, "time": _floor_time, "essence": run.essence, "altar": _save.data.get("altar", {}).duplicate(), "boss": _boss_seen, "spent": _spent}
+	if run.finale:
+		for part: String in _parts:
+			line["cost_" + part] = [snappedf(_parts[part][0], 0.01), snappedf(_parts[part][1], 1)]
+		line["guard"] = [run.finale.guard.phase, snappedf(run.finale.guard.hp / run.finale.guard.max_hp, 0.01), snappedf(run.finale._time, 1), run.finale.burning,
+			"broken" if run.finale._broken else "", run.finale._world.get_script().resource_path.get_file() if run.finale._world else ""]
 	_app.act("RunStats")
 	for i in 12:
 		var id: String = _app.current()
@@ -120,6 +131,9 @@ func _over(won: bool) -> bool:
 		if id == "RunChest":
 			_pick_gift()
 		_app.act({"RunStats": "RunRewards", "RunChest": "@take_reward", "NewRecord": "@home"}.get(id, "@next"))
+	# It would have met the seraph in the hall.
+	if _save.data.get("guard", {}).get("met", false):
+		_save.data["guard"]["gift"] = true
 	line["level"] = _save.level_for(_save.data["xp"])
 	line["purse"] = int(_save.data["essence"])
 	print("RUN ", JSON.stringify(line))
@@ -131,6 +145,23 @@ func _over(won: bool) -> bool:
 		quit()
 		return true
 	return false
+
+
+func _go_to_guard() -> void:
+	_save.data["guard"] = _save.data.get("guard", {}).merged({"met": true, "gift": true})
+	var run: Node = _app.run
+	run._hero.max_hp = float(_env("HP", "62"))
+	run._hero.hp = run._hero.max_hp
+	run._hero.armor = float(_env("ARMOR", "12"))
+	var arms := _env("ARMS", "").split("|", false)
+	for id: String in arms:
+		run._hero.give(id)
+	run._hero.levels.assign([3, 3])
+	run.boons.assign(["fury", "haste", "skin", "aegis"])
+	run.damage_bonus = 1.25
+	run.floor_number = 5
+	run.stage = 3
+	run._new_stage()
 
 
 # --- between runs ---
@@ -263,6 +294,12 @@ func _watch() -> void:
 	var run: Node = _app.run
 	var key := str(run.floor_number)
 	_floor_taken[key] = _floor_taken.get(key, 0.0) + (run._hero.taken - _was_taken) / run._hero.max_hp
+	if run.finale:
+		var part := "p%d" % run.finale.guard.phase + ("s" if run.finale._squeeze >= 0 else "")
+		if run.finale._world:
+			part = String(run.finale._world.get_script().resource_path.get_file().get_basename())
+		var row: Array = _parts.get(part, [0.0, 0.0])
+		_parts[part] = [row[0] + (run._hero.taken - _was_taken) / run._hero.max_hp, row[1] + 1.0 / 60.0]
 	_was_taken = run._hero.taken
 	_floor_time[key] = _floor_time.get(key, 0.0) + 1.0 / 60.0
 	if run._boss and run._boss.is_awake():
@@ -303,6 +340,9 @@ func _play() -> void:
 	var hero: Node2D = run._hero
 	if not hero.is_alive() or run._done:
 		run._controls.direction = Vector2.ZERO
+		return
+	if run.finale and run.finale._world:
+		_elsewhere(run, run.finale._world)
 		return
 	if _frame < _next_choice:
 		return
@@ -353,6 +393,119 @@ func _play() -> void:
 		hero.dodge(choice if choice != Vector2.ZERO else Vector2.from_angle(_dice.randf() * TAU))
 
 
+## In the places seen from the side.
+func _elsewhere(run: Node, world: Node2D) -> void:
+	if _frame < _next_choice:
+		return
+	_next_choice = _frame + int(60 * _skill[3] * _dice.randf_range(0.7, 1.3))
+	var at: Vector2 = world.hero_at
+	if world.has_method("over_hole"):
+		run._controls.direction = Vector2.RIGHT
+		if world.over_hole(world._x + 14.0):
+			run.finale.jump()
+		return
+	if world.has_method("belt_y"):
+		_falling(run, world)
+		return
+	# The ruins: to the nearest whole piece that nothing is about to strike.
+	var bad := func(i: int) -> bool:
+		if world.states[i][0] != "whole":
+			return true
+		return world._blows.any(func(blow: Array) -> bool: return blow[0] == "hand" and blow[4] == i and blow[1] > _skill[0] and blow[1] < 1.3)
+	var on: int = world.under(at.x, at.y, 6.0)
+	if not world._curtain.is_empty() and world._curtain[2] > -0.3 and world._curtain[3] == 0:
+		if absf(world.curtain_x() - at.x) < 90 and _dice.randf() < _skill[1]:
+			run._controls.direction = Vector2.ZERO if world._curtain[0] == "stop" else Vector2(1 if fmod(world.time, 0.4) < 0.2 else -1, 0)
+			return
+	var ending: bool = world._ending >= 0
+	var goal := on
+	if ending:
+		run._controls.direction = Vector2(signf(240.0 - at.x), 0) if absf(240.0 - at.x) > 8 else Vector2.ZERO
+		return
+	if on < 0 or bad.call(on):
+		goal = -1
+		for i in world.PIECES.size():
+			if not bad.call(i) and world.top_of(i) > at.y - 48 and (goal < 0 or absf(world._centre(i) - at.x) < absf(world._centre(goal) - at.x)):
+				goal = i
+	var way := 0.0
+	if goal >= 0:
+		var gap: float = world._centre(goal) - at.x
+		way = signf(gap) if absf(gap) > 14 else 0.0
+		if goal != on and on >= 0:
+			run.finale.jump()
+	for blow: Array in world._blows:
+		if blow[1] < _skill[0]:
+			continue
+		if blow[0] == "ray" and blow[1] < 1.15 and absf(at.x - blow[2].x) < 20:
+			way = signf(at.x - blow[2].x + 0.1)
+		if blow[0] == "arm" and blow[1] > 0.55 and blow[1] < 1.2 and at.y > blow[2].y - 12 and at.y - 30 < blow[2].y + 12 and _dice.randf() < _skill[2]:
+			run.finale.jump()
+	run._controls.direction = Vector2(way, 0)
+
+
+func _falling(run: Node, world: Node2D) -> void:
+	if not world._belt.is_empty() and world._belt[1] > -0.2 and world._belt[2] == 0 and world.belt_y() < world._body().y + 90 and _dice.randf() < _skill[1]:
+		run._controls.direction = Vector2.ZERO if world._belt[0] == "stop" else Vector2(1 if fmod(world.time, 0.5) < 0.25 else -1, 0)
+		return
+	var best := INF
+	var choice := Vector2.ZERO
+	for way: Vector2 in [Vector2.ZERO, Vector2.LEFT, Vector2.RIGHT, Vector2(-0.7, -0.7), Vector2(0.7, -0.7), Vector2(-0.7, 0.7), Vector2(0.7, 0.7)]:
+		var cost: float = absf(world.hero_at.x + way.x * 40 - 240.0) * 0.004
+		for after: float in [0.15, 0.3, 0.45, 0.6, 0.8]:
+			var spot: Vector2 = (world.hero_at + way * world.PACE * after).clamp(Vector2(20, 60), Vector2(460, 178)) + Vector2(0, -28)
+			for thing: Array in world._things:
+				if thing[2] < _skill[0]:
+					continue
+				var row: Array = world.PIECES[thing[0]]
+				var off: Vector2 = (thing[1] - Vector2(0, row[1] * 1.15 * after) - spot).abs()
+				if off.x < row[0].x + 12 and off.y < row[0].y + 16:
+					cost += 5.0
+			for blow: Array in world._blows:
+				if blow[1] < _skill[0]:
+					continue
+				var wide := 17.0 if blow[0] == "feather" else 80.0
+				if absf(blow[2] - spot.x) < wide and blow[1] + after > 0.7 and blow[1] < 1.5:
+					cost += 3.0
+		if cost < best:
+			best = cost
+			choice = way
+	run._controls.direction = choice
+
+
+## The drawn blows of the guard, his curtains and the bones of his small place.
+func _guard_danger(final: Node, spot: Vector2, way: Vector2, after: float) -> float:
+	var cost := 0.0
+	for omen: Node2D in final._omens:
+		if not _notices(omen):
+			continue
+		if omen.kind == "spiral":
+			var was: float = omen._age
+			omen._age += after
+			cost += 6.0 if omen.contains(spot, omen.moment()) else 0.0
+			omen._age = was
+			continue
+		var row: Dictionary = omen.look()
+		var begins: float = omen.delay + row["warn"] / omen.tempo + (row["bite"][0] - row.get("warned", row["bite"][0])) / row["fps"]
+		for frame in range(row["bite"][0], row["bite"][1] + 1):
+			var due: float = begins + (frame - row["bite"][0]) / row["fps"] - omen._age
+			if due < -0.12 or due > 1.1 or not omen.contains(spot, [row["sprite"], frame]):
+				continue
+			cost += 6.0 if after >= minf(due, 0.5) - 0.08 else 0.8
+			break
+	for curtain: Node2D in final._curtains:
+		if not _notices(curtain):
+			continue
+		if curtain.kind == "wave":
+			cost += 5.0 if curtain._age > 0.4 and absf(spot.x - curtain.lane()) > curtain.LANE - 8 else 0.0
+		elif curtain._judged == 0 and curtain._age > curtain.TELL * 0.8:
+			var gap: float = (spot.x - curtain.front()) * curtain.way
+			if gap > -4 and gap < 60 + _skill[3] * 210:
+				cost += 5.0 if (way != Vector2.ZERO) != (curtain.kind == "run") else 0.0
+	if final._squeeze >= 0:
+		cost += 5.0 if not final.HOLES[final._hole()].grow(-14).has_point(spot) else 0.0
+	return cost
+
+
 ## What going this way for half a second costs.
 func _danger(run: Node, hero: Node2D, way: Vector2) -> float:
 	var cost := 0.0
@@ -387,6 +540,8 @@ func _danger(run: Node, hero: Node2D, way: Vector2) -> float:
 					if left < 1.1 and tell.contains(spot):
 						# Worse the nearer the blow; a place left in time costs little.
 						cost += 6.0 if after >= minf(left, 0.5) - 0.05 else 1.0
+		if run.finale:
+			cost += _guard_danger(run.finale, spot, way, after)
 		for foe: Node2D in run.enemies():
 			if not foe.is_awake():
 				continue

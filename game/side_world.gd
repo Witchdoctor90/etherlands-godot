@@ -5,7 +5,7 @@ extends "res://game/flat_world.gd"
 const GRAVITY := 660.0
 const LEAP := 272.0
 const PACE := 112.0
-const LAST := 24.0
+const LAST := 21.0
 ## Where the spikes begin to bite.
 const PIT := 236.0
 ## Pieces: [kind, left, top, wide]. A bar is made of 32 wide lengths with an end on each side.

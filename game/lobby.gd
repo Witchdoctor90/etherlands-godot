@@ -125,7 +125,7 @@ func _visit() -> void:
 	_guest = AnimatedSprite2D.new()
 	_guest.sprite_frames = SpriteLibrary.animations({"idle": "npc-oph-idle", "appear": "npc-oph-appear", "act": "npc-oph-act"}, ["appear", "act"])
 	_guest.animation_finished.connect(_guest.play.bind(&"idle"))
-	_guest.position = _hero.position + Vector2(0, -52)
+	_guest.position = _hero.position + Vector2(70, -8)
 	_guest.scale = Vector2.ONE * 1.5
 	_guest.hide()
 	_world.add_child(_guest)

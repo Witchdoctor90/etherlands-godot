@@ -156,7 +156,7 @@ func _fight() -> void:
 	final._world.done = true
 	var guard: Node2D = final.guard
 	await _until(func() -> bool: return not guard.staged, 12, "the fight begins")
-	_check(hero.is_alive(), "the gift holds the first blow")
+	_check(hero.is_alive() and hero.hp == hero.max_hp, "the gift holds the first blow and heals")
 	var before: float = guard.hp
 	guard.hit(50.0, Vector2.ZERO)
 	_check(guard.hp < before, "he can be hurt")

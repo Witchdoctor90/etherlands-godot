@@ -3,7 +3,7 @@ extends "res://game/flat_world.gd"
 ## pink edge; dark things without one only fly past.
 
 const PACE := 175.0
-const LENGTH := 24.0
+const LENGTH := 22.0
 ## Half the width and height that hurt, by sprite; and how fast it comes.
 const PIECES := {"fall-block-0": [Vector2(8, 8), 190.0], "fall-block-1": [Vector2(13, 13), 170.0], "fall-block-2": [Vector2(21, 21), 145.0],
 	"fall-column": [Vector2(28, 16), 160.0], "fall-bar": [Vector2(31, 12), 165.0], "fall-card": [Vector2(25, 29), 150.0], "fall-sword": [Vector2(9, 30), 215.0]}
