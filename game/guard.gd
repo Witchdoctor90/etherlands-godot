@@ -161,6 +161,9 @@ func step(delta: float, hero: Node2D) -> void:
 	var before := hp
 	var pace := maxf(_step_status(delta), 0.6)
 	_sprite.speed_scale = 1.0
+	# As large as he is, a full white flash with every shot would hide him: he only lights up a little.
+	if _flash > 0:
+		_sprite.modulate = Color(1.35, 1.3, 1.35)
 	hp = before if staged else maxf(hp, floor_hp)
 	_heading = _heading.lerp(hero.velocity.limit_length(hero.speed), 1.0 - exp(-delta * 6.0))
 	_stand_by()
