@@ -13,6 +13,10 @@ const Altar := preload("res://game/altar.gd")
 const Variants := preload("res://game/variants.gd")
 const Records := preload("res://game/records.gd")
 const Weekly := preload("res://game/weekly.gd")
+const Clock := preload("res://game/clock.gd")
+## Screens that go by the time of the network, and the modes of a run that do.
+const TIMED := ["DailyQuests", "DailyLogin", "DailyDeal", "SeasonPass"]
+const TIMED_MODES := ["daily", "weekly"]
 const Skins := preload("res://game/skins.gd")
 const Talents_ := preload("res://game/talents.gd")
 const RunSave := preload("res://game/run_save.gd")
@@ -68,6 +72,8 @@ var result: Dictionary:
 const RATE_AFTER := 3
 ## The story, while it is on show.
 var story: CanvasLayer
+## The screen that waits for the time, "" when none does.
+var wanted := ""
 ## Which rewarded ad is being watched.
 var _ad := ""
 ## The guard plays dead: the screen of a victory is up, and it counts for nothing.
@@ -110,6 +116,7 @@ func _ready() -> void:
 	else:
 		open_menu()
 	Season.refresh(self)
+	Clock.sync(self, _on_time)
 
 
 func current() -> String:
@@ -126,6 +133,9 @@ func open(id: String) -> void:
 	# The first time the way down is taken, the guided run is offered.
 	if id == "Loadout" and not SaveGame.data.get("tutorial_seen", false) and int(SaveGame.data["runs"]) == 0:
 		id = "TutorialOffer"
+	if id in TIMED and not Clock.known():
+		wanted = id
+		id = "ConnectionLost"
 	# One revive per run.
 	if id == "ReviveOffer" and _revived:
 		id = "RunStats"
@@ -299,6 +309,9 @@ func _progress(command: String, argument: String, action: String) -> bool:
 			if done:
 				_bought("forge", argument)
 			Sound.play("buy" if done else "error")
+		"@clock":
+			Clock.sync(self, _on_time)
+			return true
 		"@mode":
 			SaveGame.data["mode"] = argument
 			SaveGame.save()
@@ -451,7 +464,25 @@ func _tell_news() -> void:
 		_announce()
 
 
+## The network has told the time, or there is none to ask.
+func _on_time(told: bool) -> void:
+	if told:
+		Meta.time_known()
+	if current() == "ConnectionLost" and wanted != "":
+		if told:
+			stack.pop_back()
+			if current() == wanted:
+				_show()
+			else:
+				open(wanted)
+		else:
+			_show()
+	elif told and current() in TIMED + ["Loadout"]:
+		_show()
+
+
 func _on_offline() -> void:
+	wanted = ""
 	if current() != "ConnectionLost":
 		open("ConnectionLost")
 
@@ -541,7 +572,7 @@ func _apply(result: Dictionary, difficulty: int) -> int:
 	var won: bool = result.get("won", false)
 	# Runs without end pay no gems: their bosses come again and again.
 	var gems: int = 0 if mode in ["arena", "endless"] else int(result.get("bosses", 0))
-	var daily: bool = won and mode == "daily" and SaveGame.data.get("daily_won", "") != Meta.day()
+	var daily: bool = won and mode == "daily" and SaveGame.data.get("daily_won", "") != result.get("day", "")
 	if daily:
 		gems += DAILY_GEMS
 	var week := int(result.get("week", 0))
@@ -580,7 +611,7 @@ func _apply(result: Dictionary, difficulty: int) -> int:
 				if best == 0 or result.get("seconds", 0) < best:
 					SaveGame.data["rush_time"] = result.get("seconds", 0)
 			"daily":
-				SaveGame.data["daily_won"] = Meta.day()
+				SaveGame.data["daily_won"] = result.get("day", "")
 	SaveGame.release()
 	return gems
 
@@ -607,6 +638,10 @@ func continue_run() -> void:
 
 
 func start_run() -> void:
+	if SaveGame.data.get("mode", "") in TIMED_MODES and not Clock.known():
+		wanted = "Loadout"
+		open("ConnectionLost")
+		return
 	abandon_saved()
 	_start({})
 
@@ -972,6 +1007,8 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		_go_back()
 	# A phone call or a switch to another app pauses the run.
+	elif what == NOTIFICATION_APPLICATION_RESUMED and is_inside_tree():
+		Clock.sync(self, _on_time)
 	elif what == NOTIFICATION_APPLICATION_PAUSED and run:
 		run.checkpoint()
 		if stack.is_empty():

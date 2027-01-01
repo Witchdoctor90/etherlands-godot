@@ -3,6 +3,7 @@ extends RefCounted
 ## Everything lives in SaveGame.data; numbers read back from JSON are cast where used.
 
 const Season := preload("res://game/season.gd")
+const Clock := preload("res://game/clock.gd")
 const Data_ := preload("res://autoload/data.gd")
 const Save := preload("res://autoload/save_game.gd")
 
@@ -41,17 +42,13 @@ static func section(key: String) -> Dictionary:
 	return data()[key]
 
 
+## Today by the network, "" while it is not known.
 static func day() -> String:
-	return Time.get_date_string_from_system()
-
-
-static func seconds_to_midnight() -> int:
-	var now := Time.get_time_dict_from_system()
-	return 86400 - (int(now["hour"]) * 3600 + int(now["minute"]) * 60 + int(now["second"]))
+	return Clock.date()
 
 
 static func clock() -> String:
-	var left := seconds_to_midnight()
+	var left := Clock.seconds_to_midnight()
 	return "%02d:%02d:%02d" % [left / 3600, left / 60 % 60, left % 60]
 
 
@@ -96,6 +93,9 @@ static func pay(essence: int) -> bool:
 static func count(stat: String, amount := 1) -> void:
 	var stats := section("stats")
 	stats[stat] = int(stats.get(stat, 0)) + amount
+	# What is done without a network belongs to no day.
+	if not Clock.known():
+		return
 	var today := today_stats()
 	today[stat] = int(today.get(stat, 0)) + amount
 
@@ -103,14 +103,14 @@ static func count(stat: String, amount := 1) -> void:
 static func best(stat: String, value: int) -> void:
 	var stats := section("stats")
 	stats[stat] = maxi(int(stats.get(stat, 0)), value)
-	var today := today_stats()
-	if stat == "best_combo":
+	if stat == "best_combo" and Clock.known():
+		var today := today_stats()
 		today["combo_today"] = maxi(int(today.get("combo_today", 0)), value)
 
 
 static func today_stats() -> Dictionary:
 	var daily := section("daily")
-	if daily.get("day", "") != day():
+	if daily.is_empty() or (Clock.known() and daily.get("day", "") != day()):
 		daily.clear()
 		daily.merge({"day": day(), "stats": {}, "claimed": [], "deal": false, "gift": false})
 	return daily["stats"]
@@ -200,7 +200,7 @@ static func quest_value(id: String) -> int:
 
 
 static func quest_claimable(id: String) -> bool:
-	return quest_value(id) >= int(quests[id]["goal"]) and not daily()["claimed"].has(id)
+	return Clock.known() and quest_value(id) >= int(quests[id]["goal"]) and not daily()["claimed"].has(id)
 
 
 static func claim_quest(id: String) -> void:
@@ -219,7 +219,7 @@ static func login_day() -> int:
 
 
 static func login_ready() -> bool:
-	return section("login").get("day", "") != day()
+	return Clock.known() and section("login").get("day", "") != day()
 
 
 static func claim_login() -> void:
@@ -241,12 +241,21 @@ static func deal() -> String:
 
 static func buy_deal() -> bool:
 	var id := deal()
-	if daily()["deal"] or not pay(DEAL_PRICE[Data.weapons[id]["rarity"]]):
+	if not Clock.known() or daily()["deal"] or not pay(DEAL_PRICE[Data.weapons[id]["rarity"]]):
 		return false
 	daily()["deal"] = true
 	gift(id)
 	save()
 	return true
+
+
+## The network has told the time: what waited for it is counted.
+static func time_known() -> void:
+	var later := int(data().get("season_later", 0))
+	data().erase("season_later")
+	today_stats()
+	if later > 0:
+		season_xp(later)
 
 
 # --- season pass ---
@@ -255,6 +264,9 @@ static func buy_deal() -> bool:
 ## was earned and not collected is handed over first.
 static func season() -> Dictionary:
 	var held := section("season")
+	# The last one known stands until the network has told the time.
+	if not Clock.known():
+		return held
 	var now: String = Season.month()
 	var month := String(held.get("id", ""))
 	if month == now:
@@ -289,7 +301,12 @@ static func _season_rewards(held: Dictionary, level: int, pro: bool) -> Array:
 	return out
 
 
+## Experience earned without a network is kept and counts as soon as the month is known.
 static func season_xp(amount: int) -> void:
+	if not Clock.known():
+		data()["season_later"] = int(data().get("season_later", 0)) + amount
+		save()
+		return
 	season()["xp"] = int(season().get("xp", 0)) + amount
 	save()
 
@@ -300,7 +317,7 @@ static func season_level() -> int:
 
 static func season_pro() -> bool:
 	var held := season()
-	return Store.pro_month == held["id"] or held.get("pro", false)
+	return held.has("id") and Store.pro_month == held["id"] or held.get("pro", false)
 
 
 static func season_taken(key: String) -> bool:
@@ -322,7 +339,7 @@ static func season_waiting() -> bool:
 
 
 static func buy_pro() -> bool:
-	if season_pro() or not Store.spend(PRO_PRICE):
+	if not Clock.known() or season_pro() or not Store.spend(PRO_PRICE):
 		return false
 	Store.set_pro(Season.month())
 	return true

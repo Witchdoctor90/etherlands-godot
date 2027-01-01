@@ -523,8 +523,10 @@ func _mode_row() -> void:
 		note = "Ten bosses in a row · best %02d:%02d" % [best / 60, best % 60]
 	elif chosen == "daily":
 		note += " · won today" if Meta.data().get("daily_won", "") == Meta.day() else " · first win +5 gems"
+	if chosen in app.TIMED_MODES and not Meta.Clock.known():
+		note = "Needs a connection: everyone plays the same one"
 	_label(Rect2(250, 340, 366, 16), note, 11, "rgb(174, 244, 255)")
-	if chosen == "weekly":
+	if chosen == "weekly" and Meta.Clock.known():
 		var week := Weekly.week()
 		var tail := "won · best %s" % Records.clock(Weekly.best_time(week)) if Weekly.won(week) else "first win +%d essence, +%d gems" % [Weekly.ESSENCE, Weekly.GEMS]
 		_label(Rect2(250, 356, 366, 14), "%d days left · %s" % [Weekly.days_left(), tail], 11, "rgb(255, 228, 94)")
@@ -1357,7 +1359,10 @@ func _TutorialOffer() -> void:
 
 func _ConnectionLost() -> void:
 	View.on(view.first("Offline"), "@back")
-	View.on(view.first("Retry"), "@back")
+	View.on(view.first("Retry"), "@clock" if app.wanted != "" else "@back")
+	if app.wanted != "":
+		_text("We cannot reach the server.", "This goes by the time of the network.")
+		_text("Your progress is saved on this device. Check your network and try again.", "The dungeon itself is open without it. Check your network and try again.")
 
 
 func _RateGame() -> void:

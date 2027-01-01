@@ -3,6 +3,7 @@ extends RefCounted
 ## the repository, so a month can be renamed without a new build. A month nobody wrote
 ## down still has a season.
 
+const Clock := preload("res://game/clock.gd")
 const BUNDLED := "res://data/season.json"
 const CACHE := "user://season.json"
 const URL := "https://raw.githubusercontent.com/Witchdoctor90/etherlands-godot/main/data/season.json"
@@ -15,7 +16,7 @@ static var _table: Dictionary = {}
 
 ## The month that is on, "YYYY-MM".
 static func month() -> String:
-	return Time.get_date_string_from_system().left(7)
+	return Clock.date().left(7)
 
 
 ## Rows of a list that can be trusted: a short name.
@@ -63,7 +64,7 @@ static func of(which := "") -> Dictionary:
 
 ## Days left, the one going included.
 static func days_left() -> int:
-	var now := Time.get_date_dict_from_system()
+	var now := Time.get_date_dict_from_unix_time(Clock.now())
 	var year: int = now["year"]
 	var next: int = now["month"] + 1
 	if next > 12:

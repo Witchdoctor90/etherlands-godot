@@ -79,7 +79,7 @@ static func owned(outfit: String) -> bool:
 
 
 static func sold(outfit: String) -> bool:
-	return not SEASONAL.has(outfit) or int(Time.get_date_dict_from_system()["month"]) in SEASONAL[outfit]
+	return not SEASONAL.has(outfit) or int(Meta.day().get_slice("-", 1)) in SEASONAL[outfit]
 
 
 ## What the hero is dressed in, "" for their own clothes.

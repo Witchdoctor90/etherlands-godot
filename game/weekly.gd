@@ -1,6 +1,8 @@
 extends RefCounted
 ## The challenge of the week: the same dungeon for seven days, with rules of its own.
-## Everything follows from the date of the device; nothing is asked of a server.
+## Everything follows from the date, which the network tells.
+
+const Clock := preload("res://game/clock.gd")
 
 ## id -> [name, what it does]
 const BOONS := {
@@ -23,10 +25,12 @@ const GEMS := 10
 const DAY := 86400
 
 
-## Weeks since 1970, turning over on Monday.
+## Weeks since 1970, turning over on Monday; 0 while the time is not known.
 static func week(date := "") -> int:
 	if date == "":
-		date = Time.get_date_string_from_system()
+		date = Clock.date()
+	if date == "":
+		return 0
 	var days := int(Time.get_unix_time_from_datetime_string(date + "T00:00:00")) / DAY
 	# 1 January 1970 was a Thursday.
 	return (days + 3) / 7
@@ -34,7 +38,9 @@ static func week(date := "") -> int:
 
 static func days_left(date := "") -> int:
 	if date == "":
-		date = Time.get_date_string_from_system()
+		date = Clock.date()
+	if date == "":
+		return 0
 	var days := int(Time.get_unix_time_from_datetime_string(date + "T00:00:00")) / DAY
 	return 7 - (days + 3) % 7
 
@@ -60,7 +66,7 @@ static func told(number: int) -> String:
 
 
 static func won(number: int) -> bool:
-	return int(SaveGame.data.get("weekly_won", 0)) == number
+	return number > 0 and int(SaveGame.data.get("weekly_won", 0)) == number
 
 
 ## Counts a victory; true when it is the first one of its week and is to be paid.

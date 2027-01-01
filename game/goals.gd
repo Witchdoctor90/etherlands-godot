@@ -17,7 +17,7 @@ static func next() -> String:
 	if int(SaveGame.data["runs"]) == 0:
 		return "Step into the portal: your first run"
 	var number := Weekly.week()
-	if not Weekly.won(number):
+	if number > 0 and not Weekly.won(number):
 		return "Week's challenge: %s (+%d gems)" % [Weekly.named(number), Weekly.GEMS]
 	var dye := Skins.closest()
 	if dye != "":
