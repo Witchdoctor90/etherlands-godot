@@ -19,6 +19,13 @@ const NODES := {
 }
 ## Only one node of a pair works at a time; both can be owned, and switching is free.
 const PAIRS: Array[Array] = [["damage", "wind"], ["hp", "armor"], ["energy", "healing"], ["coins", "luck"]]
+## What is left to buy when every node is full: ranks without an end, each a little dearer than the last.
+const DEEP := "deep"
+const DEEP_ROW := ["The Deep", "+0.5% damage and HP", 0.005, "rune"]
+const DEEP_COST := 1000
+const DEEP_STEP := 100
+## The endless dungeon pays as if every round of five floors were this many levels harder.
+const LAP_LEVELS := 3
 ## Essence for a cleared room; a level of difficulty adds a tenth.
 const ROOM := {"fight": 8, "mini": 20, "boss": 40}
 const PER_LEVEL := 0.1
@@ -73,8 +80,23 @@ static func _remember(id: String) -> void:
 	SaveGame.data["altar_on"] = chosen
 
 
-## The price of the next rank; 0 when the node is full.
+static func full() -> bool:
+	return NODES.keys().all(func(id: String) -> bool: return rank(id) >= MAX_RANK)
+
+
+## What the ranks without an end add to damage and to health.
+static func deep() -> float:
+	return rank(DEEP) * float(DEEP_ROW[2])
+
+
+static func row(id: String) -> Array:
+	return DEEP_ROW if id == DEEP else NODES[id]
+
+
+## The price of the next rank; 0 when there is none to buy.
 static func price(id: String) -> int:
+	if id == DEEP:
+		return DEEP_COST + DEEP_STEP * rank(id) if full() else 0
 	var have := rank(id)
 	return COSTS[have] if have < MAX_RANK else 0
 

@@ -402,6 +402,10 @@ func _after(id: String) -> void:
 
 func _watch_ad(kind: String) -> void:
 	_ad = kind
+	# The oath stands in for every ad.
+	if Store.oath:
+		_on_rewarded()
+		return
 	Ads.show_rewarded()
 
 
@@ -411,6 +415,8 @@ func _bank() -> void:
 	_result["best_before"] = SaveGame.data["best_floor"]
 	_result["gems"] = _apply(_result, run.difficulty if run else 0)
 	RunSave.clear()
+	if Store.oath and int(_result.get("essence", 0)) > 0:
+		_more_essence()
 	# The three weapons of the reward chest.
 	var pool: Array = Unlocks.weapons()
 	pool.shuffle()
@@ -842,13 +848,18 @@ func _on_rewarded() -> void:
 		"double":
 			# A quarter more essence, a few times a day.
 			if not _result.is_empty() and not _result.get("doubled", false) and int(Meta.daily().get("ads", 0)) < ESSENCE_ADS:
-				var more := ceili(_result.get("essence", 0) * 0.25)
-				_result["doubled"] = true
-				_result["extra"] = more
 				Meta.daily()["ads"] = int(Meta.daily().get("ads", 0)) + 1
-				Meta.give("essence", more)
+				_more_essence()
 				_show()
 	_ad = ""
+
+
+## A quarter of what the run brought, on top of it.
+func _more_essence() -> void:
+	var more := ceili(_result.get("essence", 0) * 0.25)
+	_result["doubled"] = true
+	_result["extra"] = more
+	Meta.give("essence", more)
 
 
 func _revive() -> void:

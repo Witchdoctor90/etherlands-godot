@@ -168,7 +168,7 @@ func setup(hero_id: String) -> void:
 	var row: Dictionary = Data.heroes[id]
 	ability = Variants.ability(id, Data.abilities[id])
 	var level := Talents.level_bonus()
-	max_hp = roundf(row["hp"] * (1.0 + level + Talents.total(id, "hp") + Altar.total("hp")))
+	max_hp = roundf(row["hp"] * (1.0 + level + Talents.total(id, "hp") + Altar.total("hp") + Altar.deep()))
 	hp = max_hp
 	max_energy = row["energy"] * (1.0 + Talents.total(id, "energy") + Altar.total("energy"))
 	energy = max_energy
@@ -176,7 +176,7 @@ func setup(hero_id: String) -> void:
 	armor = row["armor"] + Talents.total(id, "armor") + Altar.total("armor")
 	crit = row["crit"] + Talents.total(id, "crit") + (0.1 if ability["passive"] == "eagle" else 0.0)
 	lifesteal = Talents.total(id, "lifesteal")
-	power = 1.0 + level + Talents.total(id, "damage") + Altar.total("damage")
+	power = 1.0 + level + Talents.total(id, "damage") + Altar.total("damage") + Altar.deep()
 	# The feet stay where they stood.
 	_sprite.scale = Vector2(SIZE, SIZE)
 	_sprite.position.y = 5.0 - 13.0 * SIZE

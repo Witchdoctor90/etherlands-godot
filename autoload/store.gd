@@ -12,6 +12,8 @@ signal offline
 const NO_NETWORK := [-1, 2, 12]
 
 const PRODUCTS := {"gems_80": 80, "gems_500": 500, "gems_1200": 1200, "gems_2600": 2600}
+## Bought once and kept: Play remembers it, so it comes back after a new install too.
+const OATH := "keepers_oath"
 const SaveFile := preload("res://scripts/save_file.gd")
 const PATH := "user://account.json"
 ## The wallet of earlier builds, read once.
@@ -24,6 +26,8 @@ var _client: BillingClient
 ## Product id -> the price as Play words it, in the player's own money.
 var prices := {}
 var _buying := false
+## The Keeper's Oath is sworn.
+var oath := false
 ## The month whose season pass was bought with gems, "YYYY-MM".
 var pro_month := ""
 ## Keys of everything already paid out: purchase tokens and finished runs.
@@ -40,7 +44,7 @@ func _ready() -> void:
 	_client.disconnected.connect(func() -> void: _say("disconnected"))
 	_client.connect_error.connect(func(code: int, message: String) -> void: _say("connect error %d %s" % [code, message]))
 	_client.query_product_details_response.connect(_on_products)
-	_client.query_purchases_response.connect(_on_purchases)
+	_client.query_purchases_response.connect(_on_owned)
 	_client.on_purchase_updated.connect(_on_purchases)
 	_client.consume_purchase_response.connect(_on_consumed)
 	_client.start_connection()
@@ -60,6 +64,7 @@ func load_account() -> void:
 	if pro_month == "" and data.get("pro", false):
 		pro_month = Time.get_date_string_from_system().left(7)
 	_granted = data.get("granted", [])
+	oath = data.get("oath", false)
 
 
 func is_available() -> bool:
@@ -81,7 +86,7 @@ func buy(product_id: String) -> void:
 
 func _on_connected() -> void:
 	_say("connected")
-	_client.query_product_details(PackedStringArray(PRODUCTS.keys()), BillingClient.ProductType.INAPP)
+	_client.query_product_details(PackedStringArray(PRODUCTS.keys() + [OATH]), BillingClient.ProductType.INAPP)
 	# Finishes purchases interrupted by a crash or lost connection.
 	_client.query_purchases(BillingClient.ProductType.INAPP)
 
@@ -101,6 +106,22 @@ func _failed(code: int) -> void:
 	_buying = false
 
 
+## Everything Play holds for this account: an oath that was paid back is not among it.
+func _on_owned(response: Dictionary) -> void:
+	if response.get("response_code", -1) == BillingClient.BillingResponseCode.OK:
+		set_oath(response.get("purchases", []).any(func(purchase: Dictionary) -> bool:
+			return OATH in purchase["product_ids"] and purchase["purchase_state"] == BillingClient.PurchaseState.PURCHASED))
+	_on_purchases(response)
+
+
+func set_oath(sworn: bool) -> void:
+	if oath == sworn:
+		return
+	oath = sworn
+	_write()
+	gems_changed.emit(gems)
+
+
 func _on_purchases(response: Dictionary) -> void:
 	if response.get("response_code", -1) != BillingClient.BillingResponseCode.OK:
 		_say("purchases error: %s" % response.get("debug_message", "unknown"))
@@ -108,6 +129,12 @@ func _on_purchases(response: Dictionary) -> void:
 		return
 	for purchase: Dictionary in response.get("purchases", []):
 		if purchase["purchase_state"] != BillingClient.PurchaseState.PURCHASED:
+			continue
+		if OATH in purchase["product_ids"]:
+			set_oath(true)
+			# Not acknowledged within three days, Play gives the money back.
+			if not purchase.get("is_acknowledged", false):
+				_client.acknowledge_purchase(purchase["purchase_token"])
 			continue
 		var amount := 0
 		for product_id: String in purchase["product_ids"]:
@@ -146,7 +173,7 @@ func set_pro(month: String) -> void:
 
 
 func _write() -> bool:
-	return SaveFile.write(PATH, {"version": 1, "gems": gems, "pro_month": pro_month, "granted": _granted})
+	return SaveFile.write(PATH, {"version": 1, "gems": gems, "pro_month": pro_month, "oath": oath, "granted": _granted})
 
 
 ## Gems earned in the game.

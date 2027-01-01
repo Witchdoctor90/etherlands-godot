@@ -1698,7 +1698,7 @@ func _step_leaving(delta: float) -> void:
 func _on_cleared(info: Dictionary) -> void:
 	_hud.banner("ui-hud-clear")
 	info["cleared"] = true
-	essence += Altar.room_essence(info["type"], difficulty)
+	essence += Altar.room_essence(info["type"], difficulty + Altar.LAP_LEVELS * lap)
 	_room.set_locked(false)
 	if rooted:
 		_hero.heal(_hero.max_hp * 0.12, "tree")

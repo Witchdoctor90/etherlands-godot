@@ -1,6 +1,6 @@
 extends RefCounted
-## The pass of the month and its name. The list comes with the game and is refreshed from
-## the repository, so a month can be renamed without a new build. A month nobody wrote
+## The pass of a season, which lasts two months, and its name. The list comes with the game and is refreshed from
+## the repository, so a season can be renamed without a new build. A season nobody wrote
 ## down still has a season.
 
 const Clock := preload("res://game/clock.gd")
@@ -14,9 +14,11 @@ const NAME_LENGTH := 24
 static var _table: Dictionary = {}
 
 
-## The month that is on, "YYYY-MM".
+## The season that is on, by its first month, "YYYY-MM": January, March, May and so on.
 static func month() -> String:
-	return Clock.date().left(7)
+	var date := Clock.date()
+	var number := int(date.get_slice("-", 1))
+	return "%s-%02d" % [date.left(4), number - (number + 1) % 2]
 
 
 ## Rows of a list that can be trusted: a short name.
@@ -31,7 +33,7 @@ static func read(text: String) -> Dictionary:
 	for key: Variant in listed:
 		var row: Variant = listed[key]
 		if row is Dictionary and row.get("name") is String:
-			good[String(key)] = {"name": String(row["name"]).left(NAME_LENGTH)}
+			good[String(key)] = {"name": String(row["name"]).left(NAME_LENGTH), "outfit": String(row.get("outfit", ""))}
 	return good
 
 
@@ -39,7 +41,12 @@ static func table() -> Dictionary:
 	if _table.is_empty():
 		_table = read(FileAccess.get_file_as_string(BUNDLED))
 		if FileAccess.file_exists(CACHE):
-			_table.merge(read(FileAccess.get_file_as_string(CACHE)), true)
+			var newer := read(FileAccess.get_file_as_string(CACHE))
+			for key: String in newer:
+				# An older list may say nothing of an outfit the game knows of.
+				if newer[key]["outfit"] == "" and _table.has(key):
+					newer[key]["outfit"] = _table[key]["outfit"]
+			_table.merge(newer, true)
 	return _table
 
 
@@ -59,14 +66,14 @@ static func of(which := "") -> Dictionary:
 	var id := which if which != "" else month()
 	if table().has(id):
 		return table()[id]
-	return {"name": "NEW SEASON"}
+	return {"name": "NEW SEASON", "outfit": ""}
 
 
 ## Days left, the one going included.
 static func days_left() -> int:
 	var now := Time.get_date_dict_from_unix_time(Clock.now())
 	var year: int = now["year"]
-	var next: int = now["month"] + 1
+	var next: int = now["month"] + 1 + int(now["month"]) % 2
 	if next > 12:
 		next = 1
 		year += 1

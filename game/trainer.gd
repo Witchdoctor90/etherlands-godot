@@ -591,6 +591,7 @@ func _tab_account() -> void:
 		SaveGame.save())
 	for amount in [100, 1000]:
 		_add("Gems +%d" % amount, func() -> void: Store.add(amount))
+	_add("Keeper's Oath: " + ("sworn" if Store.oath else "not sworn"), func() -> void: Store.set_oath(not Store.oath))
 	_add("Spend all gems", func() -> void: Store.spend(Store.gems))
 	_section("Progress")
 	_add("Good ending: " + ("seen" if SaveGame.data.get("good_ending", false) else "not seen"), func() -> void:

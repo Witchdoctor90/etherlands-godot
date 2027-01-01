@@ -256,7 +256,7 @@ static func _waits(action: String) -> bool:
 	var hero: String = SaveGame.data["hero"]
 	match action:
 		"Altar":
-			return Altar.NODES.keys().any(func(id: String) -> bool: return Altar.price(id) > 0 and Altar.price(id) <= essence)
+			return (Altar.NODES.keys() + [Altar.DEEP]).any(func(id: String) -> bool: return Altar.price(id) > 0 and Altar.price(id) <= essence)
 		"DailyQuests":
 			return Meta.login_ready() or Meta.todays_quests().any(func(id: String) -> bool: return Meta.quest_claimable(id))
 		"Achievements":

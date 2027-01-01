@@ -773,7 +773,7 @@ func _Forge() -> void:
 ## The altar's nodes, on the cards of the achievements list; the bar is the rank.
 func _Altar() -> void:
 	var cards := _cards(["First blood", "Monster hunter", "Explorer", "Treasure seeker", "Combo master", "Untouchable"])
-	var all: Array = Altar.NODES.keys()
+	var all: Array = Altar.NODES.keys() + [Altar.DEEP]
 	var page := _page("Altar", all.size(), cards.size(), Vector2(292, 17))
 	_text("ACHIEVEMENTS", "ALTAR")
 	# Said once, above the cards: what a pair means.
@@ -795,7 +795,7 @@ func _Altar() -> void:
 		if index >= all.size():
 			continue
 		var id: String = all[index]
-		var row: Array = Altar.NODES[id]
+		var row: Array = Altar.row(id)
 		var texts := view.nodes(func(n: Dictionary) -> bool: return n.has("t"), card)
 		var keep := []
 		for kid: Dictionary in card["kids"]:
@@ -809,6 +809,12 @@ func _Altar() -> void:
 		track["rect"] = Rect2(track["rect"].position, Vector2(_bars(cards[0])[0]["rect"].size.x, track["rect"].size.y))
 		view.set_bar(track, Altar.rank(id) / float(Altar.MAX_RANK))
 		view.set_text(texts[2], "%d/%d" % [Altar.rank(id), Altar.MAX_RANK])
+		if id == Altar.DEEP:
+			# No end to fill up to: the bar shows the way to the next ten.
+			view.set_bar(track, Altar.rank(id) % 10 / 10.0)
+			view.set_text(texts[2], str(Altar.rank(id)))
+			if not Altar.full():
+				view.set_text(texts[1], "Opens when the altar is full")
 		var slot: Dictionary = view.by_class("slot", card)[0]
 		slot.erase("op")
 		_icon_in(slot, row[3])
@@ -820,7 +826,7 @@ func _Altar() -> void:
 		label["align"] = 1
 		var price := Altar.price(id)
 		if price == 0:
-			label["s"] = "Max"
+			label["s"] = "Locked" if id == Altar.DEEP else "Max"
 			button["op"] = 0.55
 		else:
 			label["s"] = _number(price)
@@ -1073,29 +1079,31 @@ func _Wardrobe() -> void:
 		var can := mine or (Skins.sold(id) and Store.gems >= Skins.PRICE)
 		var button := _box(Rect2(46, top, 182, 40), "rgb(54, 44, 92)" if id == suit else "rgb(30, 24, 52)")
 		_label(Rect2(54, top + 5, 170, 16), Skins.OUTFIT_NAMES[id], 13, "rgb(255, 228, 94)")
-		var says := "Worn - tap to take off" if id == suit else "Wear" if mine else "%d gems" % Skins.PRICE if Skins.sold(id) else "Sold in winter"
+		var says := "Worn - tap to take off" if id == suit else "Wear" if mine else "%d gems" % Skins.PRICE if Skins.sold(id) else "In the season pass"
 		_label(Rect2(54, top + 22, 170, 14), says, 11, "rgb(92, 240, 127)" if id == suit else "rgb(255, 255, 255)" if can else "rgb(154, 140, 214)")
 		View.on(button, "@outfit:" + id)
 		top += 46.0
 	var y := 76.0
-	for id: String in [""] + Skins.ALL.keys():
+	for id: String in [""] + Skins.ALL.keys() + [Skins.OATH]:
 		var free := id == "" or Skins.earned(id)
-		var box := _box(Rect2(240, y, 544, 38), "rgb(54, 44, 92)" if id == on else "rgb(30, 24, 52)")
-		var dye: Color = Color(0.75, 0.75, 0.82) if id == "" else Color(Skins.ALL[id][1], 1.0)
-		_box(Rect2(250, y + 8, 22, 22), "rgb(%d, %d, %d)" % [dye.r8, dye.g8, dye.b8])
-		_label(Rect2(282, y + 11, 130, 16), "Own colours" if id == "" else Skins.ALL[id][0], 13, "rgb(255, 228, 94)" if free else "rgb(154, 140, 214)")
+		var box := _box(Rect2(240, y, 544, 34), "rgb(54, 44, 92)" if id == on else "rgb(30, 24, 52)")
+		var dye: Color = Color(0.75, 0.75, 0.82) if id == "" else Color(Skins.colour(id)[1], 1.0)
+		_box(Rect2(250, y + 6, 22, 22), "rgb(%d, %d, %d)" % [dye.r8, dye.g8, dye.b8])
+		_label(Rect2(282, y + 9, 130, 16), "Own colours" if id == "" else Skins.colour(id)[0], 13, "rgb(255, 228, 94)" if free else "rgb(154, 140, 214)")
 		var asks := "Always yours"
-		if id != "":
+		if id == Skins.OATH:
+			asks = "Sworn by the Keeper's Oath"
+		elif id != "":
 			var row: Dictionary = Meta.achievements[Skins.ALL[id][2]]
 			asks = row["text"]
 			if not free:
 				asks += "  %d/%d" % [mini(Meta.value_of(row["stat"]), int(row["goal"])), int(row["goal"])]
-		_label(Rect2(420, y + 11, 250, 16), asks, 12, "rgb(216, 208, 245)")
-		_label(Rect2(682, y + 11, 90, 16), "Worn" if id == on else "Wear" if free else "Locked", 13,
+		_label(Rect2(420, y + 9, 250, 16), asks, 12, "rgb(216, 208, 245)")
+		_label(Rect2(682, y + 9, 90, 16), "Worn" if id == on else "Wear" if free else "Locked", 13,
 			"rgb(92, 240, 127)" if id == on else "rgb(255, 255, 255)" if free else "rgb(109, 95, 174)")
 		if free and id != on:
 			View.on(box, "@wear:" + (id if id != "" else "own"))
-		y += 43.0
+		y += 38.0
 
 
 func _DailyQuests() -> void:
@@ -1147,6 +1155,13 @@ func _DailyQuests() -> void:
 ## The picture and the words of a reward, so that the card says what is really given.
 func _reward(slot: Dictionary, label: Dictionary, reward: Array) -> void:
 	var kind: String = reward[0]
+	if kind == "outfit":
+		for icon: Dictionary in view.by_class("ic", slot):
+			if not "i-check" in String(icon["cls"]):
+				View.hide_node(icon)
+		_portrait(slot, "hero-%s-idle-skin-%s" % [Skins.wearer(reward[1]), reward[1]])
+		view.set_text(label, "Outfit")
+		return
 	_icon_in(slot, {"essence": "rune", "gems": "gem", "weapon": "chest"}[kind])
 	view.set_text(label, String(reward[1]).capitalize() if kind == "weapon" else _number(int(reward[1])))
 
@@ -1203,25 +1218,51 @@ func _SeasonPass() -> void:
 	_picture_at("ui-season-banner", Rect2(36, 318, 240, 48))
 	_label(Rect2(292, 334, 500, 18), note, 13, "rgb(216, 208, 245)")
 	_text("LV 4", "LV %d" % level)
-	_text("420 / 1000", "%d / %d" % [xp % Meta.SEASON_STEP if level < 7 else Meta.SEASON_STEP, Meta.SEASON_STEP])
-	view.set_bar(_bars()[-1], 1.0 if level >= 7 else (xp % Meta.SEASON_STEP) / float(Meta.SEASON_STEP))
+	var top := Meta.SEASON_FREE.size()
+	var key := "SeasonPass:" + String(Meta.season()["id"])
+	# It opens where the player has got to.
+	if not app.picked.has(key):
+		app.picked[key] = mini(level, top - 1) / 7
+	var page := _page(key, top, 7, Vector2(376, 17))
+	_text("420 / 1000", "%d / %d" % [xp % Meta.SEASON_STEP if level < top else Meta.SEASON_STEP, Meta.SEASON_STEP])
+	view.set_bar(_bars()[-1], 1.0 if level >= top else (xp % Meta.SEASON_STEP) / float(Meta.SEASON_STEP))
+	# Some rewards of the design bear the same figures: the numbers of the levels stand between the two rows.
+	var numbers: Array = range(7).map(func(n: int) -> Dictionary:
+		var same := view.by_text(str(n + 1))
+		same.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return absf(a["rect"].position.y - 166.0) < absf(b["rect"].position.y - 166.0))
+		return same[0])
 	var slots := view.by_class("slot")
+	# Only the first levels of the design bear a tick.
+	var ticked: Dictionary = slots.filter(func(slot: Dictionary) -> bool: return not view.by_class("i-check", slot).is_empty())[0]
+	var tick: Dictionary = view.by_class("i-check", ticked)[0]
+	var tick_home: Vector2 = ticked["rect"].position
 	for i in slots.size():
 		var pro := i >= 7
-		var index := i % 7
+		var index := page * 7 + i % 7
 		var slot: Dictionary = slots[i]
+		if index >= top:
+			var left: Array = slot["up"]["kids"]
+			View.hide_node(left[left.find(slot) + 1])
+			View.hide_node(slot)
+			continue
 		var taken := Meta.season_taken(("p%d" if pro else "f%d") % index)
 		for check: Dictionary in view.by_class("i-check", slot):
 			View.hide_node(check, not taken)
+		if taken and view.by_class("i-check", slot).is_empty():
+			View.hide_node(view.clone_into(tick, slot, slot["rect"].position - tick_home), false)
 		var around: Array = slot["up"]["kids"]
-		_reward(slot, around[around.find(slot) + 1], (Meta.SEASON_PRO if pro else Meta.SEASON_FREE)[index])
+		_reward(slot, around[around.find(slot) + 1], Meta.season_reward(pro, index))
 		slot.erase("op")
 		if pro and not Meta.season_pro():
 			slot["op"] = 0.55
 		if index < level:
 			View.on(slot, "@season")
 	for n in 7:
-		_tint(view.first(str(n + 1)), "gd" if n == level else "gn" if n < level else "dm")
+		var mark: Dictionary = numbers[n]
+		var number: int = page * 7 + n
+		view.set_text(mark, str(number + 1))
+		_tint(mark, "gd" if number == level else "gn" if number < level else "dm")
+		View.hide_node(mark, number >= top)
 	var button := View.above(view.first("Unlock pro · 600"), "btn") if view.by_text("Unlock pro · 600").size() > 0 else {}
 	if not button.is_empty():
 		if Meta.season_waiting():
@@ -1231,6 +1272,7 @@ func _SeasonPass() -> void:
 			view.set_text(view.first("Unlock pro · 600"), "Pro active")
 			button.erase("on")
 		else:
+			view.set_text(view.first("Unlock pro · 600"), "Unlock pro · %d" % Meta.PRO_PRICE)
 			View.on(button, "@pro" if Store.gems >= Meta.PRO_PRICE else "GemStore")
 
 
@@ -1299,6 +1341,7 @@ func _Mailbox() -> void:
 
 
 func _GemStore() -> void:
+	_oath()
 	var prices := {"80 gems": "gems_80", "500 gems": "gems_500", "1 200 gems": "gems_1200", "2 600 gems": "gems_2600"}
 	for label: String in prices:
 		var card := View.above(view.first(label), "pn")
@@ -1306,6 +1349,7 @@ func _GemStore() -> void:
 		var price: String = Store.prices.get(prices[label], "")
 		for button: Dictionary in view.by_class("btn", card):
 			view.set_text(button, price if price != "" else "…")
+			_fit(button, price)
 			button["op"] = 1.0 if price != "" else 0.55
 			if price != "":
 				View.on(button, "@buy:" + prices[label])
@@ -1332,8 +1376,33 @@ func _GemStore() -> void:
 		gift.erase("on")
 		gift["op"] = 0.55
 	else:
-		label["s"] = "Free gift: watch an ad"
+		label["s"] = "Free gift: take it" if Store.oath else "Free gift: watch an ad"
 		View.on(gift, "@gift_ad")
+
+
+## Prices of some currencies are long: the letters shrink until the button holds them.
+func _fit(button: Dictionary, words: String) -> void:
+	for part: Dictionary in button.get("t", []):
+		part["px"] = minf(part["px"], (button["rect"].size.x - 10.0) / maxf(words.length() * 0.62, 1.0))
+
+
+## The one thing bought for good: what an ad gives, without the ads.
+func _oath() -> void:
+	var price: String = Store.prices.get(Store.OATH, "")
+	_box(Rect2(20, 66, 804, 58), "rgb(255, 228, 94)")
+	var card := _box(Rect2(23, 69, 798, 52), "rgb(54, 44, 92)")
+	_picture_at("it-rel-heartc", Rect2(36, 77, 36, 36))
+	_label(Rect2(84, 75, 200, 18), "KEEPER'S OATH", 16, "rgb(255, 228, 94)")["t"][0]["align"] = 0
+	_label(Rect2(84, 97, 520, 14), "No ads to rise, for the daily gift and for +25% essence. A colour of its own. Yours for good.", 11, "rgb(216, 208, 245)")["t"][0]["align"] = 0
+	var ready := price != "" and not Store.oath
+	var button := _label(Rect2(662, 77, 148, 36), "Sworn" if Store.oath else price if price != "" else "…", 15, "rgb(11, 8, 22)")
+	_fit(button, price)
+	button["bg"] = "rgb(92, 240, 127)" if Store.oath else "rgb(255, 166, 46)"
+	if ready:
+		View.on(button, "@buy:" + Store.OATH)
+		View.on(card, "@buy:" + Store.OATH)
+	elif not Store.oath:
+		button["op"] = 0.55
 
 
 func _ConfirmQuit() -> void:
@@ -2067,6 +2136,8 @@ func _ReviveOffer() -> void:
 	panel["rect"] = Rect2(panel["rect"].position, panel["rect"].size + Vector2(0, grow))
 	View.move(panel, Vector2(0, -grow / 2))
 	View.on(ad, "@revive_ad")
+	if Store.oath:
+		view.set_text(ad, "Rise by the oath")
 
 
 func _RunVictory() -> void:

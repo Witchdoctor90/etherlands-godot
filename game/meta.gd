@@ -4,16 +4,28 @@ extends RefCounted
 
 const Season := preload("res://game/season.gd")
 const Clock := preload("res://game/clock.gd")
+const Skins := preload("res://game/skins.gd")
 const Data_ := preload("res://autoload/data.gd")
 const Save := preload("res://autoload/save_game.gd")
 
 const SEASON_STEP := 1000
-const PRO_PRICE := 600
+## As much as the pack of 500 holds.
+const PRO_PRICE := 500
 ## Heroes beyond the first, in the order they are meant to be opened; essence.
 const HERO_PRICE := {"mage": 1200, "archer": 2500, "rogue": 4500, "priest": 7000, "engineer": 10000}
-## Free and PRO reward of every season level: kind, amount.
-const SEASON_FREE := [["essence", 40], ["essence", 60], ["gems", 2], ["essence", 70], ["essence", 100], ["gems", 3], ["weapon", "rare"]]
-const SEASON_PRO := [["gems", 5], ["essence", 150], ["gems", 8], ["essence", 200], ["weapon", "epic"], ["gems", 10], ["gems", 100]]
+## Free and PRO reward of every season level: kind, amount. PRO gives looks and gems, never strength.
+const SEASON_FREE := [["essence", 40], ["essence", 50], ["gems", 2], ["essence", 60], ["weapon", "rare"],
+	["essence", 60], ["essence", 70], ["gems", 3], ["essence", 80], ["gems", 5],
+	["essence", 80], ["essence", 90], ["gems", 3], ["essence", 100], ["weapon", "rare"],
+	["essence", 100], ["essence", 110], ["gems", 4], ["essence", 120], ["gems", 5],
+	["essence", 130], ["essence", 140], ["gems", 5], ["essence", 150], ["weapon", "epic"]]
+const SEASON_PRO := [["gems", 5], ["gems", 5], ["gems", 5], ["gems", 5], ["gems", 20],
+	["gems", 5], ["gems", 5], ["gems", 5], ["gems", 5], ["gems", 25],
+	["gems", 5], ["gems", 5], ["gems", 5], ["gems", 5], ["gems", 30],
+	["gems", 5], ["gems", 5], ["gems", 5], ["gems", 5], ["gems", 35],
+	["gems", 5], ["gems", 5], ["gems", 5], ["gems", 5], ["outfit", ""]]
+## In place of an outfit the player has, or of one the season has none of.
+const INSTEAD_OF_OUTFIT := 300
 const LOGIN := [["essence", 30], ["essence", 50], ["gems", 2], ["essence", 70], ["essence", 100], ["gems", 5], ["weapon", "epic"]]
 const QUEST_XP := 140
 const DEAL_PRICE := {"rare": 100, "epic": 200, "legend": 400}
@@ -69,6 +81,9 @@ static func give(kind: String, amount: Variant) -> void:
 			data()["essence"] += int(amount)
 		"gems":
 			Store.add(int(amount))
+		"outfit":
+			if Skins.wearer(amount) == "" or not Skins.award(amount):
+				Store.add(INSTEAD_OF_OUTFIT)
 		"weapon":
 			var pool: Array = Data.weapons.keys().filter(func(id: String) -> bool:
 				return Data.weapons[id]["rarity"] == amount and not seen("weapons").has(id))
@@ -285,19 +300,27 @@ static func season() -> Dictionary:
 	return held
 
 
+## What a level gives; the outfit is the one of that season, or gems when it has none to give.
+static func season_reward(pro: bool, index: int, which := "") -> Array:
+	var reward: Array = (SEASON_PRO if pro else SEASON_FREE)[index]
+	if reward[0] != "outfit":
+		return reward
+	var id: String = Season.of(which if which != "" else String(section("season").get("id", "")))["outfit"]
+	return ["outfit", id] if Skins.wearer(id) != "" else ["gems", INSTEAD_OF_OUTFIT]
+
+
 ## Marks what is reached and not taken as taken, and returns it.
 static func _season_rewards(held: Dictionary, level: int, pro: bool) -> Array:
 	if not held.has("taken"):
 		held["taken"] = []
 	var out: Array = []
 	for i in level:
-		for row: Array in [["f", SEASON_FREE], ["p", SEASON_PRO]]:
-			var key := "%s%d" % [row[0], i]
-			if held["taken"].has(key) or (row[0] == "p" and not pro):
+		for paid: bool in [false, true]:
+			var key := "%s%d" % ["p" if paid else "f", i]
+			if held["taken"].has(key) or (paid and not pro):
 				continue
 			held["taken"].append(key)
-			var reward: Array = row[1][i]
-			out.append(reward)
+			out.append(season_reward(paid, i, held["id"]))
 	return out
 
 

@@ -1,10 +1,14 @@
 {
   "seasons": {
-    "2026-12": {"name": "FIRST FROST"},
-    "2027-01": {"name": "LONG NIGHT"},
-    "2027-02": {"name": "THAW"},
-    "2027-03": {"name": "OPEN ROADS"},
-    "2027-04": {"name": "DAWN VIGIL"},
-    "2027-05": {"name": "COGS AND SPARKS"}
+    "2027-01": {
+      "name": "LONG NIGHT",
+      "outfit": "frost"
+    },
+    "2027-03": {
+      "name": "OPEN ROADS"
+    },
+    "2027-05": {
+      "name": "COGS AND SPARKS"
+    }
   }
 }

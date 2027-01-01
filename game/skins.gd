@@ -14,24 +14,35 @@ const ALL := {
 }
 
 
+## The colour that comes with the Keeper's Oath.
+const OATH := "oath"
+const OATH_ROW := ["Keeper", Color(0.3, 0.95, 0.9, 0.72)]
+
+
+static func colour(id: String) -> Array:
+	return OATH_ROW if id == OATH else ALL[id]
+
+
 static func earned(id: String) -> bool:
+	if id == OATH:
+		return Store.oath
 	return Meta.done(ALL[id][2])
 
 
 ## What the hero wears, "" for their own colours.
 static func worn(hero: String) -> String:
 	var id := String(SaveGame.data.get("skins", {}).get(hero, ""))
-	return id if ALL.has(id) and earned(id) else ""
+	return id if (ALL.has(id) or id == OATH) and earned(id) else ""
 
 
 static func dye(hero: String) -> Color:
 	var id := worn(hero)
-	return ALL[id][1] if id != "" else Color.TRANSPARENT
+	return colour(id)[1] if id != "" else Color.TRANSPARENT
 
 
 static func title(hero: String) -> String:
 	var id := worn(hero)
-	return ALL[id][0] if id != "" else "Own colours"
+	return colour(id)[0] if id != "" else "Own colours"
 
 
 ## Puts a dye on; "" for the hero's own colours. One not earned stays off.
@@ -70,8 +81,8 @@ const PRICE := 400
 const OUTFITS := {"knight": ["sun", "frost"], "mage": ["star"], "archer": ["forest"], "rogue": ["raven"], "priest": ["bell"], "engineer": ["storm"]}
 const OUTFIT_NAMES := {"sun": "Sun Warden", "frost": "Frost King", "star": "Star Archmage", "forest": "Lady of the Wood",
 	"raven": "Night Raven", "bell": "High Bellringer", "storm": "Storm Titan"}
-## Sold only in these months.
-const SEASONAL := {"frost": [12, 1, 2]}
+## Never sold: the last reward of a season pass.
+const OF_PASS := ["frost"]
 
 
 static func owned(outfit: String) -> bool:
@@ -79,7 +90,25 @@ static func owned(outfit: String) -> bool:
 
 
 static func sold(outfit: String) -> bool:
-	return not SEASONAL.has(outfit) or int(Meta.day().get_slice("-", 1)) in SEASONAL[outfit]
+	return not outfit in OF_PASS
+
+
+## The hero an outfit is made for, "" when there is no such outfit.
+static func wearer(outfit: String) -> String:
+	for hero: String in OUTFITS:
+		if outfit in OUTFITS[hero]:
+			return hero
+	return ""
+
+
+## Given, not bought; false when it was there already.
+static func award(outfit: String) -> bool:
+	if owned(outfit):
+		return false
+	var list: Array = SaveGame.data.get("outfits", [])
+	list.append(outfit)
+	SaveGame.data["outfits"] = list
+	return true
 
 
 ## What the hero is dressed in, "" for their own clothes.
