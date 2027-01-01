@@ -235,6 +235,9 @@ func _danger(text: String, action: Callable) -> void:
 
 
 func _after() -> void:
+	# The action itself has closed the panel and let the run go on: it must not be held again.
+	if not is_open():
+		return
 	var run: Node = app.run
 	# An end screen or a choice has taken over: the panel steps aside.
 	if run and not app.stack.is_empty() and not app.current().begins_with("Settings"):
@@ -420,6 +423,9 @@ func _spawn(id: String) -> void:
 
 func _spawn_boss(id: String) -> void:
 	var run: Node = app.run
+	if run.finale:
+		_said = "Not in the hall of the Heart: go to another room first"
+		return
 	if is_instance_valid(run._boss):
 		run._boss.hp = 0.0
 		run._remove_dead()
@@ -428,6 +434,12 @@ func _spawn_boss(id: String) -> void:
 
 func _kill_all() -> void:
 	var run: Node = app.run
+	# The guard is not killed but beaten, form by form: without him his own scenes have nobody in them.
+	if run.finale:
+		if not run.finale.guard.staged:
+			run.finale.clear()
+			run.finale.guard.hp = run.finale.guard.floor_hp
+		return
 	for enemy in run.enemies():
 		enemy.hp = 0.0
 	run._remove_dead()
@@ -485,7 +497,7 @@ func _tab_run() -> void:
 	_add("Clear it", func() -> void:
 		run._waves_left = 0
 		_kill_all()
-		if run._room.locked:
+		if run._room.locked and not run.finale:
 			run._on_cleared(run.cells[run.at]))
 	_add("Reward chest", func() -> void:
 		if not run._reward:
@@ -518,8 +530,16 @@ func _tab_run() -> void:
 	_add("Lose now", _kill_hero)
 
 
+## The run that floors can be changed in: the other modes have none.
+func _plain_run() -> Node:
+	if app.run.mode in ["training", "tutorial", "arena", "rush"]:
+		app.start_run()
+		_hold(true)
+	return app.run
+
+
 func _jump(floor_number: int, stage: int) -> void:
-	var run: Node = app.run
+	var run: Node = _plain_run()
 	run.loot.arms.clear()
 	run.floor_number = floor_number
 	run.stage = 1
@@ -539,12 +559,7 @@ func _turn_of_guard(what: Callable) -> void:
 
 func _to_guard(gift: bool) -> void:
 	SaveGame.data["guard"] = {"met": true, "gift": true} if gift else {}
-	var run: Node = app.run
-	if run.finale:
-		run.finale.queue_free()
-		run.finale = null
-		app.start_run()
-		run = app.run
+	var run: Node = _plain_run()
 	run.floor_number = Game.FLOORS
 	run.stage = 3
 	run.loot.arms.clear()

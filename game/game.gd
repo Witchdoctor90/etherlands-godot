@@ -631,6 +631,7 @@ func _brighten() -> void:
 
 ## Builds the room at a grid cell; "from" is the side the hero walks in through.
 func _enter(cell: Vector2i, from: Vector2i) -> void:
+	_drop_scenes()
 	if _room:
 		loot.collect_all()
 		cells[at]["arms"] = loot.arms_left()
@@ -832,6 +833,21 @@ func _enter(cell: Vector2i, from: Vector2i) -> void:
 	_map.keys = keys
 	_map.show_map(cells, at)
 	checkpoint()
+
+
+## Whoever is taken elsewhere in the middle of a scene leaves it behind: nothing of it may go on in
+## the next room. Only the trainer does so; on foot every scene ends by itself first.
+func _drop_scenes() -> void:
+	if _leaving.is_valid():
+		_leaving = Callable()
+		screen_fx.wipe(_leaving_wipe, false, WIPE_IN)
+	if _farewell:
+		_hud.say([])
+		_end_farewell()
+	if finale:
+		finale.leave()
+		finale = null
+		_map.show()
 
 
 ## Chests grow richer floor by floor.
@@ -2710,8 +2726,7 @@ func _build_hud() -> void:
 	_buffs.add_theme_constant_override("separation", 1)
 	_layer.add_child(_buffs)
 	_map.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_map.position = Vector2(-60 - Edge.inset(get_viewport()), 80)
-	_map.scale = Vector2.ONE * 1.4
+	_map.position = Vector2(-5 - Edge.inset(get_viewport()), 38)
 	_layer.add_child(_map)
 	_controls.dodge_pressed.connect(func() -> void:
 		if finale and finale.jump():

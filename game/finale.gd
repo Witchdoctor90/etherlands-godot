@@ -67,6 +67,8 @@ var _after := Callable()
 var _view := Control.new()
 ## The way from one place to the next, drawn over both; null when there is none.
 var _passage: Passage
+## The view drawing in round the two of them at the very end.
+var _closer: Tween
 var _arena := AnimatedSprite2D.new()
 var _back := Node2D.new()
 var _omens: Array = []
@@ -194,6 +196,29 @@ func _draw_beyond(on: Node2D) -> void:
 		on.draw_texture_rect(picture, Rect2(-240 + x * 960, -190, 960, 540), false, Color(0.8, 0.75, 0.9))
 
 
+## The run goes on without him: everything he has laid on it is taken off again.
+func leave() -> void:
+	clear()
+	_beats.clear()
+	_beat = []
+	if _closer:
+		_closer.kill()
+	_back.queue_free()
+	_view.queue_free()
+	if run.lights:
+		run.lights._outside.show()
+	run._hud.say([])
+	run._controls.ruin = Callable()
+	run._controls.release()
+	run._controls.hub = false
+	run._controls.set_action("")
+	for part: CanvasItem in [run._controls, run._bag, run._buffs, run._hero]:
+		part.show()
+	Sound.muffle(false)
+	set_process(false)
+	queue_free()
+
+
 func _dress_hall(state: int) -> void:
 	_arena.sprite_frames = SpriteLibrary.animations({"idle": "scene-arena-gvard-%d" % state})
 	_arena.play(&"idle")
@@ -205,9 +230,10 @@ func _place_guard() -> void:
 	guard.setup_guard(row["boss_hp"] * HEALTH * run._toughness(), row["dmg"] * run.Difficulty.damage(run.difficulty))
 	guard.tempo = 1.0 + 0.06 * mini(run.difficulty, 4)
 	guard.position = Vector2(240, 128)
-	guard.floor_hp = guard.max_hp * FORMS[0]
 	run._boss = guard
 	run._add_enemy(guard)
+	# Only now is his health final: the trainer may have scaled it.
+	guard.floor_hp = guard.max_hp * FORMS[0]
 	guard.tell.connect(run.add_tell)
 	guard.omen.connect(_lay)
 	guard.trick.connect(_trick)
@@ -1432,7 +1458,8 @@ func _fall() -> void:
 			run._controls.set_action("")
 			# The hall grows small round the two of them.
 			var closer: float = 1.35
-			run._camera.create_tween().tween_property(run._camera, "zoom", Vector2.ONE * closer, 2.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			_closer = run._camera.create_tween()
+			_closer.tween_property(run._camera, "zoom", Vector2.ONE * closer, 2.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 			_pose_man("stagger")),
 		_beat_of(3.6 * slow, func() -> void:
 			say(BROKEN, _pick(Words.WORDS["end face"], "end face"))

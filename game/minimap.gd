@@ -1,17 +1,27 @@
 extends Control
-## Rooms seen so far and their neighbours, using the pack's minimap tiles.
+## Rooms seen so far and their neighbours. Its place is the right upper corner of a window of a few
+## rooms: a wider floor slides under it, so that nothing ever leaves the screen.
 
-const STEP := 13
-const ICONS := {"mini": "map-room-mini", "boss": "map-room-boss", "chest": "map-room-treasure",
-	"merchant": "map-room-shop", "mystic": "map-room-mystic", "oracle": "map-room-shrine", "start": "map-room-start",
-	"secret": "map-room-secret", "altar": "map-room-trap", "smith": "map-room-shop", "alchemist": "map-room-heal", "captive": "map-room-key"}
+const SHEET := preload("res://assets/map/rooms.png")
+## The pictures of the sheet in their order; the second row holds the same ones gone dim.
+const PICTURES: Array[String] = ["fight", "mini", "boss", "chest", "merchant", "smith", "alchemist", "oracle", "captive", "mystic",
+	"secret", "unknown", "altar", "start", "exit", "done", "lock"]
+const PICTURE := 13
+const TILE := 17
+const STEP := 20
+## How many rooms the window holds.
+const WINDOW := Vector2i(5, 4)
+const FRAMES := {"mini": Color("e04ab0"), "boss": Color("ff5566"), "chest": Color("e8962a"), "merchant": Color("c98a4a"), "smith": Color("8f9ac0"),
+	"alchemist": Color("4fb872"), "oracle": Color("9a78e8"), "captive": Color("c9a04a"), "mystic": Color("49c4ea"), "secret": Color("b838a8"),
+	"altar": Color("e8b04a"), "start": Color("4fb872")}
+const PLAIN := Color("6a5aa8")
+const PATH := Color("6a5aa8")
+const DARK := Color("0b0816")
 
 var cells: Dictionary = {}
 var current := Vector2i.ZERO
 var keys := 0
-## Junction shapes by the sides that are open: 1 up, 2 right, 4 down, 8 left.
-const JUNCTIONS := {3: "map-co-ne", 9: "map-co-nw", 6: "map-co-se", 12: "map-co-sw", 11: "map-co-tn", 14: "map-co-ts",
-	7: "map-co-cross", 13: "map-co-cross", 15: "map-co-cross", 10: "map-co-h", 5: "map-co-v"}
+var _pulse := 0.0
 
 
 func show_map(map: Dictionary, at: Vector2i) -> void:
@@ -20,62 +30,97 @@ func show_map(map: Dictionary, at: Vector2i) -> void:
 	queue_redraw()
 
 
-func _draw() -> void:
-	var known := {}
+func _process(delta: float) -> void:
+	var lit := fmod(_pulse, 1.2) < 0.8
+	_pulse += delta
+	if lit != (fmod(_pulse, 1.2) < 0.8):
+		queue_redraw()
+
+
+## Rooms the hero knows of: those visited, those next to them, and those a scroll has shown.
+func known() -> Dictionary:
+	var seen := {}
 	for cell: Vector2i in cells:
 		if cells[cell]["visited"]:
-			known[cell] = true
+			seen[cell] = true
 			for direction: Vector2i in cells[cell]["doors"]:
-				known[cell + direction] = true
-	# Paths first, so the room tiles lie over their ends.
-	for cell: Vector2i in known:
-		if not cells[cell]["visited"]:
-			continue
-		var doors: Array = cells[cell]["doors"]
-		for direction: Vector2i in doors:
-			var id := "map-co-h" if direction.y == 0 else "map-co-v"
-			var next: Dictionary = cells[cell + direction]
-			if next["type"] == "chest" and not next["used"] and keys == 0:
-				id = "map-co-lock"
-			elif next["type"] in ["mystic", "secret", "mini", "boss"]:
-				id = "map-co-door"
-			draw_texture(SpriteLibrary.frame(id), (Vector2(cell - current) + Vector2(direction) * 0.5) * STEP - Vector2(8, 8))
-	for cell: Vector2i in known:
+				seen[cell + direction] = true
+		elif cells[cell].get("revealed", false):
+			seen[cell] = true
+	return seen
+
+
+## The rooms the window shows: all of them when they fit, else those round the hero.
+func window(seen: Dictionary) -> Rect2i:
+	var first := current
+	var last := current
+	for cell: Vector2i in seen:
+		first = first.min(cell)
+		last = last.max(cell)
+	var size_in_rooms := (last - first + Vector2i.ONE).min(WINDOW)
+	var start := (current - WINDOW / 2).clamp(first, (last - size_in_rooms + Vector2i.ONE).max(first))
+	return Rect2i(start, size_in_rooms)
+
+
+## What stands for a room, and whether there is nothing left to do in it.
+static func picture(room: Dictionary) -> Array:
+	var type: String = room["type"]
+	if type in ["mini", "boss"]:
+		return ["exit" if room["cleared"] else type, false]
+	if type == "start":
+		return [type, room["visited"]]
+	if type in PICTURES and type != "fight":
+		return [type, room["used"]]
+	if room["visited"] and room["cleared"]:
+		return ["done", true]
+	return ["fight" if room["visited"] or room.get("revealed", false) else "unknown", false]
+
+
+func _draw() -> void:
+	if cells.is_empty() or not cells.has(current):
+		return
+	var seen := known()
+	var view := window(seen)
+	var corner := Vector2(-view.size.x * STEP, 0)
+	draw_rect(Rect2(corner - Vector2(3, 3), Vector2(view.size * STEP) + Vector2(4, 4)), Color(DARK, 0.42))
+	var place := func(cell: Vector2i) -> Vector2: return corner + Vector2(cell - view.position) * STEP
+	# Paths first: each joins the edges of two rooms, or runs off the window where the floor goes on.
+	for cell: Vector2i in seen:
 		var room: Dictionary = cells[cell]
-		var id := "map-room-unknown"
+		if not view.has_point(cell) or not (room["visited"] or room.get("revealed", false)):
+			continue
+		var middle: Vector2 = place.call(cell) + Vector2.ONE * floorf(TILE / 2.0)
+		for direction: Vector2i in room["doors"]:
+			var out := Vector2(direction)
+			var from := middle + out * 8.0
+			var path := Rect2(from, Vector2.ONE).expand(from + out * 4.0 + Vector2.ONE)
+			var side := Vector2(absf(out.y), absf(out.x)) * 2.0
+			draw_rect(path.grow_individual(side.x, side.y, side.x, side.y).grow(0), DARK)
+			side /= 2.0
+			draw_rect(path.grow_individual(side.x, side.y, side.x, side.y), PATH)
+	var lit := fmod(_pulse, 1.2) < 0.8
+	for cell: Vector2i in seen:
+		if not view.has_point(cell):
+			continue
+		var room: Dictionary = cells[cell]
+		var look := picture(room)
+		var at: Vector2 = place.call(cell)
+		var frame: Color = FRAMES.get(room["type"], PLAIN)
+		var box := Rect2(at, Vector2(TILE, TILE))
+		if look[1]:
+			frame = frame.lerp(Color("332a58"), 0.72)
+		elif not room["visited"]:
+			frame = frame.darkened(0.25)
 		if cell == current:
-			id = "map-room-current"
-		elif ICONS.has(room["type"]):
-			id = ICONS[room["type"]]
-		elif room["visited"]:
-			id = "map-room-cleared" if room["cleared"] else "map-room-normal"
-		var where := Vector2(cell - current) * STEP
-		if id == "map-room-cleared" and room["type"] in ["mini", "boss"]:
-			id = "map-room-exit"
-		elif id in ["map-room-mini", "map-room-boss"] and room["cleared"]:
-			id = "map-room-exit"
-		elif id == "map-room-normal" and room.get("traps", false):
-			id = "map-room-trap"
-		draw_texture(SpriteLibrary.frame(id), where - Vector2(6, 6))
-		# A room revealed by a scroll shows which way it leads.
-		if id == "map-room-unknown" and room.get("revealed", false):
-			var mask := 0
-			for direction: Vector2i in room["doors"]:
-				mask |= 1 << [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT].find(direction)
-			if JUNCTIONS.has(mask):
-				draw_texture(SpriteLibrary.frame(JUNCTIONS[mask]), where - Vector2(6, 6))
-		var mark := ""
-		if cell == current:
-			mark = "map-mk-player"
-		elif room["visited"] and room["type"] == "chest" and not room["used"]:
-			mark = "map-mk-chest"
-		elif room["visited"] and room["type"] in ["captive", "smith", "alchemist"]:
-			mark = "map-mk-npc"
-		elif room["type"] in ["mini", "boss"] and not room["cleared"]:
-			mark = "map-mk-boss"
-		elif room["type"] == "fight" and room["visited"] and not room["cleared"]:
-			mark = "map-mk-enemy"
-		elif room["type"] == "secret" and not room["visited"]:
-			mark = "map-mk-ping"
-		if mark != "":
-			draw_texture(SpriteLibrary.frame(mark), where - SpriteLibrary.frame(mark).get_size() / 2)
+			frame = Color.WHITE if lit else Color("b9c4f0")
+			draw_rect(box.grow(1), Color(frame, 0.35))
+		draw_rect(box, DARK)
+		draw_rect(box.grow(-1), frame)
+		draw_rect(box.grow(-2), Color("2b2350") if room["visited"] and not look[1] else Color("1a1430"))
+		_picture(look[0], look[1] and cell != current, at + Vector2(2, 2))
+		if room["type"] == "chest" and not room["used"] and keys == 0:
+			_picture("lock", false, at + Vector2(6, 6))
+
+
+func _picture(id: String, dim: bool, at: Vector2) -> void:
+	draw_texture_rect_region(SHEET, Rect2(at, Vector2(PICTURE, PICTURE)), Rect2(PICTURES.find(id) * PICTURE, PICTURE if dim else 0, PICTURE, PICTURE))
