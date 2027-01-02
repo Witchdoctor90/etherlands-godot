@@ -202,6 +202,16 @@ static func strip(hero: String, animation: String) -> String:
 	return suit if suit != "" else "hero-%s-%s" % [hero, animation]
 
 
+## The layer with the hero in a picture over the whole screen, in the outfit where it is drawn.
+static func scene(sprite: String, hero: String) -> String:
+	var layer := "%s-hero-%s" % [sprite, hero]
+	var id := outfit(hero)
+	for suit: String in ["-skin-" + id + "-form2", "-skin-" + id]:
+		if id != "" and (second or not suit.ends_with("-form2")) and SpriteLibrary.has(layer + suit):
+			return layer + suit
+	return layer
+
+
 ## The glow that lies over a strip of a rare outfit, "" when it has none.
 static func light(sprite: String) -> String:
 	return sprite + "-light" if "-skin-" in sprite and SpriteLibrary.has(sprite + "-light") else ""

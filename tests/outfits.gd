@@ -36,6 +36,10 @@ func _process(_delta: float) -> bool:
 					_check(Sprites.has("hero-%s-%s-skin-%s-light" % [hero, animation, id]), "glow %s %s %s" % [hero, animation, id])
 				if Skins.rank(id) == "mythic":
 					_check(Sprites.has("hero-%s-%s-skin-%s-form2" % [hero, animation, id]), "second form %s %s %s" % [hero, animation, id])
+			for animation: String in ["side-idle", "side-run", "side-hit", "jump", "air", "land", "ledge", "fall", "fall-in", "fall-out", "fall-hit", "fall-lean", "fall-lean-in"]:
+				_check(Sprites.has("hero-%s-%s-skin-%s" % [hero, animation, id]), "from the side %s %s %s" % [hero, animation, id])
+			for picture: String in ["smash", "drop"]:
+				_check(Sprites.has("scene-dim-%s-hero-%s-skin-%s" % [picture, hero, id]), "picture %s %s %s" % [picture, hero, id])
 			_check(Sprites.has("por-%s-skin-%s" % [hero, id]), "portrait %s %s" % [hero, id])
 			_check(Skins.TALES.has(id) and Skins.OUTFIT_NAMES.has(id), "words of " + id)
 			for kind: String in ["trail", "flash"] + {"knight": ["bash", "rampart"], "mage": ["wave", "well"], "archer": ["rain", "volley"], "rogue": ["shadowstep", "smoke"], "priest": ["holywave", "sanctuary"], "engineer": ["tesla", "turret-appear", "turret-idle", "turret-shoot", "turret-idle-light"]}[hero] + (["revive"] if Skins.rank(id) != "epic" else []):
@@ -60,7 +64,10 @@ func _process(_delta: float) -> bool:
 	_check(Skins.strip("knight", "idle") == "hero-knight-idle-skin-wyrm-form2" and Skins.face("knight") == "por-knight-skin-wyrm-form2", "second form")
 	_check(Skins.strip("mage", "idle") == "hero-mage-idle-skin-star", "the others have one form")
 	_check(Skins.strip("knight", "side-idle") == "hero-knight-side-idle-skin-wyrm-form2", "seen from the side")
-	_check(Skins.strip("mage", "side-idle") == "hero-mage-side-idle", "own clothes where no strip is drawn")
+	_check(Skins.strip("mage", "side-idle") == "hero-mage-side-idle-skin-star", "the mage seen from the side")
+	_check(Skins.strip("mage", "nothing") == "hero-mage-nothing", "own clothes where no strip is drawn")
+	_check(Skins.scene("scene-dim-smash", "knight").ends_with("-skin-wyrm-form2") and Skins.scene("scene-dim-drop", "mage").ends_with("-skin-star"), "the pictures over the screen")
+	_check(Skins.scene("scene-none", "mage") == "scene-none-hero-mage", "the plain hero where no picture is drawn")
 	Skins.second = false
 	Skins.put_on("knight", "")
 	_check(Skins.strip("knight", "idle") == "hero-knight-idle" and Skins.owned("wyrm"), "own clothes again")

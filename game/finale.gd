@@ -1120,7 +1120,7 @@ func _to_second() -> void:
 
 func _to_third() -> void:
 	_change("boss-final-cut23", 3.4, 3, "p3", func() -> void:
-		_resume(["scene-dim-smash", "scene-dim-smash-hero-" + run._hero.id, "fx-ui-hand-hit"]))
+		_resume(["scene-dim-smash", Skins.scene("scene-dim-smash", run._hero.id), "fx-ui-hand-hit"]))
 
 
 func _resume(warm: Array) -> void:
@@ -1239,7 +1239,7 @@ func _begin_break() -> void:
 			run._hud.hush()
 			_frame_kind = "side"
 			_frame_time = 0.0
-			SpriteLibrary.warm(["scene-dim-drop", "scene-dim-drop-hero-" + run._hero.id, "fall-eye-idle", "fall-eye-blink", "bg-fall-space"])
+			SpriteLibrary.warm(["scene-dim-drop", Skins.scene("scene-dim-drop", run._hero.id), "fall-eye-idle", "fall-eye-blink", "bg-fall-space"])
 			_enter_world(SideWorld.new(), _to_fall, not seen("break")), true)])
 
 
@@ -1667,7 +1667,7 @@ func revived() -> void:
 
 func _show_scene(sprite: String, with_hero: bool, loop := false) -> void:
 	_due.clear()
-	_scene = [sprite, sprite + "-hero-" + run._hero.id if with_hero else ""]
+	_scene = [sprite, Skins.scene(sprite, run._hero.id) if with_hero else ""]
 	_scene_time = 0.0
 	_scene_loop = loop
 	hides_hud = true

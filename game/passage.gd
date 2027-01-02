@@ -396,7 +396,7 @@ func _draw_smash() -> void:
 		var frame := 5 + mini(int(age * 6.0), 3)
 		var large := 1.12 - age * 0.12
 		_picture("scene-dim-smash", frame, large, Vector2(240, 135), Color.WHITE, size / 2.0 + _shaken(5.0 * base * (1.0 - age)))
-		_picture("scene-dim-smash-hero-" + hero_id, frame, large, Vector2(240, 135), Color.WHITE, size / 2.0)
+		_picture(Skins.scene("scene-dim-smash", hero_id), frame, large, Vector2(240, 135), Color.WHITE, size / 2.0)
 	_fly_apart(age, 1.3)
 	if time > 1.0:
 		# And at once it is on its way.
@@ -430,7 +430,7 @@ func _draw_drop() -> void:
 		if time > 0.5:
 			var frame := 4 + mini(int((time - 0.5) * 6.0), 2)
 			_picture("scene-dim-drop", frame, 1.25 - (time - 0.5) * 0.4)
-			_picture("scene-dim-drop-hero-" + hero_id, frame, 1.25 - (time - 0.5) * 0.4)
+			_picture(Skins.scene("scene-dim-drop", hero_id), frame, 1.25 - (time - 0.5) * 0.4)
 	var turned := clampf((time - 0.08) / 0.55, 0.0, 1.0)
 	turned = turned * turned * (3.0 - 2.0 * turned)
 	var large := lerpf(1.0, size.x / size.y * 1.05, turned)
