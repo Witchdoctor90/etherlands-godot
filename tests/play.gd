@@ -200,7 +200,7 @@ func _check_links() -> void:
 				target = "CollectionEntry"
 			elif target.begins_with("@"):
 				continue
-			var known: bool = _app.screens.has(target) or View.exists(target)
+			var known: bool = _app.screens.has(target) or View.exists(target) or _app.LAYOUTS.has(target)
 			_check(known, "%s: missing %s" % [id, target])
 			if View.exists(target) and not seen.has(target):
 				seen[target] = true
