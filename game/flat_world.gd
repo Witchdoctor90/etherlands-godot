@@ -4,6 +4,7 @@ extends Node2D
 ## finale gives it the stick and the jump and listens for the end.
 
 const Meta := preload("res://game/meta.gd")
+const Skins := preload("res://game/skins.gd")
 const HEIGHT := 270.0
 const WIDTH := 480.0
 
@@ -148,11 +149,14 @@ func piece_of(sprite: String, frame: int, part: Rect2, at: Vector2, turn := 0.0,
 	draw_set_transform(Vector2.ZERO)
 
 
+var _hero_place := Transform2D.IDENTITY
+
+
 ## The hero with the feet at hero_at; "side-idle" and the like are armed strips. "press" flattens or
 ## stretches from the feet up, "turn" is round the middle of the body.
 func draw_hero(large := 4.0 / 3.0, press := Vector2.ONE, turn := 0.0) -> void:
 	var hero: Node2D = run.hero()
-	var id: String = "hero-%s-%s" % [hero.id, _pose]
+	var id := Skins.strip(hero.id, _pose)
 	var data := SpriteLibrary.entry(id)
 	var count := int(data["frames"])
 	var frame := int(_pose_time * float(data["fps"]))
@@ -164,9 +168,33 @@ func draw_hero(large := 4.0 / 3.0, press := Vector2.ONE, turn := 0.0) -> void:
 		tint.a = 0.35
 	var picture := SpriteLibrary.frame(id, frame)
 	var size := Vector2(-large if facing < 0 else large, large) * press
-	draw_set_transform(hero_at + Vector2(0, -22.0 * large * press.y), turn, size)
+	_hero_place = Transform2D(turn, size, 0.0, hero_at + Vector2(0, -22.0 * large * press.y))
+	draw_set_transform_matrix(_hero_place)
 	draw_texture(picture, -picture.get_size() / 2.0, tint)
+	if "-skin-" in id:
+		_draw_arms(hero, data, frame, tint)
 	draw_set_transform(Vector2.ZERO)
+
+
+## Outfits are drawn with empty hands: the weapon is laid into the near one, and the glow over all.
+func _draw_arms(hero: Node2D, data: Dictionary, frame: int, tint: Color) -> void:
+	var hands: Array = data.get("hands", [])
+	if frame < hands.size():
+		var hand: Array = hands[frame][0]
+		var at := Vector2(hand[0], hand[1]) / float(data.get("density", 1.0)) - Vector2(data["width"], data["height"]) / 2.0
+		var weapon: String = hero.weapon["id"]
+		var gun := SpriteLibrary.entry(weapon)
+		var grip: Array = gun.get("grip", [])
+		var hold := Vector2(gun["width"], gun["height"]) / 2.0
+		if grip.size() == 2:
+			hold = Vector2(grip[0], grip[1]) / float(gun.get("density", 1.0))
+		draw_set_transform_matrix(_hero_place * Transform2D(-0.35, at) * Transform2D().scaled(Vector2.ONE * 0.62))
+		draw_texture(SpriteLibrary.frame(weapon), -hold, tint)
+		draw_set_transform_matrix(_hero_place)
+	var light := Skins.light(String(data["id"]))
+	if light != "":
+		var glow := SpriteLibrary.frame(light, frame)
+		draw_texture(glow, -glow.get_size() / 2.0, tint)
 
 
 ## How far the whole place jerks right now.

@@ -76,7 +76,9 @@ def density(sprite, category, entry):
         return 2 if width >= old["width"] * 1.9 and category not in ("ui", "tiles") else 1
     # Areas of skin abilities are drawn pixel for pixel with the world.
     if re.match(r"fx-.*-skin-", sprite):
-        return 2 if re.search(r"-(trail|flash)$", sprite) else 1
+        return 2 if re.search(r"-(trail|flash|revive)$", sprite) else 1
+    if sprite.startswith("charm-"):
+        return 2
     if category in ("heroes", "weapons"):
         return 2 if sprite.startswith(("hero-", "gun-", "st-", "nm-")) or width >= 64 else 1
     if category == "por":

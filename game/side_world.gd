@@ -541,7 +541,7 @@ func _draw() -> void:
 
 func modulate_hero(tint: Color) -> void:
 	var hero: Node2D = run.hero()
-	var picture := SpriteLibrary.frame("hero-%s-air" % hero.id, 0)
+	var picture := SpriteLibrary.frame(Skins.strip(hero.id, "air"), 0)
 	draw_set_transform(hero_at + Vector2(0, -29), 0.0, Vector2.ONE * 4.0 / 3.0)
 	draw_texture(picture, -picture.get_size() / 2.0, tint)
 	draw_set_transform(Vector2.ZERO)

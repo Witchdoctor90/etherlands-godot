@@ -150,6 +150,14 @@ var _block_wait := 0.0
 var _dodge_direction := Vector2.RIGHT
 var _sprite := AnimatedSprite2D.new()
 var _gun := Sprite2D.new()
+## The glow of a rare outfit, drawn over the body; it grows with the kills in a row.
+var _light := AnimatedSprite2D.new()
+var _charm := Sprite2D.new()
+var _charm_turn := 0.0
+## 0..1: how much of the glow is asked for, and how much is on show.
+var glow := 0.0
+var _glow := 0.0
+var _turning := 0.0
 var _use_left := 0.0
 var _trail_wait := 0.0
 ## Size of a weapon in hand against how the pack draws it, and how long its own action lasts.
@@ -181,6 +189,7 @@ func setup(hero_id: String) -> void:
 	_sprite.scale = Vector2(SIZE, SIZE)
 	_sprite.position.y = 5.0 - 13.0 * SIZE
 	_sprite.animation_changed.connect(_stand)
+	_sprite.add_child(_light)
 	wear_outfit()
 	_sprite.play(&"idle")
 	add_child(_sprite)
@@ -194,6 +203,8 @@ func setup(hero_id: String) -> void:
 	equip(row["weapon"])
 	_gun.scale = Vector2(GUN_SIZE, GUN_SIZE)
 	add_child(_gun)
+	_charm.scale = Vector2(GUN_SIZE, GUN_SIZE)
+	add_child(_charm)
 	_smoke.sprite_frames = SpriteLibrary.animations({"idle": "fx-spinup"})
 	_smoke.visible = false
 	add_child(_smoke)
@@ -213,10 +224,53 @@ func setup(hero_id: String) -> void:
 ## Builds the hero's animations from what they are dressed in.
 func wear_outfit() -> void:
 	var map := {}
+	var lights := {}
 	for animation: String in ["idle", "run", "dodge", "death", "ability", "attack", "shoot", "hit", "revive"]:
 		map[animation] = Skins.strip(id, animation)
-	_sprite.sprite_frames = SpriteLibrary.animations(map, ["dodge", "death", "ability", "attack", "shoot", "hit", "revive"])
+		var light := Skins.light(map[animation])
+		if light != "":
+			lights[animation] = light
+	var once := ["dodge", "death", "ability", "attack", "shoot", "hit", "revive", "transform"]
+	if Skins.turning(id) != "" and not Skins.second:
+		map["transform"] = Skins.turning(id)
+	_sprite.sprite_frames = SpriteLibrary.animations(map, once)
+	_light.sprite_frames = SpriteLibrary.animations(lights, once)
+	_charm.texture = null
 	_sprite.play(&"idle")
+
+
+## The glow follows the body frame by frame, and the charm hangs from the weapon.
+func _process(delta: float) -> void:
+	_glow = move_toward(_glow, glow, delta * (1.5 if glow > _glow else 0.5))
+	_light.visible = _glow > 0.0 and _light.sprite_frames.has_animation(_sprite.animation)
+	if _light.visible:
+		if _light.animation != _sprite.animation:
+			_light.animation = _sprite.animation
+		_light.frame = _sprite.frame
+		_light.offset = _sprite.offset
+		_light.flip_h = _sprite.flip_h
+		_light.self_modulate.a = _glow
+	var charm: String = Skins.CHARMS.get(Skins.outfit(id), "")
+	_charm.visible = charm != "" and _gun.visible
+	if _charm.visible:
+		var data := SpriteLibrary.entry(charm)
+		_charm.texture = SpriteLibrary.frame(charm, int(Time.get_ticks_msec() / 1000.0 * data["fps"]) % int(data["frames"]))
+		_charm.offset = Vector2(0, data["height"] / 2.0)
+		_charm.position = _gun.position + Vector2(0, 1)
+		# It lags behind the one who runs.
+		_charm_turn = lerpf(_charm_turn, clampf(velocity.x / 260.0, -0.9, 0.9), minf(delta * 8.0, 1.0))
+		_charm.rotation = _charm_turn
+
+
+## Into the second form of a mythic outfit: the strip draws the whole change, then the new body stands.
+func turn() -> void:
+	if Skins.turning(id) == "" or Skins.second or not is_alive():
+		return
+	var data := SpriteLibrary.entry(Skins.turning(id))
+	_turning = float(data["frames"]) / float(data["fps"])
+	_pose(&"transform", _turning)
+	_gun.hide()
+	Sound.play("levelup")
 
 
 ## The pack draws some strips on a wider canvas than others: the feet stay where they are.
@@ -481,7 +535,7 @@ func strength() -> float:
 
 
 func dodge(direction: Vector2) -> void:
-	if not is_alive():
+	if not is_alive() or _turning > 0:
 		return
 	if _cooldown > 0:
 		_dodge_buffer = BUFFER
@@ -523,7 +577,7 @@ func recoil(pixels: float) -> void:
 
 ## Pays for the ability; true when it goes off.
 func cast() -> bool:
-	if not is_alive() or ability_wait > 0 or energy < ability["cost"]:
+	if not is_alive() or _turning > 0 or ability_wait > 0 or energy < ability["cost"]:
 		return false
 	energy -= ability["cost"]
 	ability_wait = ability["cooldown"] * (1.0 - cooldown_cut)
@@ -614,6 +668,7 @@ func burn(amount: float, by := "") -> void:
 
 func _fall_if_spent() -> void:
 	if hp == 0:
+		_turning = 0.0
 		_gun.hide()
 		_sprite.modulate = Color.WHITE
 		_sprite.play(&"death")
@@ -626,7 +681,19 @@ func revive() -> void:
 	hp = max_hp * 0.5
 	_hurt_left = 2.0
 	_gun.show()
-	_pose(&"revive", 0.6)
+	var light := Skins.effect(id, "revive")
+	_pose(&"revive", 0.6 if light == "" else 1.0)
+	if light != "":
+		# Behind the hero, at the feet they rise on.
+		var burst := AnimatedSprite2D.new()
+		burst.sprite_frames = SpriteLibrary.animations({"idle": light}, ["idle"])
+		burst.scale = _sprite.scale
+		burst.position = _sprite.position
+		burst.offset.y = 13.0 - float(SpriteLibrary.entry(light)["height"]) / 2.0
+		burst.animation_finished.connect(burst.queue_free)
+		add_child(burst)
+		move_child(burst, 0)
+		burst.play(&"idle")
 	Sound.play("levelup")
 
 
@@ -706,12 +773,18 @@ func step(delta: float, direction: Vector2, enemies: Array, attacking := false) 
 		velocity += _glide * minf(_glide_left / delta, 1.0)
 		_glide_left -= delta
 	move_and_slide()
-	_sprite.modulate = Color(1, 0.45, 0.45) if _hurt_left > 0.4 else Color(0.7, 0.85, 1.4) if _shield_left > 0 else Color.WHITE
+	_sprite.modulate = Color(1, 0.45, 0.45) if _hurt_left > 0.4 and _sprite.animation != &"revive" else Color(0.7, 0.85, 1.4) if _shield_left > 0 else Color.WHITE
 	# Blinks for as long as nothing can hurt.
 	if _hurt_left > 0 and _hurt_left <= 0.4 and fmod(_hurt_left, 0.16) > 0.08:
 		_sprite.modulate.a = 0.35
 	_recoil = move_toward(_recoil, 0.0, delta * 20.0)
 	_pose_left -= delta
+	if _turning > 0:
+		_turning -= delta
+		if _turning <= 0:
+			Skins.second = true
+			wear_outfit()
+			_gun.visible = is_alive()
 	_step_wait -= delta
 	_blind_left -= delta
 	if direction != Vector2.ZERO and _step_wait <= 0 and _dodge_left <= 0:

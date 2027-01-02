@@ -7,6 +7,7 @@ extends Control
 ##   "pupil": into the great eye, through it and down onto the floor of the hall.
 
 const Meta := preload("res://game/meta.gd")
+const Skins := preload("res://game/skins.gd")
 ## Seconds until all is covered, and from there to the end.
 const KINDS := {"eye": [1.2, 0.6], "bones": [0.55, 0.8], "smash": [1.15, 0.75], "drop": [1.05, 0.6], "pupil": [1.55, 0.95]}
 const NIGHT := Color("07050f")
@@ -280,7 +281,7 @@ func _tunnel(at: Vector2, share: float) -> void:
 
 
 func _figure(pose: String, frame: int, at: Vector2, large: float, turn := 0.0, tint := Color.WHITE) -> void:
-	var sprite := "hero-%s-%s" % [hero_id, pose]
+	var sprite := Skins.strip(hero_id, pose)
 	var picture := SpriteLibrary.frame(sprite, clampi(frame, 0, int(SpriteLibrary.entry(sprite)["frames"]) - 1))
 	draw_set_transform(at, turn, Vector2(large, large))
 	draw_texture(picture, -picture.get_size() / 2.0, tint)

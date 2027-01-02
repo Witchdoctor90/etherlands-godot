@@ -8,6 +8,7 @@ signal pause_requested
 signal interact(kind: String)
 
 const Edge := preload("res://game/edge.gd")
+const Skins := preload("res://game/skins.gd")
 const Altar := preload("res://game/altar.gd")
 const Weekly := preload("res://game/weekly.gd")
 const Hud := preload("res://game/hud.gd")
@@ -151,6 +152,8 @@ var xp := 0
 var kills := 0
 var dealt := 0.0
 var bosses_slain := 0
+## A true boss has fallen in this run: a mythic outfit shows its second form.
+var turned := false
 var _last_boss := ""
 ## Waves of the arena beaten in this run.
 var arena_done := 0
@@ -158,6 +161,8 @@ var arena := Arena.new()
 var combo := 0
 var best_combo := 0
 var _combo_left := 0.0
+## Kills in a row that wake a rare outfit to the full.
+const GLOW_AT := 8.0
 var _last_weapon := ""
 ## Damage the hero had taken when the current boss room was entered.
 ## The boss that is saying its last: the camera is on it and nothing else moves.
@@ -349,13 +354,14 @@ var _entry: Dictionary = {}
 const KEPT: Array[String] = ["hero_id", "mode", "difficulty", "floor_number", "stage", "at", "coins", "xp", "kills", "dealt",
 	"bosses_slain", "best_combo", "_time", "keys", "damage_bonus", "favours", "second_life", "_boon_floor", "carried",
 	"run_id", "revived", "day", "boon_offer", "_from", "essence", "winded", "banished", "rerolls",
-	"curses", "contract", "bet", "week", "arm_floor", "arena_done", "lap", "trained", "spirit_met", "half_price", "rooted"]
+	"curses", "contract", "bet", "week", "arm_floor", "arena_done", "lap", "trained", "spirit_met", "half_price", "rooted", "turned"]
 const HERO_KEPT: Array[String] = ["max_hp", "hp", "max_energy", "energy", "speed", "armor", "crit", "lifesteal", "power",
 	"greed", "rate_bonus", "cooldown_cut", "block_time", "regen", "energy_regen", "magnet", "energy_scale", "heal_scale",
 	"slot", "taken", "dash_scale", "healed"]
 
 
 func _ready() -> void:
+	Skins.second = bool(resume_data.get("turned", false))
 	if mode == "training":
 		_open_training()
 		return
@@ -1869,7 +1875,8 @@ func _remove_dead() -> void:
 			if enemy.is_boss:
 				effect("fx-poof", enemy.position + Vector2(0, -enemy.chest))
 				effect("fx-death", enemy.position + Vector2(0, -enemy.chest))
-			effect("fx-wisp", enemy.position + Vector2(0, -enemy.chest - 8))
+			var farewell: String = Skins.FAREWELLS.get(Skins.outfit(hero_id), "")
+			effect(farewell if farewell != "" and not enemy.is_boss else "fx-wisp", enemy.position + Vector2(0, -enemy.chest - 8))
 			effect("fx-smoke", enemy.position)
 			if enemy.is_boss:
 				effect("fx-sparks", enemy.position)
@@ -2006,6 +2013,9 @@ func _end_farewell() -> void:
 	feel.lead_from(_camera.position)
 	_farewell.queue_free()
 	_farewell = null
+	if not turned:
+		turned = true
+		_hero.turn()
 
 
 ## A tap shows the whole line, another turns it, and after the last one cuts the fall. Taps left over from the fight do nothing.
@@ -2859,6 +2869,8 @@ func _watch(delta: float) -> void:
 	_combo_left -= delta
 	if _combo_left <= 0:
 		combo = 0
+	# A rare outfit wakes as the kills follow one another.
+	_hero.glow = clampf(combo / GLOW_AT, 0.0, 1.0)
 	if _hero.weapon["id"] != _last_weapon:
 		_last_weapon = _hero.weapon["id"]
 		Meta.discover("weapons", _last_weapon)

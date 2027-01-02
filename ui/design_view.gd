@@ -311,7 +311,7 @@ func _alive(node: Dictionary) -> bool:
 
 ## Only standing figures loop; a chest or a burst must not start over.
 static func _breathes(sprite: String) -> bool:
-	return sprite.ends_with("-idle") and SpriteLibrary.has(sprite) and int(SpriteLibrary.entry(sprite)["frames"]) > 1
+	return (sprite.ends_with("-idle") or "-idle-skin-" in sprite) and SpriteLibrary.has(sprite) and int(SpriteLibrary.entry(sprite)["frames"]) > 1
 
 
 func _now() -> float:
@@ -424,6 +424,9 @@ func _node(node: Dictionary, tint: Color) -> void:
 				draw_texture_rect(body, Rect2(rect.get_center() - size / 2.0, size), false, tint)
 			else:
 				_fit(rect, SpriteLibrary.icon(picture) if Data.weapons.has(picture) else SpriteLibrary.frame(picture, index), tint)
+				# A rare outfit is shown with its glow on.
+				if "-skin-" in picture and SpriteLibrary.has(picture + "-light"):
+					_fit(rect, SpriteLibrary.frame(picture + "-light", index), tint)
 		for i in range(shadows.size() - 1, -1, -1):
 			if shadows[i]["inset"]:
 				_inset(rect, shadows[i], tint)

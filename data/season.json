@@ -5,10 +5,12 @@
       "outfit": "frost"
     },
     "2027-03": {
-      "name": "OPEN ROADS"
+      "name": "OPEN ROADS",
+      "outfit": "rain"
     },
     "2027-05": {
-      "name": "COGS AND SPARKS"
+      "name": "COGS AND SPARKS",
+      "outfit": "toy"
     }
   }
 }

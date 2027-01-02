@@ -3,6 +3,7 @@ extends Node
 ## game itself. The run steps it first; while it returns true the hall stands still.
 
 const Guard := preload("res://game/guard.gd")
+const Skins := preload("res://game/skins.gd")
 const Omen := preload("res://game/omen.gd")
 const Curtain := preload("res://game/curtain.gd")
 const Slope := preload("res://game/slope.gd")
@@ -1136,7 +1137,7 @@ func _begin_squeeze() -> void:
 	guard.halt()
 	clear()
 	run._hero.shield(3.4)
-	SpriteLibrary.warm(["fx-dim-frame", "bg-dim", "fx-mode-switch", "hero-%s-fall-hit" % run._hero.id])
+	SpriteLibrary.warm(["fx-dim-frame", "bg-dim", "fx-mode-switch", Skins.strip(run._hero.id, "fall-hit")])
 	_play([_beat_of(0.9, func() -> void:
 		guard.act("blink")
 		run.effect("room-dim-portal-in", run._hero.position + Vector2(0, -30))
@@ -1248,7 +1249,7 @@ func _to_fall() -> void:
 			hides_hud = false
 			_frame_kind = "fall"
 			_frame_time = 0.0
-			SpriteLibrary.warm(["scene-dim-return", "scene-arena-gvard-3", "hero-%s-fall-out" % run._hero.id])
+			SpriteLibrary.warm(["scene-dim-return", "scene-arena-gvard-3", Skins.strip(run._hero.id, "fall-out")])
 			_enter_world(FallWorld.new(), _to_hall, not seen("break")), true)])
 
 

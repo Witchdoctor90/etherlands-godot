@@ -93,7 +93,11 @@ func _common() -> void:
 		if view.by_class("plus", pill).is_empty():
 			continue
 		var gem := not view.by_class("i-gem", pill).is_empty()
-		view.set_text(pill, _number(Store.gems if gem else int(Meta.data()["essence"])))
+		var held := _number(Store.gems if gem else int(Meta.data()["essence"]))
+		view.set_text(pill, held)
+		# Long sums take smaller digits: the plus beside them stays clear.
+		for part: Dictionary in pill.get("t", []):
+			part["px"] = minf(part["px"], 76.0 / maxf(held.length(), 4))
 		View.on(pill, "GemStore" if gem else "Altar")
 
 
@@ -1060,7 +1064,13 @@ func _Leaderboard() -> void:
 		y += 38.0
 
 
-## Every colour a hero may wear, what earns it, and the one on now.
+const RANK_COLORS := {"epic": "rgb(255, 79, 192)", "legendary": "rgb(255, 196, 46)", "mythic": "rgb(255, 93, 108)"}
+const RANK_BACKS := {"epic": "rgb(52, 26, 66)", "legendary": "rgb(66, 46, 22)", "mythic": "rgb(72, 22, 36)"}
+const OPEN := "rgb(54, 44, 92)"
+const SHUT := "rgb(30, 24, 52)"
+
+
+## The outfits of every hero, tried on before they are paid for; the colours lie on the second leaf.
 func _Wardrobe() -> void:
 	view.set_text(view.first("LEADERBOARD"), "WARDROBE")
 	for node: Dictionary in view.tree["kids"]:
@@ -1068,21 +1078,127 @@ func _Wardrobe() -> void:
 			View.hide_node(node)
 	for chip: String in ["Daily", "Weekly", "All time"]:
 		View.hide_node(view.first(chip))
+	var leaf: String = app.picked.get("wardrobe", "outfits")
+	for i in 2:
+		var name: String = ["outfits", "colours"][i]
+		var tab := _label(Rect2(430 + i * 112, 14, 104, 32), name.capitalize(), 14, "rgb(255, 228, 94)" if name == leaf else "rgb(216, 208, 245)")
+		tab["bg"] = OPEN if name == leaf else SHUT
+		View.on(tab, "@wardrobe:" + name)
+	var purse := _label(Rect2(690, 14, 134, 32), _number(Store.gems) + " gems", 14, "rgb(174, 244, 255)")
+	purse["bg"] = SHUT
+	View.on(purse, "GemStore")
+	if leaf == "colours":
+		_colours()
+	else:
+		_outfits()
+
+
+func _outfits() -> void:
+	var hero: String = app.picked.get("dresser", _hero())
+	var i := 0
+	for other: String in Data.heroes:
+		var key := _box(Rect2(20, 68 + i * 52, 50, 48), OPEN if other == hero else SHUT)
+		_portrait(_box(key["rect"].grow(-3), "rgba(0, 0, 0, 0)"), Skins.face(other))
+		if other == hero:
+			_box(Rect2(20, 68 + i * 52, 4, 48), "rgb(255, 228, 94)")
+		View.on(key, "@dresser:" + other)
+		i += 1
+	var on := Skins.outfit(hero)
+	var shown: String = app.picked.get("look", on)
+	if Skins.wearer(shown) != hero:
+		shown = ""
+	# The one being tried on.
+	var rank := Skins.rank(shown) if shown != "" else ""
+	_box(Rect2(78, 68, 262, 308), RANK_BACKS.get(rank, SHUT))
+	_box(Rect2(78, 68, 262, 4), RANK_COLORS.get(rank, "rgb(109, 95, 174)"))
+	var form: bool = app.picked.get("form", false)
+	var strip := Skins.drawn(hero, "idle", shown, form) if shown != "" else "hero-%s-idle" % hero
+	_picture_at(strip, Rect2(112, 74, 194, 132))
+	_label(Rect2(82, 208, 254, 20), Skins.OUTFIT_NAMES[shown] if shown != "" else "%s's own clothes" % Data.heroes[hero]["name"], 17, "rgb(255, 255, 255)")
+	_label(Rect2(82, 229, 254, 14), rank.to_upper() if shown != "" else "ALWAYS YOURS", 11, RANK_COLORS.get(rank, "rgb(154, 140, 214)"))
+	if shown != "":
+		var y := 247.0
+		for line: String in _wrapped(Skins.TALES[shown], 34):
+			_label(Rect2(82, y, 254, 13), line, 10, "rgb(216, 208, 245)")
+			y += 13.0
+		y += 5.0
+		var gives := ["Its own trail and abilities"]
+		if rank != "epic":
+			gives.append("Wakes as you kill in a row")
+			gives.append("Its own way to rise again")
+		if rank == "mythic":
+			gives[2] = "Second form after the first boss"
+		for line: String in gives:
+			_label(Rect2(82, y, 254, 13), "+ " + line, 11, "rgb(92, 240, 127)")
+			y += 14.0
+		if rank == "mythic":
+			var turn := _label(Rect2(258, 78, 76, 24), "See form %d" % (1 if form else 2), 11, "rgb(255, 255, 255)")
+			turn["bg"] = OPEN
+			View.on(turn, "@form")
+	var deal := _label(Rect2(92, 334, 234, 36), "", 15, "rgb(11, 8, 22)")
+	var says := "Worn"
+	var back := "rgb(92, 240, 127)"
+	if shown == on:
+		pass
+	elif shown == "" or Skins.owned(shown):
+		says = "Wear"
+		back = "rgb(255, 228, 94)"
+		View.on(deal, "@own_clothes:" + hero if shown == "" else "@outfit:" + shown)
+	elif not Skins.sold(shown):
+		says = "In the season pass"
+		if Meta.Season.of().get("outfit", "") == shown:
+			View.on(deal, "SeasonPass")
+			back = "rgb(255, 228, 94)"
+		else:
+			says = "In a coming season pass"
+			back = "rgb(154, 140, 214)"
+			deal["op"] = 0.55
+	elif not Meta.unlocked(hero):
+		says = "Unlock %s first" % Data.heroes[hero]["name"]
+		back = "rgb(154, 140, 214)"
+		deal["op"] = 0.55
+	else:
+		says = "%s gems" % _number(Skins.price(shown))
+		back = "rgb(255, 166, 46)"
+		View.on(deal, "@outfit:" + shown if Store.gems >= Skins.price(shown) else "GemStore")
+	deal["bg"] = back
+	deal["t"][0]["s"] = says
+	# All there is for this hero.
+	var at := 0
+	for id: String in [""] + Skins.OUTFITS[hero]:
+		var place := Rect2(350 + at % 3 * 160, 68 + at / 3 * 156, 154, 150)
+		var kind := Skins.rank(id) if id != "" else ""
+		var mine := id == "" or Skins.owned(id)
+		if id == shown:
+			_box(place.grow(3), "rgb(255, 228, 94)")
+		var card := _box(place, RANK_BACKS.get(kind, SHUT))
+		_box(Rect2(place.position, Vector2(154, 4)), RANK_COLORS.get(kind, "rgb(109, 95, 174)"))
+		_picture_at(Skins.drawn(hero, "idle", id) if id != "" else "hero-%s-idle" % hero, Rect2(place.position + Vector2(27, 8), Vector2(100, 98)))
+		_label(Rect2(place.position + Vector2(2, 108), Vector2(150, 16)), Skins.OUTFIT_NAMES[id] if id != "" else "Own clothes", 12, RANK_COLORS.get(kind, "rgb(216, 208, 245)"))
+		_label(Rect2(place.position + Vector2(2, 127), Vector2(150, 16)), "Worn" if id == on else "Yours" if mine else "%s gems" % _number(Skins.price(id)) if Skins.sold(id) else "Season pass", 12,
+			"rgb(92, 240, 127)" if mine else "rgb(255, 255, 255)")
+		View.on(card, "@look:" + id)
+		at += 1
+
+
+## Words cut into lines no longer than so many letters.
+func _wrapped(words: String, most: int) -> Array:
+	var lines := [""]
+	for word: String in words.split(" "):
+		if lines[-1].length() + word.length() + 1 > most:
+			lines.append("")
+		lines[-1] = (lines[-1] + " " + word).strip_edges()
+	return lines
+
+
+## Every colour a hero may wear, what earns it, and the one on now. A dye shows on their own clothes.
+func _colours() -> void:
 	var hero := _hero()
 	var on := Skins.worn(hero)
-	_portrait(_box(Rect2(52, 80, 160, 150), "rgba(0, 0, 0, 0)"), Skins.strip(hero, "idle"))
+	_portrait(_box(Rect2(52, 80, 160, 150), "rgba(0, 0, 0, 0)"), "hero-%s-idle" % hero)
 	_label(Rect2(52, 232, 160, 18), String(Data.heroes[hero]["name"]).to_upper(), 15, "rgb(174, 244, 255)")
-	var suit := Skins.outfit(hero)
-	var top := 256.0
-	for id: String in Skins.OUTFITS[hero]:
-		var mine := Skins.owned(id)
-		var can := mine or (Skins.sold(id) and Store.gems >= Skins.PRICE)
-		var button := _box(Rect2(46, top, 182, 40), "rgb(54, 44, 92)" if id == suit else "rgb(30, 24, 52)")
-		_label(Rect2(54, top + 5, 170, 16), Skins.OUTFIT_NAMES[id], 13, "rgb(255, 228, 94)")
-		var says := "Worn - tap to take off" if id == suit else "Wear" if mine else "%d gems" % Skins.PRICE if Skins.sold(id) else "In the season pass"
-		_label(Rect2(54, top + 22, 170, 14), says, 11, "rgb(92, 240, 127)" if id == suit else "rgb(255, 255, 255)" if can else "rgb(154, 140, 214)")
-		View.on(button, "@outfit:" + id)
-		top += 46.0
+	_label(Rect2(32, 256, 200, 14), "Colours show on own clothes,", 11, "rgb(154, 140, 214)")
+	_label(Rect2(32, 271, 200, 14), "not on outfits", 11, "rgb(154, 140, 214)")
 	var y := 76.0
 	for id: String in [""] + Skins.ALL.keys() + [Skins.OATH]:
 		var free := id == "" or Skins.earned(id)
@@ -1366,6 +1482,14 @@ func _GemStore() -> void:
 	var tag := _label(Rect2(best.position.x + 20, best.position.y - 9, best.size.x - 40, 16), "BEST VALUE", 11, "rgb(11, 8, 22)")
 	tag["bg"] = "rgb(255, 166, 46)"
 	_label(Rect2(302, 322, 240, 14), "DAILY GIFT", 11, "rgb(154, 140, 214)")
+	# What the gems are for, beside them.
+	var rail := _box(Rect2(560, 322, 264, 64), "rgb(66, 46, 22)")
+	_box(Rect2(560, 322, 4, 64), "rgb(255, 196, 46)")
+	_picture_at("hero-knight-idle-skin-wall", Rect2(568, 322, 64, 64))
+	_picture_at("hero-rogue-idle-skin-kintsugi", Rect2(622, 322, 64, 64))
+	_label(Rect2(690, 334, 126, 18), "OUTFITS", 16, "rgb(255, 228, 94)")
+	_label(Rect2(690, 356, 126, 14), "Try them on", 11, "rgb(216, 208, 245)")
+	View.on(rail, "Wardrobe")
 	View.move(gift, Vector2(302, 338) - gift["rect"].position)
 	gift["rect"] = Rect2(gift["rect"].position, Vector2(240, 48))
 	var label: Dictionary = gift["t"][0]

@@ -76,13 +76,65 @@ static func closest() -> String:
 
 # --- outfits: a shape of its own, with its own trail and ability effects ---
 
-const PRICE := 400
-## hero -> ids of the outfits the pack draws for them
-const OUTFITS := {"knight": ["sun", "frost"], "mage": ["star"], "archer": ["forest"], "rogue": ["raven"], "priest": ["bell"], "engineer": ["storm"]}
-const OUTFIT_NAMES := {"sun": "Sun Warden", "frost": "Frost King", "star": "Star Archmage", "forest": "Lady of the Wood",
-	"raven": "Night Raven", "bell": "High Bellringer", "storm": "Storm Titan"}
-## Never sold: the last reward of a season pass.
-const OF_PASS := ["frost"]
+## Gems for an outfit of each rank.
+const PRICES := {"epic": 400, "legendary": 900, "mythic": 1500}
+const RANKS := ["epic", "legendary", "mythic"]
+## hero -> ids of the outfits the pack draws for them, from the plainest to the rarest
+const OUTFITS := {"knight": ["sun", "frost", "deep", "wall", "wyrm"], "mage": ["star", "sand", "plague"],
+	"archer": ["forest", "rain", "horizon"], "rogue": ["raven", "mask", "kintsugi", "ninelives"],
+	"priest": ["bell", "harvest", "doves"], "engineer": ["storm", "toy", "mk2"]}
+const OUTFIT_NAMES := {"sun": "Sun Warden", "frost": "Frost King", "deep": "Ferryman's Bell", "wall": "The Unfallen Wall", "wyrm": "Wyrmheart",
+	"star": "Star Archmage", "sand": "Sand Reader", "plague": "Plague Alchemist",
+	"forest": "Lady of the Wood", "rain": "Rain Walker", "horizon": "Far Horizon",
+	"raven": "Night Raven", "mask": "Last Masquerade", "kintsugi": "Golden Seams", "ninelives": "Nine Lives",
+	"bell": "High Bellringer", "harvest": "Harvest Saint", "doves": "Brother of Doves",
+	"storm": "Storm Titan", "toy": "The Toymaker", "mk2": "Heart Mk. II"}
+## Who the hero is in it.
+const TALES := {
+	"sun": "The dawn he once swore to stand guard for.",
+	"frost": "Winter took the throne, and the crown fitted.",
+	"deep": "He went down for those who still rang from below.",
+	"wall": "The gate fell once. So he became the city that did not.",
+	"wyrm": "A dragon's fire sleeps behind the bars of his chest.",
+	"star": "He charts the sky as it was before it broke.",
+	"sand": "The desert wipes out every word. He reads faster.",
+	"plague": "He looked for a cure and found everything else.",
+	"forest": "The wood remembers her name, and answers to it.",
+	"rain": "She walks where plain rain still falls.",
+	"horizon": "She kept everyone at a distance. Now it lives in her cloak.",
+	"raven": "No one sees her come. They only count the feathers.",
+	"mask": "On the night of the sundering there was a ball. She never took off the mask.",
+	"kintsugi": "What is broken can be mended with gold.",
+	"ninelives": "She stole one life from the Lucky Cat. He laughed and gave her the rest.",
+	"bell": "While the bell rings, somebody is still alive.",
+	"harvest": "As long as there is bread there is hope. He gave away the last.",
+	"doves": "He never shut the door, and they all came back to him.",
+	"storm": "He built a coat for the thunder and got in himself.",
+	"toy": "His machines were made for one thing only: to make children laugh.",
+	"mk2": "He set out to build a better Heart. He very nearly did.",
+}
+const LEGENDARY := ["wall", "plague", "horizon", "kintsugi", "doves", "mk2"]
+const MYTHIC := ["wyrm", "ninelives"]
+## Not sold: the last reward of a season pass.
+const OF_PASS := ["frost", "rain", "toy"]
+## What hangs from the weapon of whoever wears one of these.
+const CHARMS := {"wall": "charm-gate-key", "kintsugi": "charm-paper-crane", "horizon": "charm-little-bell",
+	"plague": "charm-shard-drop", "mk2": "charm-shard-drop", "wyrm": "charm-shard-drop", "ninelives": "charm-shard-drop"}
+## How foes leave this world before the one who wears it.
+const FAREWELLS := {"doves": "farewell-white-ravens"}
+## Pixels from the middle of an outfit's turret to its muzzle.
+const MUZZLES := {"mk2": 17.0, "toy": 14.0}
+
+## The second form of a mythic outfit is on: from the first boss of a run to its end.
+static var second := false
+
+
+static func rank(outfit: String) -> String:
+	return "mythic" if outfit in MYTHIC else "legendary" if outfit in LEGENDARY else "epic"
+
+
+static func price(outfit: String) -> int:
+	return PRICES[rank(outfit)]
 
 
 static func owned(outfit: String) -> bool:
@@ -122,27 +174,52 @@ static func dress(hero: String, id: String) -> bool:
 	if not OUTFITS.get(hero, []).has(id):
 		return false
 	if not owned(id):
-		if not sold(id) or not Store.spend(PRICE):
+		if not sold(id) or not Store.spend(price(id)):
 			return false
-		var list: Array = SaveGame.data.get("outfits", [])
-		list.append(id)
-		SaveGame.data["outfits"] = list
+		award(id)
+	put_on(hero, "" if outfit(hero) == id else id)
+	return true
+
+
+## "" for the hero's own clothes.
+static func put_on(hero: String, id: String) -> void:
 	var chosen: Dictionary = SaveGame.data.get("outfit", {})
-	chosen[hero] = "" if outfit(hero) == id else id
+	chosen[hero] = id
 	SaveGame.data["outfit"] = chosen
 	SaveGame.save()
-	return true
+
+
+## The strip of an outfit for one animation: in its second form when that one is on.
+## "" when the pack draws none for it.
+static func drawn(hero: String, animation: String, id: String, form2 := false) -> String:
+	var sprite := "hero-%s-%s-skin-%s" % [hero, animation, id] + ("-form2" if form2 and id in MYTHIC else "")
+	return sprite if id != "" and SpriteLibrary.has(sprite) else ""
 
 
 ## The strip a hero shows for one of their animations.
 static func strip(hero: String, animation: String) -> String:
-	var id := outfit(hero)
-	return "hero-%s-%s" % [hero, animation] + ("-skin-" + id if id != "" else "")
+	var suit := drawn(hero, animation, outfit(hero), second)
+	return suit if suit != "" else "hero-%s-%s" % [hero, animation]
+
+
+## The glow that lies over a strip of a rare outfit, "" when it has none.
+static func light(sprite: String) -> String:
+	return sprite + "-light" if "-skin-" in sprite and SpriteLibrary.has(sprite + "-light") else ""
 
 
 static func face(hero: String) -> String:
 	var id := outfit(hero)
-	return "por-%s-skin-%s" % [hero, id] if id != "" else "por-hero-" + hero
+	return face_of(hero, id, second) if id != "" else "por-hero-" + hero
+
+
+static func face_of(hero: String, id: String, form2 := false) -> String:
+	return "por-%s-skin-%s" % [hero, id] + ("-form2" if form2 and id in MYTHIC else "")
+
+
+## The strip in which the hero turns into the second form, "" for outfits that have one only.
+static func turning(hero: String) -> String:
+	var sprite := "hero-%s-transform-skin-%s" % [hero, outfit(hero)]
+	return sprite if outfit(hero) in MYTHIC and SpriteLibrary.has(sprite) else ""
 
 
 ## The effect an outfit brings for this moment, "" when the hero wears none.

@@ -284,9 +284,31 @@ func _progress(command: String, argument: String, action: String) -> bool:
 		"@variant":
 			Sound.play("buy" if Variants.toggle(SaveGame.data["hero"]) else "error")
 		"@outfit":
-			Sound.play("buy" if Skins.dress(SaveGame.data["hero"], argument) else "error")
-			if lobby:
+			# Whose it is follows from the outfit itself: the wardrobe shows those of all heroes.
+			var whose := Skins.wearer(argument)
+			var had := Skins.owned(argument)
+			var done := Skins.dress(whose, argument)
+			if done and not had:
+				_bought("outfit", argument)
+			Sound.play("buy" if done else "error")
+			if lobby and whose == SaveGame.data["hero"]:
 				lobby.dressed()
+		"@own_clothes":
+			Skins.put_on(argument, "")
+			Sound.play("buy")
+			if lobby and argument == SaveGame.data["hero"]:
+				lobby.dressed()
+		"@dresser":
+			picked["dresser"] = argument
+			picked.erase("look")
+			picked.erase("form")
+		"@look":
+			picked["look"] = argument
+			picked.erase("form")
+		"@form":
+			picked["form"] = not picked.get("form", false)
+		"@wardrobe":
+			picked["wardrobe"] = argument
 		"@wear":
 			Skins.wear(SaveGame.data["hero"], "" if argument == "own" else argument)
 			Sound.play("buy")

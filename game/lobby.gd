@@ -92,7 +92,9 @@ func _ready() -> void:
 			_glow(at + Vector2(door) * 20)
 		if APPEARS.has(DOORS[place][door]):
 			_introduce(DOORS[place][door], _room_mark(at), sign_words)
+	Skins.second = false
 	_hero = Hero.new()
+	_hero.glow = 1.0
 	_hero.setup(SaveGame.data["hero"])
 	_hero.position = spot if spot != Vector2.ZERO else Room.SIZE / 2 + Vector2(0, 68)
 	_world.add_child(_hero)
@@ -210,7 +212,7 @@ func _build_heroes() -> void:
 		if not open:
 			node.modulate = Color(0.5, 0.45, 0.72)
 	_station("uni-prop-armor", Vector2(128, 236), "WARDROBE", "DRESS", "Wardrobe",
-		"%d / %d colours" % [Skins.count(), Skins.ALL.size()])
+		"%d outfits" % Skins.OUTFIT_NAMES.size())
 	_station("pr-bookshelf", Vector2(288, 236), "TALENTS", "LEARN", "Talents", "")
 
 
@@ -394,7 +396,7 @@ func dressed() -> void:
 	var suit := Skins.outfit(hero)
 	_hero.wear_dye(Color.TRANSPARENT if suit != "" else Skins.dye(hero))
 	var text: String = Skins.OUTFIT_NAMES[suit] if suit != "" else Skins.title(hero)
-	if suit == "" and Skins.count() == 0:
+	if suit == "" and Skins.worn(hero) == "" and Skins.count() == 0:
 		var row: Dictionary = Meta.achievements[Skins.ALL[Skins.closest()][2]]
 		text = "No colours yet: %s" % String(row["text"]).to_lower()
 	if is_instance_valid(_said):

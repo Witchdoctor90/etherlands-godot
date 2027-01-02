@@ -301,6 +301,12 @@ func _tab_hero() -> void:
 	_section("Life and death")
 	_add("Kill the hero", _kill_hero)
 	_add("Revive", func() -> void: app.run.revive())
+	_add("Outfit: 8 kills in a row", func() -> void:
+		app.run.combo = 8
+		app.run._combo_left = 20.0)
+	_add("Outfit: second form", func() -> void:
+		app.run.turned = true
+		hero.turn())
 	_section("Powers of this run (%d taken)" % app.run.boons.size())
 	for id: String in Boons.ALL:
 		_add(Boons.ALL[id][0], func() -> void: Boons.apply(app.run, id), Boons.ALL[id][2],

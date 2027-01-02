@@ -662,6 +662,8 @@ func step(delta: float) -> void:
 			var direction := _turret.position.direction_to(target.position + Vector2(0, -target.chest))
 			shot.setup("bullet", direction, 260, _turret_damage)
 			shot.position = _turret.position
+			if _turret_suit != "":
+				shot.position.x += Skins.MUZZLES.get(Skins.outfit(run.hero().id), 0.0) * (-1.0 if direction.x < 0 else 1.0)
 			if _turret_suit == "":
 				_turret.rotation = direction.angle()
 			else:
